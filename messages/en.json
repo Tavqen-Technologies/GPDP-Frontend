@@ -1,0 +1,25 @@
+{
+  "app": {
+    "name": "Gram Panchayat Digital Platform",
+    "shortName": "GPDP",
+    "vendor": "TAVQEN Technologies"
+  },
+  "setup": {
+    "badge": "Phase 01 — Project Setup",
+    "heading": "Gram Panchayat Digital Platform (GPDP)",
+    "subheading": "Frontend foundation verification by TAVQEN Technologies.",
+    "chakraStatus": "Chakra UI v3 provider is active and rendering.",
+    "localeStatus": "Active locale: English"
+  },
+  "common": {
+    "loading": "Loading...",
+    "retry": "Try again",
+    "goHome": "Go to home"
+  },
+  "errors": {
+    "genericTitle": "Something went wrong",
+    "genericDescription": "An unexpected error occurred while loading this page. Please try again.",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page you are looking for is not available."
+  }
+}

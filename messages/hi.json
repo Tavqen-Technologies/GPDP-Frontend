@@ -1,0 +1,25 @@
+{
+  "app": {
+    "name": "ग्राम पंचायत डिजिटल प्लेटफ़ॉर्म",
+    "shortName": "GPDP",
+    "vendor": "TAVQEN Technologies"
+  },
+  "setup": {
+    "badge": "चरण 01 — प्रोजेक्ट सेटअप",
+    "heading": "ग्राम पंचायत डिजिटल प्लेटफ़ॉर्म (GPDP)",
+    "subheading": "TAVQEN Technologies द्वारा फ्रंटएंड नींव सत्यापित की जा रही है।",
+    "chakraStatus": "Chakra UI v3 प्रदाता सक्रिय और रेंडर हो रहा है।",
+    "localeStatus": "सक्रिय भाषा: हिंदी (प्राथमिक)"
+  },
+  "common": {
+    "loading": "लोड हो रहा है...",
+    "retry": "पुनः प्रयास करें",
+    "goHome": "मुख्य पृष्ठ पर जाएं"
+  },
+  "errors": {
+    "genericTitle": "कुछ त्रुटि हुई",
+    "genericDescription": "पृष्ठ लोड करते समय एक अनपेक्षित त्रुटि हुई। कृपया पुनः प्रयास करें।",
+    "notFoundTitle": "पृष्ठ नहीं मिला",
+    "notFoundDescription": "आप जिस पृष्ठ को खोज रहे हैं वह उपलब्ध नहीं है।"
+  }
+}
