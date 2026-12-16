@@ -4,7 +4,7 @@ export const textStyles = defineTextStyles({
   display: {
     value: {
       fontFamily: 'heading',
-      fontSize: { base: '1.875rem', md: '2.5rem' }, // 30px mobile, 40px desktop
+      fontSize: { base: '1.75rem', md: '2.25rem' }, // 28px mobile, 36px desktop
       fontWeight: '700',
       lineHeight: '1.25',
       letterSpacing: '-0.01em',
@@ -13,7 +13,7 @@ export const textStyles = defineTextStyles({
   heading1: {
     value: {
       fontFamily: 'heading',
-      fontSize: { base: '1.625rem', md: '2rem' }, // 26px mobile, 32px desktop
+      fontSize: { base: '1.5rem', md: '1.875rem' }, // 24px mobile, 30px desktop
       fontWeight: '700',
       lineHeight: '1.3',
     },
@@ -21,7 +21,7 @@ export const textStyles = defineTextStyles({
   heading2: {
     value: {
       fontFamily: 'heading',
-      fontSize: { base: '1.4375rem', md: '1.75rem' }, // 23px mobile, 28px desktop
+      fontSize: { base: '1.25rem', md: '1.5rem' }, // 20px mobile, 24px desktop
       fontWeight: '600',
       lineHeight: '1.35',
     },
@@ -29,7 +29,7 @@ export const textStyles = defineTextStyles({
   heading3: {
     value: {
       fontFamily: 'heading',
-      fontSize: { base: '1.25rem', md: '1.5rem' }, // 20px mobile, 24px desktop
+      fontSize: { base: '1.1875rem', md: '1.375rem' }, // 19px mobile, 22px desktop
       fontWeight: '600',
       lineHeight: '1.4',
     },
@@ -37,7 +37,7 @@ export const textStyles = defineTextStyles({
   heading4: {
     value: {
       fontFamily: 'heading',
-      fontSize: { base: '1.125rem', md: '1.25rem' }, // 18px mobile, 20px desktop
+      fontSize: { base: '1rem', md: '1.125rem' }, // 16px mobile, 18px desktop
       fontWeight: '600',
       lineHeight: '1.45',
     },
@@ -69,7 +69,7 @@ export const textStyles = defineTextStyles({
   label: {
     value: {
       fontFamily: 'body',
-      fontSize: { base: '0.875rem', md: '0.9375rem' }, // 14px to 15px
+      fontSize: '0.9375rem', // 15px
       fontWeight: '600',
       lineHeight: '1.5',
     },
@@ -77,7 +77,7 @@ export const textStyles = defineTextStyles({
   caption: {
     value: {
       fontFamily: 'body',
-      fontSize: { base: '0.8125rem', md: '0.875rem' }, // 13px to 14px
+      fontSize: '0.875rem', // 14px metadata
       fontWeight: '400',
       lineHeight: '1.5',
     },

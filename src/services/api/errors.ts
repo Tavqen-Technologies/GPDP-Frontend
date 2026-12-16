@@ -42,9 +42,12 @@ const HTTP_ERROR_MAP: Record<
   },
 };
 
+const SAFE_MESSAGE_KEY_PATTERN = /^(?:auth|errors|validation)\.[a-zA-Z0-9_.]+$/;
+
 export function normalizeHttpError(
   statusCode: number,
   fieldErrors?: Record<string, string[]>,
+  customMessageKey?: string,
 ): AppApiError {
   const mapped = HTTP_ERROR_MAP[statusCode] ?? {
     code: statusCode >= 500 ? 'INTERNAL_SERVER_ERROR' : 'UNKNOWN_ERROR',
@@ -52,10 +55,15 @@ export function normalizeHttpError(
     retryable: false,
   };
 
+  const resolvedMessageKey =
+    customMessageKey && SAFE_MESSAGE_KEY_PATTERN.test(customMessageKey)
+      ? customMessageKey
+      : mapped.messageKey;
+
   return new AppApiError({
     code: mapped.code,
     statusCode,
-    messageKey: mapped.messageKey,
+    messageKey: resolvedMessageKey,
     retryable: mapped.retryable,
     fieldErrors,
   });

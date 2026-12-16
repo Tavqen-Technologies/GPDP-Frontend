@@ -5,8 +5,7 @@
 
 ## Design Reference Audit (Step 01)
 
-- **Local Reference Directories (`docs/wireframes/`, `docs/user-flows/`, `docs/stitch-designs/`):** Empty at Phase 03 execution (no local PDFs or screenshots supplied in workspace).
-- **Stitch Project (`https://stitch.google.com/projects/4529478417929255057`):** Inaccessible without interactive user session; therefore, **provisional government portal fallback tokens** specified in Phase 03 are active and documented clearly below. No exact match to unseen Stitch screenshots is claimed.
+- **Local Reference Directories (`docs/wireframes/`, `docs/user-flows/`, `docs/stitch-designs/`):** Placeholder `.gitkeep` files initially; Stitch HTML template exports were supplied directly for Public Landing, Panchayat Profile, Notice Board, Gram Sabha, Complaint Submission, and Complaint Tracking, and their palette (`#176B4D`, `#E69520`, `#FFF9EF`, `#17352C`, `#BEC9C1`) and status containers are integrated into `src/theme/`.
 
 ## Theme Architecture (`src/theme/`)
 

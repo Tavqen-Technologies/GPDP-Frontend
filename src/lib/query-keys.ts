@@ -14,16 +14,27 @@ export const QUERY_KEYS = {
   health: ['health'] as const,
   public: {
     all: ['public'] as const,
+    village: ['public', 'village'] as const,
+    villageStats: (villageId: string) => ['public', 'village-stats', villageId] as const,
+    members: (params?: ListQueryParams) => ['public', 'members', params ?? {}] as const,
+    memberDetail: (id: string) => ['public', 'members', 'detail', id] as const,
     notices: (params?: ListQueryParams) => ['public', 'notices', params ?? {}] as const,
     noticeDetail: (id: string) => ['public', 'notices', 'detail', id] as const,
     schemes: (params?: ListQueryParams) => ['public', 'schemes', params ?? {}] as const,
     schemeDetail: (id: string) => ['public', 'schemes', 'detail', id] as const,
-    villageStats: (villageId: string) => ['public', 'village-stats', villageId] as const,
     gramSabha: (params?: ListQueryParams) => ['public', 'gram-sabha', params ?? {}] as const,
+    gramSabhaDetail: (id: string) => ['public', 'gram-sabha', 'detail', id] as const,
     projects: (params?: ListQueryParams) => ['public', 'projects', params ?? {}] as const,
+    projectDetail: (id: string) => ['public', 'projects', 'detail', id] as const,
+    services: (params?: ListQueryParams) => ['public', 'services', params ?? {}] as const,
+    serviceDetail: (id: string) => ['public', 'services', 'detail', id] as const,
   },
   userScoped: {
     all: ['user-scoped'] as const,
+    authMe: (userId?: string) => ['user-scoped', 'auth-me', userId ?? 'anonymous'] as const,
+    citizenDashboard: (userId: string) => ['user-scoped', 'citizen-dashboard', userId] as const,
+    citizenSearch: (userId: string, query: string) =>
+      ['user-scoped', 'citizen-search', userId, query] as const,
     profile: (userId: string) => ['user-scoped', 'profile', userId] as const,
     complaints: (userId: string, params?: ListQueryParams) =>
       ['user-scoped', 'complaints', userId, params ?? {}] as const,

@@ -58,6 +58,9 @@ export const globalCss = defineGlobalStyles({
     outlineColor: 'border.focus',
     outlineOffset: '2px',
   },
+  '[id], h1, h2, h3, h4, a, button, input, select, textarea': {
+    scrollMarginTop: '96px',
+  },
   '*::selection': {
     bg: 'primary.100',
     color: 'neutral.900',

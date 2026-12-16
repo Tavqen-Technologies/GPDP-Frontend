@@ -53,7 +53,11 @@ describe('RBAC permissions & role utilities', () => {
     expect(getRoleDashboard(USER_ROLES.TAVQEN_ADMIN)).toBe(ROUTES.ADMIN.ROOT);
 
     expect(canAccessRoute(null, ROUTES.HOME)).toBe(true);
+    expect(canAccessRoute(null, ROUTES.CITIZEN.NOTICES)).toBe(true);
+    expect(canAccessRoute(null, ROUTES.CITIZEN.SCHEMES)).toBe(true);
+    expect(canAccessRoute(null, ROUTES.CITIZEN.GRAM_SABHA)).toBe(true);
     expect(canAccessRoute(null, ROUTES.CITIZEN.COMPLAINTS)).toBe(false);
+    expect(canAccessRoute(null, ROUTES.CITIZEN.PROFILE)).toBe(false);
     expect(canAccessRoute(USER_ROLES.CITIZEN, ROUTES.CITIZEN.COMPLAINTS)).toBe(true);
     expect(canAccessRoute(USER_ROLES.CITIZEN, ROUTES.ADMIN.ROOT)).toBe(false);
     expect(canAccessRoute(USER_ROLES.SARPANCH, ROUTES.SARPANCH.ROOT)).toBe(true);

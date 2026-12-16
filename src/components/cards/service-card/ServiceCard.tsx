@@ -50,8 +50,9 @@ export function ServiceCard({
             display="inline-flex"
             alignItems="center"
             justifyContent="center"
-            p={2.5}
-            borderRadius="md"
+            w={{ base: '11', md: '12' }}
+            h={{ base: '11', md: '12' }}
+            borderRadius="lg"
             bg="action.primary.subtle"
             color="action.primary"
             flexShrink={0}
@@ -75,19 +76,23 @@ export function ServiceCard({
 
       {actionLabel ? (
         href && !disabled ? (
-          <Link
-            href={href}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              fontWeight: 600,
-              minHeight: '44px',
-            }}
+          <Box
+            asChild
+            display="inline-flex"
+            alignItems="center"
+            gap={2}
+            fontWeight="semibold"
+            fontSize="0.9375rem"
+            color="action.primary"
+            minH="touchTarget"
+            textDecoration="none"
+            _hover={{ color: 'action.primary.hover', textDecoration: 'underline' }}
           >
-            <span>{actionLabel}</span>
-            <ArrowRight size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
-          </Link>
+            <Link href={href}>
+              <span>{actionLabel}</span>
+              <ArrowRight size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+            </Link>
+          </Box>
         ) : (
           <AppButton
             variant="outline"

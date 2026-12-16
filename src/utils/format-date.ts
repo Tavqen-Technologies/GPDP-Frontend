@@ -36,3 +36,20 @@ export function formatDate(input: Date | string | number, options: FormatDateOpt
 
   return new Intl.DateTimeFormat(intlLocale, formatOptions).format(date);
 }
+
+export function formatTime(input: Date | string | number, options: FormatDateOptions = {}): string {
+  const date = input instanceof Date ? input : new Date(input);
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+
+  const locale = options.locale ?? APP_CONFIG.defaultLocale;
+  const intlLocale = INTL_LOCALE_MAP[locale];
+
+  return new Intl.DateTimeFormat(intlLocale, {
+    timeZone: APP_CONFIG.timezone,
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  }).format(date);
+}

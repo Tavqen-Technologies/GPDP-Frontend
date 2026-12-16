@@ -14,5 +14,6 @@ export const verifyOtpSchema = z.object({
 
 export const profileCompletionSchema = z.object({
   fullName: z.string().trim().min(2, 'validation.minLength').max(100),
-  wardNumber: z.string().trim().max(20).optional(),
+  wardNumber: z.string().trim().min(1, 'validation.required').max(20),
+  preferredLocale: z.enum(['hi', 'en']),
 });

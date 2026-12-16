@@ -44,9 +44,9 @@ export const layerStyles = defineLayerStyles({
       boxShadow: 'xs',
       padding: { base: '4', md: '5' },
       minHeight: 'touchTarget',
-      transition: 'all 100ms cubic-bezier(0.2, 0, 0, 1)',
+      transition: 'all 180ms cubic-bezier(0.2, 0, 0, 1)',
       _hover: {
-        borderColor: 'primary.500',
+        borderColor: 'primary.600',
         bg: 'action.primary.subtle',
         boxShadow: 'sm',
       },

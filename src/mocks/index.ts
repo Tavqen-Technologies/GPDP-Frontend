@@ -17,6 +17,6 @@ export async function initBrowserMocks(): Promise<void> {
   }
 
   const { worker } = await import('./browser');
-  await worker.start({ onUnhandledFrame: 'bypass' });
+  await worker.start({ onUnhandledRequest: 'bypass' } as Parameters<typeof worker.start>[0]);
   browserMocksInitialized = true;
 }
