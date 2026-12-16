@@ -1,0 +1,8 @@
+export { AuthLayout, type AuthLayoutProps } from './auth-layout/AuthLayout';
+export { CitizenLayout, type CitizenLayoutProps } from './citizen-layout/CitizenLayout';
+export {
+  OfficialDashboardLayout,
+  type OfficialDashboardLayoutProps,
+  type OfficialDashboardRole,
+} from './official-layout/OfficialDashboardLayout';
+export { SuperAdminLayout, type SuperAdminLayoutProps } from './admin-layout/SuperAdminLayout';

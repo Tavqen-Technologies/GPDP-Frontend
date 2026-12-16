@@ -31,8 +31,8 @@ describe('Routes, schemas, and file validation', () => {
   it('validates Indian mobile numbers, OTP, pagination, and IDs', () => {
     expect(indianMobileSchema.safeParse('9876543210').success).toBe(true);
     expect(indianMobileSchema.safeParse('1234567890').success).toBe(false);
-    expect(verifyOtpSchema.safeParse('123456').success).toBe(true);
-    expect(verifyOtpSchema.safeParse('12ab56').success).toBe(false);
+    expect(verifyOtpSchema.safeParse({ otp: '123456' }).success).toBe(true);
+    expect(verifyOtpSchema.safeParse({ otp: '12ab56' }).success).toBe(false);
     expect(paginationParamsSchema.parse({ page: '2', limit: '20' })).toEqual({
       page: 2,
       limit: 20,

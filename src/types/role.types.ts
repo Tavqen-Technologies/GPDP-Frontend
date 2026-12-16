@@ -38,6 +38,31 @@ export interface RoleNavigationItem {
   labelKey: string;
   href: string;
   requiredPermissions: readonly Permission[];
+  icon?:
+    | 'home'
+    | 'dashboard'
+    | 'complaints'
+    | 'notices'
+    | 'gramSabha'
+    | 'schemes'
+    | 'projects'
+    | 'localServices'
+    | 'members'
+    | 'villageProfile'
+    | 'notifications'
+    | 'profile'
+    | 'attendance'
+    | 'business'
+    | 'reports'
+    | 'users'
+    | 'roles'
+    | 'settings'
+    | 'modules'
+    | 'tickets'
+    | 'audit'
+    | 'accessReview';
+  primaryNav?: boolean;
+  isUpcoming?: boolean;
 }
 
 export interface RoleDefinition {

@@ -22,6 +22,6 @@ Defined in `src/types/role.types.ts` (`USER_ROLES`) and configured in `src/confi
 - **UI-only enforcement:** `RoleGuard`, `PermissionGuard`, and `usePermissions()` control navigation and UI visibility only.
 - **Backend authority requirement:** Real authorization, record ownership (`complaint:view-own` vs `complaint:view-assigned`), and role assignment must be enforced server-side when backend APIs are introduced.
 
-## Permission Scope Note
+## Permission Scope & Reference Note
 
-`docs/user-flows/` currently contains no detailed flow artifacts (`Phase 02` baseline). Permission assignments in `src/config/permissions.config.ts` follow the canonical Step 05 permission catalog conservatively without inventing additional privileges and will be cross-verified against detailed flow documents as they are added.
+`docs/wireframes/`, `docs/user-flows/`, and `docs/stitch-designs/` contain placeholder `.gitkeep` files in this local workspace and the Google Stitch project link is inaccessible offline. Permission assignments in `src/config/permissions.config.ts`, `ROLE_NAVIGATION_CONFIG` (`src/config/navigation.config.ts`), and `AuthRouteGuard` follow the canonical GPDP role hierarchy conservatively without inventing additional privileges. Full business workflows for Citizen Homepage and Official Dashboards are marked with `isUpcoming: true` until future phases.

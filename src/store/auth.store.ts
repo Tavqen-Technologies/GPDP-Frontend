@@ -7,6 +7,7 @@ interface AuthState {
   activeRole: UserRole | null;
   status: AuthStatus;
   mockLogin: (payload: MockLoginPayload) => void;
+  setPendingVerification: (user: MockUser) => void;
   setActiveRole: (role: UserRole) => void;
   logout: () => void;
   clearSession: () => void;
@@ -29,6 +30,12 @@ export const useAuthStore = create<AuthState>((set) => ({
       user,
       activeRole: role ?? user.role,
       status: 'authenticated',
+    }),
+  setPendingVerification: (user) =>
+    set({
+      user,
+      activeRole: user.role,
+      status: 'pending_verification',
     }),
   setActiveRole: (role) => set((state) => (state.user ? { activeRole: role } : state)),
   logout: () => {
