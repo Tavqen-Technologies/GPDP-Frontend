@@ -3,7 +3,14 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { APP_CONFIG } from '@/config/app.config';
 import type { AppLocale } from '@/types';
 
-export type FontSizePreference = 'sm' | 'md' | 'lg';
+/**
+ * Accessibility font scale levels:
+ * - sm: Small (15px root)
+ * - md: Default (16px root)
+ * - lg: Large (18px root)
+ * - xl: Extra Large (20px root)
+ */
+export type FontSizePreference = 'sm' | 'md' | 'lg' | 'xl';
 
 interface PreferenceState {
   locale: AppLocale;
