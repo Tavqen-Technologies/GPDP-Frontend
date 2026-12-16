@@ -1,0 +1,35 @@
+import type { FilterParams, PaginationParams, SortParams } from '@/types';
+
+export interface ListQueryParams extends Partial<PaginationParams>, SortParams {
+  filters?: FilterParams;
+  search?: string;
+}
+
+/**
+ * Centralized hierarchical query key factory.
+ * Public resources and user-scoped resources are separated so logout can purge
+ * user-specific caches without affecting public data.
+ */
+export const QUERY_KEYS = {
+  health: ['health'] as const,
+  public: {
+    all: ['public'] as const,
+    notices: (params?: ListQueryParams) => ['public', 'notices', params ?? {}] as const,
+    noticeDetail: (id: string) => ['public', 'notices', 'detail', id] as const,
+    schemes: (params?: ListQueryParams) => ['public', 'schemes', params ?? {}] as const,
+    schemeDetail: (id: string) => ['public', 'schemes', 'detail', id] as const,
+    villageStats: (villageId: string) => ['public', 'village-stats', villageId] as const,
+    gramSabha: (params?: ListQueryParams) => ['public', 'gram-sabha', params ?? {}] as const,
+    projects: (params?: ListQueryParams) => ['public', 'projects', params ?? {}] as const,
+  },
+  userScoped: {
+    all: ['user-scoped'] as const,
+    profile: (userId: string) => ['user-scoped', 'profile', userId] as const,
+    complaints: (userId: string, params?: ListQueryParams) =>
+      ['user-scoped', 'complaints', userId, params ?? {}] as const,
+    complaintDetail: (userId: string, id: string) =>
+      ['user-scoped', 'complaints', userId, 'detail', id] as const,
+    notifications: (userId: string, params?: ListQueryParams) =>
+      ['user-scoped', 'notifications', userId, params ?? {}] as const,
+  },
+} as const;

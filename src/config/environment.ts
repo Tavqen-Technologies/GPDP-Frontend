@@ -28,7 +28,16 @@ if (!parsedEnv.success) {
 }
 
 /**
- * Validated public runtime configuration.
- * Only NEXT_PUBLIC_* variables are read here; secrets must never enter client bundles.
+ * Validated public runtime environment configuration.
+ * Only NEXT_PUBLIC_* variables are exposed here; secrets must never enter client bundles.
  */
-export const env = parsedEnv.data;
+export const environment = {
+  appName: parsedEnv.data.NEXT_PUBLIC_APP_NAME,
+  appEnv: parsedEnv.data.NEXT_PUBLIC_APP_ENV,
+  appUrl: parsedEnv.data.NEXT_PUBLIC_APP_URL,
+  apiBaseUrl: parsedEnv.data.NEXT_PUBLIC_API_BASE_URL,
+  defaultLocale: parsedEnv.data.NEXT_PUBLIC_DEFAULT_LOCALE,
+  enableMocks: parsedEnv.data.NEXT_PUBLIC_ENABLE_MOCKS,
+  isDevelopment: parsedEnv.data.NEXT_PUBLIC_APP_ENV === 'development',
+  isProduction: parsedEnv.data.NEXT_PUBLIC_APP_ENV === 'production',
+} as const;

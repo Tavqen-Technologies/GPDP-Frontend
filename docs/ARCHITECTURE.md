@@ -1,40 +1,35 @@
 # Architecture — GPDP Frontend
 
-## High-Level Pattern
+## Overview
 
-The application uses **Next.js App Router** with a **feature-based modular architecture**.
+GPDP uses **Next.js App Router** with a **feature-based modular architecture** designed for incremental module delivery across 11 user roles and ~110 workflows.
 
-- **Server Components by Default:** Route segments (`src/app/**`) and non-interactive presentation containers remain React Server Components to minimize JavaScript shipped to low-bandwidth clients.
-- **Client Components at Leaves:** `'use client'` is isolated to interactive UI controls, forms, Chakra UI provider boundaries, and TanStack Query / Zustand consumers.
+## Layered Dependency Direction
 
-## Directory Responsibilities
+To prevent circular dependencies, imports flow strictly downward:
 
-| Directory                    | Responsibility                                                                         |
-| ---------------------------- | -------------------------------------------------------------------------------------- |
-| `src/app/`                   | App Router routes, root layout, loading, error, and not-found boundaries               |
-| `src/components/ui/`         | Chakra UI v3 system wrappers (`provider.tsx`, `color-mode.tsx`) and base UI primitives |
-| `src/components/common/`     | Reusable domain-agnostic components shared across features                             |
-| `src/components/layouts/`    | Page shells and structural layout wrappers (added in later phases)                     |
-| `src/components/navigation/` | Navigation bars, drawers, and breadcrumbs (added in later phases)                      |
-| `src/components/forms/`      | Reusable RHF + Zod + Chakra form field wrappers                                        |
-| `src/components/feedback/`   | Empty states, banners, toast/status feedback components                                |
-| `src/features/`              | Isolated domain modules (components, hooks, schemas, services per feature)             |
-| `src/theme/`                 | Chakra UI v3 `createSystem` tokens, semantic tokens, and recipes                       |
-| `src/providers/`             | Root client provider composition (`ChakraProvider`, `QueryClientProvider`)             |
-| `src/hooks/`                 | Shared custom React hooks                                                              |
-| `src/services/`              | Future HTTP/API client adapters (no backend implemented yet)                           |
-| `src/store/`                 | Minimal client-only global state via Zustand (avoided unless strictly needed)          |
-| `src/mocks/`                 | Mock Service Worker (MSW) handlers, browser worker, and Node test server               |
-| `src/config/`                | Zod-validated public runtime configuration (`env.ts`)                                  |
-| `src/types/`                 | Shared TypeScript types and interfaces                                                 |
-| `src/constants/`             | Shared static constants and enums                                                      |
-| `src/utils/`                 | Pure utility functions                                                                 |
-| `src/i18n/`                  | `next-intl` configuration (`hi` default, `en` ready)                                   |
-| `src/lib/`                   | Framework integration helpers (e.g., SSR-safe `getQueryClient`)                        |
+1. `src/types/` & `src/schemas/` — Shared TypeScript types and Zod validation schemas (no dependencies on config, store, or services).
+2. `src/config/` — Centralized application, route, role, permission, API, query, feature flag, upload, and SEO configuration.
+3. `src/utils/` — Pure formatting, validation, route-safety, and RBAC evaluation utilities.
+4. `src/lib/` & `src/services/` — Error normalization, TanStack Query key/client lifecycle, and Fetch API client layer.
+5. `src/store/` & `src/hooks/` — Minimal Zustand stores (`auth`, `ui`, `preference`) and React hooks.
+6. `src/components/` & `src/features/` — Reusable UI primitives/guards and isolated domain feature modules.
+7. `src/app/` — Next.js App Router segments and page composition.
 
-## State Management Boundaries
+## Data Flow
 
-- **Server / Async State:** TanStack React Query (`src/lib/query-client.ts`) with per-request `QueryClient` isolation on the server and singleton cache in the browser.
-- **Form State:** React Hook Form + Zod (`@hookform/resolvers`).
-- **Ephemeral UI State:** Local React `useState` / `useReducer`.
-- **Global Client State:** Zustand (`src/store/`) strictly for minimal cross-cutting client state where React Context/URL state is insufficient.
+1. Server Components in `src/app/` load translations (`next-intl/server`) and compose layouts/pages.
+2. Client leaves invoke feature hooks using TanStack Query (`src/lib/query-keys.ts`) and `src/services/api/`.
+3. In frontend-only development/testing, MSW (`src/mocks/`) intercepts `fetch` calls transparently without changing UI or service code.
+4. UI-level visibility uses `RoleGuard`, `PermissionGuard`, and `usePermissions()` backed by `src/config/roles.config.ts` and `src/config/permissions.config.ts`.
+
+## Multi-Village Readiness
+
+`APP_CONFIG.activeVillage` models a single active village (`DEFAULT_VILLAGE`) while keeping `villageId` on user profiles and query keys so future multi-village tenancy can be introduced without rewriting feature contracts.
+
+## Rules for Adding New Modules
+
+1. Create a dedicated folder under `src/features/<module-name>/` with local `components/`, `hooks/`, `schemas/`, and `services/`.
+2. Add routes to `src/config/routes.config.ts`, query keys to `src/lib/query-keys.ts`, and endpoints to `src/services/api/endpoints.ts`.
+3. Externalize all copy in `messages/hi.json` and `messages/en.json`.
+4. Add unit and integration tests under `tests/unit/` and `tests/integration/`.

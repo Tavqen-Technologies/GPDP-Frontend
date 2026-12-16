@@ -1,10 +1,20 @@
 # Performance Rules — GPDP Frontend
 
-Target constraints: low-bandwidth rural mobile networks, entry-level devices, and capacity planning for ~1,000 concurrent users.
+## Target Budgets (Future Production Benchmarks)
 
-1. **Minimize Client JavaScript:** Default to React Server Components; push `'use client'` to leaf interactive widgets.
-2. **Tree-Shaking & Package Optimization:** `experimental.optimizePackageImports: ['@chakra-ui/react']` is enabled in `next.config.ts`. Import icons individually from `lucide-react`.
-3. **Conservative Network Retries & Caching:** `QueryClient` defaults to `staleTime: 60s`, `retry: 1`, and `refetchOnWindowFocus: false` to avoid redundant mobile data usage.
-4. **Asset Discipline:** Optimize images via `next/image`, prefer SVG icons, and avoid loading large unsubsetted font files or unused third-party scripts.
-5. **Code Splitting:** Heavy modals, charts, or multi-step modules introduced in later phases should use `next/dynamic` where appropriate.
-6. **Verification Discipline:** Do not claim throughput or concurrency scalability metrics without running empirical load and Lighthouse/Core Web Vitals benchmarks against production builds.
+- Lighthouse Performance: **90+**
+- Lighthouse Accessibility: **95+**
+- LCP: **<= 2.5s**
+- INP: **<= 200ms**
+- CLS: **<= 0.1**
+- Concurrency target: **1,000 concurrent users**
+
+> **Important:** Concurrency and runtime performance metrics depend on production deployment infrastructure, CDN caching, and backend throughput. Do not claim 1,000-user scalability until verified by end-to-end load testing against deployed environments.
+
+## Implemented Architectural Foundations
+
+1. **Minimal Client JavaScript:** Server Components remain default; `'use client'` is isolated to provider/guard/interactive boundaries.
+2. **Package & Asset Optimization:** `experimental.optimizePackageImports: ['@chakra-ui/react']` in `next.config.ts`, tree-shakable `lucide-react` icons, and system Devanagari font stack avoiding blocking webfont downloads on 2G/3G connections.
+3. **Request Deduplication & Tiered Caching:** `QUERY_CONFIG` (`src/config/query.config.ts`) assigns longer `staleTime` to public notices (`5m`), schemes (`15m`), and village statistics (`10m`), and disables `refetchOnWindowFocus` and aggressive background polling.
+4. **Pagination & Debounced Search:** `APP_CONFIG.defaultPaginationSize` (`10`) and `useDebounce()` (`src/hooks/use-debounce.ts`) prevent oversized payloads and chatty search requests.
+5. **Upload Limits:** `UPLOAD_CONFIG` caps uploads at `5 MB` and `3` files per submission for low-bandwidth mobile devices.

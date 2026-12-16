@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import enMessages from '../../messages/en.json';
 import hiMessages from '../../messages/hi.json';
-import { env } from '@/config/env';
+import { APP_CONFIG } from '@/config/app.config';
+import { environment } from '@/config/environment';
+import { FEATURE_FLAGS, isFeatureEnabled } from '@/config/features.config';
 import { DEFAULT_LOCALE, isSupportedLocale } from '@/i18n/config';
 
 describe('Foundation configuration', () => {
   it('exposes validated public env defaults without secrets', () => {
-    expect(env.NEXT_PUBLIC_DEFAULT_LOCALE).toBe('hi');
-    expect(env.NEXT_PUBLIC_APP_NAME).toBe('Gram Panchayat Digital Platform');
+    expect(environment.defaultLocale).toBe('hi');
+    expect(environment.appName).toBe('Gram Panchayat Digital Platform');
+    expect(APP_CONFIG.timezone).toBe('Asia/Kolkata');
+    expect(APP_CONFIG.multiVillageSupported).toBe(false);
   });
 
   it('defaults to Hindi and validates supported locales', () => {
@@ -22,14 +26,8 @@ describe('Foundation configuration', () => {
     expect(Object.keys(hiMessages).sort()).toEqual(Object.keys(enMessages).sort());
   });
 
-  it('intercepts baseline mock health endpoint via MSW', async () => {
-    const response = await fetch('http://localhost:4000/api/v1/health');
-    const data = (await response.json()) as { status: string; service: string };
-
-    expect(response.ok).toBe(true);
-    expect(data).toEqual({
-      status: 'ok',
-      service: 'gpdp-frontend-mock',
-    });
+  it('evaluates typed feature flags safely', () => {
+    expect(isFeatureEnabled('complaints')).toBe(FEATURE_FLAGS.complaints);
+    expect(isFeatureEnabled('voiceInput')).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { getRequestConfig } from 'next-intl/server';
-import { DEFAULT_LOCALE, isSupportedLocale, LOCALE_COOKIE_NAME } from './config';
+import { APP_TIMEZONE, DEFAULT_LOCALE, isSupportedLocale, LOCALE_COOKIE_NAME } from './config';
 
 export default getRequestConfig(async () => {
   const cookieStore = await cookies();
@@ -14,6 +14,23 @@ export default getRequestConfig(async () => {
 
   return {
     locale,
+    timeZone: APP_TIMEZONE,
     messages,
+    formats: {
+      dateTime: {
+        short: {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        },
+      },
+      number: {
+        currency: {
+          style: 'currency',
+          currency: 'INR',
+          maximumFractionDigits: 0,
+        },
+      },
+    },
   };
 });

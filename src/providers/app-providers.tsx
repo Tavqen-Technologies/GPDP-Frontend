@@ -2,6 +2,7 @@
 
 import { QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { AccessibilitySync } from '@/components/ui/accessibility-sync';
 import { Provider as ChakraUiProvider } from '@/components/ui/provider';
 import { getQueryClient } from '@/lib/query-client';
 
@@ -14,7 +15,10 @@ export function AppProviders({ children }: AppProvidersProps) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <ChakraUiProvider>{children}</ChakraUiProvider>
+      <ChakraUiProvider>
+        <AccessibilitySync />
+        {children}
+      </ChakraUiProvider>
     </QueryClientProvider>
   );
 }

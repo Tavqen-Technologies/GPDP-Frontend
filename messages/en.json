@@ -14,12 +14,90 @@
   "common": {
     "loading": "Loading...",
     "retry": "Try again",
-    "goHome": "Go to home"
+    "goHome": "Go to home",
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "save": "Save",
+    "search": "Search",
+    "noData": "No data available."
+  },
+  "navigation": {
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "complaints": "Complaints",
+    "notices": "Notice Board",
+    "gramSabha": "Gram Sabha",
+    "schemes": "Schemes",
+    "projects": "Development Works",
+    "localServices": "Local Services",
+    "members": "Panchayat Members",
+    "villageProfile": "Village Profile",
+    "notifications": "Notifications",
+    "profile": "Profile"
+  },
+  "auth": {
+    "loginTitle": "Sign In",
+    "verifyOtpTitle": "Verify OTP",
+    "completeProfileTitle": "Complete Profile",
+    "accessPending": "Your access request is pending approval.",
+    "unauthorizedTitle": "Unauthorized Access",
+    "unauthorizedDescription": "You do not have permission to view this page."
+  },
+  "citizen": {
+    "portalTitle": "Citizen Service Portal"
+  },
+  "complaints": {
+    "title": "Complaint Redressal",
+    "newComplaint": "File New Complaint"
+  },
+  "notices": {
+    "title": "Digital Notice Board"
+  },
+  "schemes": {
+    "title": "Government Schemes"
+  },
+  "gramSabha": {
+    "title": "Gram Sabha Meetings"
+  },
+  "projects": {
+    "title": "Development Works & Projects"
+  },
+  "notifications": {
+    "title": "Notifications"
+  },
+  "profile": {
+    "title": "My Profile",
+    "language": "Select Language"
+  },
+  "validation": {
+    "required": "This field is required.",
+    "minLength": "Please enter at least the minimum required characters.",
+    "invalidMobile": "Please enter a valid 10-digit Indian mobile number.",
+    "invalidOtp": "Please enter a valid 6-digit OTP.",
+    "invalidIdentifier": "Invalid identifier format.",
+    "emptyFile": "File cannot be empty.",
+    "fileTooLarge": "File size exceeds the allowed limit.",
+    "unsupportedFileType": "This file type is not supported."
   },
   "errors": {
     "genericTitle": "Something went wrong",
     "genericDescription": "An unexpected error occurred while loading this page. Please try again.",
     "notFoundTitle": "Page not found",
-    "notFoundDescription": "The page you are looking for is not available."
+    "notFoundDescription": "The page you are looking for is not available.",
+    "api": {
+      "badRequest": "Invalid request. Please check the submitted details.",
+      "unauthorized": "Your session has expired or you are not signed in.",
+      "forbidden": "You do not have permission to perform this action.",
+      "notFound": "The requested resource was not found.",
+      "conflict": "This request conflicts with existing data.",
+      "validation": "Please correct the highlighted validation errors.",
+      "rateLimited": "Too many requests. Please try again shortly.",
+      "serverError": "A temporary server error occurred. Please try again later.",
+      "serviceUnavailable": "The service is temporarily unavailable. Please try again shortly.",
+      "network": "Network unavailable. Please check your internet connection.",
+      "timeout": "The request timed out due to a slow network connection.",
+      "cancelled": "The request was cancelled.",
+      "duplicateSubmission": "This submission is already in progress. Please wait."
+    }
   }
 }
