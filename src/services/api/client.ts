@@ -44,14 +44,22 @@ function isIdempotentMethod(method: HttpMethod): boolean {
   return method === 'GET';
 }
 
-async function parseErrorBody(response: Response): Promise<Record<string, string[]> | undefined> {
+async function parseErrorBody(
+  response: Response,
+): Promise<{ fieldErrors?: Record<string, string[]>; messageKey?: string } | undefined> {
   try {
     const contentType = response.headers.get('content-type') ?? '';
     if (!contentType.includes('application/json')) {
       return undefined;
     }
-    const payload = (await response.json()) as { fieldErrors?: Record<string, string[]> };
-    return payload.fieldErrors;
+    const payload = (await response.json()) as {
+      fieldErrors?: Record<string, string[]>;
+      messageKey?: string;
+    };
+    return {
+      fieldErrors: payload.fieldErrors,
+      messageKey: typeof payload.messageKey === 'string' ? payload.messageKey : undefined,
+    };
   } catch {
     return undefined;
   }
@@ -139,8 +147,12 @@ export async function apiRequest<TResponse, TBody = unknown>(
       if (response.status === 401) {
         unauthorizedHandler?.();
       }
-      const fieldErrors = await parseErrorBody(response);
-      throw normalizeHttpError(response.status, fieldErrors);
+      const parsedBody = await parseErrorBody(response);
+      throw normalizeHttpError(
+        response.status,
+        parsedBody?.fieldErrors,
+        parsedBody?.messageKey,
+      );
     }
 
     if (response.status === 204) {

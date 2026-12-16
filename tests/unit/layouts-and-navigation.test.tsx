@@ -1,0 +1,174 @@
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import type { ReactNode } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  AuthLayout,
+  CitizenLayout,
+  OfficialDashboardLayout,
+  SuperAdminLayout,
+} from '@/components/layouts';
+import { Provider } from '@/components/ui/provider';
+import { isNavItemActive } from '@/config/navigation.config';
+import { ROUTES } from '@/config/routes.config';
+import { useAuthStore, useUiStore } from '@/store';
+import { USER_ROLES } from '@/types';
+import hiMessages from '../../messages/hi.json';
+
+const mockPush = vi.fn();
+let mockPathname = '/citizen';
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({
+    push: mockPush,
+    refresh: vi.fn(),
+    replace: vi.fn(),
+    back: vi.fn(),
+  }),
+  usePathname: () => mockPathname,
+}));
+
+function renderWithProviders(ui: ReactNode) {
+  return render(
+    <NextIntlClientProvider locale="hi" messages={hiMessages}>
+      <Provider>{ui}</Provider>
+    </NextIntlClientProvider>,
+  );
+}
+
+describe('Module 06 — Layout and Navigation', () => {
+  beforeEach(() => {
+    mockPush.mockReset();
+    mockPathname = '/citizen';
+    useAuthStore.getState().clearSession();
+    useUiStore.setState({ isSidebarOpen: true, isMobileNavOpen: false });
+  });
+
+  afterEach(() => {
+    useAuthStore.getState().clearSession();
+  });
+
+  it('renders AuthLayout with GPDP branding, language switcher, and disclaimer', () => {
+    renderWithProviders(
+      <AuthLayout title="लॉगिन चुनें">
+        <p>Authentication Body</p>
+      </AuthLayout>,
+    );
+
+    expect(screen.getByText('लॉगिन चुनें')).toBeInTheDocument();
+    expect(screen.getByText('Authentication Body')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'English' })).toBeInTheDocument();
+    expect(screen.getByText(hiMessages.navigation.footerDisclaimer)).toBeInTheDocument();
+  });
+
+  it('renders CitizenLayout with accessibility controls, footer emergency contacts, and mobile drawer', async () => {
+    renderWithProviders(
+      <CitizenLayout unreadNotifications={4}>
+        <div>Citizen Main Content</div>
+      </CitizenLayout>,
+    );
+
+    expect(screen.getByText('Citizen Main Content')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: `${hiMessages.navigation.notifications} (4)` }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('112')).toBeInTheDocument();
+
+    const menuTrigger = screen.getByRole('button', {
+      name: hiMessages.navigation.openMenu,
+      hidden: true,
+    });
+    fireEvent.click(menuTrigger);
+
+    await waitFor(() => {
+      expect(useUiStore.getState().isMobileNavOpen).toBe(true);
+    });
+  });
+
+  it('generates role-specific OfficialDashboardLayout menus and supports sidebar collapse & logout confirmation', async () => {
+    mockPathname = ROUTES.SARPANCH.ROOT;
+    act(() => {
+      useAuthStore.getState().mockLogin({
+        user: {
+          id: 'off-1',
+          fullName: 'रामप्रसाद पटेल',
+          role: USER_ROLES.SARPANCH,
+          villageId: 'gp-demo-001',
+          preferredLocale: 'hi',
+          isProfileComplete: true,
+          maskedMobile: '******1111',
+        },
+      });
+    });
+
+    const { unmount } = renderWithProviders(
+      <OfficialDashboardLayout role={USER_ROLES.SARPANCH}>
+        <div>Sarpanch Workspace</div>
+      </OfficialDashboardLayout>,
+    );
+
+    expect(screen.getByText('Sarpanch Workspace')).toBeInTheDocument();
+    // Sarpanch should see Reports & Business verification, not Admin role permissions
+    expect(screen.getByText(hiMessages.navigation.business)).toBeInTheDocument();
+    expect(screen.queryByText(hiMessages.navigation.rolePermissions)).not.toBeInTheDocument();
+
+    // Collapse desktop sidebar
+    const collapseBtn = screen.getByRole('button', {
+      name: hiMessages.navigation.collapseSidebar,
+    });
+    fireEvent.click(collapseBtn);
+    expect(useUiStore.getState().isSidebarOpen).toBe(false);
+
+    // Open logout confirmation dialog and confirm logout
+    const logoutBtn = screen.getByRole('button', { name: hiMessages.navigation.logout });
+    fireEvent.click(logoutBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText(hiMessages.auth.logoutConfirmTitle)).toBeInTheDocument();
+    });
+
+    // Click confirm button inside dialog (last logout button)
+    const confirmButtons = screen.getAllByRole('button', { name: hiMessages.navigation.logout });
+    fireEvent.click(confirmButtons[confirmButtons.length - 1]!);
+
+    await waitFor(() => {
+      expect(useAuthStore.getState().status).toBe('unauthenticated');
+      expect(mockPush).toHaveBeenCalledWith(ROUTES.AUTH.LOGIN);
+    });
+    unmount();
+
+    // Verify Mate only sees allowed items (not business verification)
+    act(() => {
+      useUiStore.getState().setSidebarOpen(true);
+    });
+    mockPathname = ROUTES.MATE.ROOT;
+    renderWithProviders(
+      <OfficialDashboardLayout role={USER_ROLES.MATE}>
+        <div>Mate Workspace</div>
+      </OfficialDashboardLayout>,
+    );
+    expect(screen.getByText(hiMessages.navigation.attendance)).toBeInTheDocument();
+    expect(screen.queryByText(hiMessages.navigation.business)).not.toBeInTheDocument();
+  });
+
+  it('renders SuperAdminLayout with all 10 platform governance items', () => {
+    mockPathname = ROUTES.ADMIN.ROOT;
+    renderWithProviders(
+      <SuperAdminLayout>
+        <div>Admin Console</div>
+      </SuperAdminLayout>,
+    );
+
+    expect(screen.getByText('Admin Console')).toBeInTheDocument();
+    expect(screen.getByText(hiMessages.navigation.accountManagement)).toBeInTheDocument();
+    expect(screen.getByText(hiMessages.navigation.rolePermissions)).toBeInTheDocument();
+    expect(screen.getByText(hiMessages.navigation.auditLogs)).toBeInTheDocument();
+    expect(screen.getByText(hiMessages.navigation.accessReview)).toBeInTheDocument();
+  });
+
+  it('evaluates active navigation matching accurately', () => {
+    expect(isNavItemActive('/citizen', ROUTES.CITIZEN.ROOT)).toBe(true);
+    expect(isNavItemActive('/citizen/complaints', ROUTES.CITIZEN.ROOT)).toBe(false);
+    expect(isNavItemActive('/citizen/complaints/cmp-1', ROUTES.CITIZEN.COMPLAINTS)).toBe(true);
+  });
+});

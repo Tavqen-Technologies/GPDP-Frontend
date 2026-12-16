@@ -1,12 +1,14 @@
+import { DEFAULT_VILLAGE } from '@/config/app.config';
 import type { MockUser } from '@/types';
 import { USER_ROLES } from '@/types';
-import { DEFAULT_VILLAGE } from '@/config/app.config';
 
 export const SYNTHETIC_VILLAGE_PROFILE = {
   ...DEFAULT_VILLAGE,
   panchayatCode: 'LGD-000001',
-  totalWards: 12,
-  approximateHouseholds: 640,
+  totalWards: 15,
+  population: 4250,
+  families: 840,
+  approximateHouseholds: 840,
 } as const;
 
 /**

@@ -12,3 +12,12 @@ GPDP serves rural Indian citizens, elderly residents, students, and Panchayat of
 6. **Color Contrast & Non-Color Indicators:** `StatusBadge`, `AppAlert`, `Timeline`, and `ErrorState` pair semantic contrast tokens with Hindi/English labels and Lucide icons.
 7. **Screen Readers & Live Regions:** Decorative icons carry `aria-hidden="true"`; `AppIconButton` requires `aria-label` at compile time; `AppAlert`, `PageLoader`, `OfflineState`, and `SuccessState` use `role="status"` / `role="alert"` and `aria-busy`.
 8. **Reduced Motion & Zoom:** `globalCss` honors `prefers-reduced-motion` and `usePreferenceStore` (`fontSize: 'sm' | 'md' | 'lg' | 'xl'`).
+
+## Interactive Accessibility Controls (Module 05 — `src/components/accessibility/`)
+
+- **`SkipToContent`**: Fixed skip link (`#main-content`) revealed cleanly on `:focus-visible`.
+- **`LanguageSwitcher`**: Switches `hi` / `en` via `NEXT_LOCALE` cookie, `usePreferenceStore`, `document.documentElement.lang`, and `router.refresh()` while preserving the current route.
+- **`FontSizeControl`**: Adjusts `अ-`, `अ`, `अ+` across `sm` (`15px`), `md` (`16px`), `lg` (`18px`), and `xl` (`20px`) persisted cleanly via `gpdp-ui-preferences`.
+- **`ReadAloudButton`**: Uses browser `window.speechSynthesis` on explicit click only (Play / Pause / Resume / Stop), skips `[data-confidential="true"]`, `[data-sensitive="true"]`, and password inputs, automatically cancels speech on unmount/route transitions, and shows a polite fallback message when speech synthesis is unavailable.
+- **`VoiceInputButton`**: Uses browser `SpeechRecognition` / `webkitSpeechRecognition` only after explicit click (Hindi `hi-IN` / English `en-IN`), shows listening status, handles `not-allowed` permission denied and unsupported-browser states gracefully, and always delivers editable transcripts alongside normal keyboard text inputs.
+- **`AccessibilityToolbar`**: Composes `FontSizeControl`, optional `ReadAloudButton`, optional high-contrast toggle, and `LanguageSwitcher`.
