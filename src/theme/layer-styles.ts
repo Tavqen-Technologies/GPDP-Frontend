@@ -8,7 +8,7 @@ export const layerStyles = defineLayerStyles({
       borderColor: 'border.default',
       borderRadius: 'lg',
       boxShadow: 'card',
-      p: { base: 4, md: 6 },
+      padding: { base: '4', md: '6' },
     },
   },
   cardInteractive: {
@@ -18,9 +18,8 @@ export const layerStyles = defineLayerStyles({
       borderColor: 'border.default',
       borderRadius: 'lg',
       boxShadow: 'card',
-      p: { base: 4, md: 6 },
-      transitionProperty: 'common',
-      transitionDuration: 'normal',
+      padding: { base: '4', md: '6' },
+      transition: 'all 200ms cubic-bezier(0.2, 0, 0, 1)',
       cursor: 'pointer',
       _hover: {
         borderColor: 'primary.400',
@@ -43,10 +42,9 @@ export const layerStyles = defineLayerStyles({
       borderColor: 'border.default',
       borderRadius: 'lg',
       boxShadow: 'xs',
-      p: { base: 4, md: 5 },
-      minH: 'touchTarget',
-      transitionProperty: 'common',
-      transitionDuration: 'fast',
+      padding: { base: '4', md: '5' },
+      minHeight: 'touchTarget',
+      transition: 'all 100ms cubic-bezier(0.2, 0, 0, 1)',
       _hover: {
         borderColor: 'primary.500',
         bg: 'action.primary.subtle',
@@ -65,7 +63,7 @@ export const layerStyles = defineLayerStyles({
       borderColor: 'border.default',
       borderRadius: 'lg',
       boxShadow: 'xs',
-      p: { base: 4, md: 5 },
+      padding: { base: '4', md: '5' },
     },
   },
   noticeCard: {
@@ -77,7 +75,7 @@ export const layerStyles = defineLayerStyles({
       borderLeftColor: 'action.primary',
       borderRadius: 'md',
       boxShadow: 'xs',
-      p: { base: 4, md: 5 },
+      padding: { base: '4', md: '5' },
     },
   },
   schemeCard: {
@@ -89,7 +87,7 @@ export const layerStyles = defineLayerStyles({
       borderTopColor: 'action.secondary',
       borderRadius: 'lg',
       boxShadow: 'xs',
-      p: { base: 4, md: 6 },
+      padding: { base: '4', md: '6' },
     },
   },
   infoCard: {
@@ -98,7 +96,7 @@ export const layerStyles = defineLayerStyles({
       borderWidth: '1px',
       borderColor: 'border.default',
       borderRadius: 'md',
-      p: { base: 4, md: 5 },
+      padding: { base: '4', md: '5' },
     },
   },
   dashboardPanel: {
@@ -108,7 +106,7 @@ export const layerStyles = defineLayerStyles({
       borderColor: 'border.default',
       borderRadius: 'xl',
       boxShadow: 'panel',
-      p: { base: 4, md: 6 },
+      padding: { base: '4', md: '6' },
     },
   },
   highlightedAnnouncement: {
@@ -117,7 +115,7 @@ export const layerStyles = defineLayerStyles({
       borderWidth: '1px',
       borderColor: 'status.info.border',
       borderRadius: 'lg',
-      p: { base: 4, md: 5 },
+      padding: { base: '4', md: '5' },
     },
   },
   emptyStateContainer: {
@@ -127,8 +125,7 @@ export const layerStyles = defineLayerStyles({
       borderStyle: 'dashed',
       borderColor: 'border.strong',
       borderRadius: 'lg',
-      p: { base: 6, md: 10 },
-      textAlign: 'center',
+      padding: { base: '6', md: '10' },
     },
   },
   fileUploadDropzone: {
@@ -138,8 +135,8 @@ export const layerStyles = defineLayerStyles({
       borderStyle: 'dashed',
       borderColor: 'border.strong',
       borderRadius: 'md',
-      p: 5,
-      minH: 'touchTarget',
+      padding: '5',
+      minHeight: 'touchTarget',
       _hover: {
         borderColor: 'border.focus',
         bg: 'action.primary.subtle',

@@ -89,9 +89,17 @@ export function DesignSystemPreview() {
                 <Info size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                 Phase 03 — Development Preview Only
               </chakra.span>
-              <Text textStyle="caption" color="fg.muted">
-                TAVQEN Technologies • GPDP Design System
-              </Text>
+              <HStack gap={3} flexWrap="wrap">
+                <Text textStyle="caption" color="fg.muted">
+                  TAVQEN Technologies • GPDP Design System
+                </Text>
+                <a
+                  href="/design-system/components"
+                  style={{ fontSize: '0.875rem', fontWeight: 600 }}
+                >
+                  View Component Showcase →
+                </a>
+              </HStack>
             </HStack>
 
             <Heading as="h1" textStyle="display">
@@ -335,9 +343,9 @@ export function DesignSystemPreview() {
 
             <SimpleGrid columns={{ base: 1, md: 2 }} gap={5}>
               <Stack gap={1.5}>
-                <Text as="label" textStyle="label" htmlFor="ds-input-default">
+                <chakra.label textStyle="label" htmlFor="ds-input-default">
                   नागरिक का नाम / Citizen Name (Default)
-                </Text>
+                </chakra.label>
                 <Input id="ds-input-default" placeholder="उदा. रमेश कुमार शर्मा" />
                 <Text textStyle="caption" color="fg.muted">
                   न्यूनतम 44px ऊँचाई के साथ स्पष्ट बॉर्डर
@@ -345,9 +353,9 @@ export function DesignSystemPreview() {
               </Stack>
 
               <Stack gap={1.5}>
-                <Text as="label" textStyle="label" htmlFor="ds-input-search">
+                <chakra.label textStyle="label" htmlFor="ds-input-search">
                   खोजें / Search
-                </Text>
+                </chakra.label>
                 <Box position="relative">
                   <Input id="ds-input-search" pl={10} placeholder="शिकायत संख्या या योजना खोजें..." />
                   <Box
@@ -368,9 +376,9 @@ export function DesignSystemPreview() {
               </Stack>
 
               <Stack gap={1.5}>
-                <Text as="label" textStyle="label" htmlFor="ds-input-error">
+                <chakra.label textStyle="label" htmlFor="ds-input-error">
                   मोबाइल नंबर (Error State)
-                </Text>
+                </chakra.label>
                 <Input
                   id="ds-input-error"
                   aria-invalid="true"
@@ -388,9 +396,9 @@ export function DesignSystemPreview() {
               </Stack>
 
               <Stack gap={1.5}>
-                <Text as="label" textStyle="label" htmlFor="ds-input-success">
+                <chakra.label textStyle="label" htmlFor="ds-input-success">
                   सत्यापित पंचायत कोड (Success & Disabled)
-                </Text>
+                </chakra.label>
                 <HStack gap={3}>
                   <Input
                     id="ds-input-success"
@@ -403,9 +411,9 @@ export function DesignSystemPreview() {
               </Stack>
 
               <Stack gap={1.5}>
-                <Text as="label" textStyle="label" htmlFor="ds-textarea">
+                <chakra.label textStyle="label" htmlFor="ds-textarea">
                   शिकायत विवरण / Complaint Description
-                </Text>
+                </chakra.label>
                 <Textarea
                   id="ds-textarea"
                   placeholder="अपनी समस्या का संक्षिप्त विवरण हिंदी या अंग्रेजी में लिखें..."
