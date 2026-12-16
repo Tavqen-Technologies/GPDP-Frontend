@@ -1,0 +1,105 @@
+'use client';
+
+import { Box, Flex, Heading, Skeleton, Stack, Text } from '@chakra-ui/react';
+import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+import { AppButton } from '@/components/ui/button';
+import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
+import type { ServiceCardProps } from './ServiceCard.types';
+
+/**
+ * Reusable service entry card.
+ * Uses semantic Link for navigation or button for action without nested interactive elements.
+ */
+export function ServiceCard({
+  title,
+  description,
+  icon,
+  actionLabel,
+  href,
+  onAction,
+  badge,
+  disabled = false,
+  loading = false,
+}: ServiceCardProps) {
+  if (loading) {
+    return (
+      <Box layerStyle="cardDefault" aria-busy="true">
+        <Stack gap={3}>
+          <Skeleton boxSize={10} borderRadius="md" />
+          <Skeleton height="24px" width="70%" />
+          <Skeleton height="16px" width="90%" />
+        </Stack>
+      </Box>
+    );
+  }
+
+  return (
+    <Box
+      layerStyle="quickServiceCard"
+      display="flex"
+      flexDirection="column"
+      justifyContent="space-between"
+      gap={4}
+      opacity={disabled ? 0.6 : 1}
+      aria-disabled={disabled || undefined}
+    >
+      <Stack gap={3}>
+        <Flex align="flex-start" justify="space-between" gap={3}>
+          <Box
+            display="inline-flex"
+            alignItems="center"
+            justifyContent="center"
+            p={2.5}
+            borderRadius="md"
+            bg="action.primary.subtle"
+            color="action.primary"
+            flexShrink={0}
+            aria-hidden="true"
+          >
+            {icon}
+          </Box>
+          {badge ? <Box flexShrink={0}>{badge}</Box> : null}
+        </Flex>
+
+        <Heading as="h3" textStyle="heading4">
+          {title}
+        </Heading>
+
+        {description ? (
+          <Text textStyle="bodySmall" color="fg.muted">
+            {description}
+          </Text>
+        ) : null}
+      </Stack>
+
+      {actionLabel ? (
+        href && !disabled ? (
+          <Link
+            href={href}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '0.5rem',
+              fontWeight: 600,
+              minHeight: '44px',
+            }}
+          >
+            <span>{actionLabel}</span>
+            <ArrowRight size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          </Link>
+        ) : (
+          <AppButton
+            variant="outline"
+            size="sm"
+            disabled={disabled}
+            onClick={onAction}
+            endIcon={<ArrowRight size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+          >
+            {actionLabel}
+          </AppButton>
+        )
+      ) : null}
+    </Box>
+  );
+}
