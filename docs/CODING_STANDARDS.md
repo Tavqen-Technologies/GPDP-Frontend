@@ -2,28 +2,19 @@
 
 ## TypeScript
 
-- Strict mode is enforced (`strict: true`, `noUncheckedIndexedAccess: true`, `noImplicitOverride: true`).
-- Avoid `any`; use `unknown` with Zod validation or proper narrowing.
-- Use `@/*` path aliases for imports across `src/` rather than deep relative paths.
+- Strict mode (`strict: true`, `noUncheckedIndexedAccess: true`, `noImplicitOverride: true`).
+- Never use `any`; use `unknown` with Zod schemas or explicit narrowing.
+- Always import via `@/*` path aliases rather than deep `../../` relative imports.
 
-## React & Next.js App Router
+## Next.js App Router & Chakra UI v3
 
-- Keep components as **Server Components** by default. Add `'use client'` only at the lowest component boundary requiring hooks, browser APIs, or event handlers.
-- Do not mix heavy server-only modules into client components.
-- Prevent hydration mismatches: never branch initial render on `window`, `Date.now()`, or `Math.random()` without `ClientOnly` or `useEffect`.
-- Keep `<html>` equipped with `suppressHydrationWarning` for `next-themes` / Chakra UI v3 color-mode initialization.
+- Server Components are the default; add `'use client'` only at interactive/Chakra-consuming leaves.
+- Use Chakra UI v3 exclusively (`@chakra-ui/react`); never introduce Tailwind CSS, Material UI, or Bootstrap.
+- Keep `suppressHydrationWarning` on `<html>` and `skipHydration: true` on persisted client preference stores to avoid hydration mismatches.
 
-## Styling & UI
+## Architecture Hygiene
 
-- Use Chakra UI v3 components, style props, and theme tokens exclusively.
-- **Do not** install or use Tailwind CSS or any secondary UI framework.
-- Keep global CSS (`src/app/globals.css`) minimal (font smoothing, box-sizing, accessible focus defaults).
-
-## Internationalization
-
-- Never hardcode Hindi or English UI copy inside components; place all strings in `messages/hi.json` and `messages/en.json` with matching keys.
-
-## Code Hygiene & Quality
-
-- Run `npm run typecheck`, `npm run lint`, `npm run format:check`, and `npm test` before completing any module.
-- Avoid premature abstractions and unused dependencies.
+- Never hardcode routes, role strings, API URLs, or UI copy inside components; import from `src/config/`, `src/types/`, and `messages/*.json`.
+- Never call `fetch()` directly in components; use `src/services/api/` and TanStack Query hooks.
+- Never use `dangerouslySetInnerHTML`, and never log PII/secrets.
+- Run `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test`, and `npm run build` before finishing any module.
