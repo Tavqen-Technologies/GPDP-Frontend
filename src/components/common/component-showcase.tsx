@@ -19,6 +19,14 @@ import {
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import {
+  AccessibilityToolbar,
+  FontSizeControl,
+  LanguageSwitcher,
+  ReadAloudButton,
+  SkipToContent,
+  VoiceInputButton,
+} from '@/components/accessibility';
 import { ActionCard } from '@/components/cards/action-card';
 import { BaseCard } from '@/components/cards/base-card';
 import { InformationCard } from '@/components/cards/information-card';
@@ -115,6 +123,7 @@ export function ComponentShowcase() {
   const [smsOptIn, setSmsOptIn] = useState(true);
   const [accepted, setAccepted] = useState(false);
   const [otpValue, setOtpValue] = useState('');
+  const [voiceDemoText, setVoiceDemoText] = useState('डिजिटल ग्राम पंचायत डेमो विवरण');
 
   const {
     register,
@@ -753,6 +762,50 @@ export function ComponentShowcase() {
               </HStack>
             </Box>
           </ContentStack>
+        </SectionWrapper>
+
+        {/* 16. Language & Accessibility Controls (Module 05) */}
+        <SectionWrapper>
+          <SkipToContent targetId="showcase-accessibility-demo" />
+          <Box id="showcase-accessibility-demo">
+            <ContentStack gap={4}>
+              <SectionHeader
+                title="16. Language & Accessibility Controls"
+                description="Hindi/English switcher, font scaling (अ-/अ/अ+), browser read-aloud, and editable voice input."
+                icon={<Megaphone size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
+              />
+              <BaseCard>
+                <Stack gap="4">
+                  <AccessibilityToolbar
+                    readTargetId="showcase-accessibility-demo"
+                    showContrastToggle
+                  />
+                  <HStack gap="3" flexWrap="wrap">
+                    <FontSizeControl />
+                    <LanguageSwitcher />
+                    <ReadAloudButton text="डिजिटल ग्राम पंचायत प्लेटफ़ॉर्म में आपका स्वागत है।" />
+                  </HStack>
+                  <Box data-confidential="true" layerStyle="sectionMuted" p="3" borderRadius="md">
+                    <Text textStyle="caption">
+                      गोपनीय खंड (Read Aloud द्वारा स्वतः नहीं पढ़ा जाएगा): डेमो संदर्भ संख्या DEMO-0000
+                    </Text>
+                  </Box>
+                  <Stack gap="2">
+                    <VoiceInputButton
+                      showDisclaimer
+                      onTranscript={(transcript) => setVoiceDemoText(transcript)}
+                    />
+                    <TextareaField
+                      name="voiceDemoText"
+                      label="आवाज़ या कीबोर्ड से संपादित करें / Editable text"
+                      value={voiceDemoText}
+                      onChange={(event) => setVoiceDemoText(event.target.value)}
+                    />
+                  </Stack>
+                </Stack>
+              </BaseCard>
+            </ContentStack>
+          </Box>
         </SectionWrapper>
       </ContentStack>
     </ResponsiveContainer>

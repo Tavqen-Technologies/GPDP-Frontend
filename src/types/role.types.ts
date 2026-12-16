@@ -50,7 +50,17 @@ export interface RoleNavigationItem {
     | 'members'
     | 'villageProfile'
     | 'notifications'
-    | 'profile';
+    | 'profile'
+    | 'attendance'
+    | 'business'
+    | 'reports'
+    | 'users'
+    | 'roles'
+    | 'settings'
+    | 'modules'
+    | 'tickets'
+    | 'audit'
+    | 'accessReview';
   primaryNav?: boolean;
   isUpcoming?: boolean;
 }

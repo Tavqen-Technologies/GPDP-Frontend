@@ -18,8 +18,9 @@ import { ROUTES } from '@/config/routes.config';
 import { persistLocalePreference } from '@/i18n/locale-helper';
 import { profileCompletionSchema } from '@/schemas';
 import { AppApiError } from '@/services/api/errors';
-import { useAuthStore } from '@/store';
+import { useAuthStore, usePreferenceStore } from '@/store';
 import type { AppLocale } from '@/types';
+import { getRoleDashboard } from '@/utils/permissions';
 import { sanitizeRedirectPath } from '@/utils/routes';
 import { authService } from '../services/auth.service';
 
@@ -39,6 +40,7 @@ export function CompleteProfileForm() {
 
   const user = useAuthStore((state) => state.user);
   const mockLogin = useAuthStore((state) => state.mockLogin);
+  const setLocale = usePreferenceStore((state) => state.setLocale);
 
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isCompleted, setIsCompleted] = useState(false);
@@ -62,7 +64,8 @@ export function CompleteProfileForm() {
       typeof window !== 'undefined'
         ? new URLSearchParams(window.location.search).get('redirect')
         : null;
-    const safeTarget = sanitizeRedirectPath(rawRedirect, ROUTES.CITIZEN.ROOT);
+    const dashboardRoute = getRoleDashboard(user.role);
+    const safeTarget = sanitizeRedirectPath(rawRedirect, dashboardRoute);
 
     return (
       <SuccessState
@@ -81,7 +84,9 @@ export function CompleteProfileForm() {
     setSubmitError(null);
     try {
       const response = await authService.completeProfile(values);
-      mockLogin({ user: response.data.user });
+      const updatedUser = response.data.user;
+      mockLogin({ user: updatedUser });
+      setLocale(values.preferredLocale);
       persistLocalePreference(values.preferredLocale);
       setIsCompleted(true);
     } catch (error) {
@@ -93,6 +98,14 @@ export function CompleteProfileForm() {
 
   return (
     <Stack gap="4">
+      {!user ? (
+        <AppAlert
+          status="warning"
+          title={tAuth('sessionExpired')}
+          description={tAuth('sessionExpiredDesc')}
+        />
+      ) : null}
+
       {submitError ? (
         <AppAlert status="error" title={t('errors.genericTitle')} description={submitError} />
       ) : null}

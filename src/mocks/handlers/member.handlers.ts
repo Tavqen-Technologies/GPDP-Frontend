@@ -2,14 +2,7 @@ import { http } from 'msw';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { getMockDb } from '../data/mock-db';
 import { applySimulationMode, resolveSimulationMode } from '../fixtures/simulation';
-import {
-  apiPattern,
-  applyListQuery,
-  emptyPaginatedResponse,
-  getParamId,
-  jsonError,
-  jsonOk,
-} from '../utils/mock-helpers';
+import { apiPattern, applyListQuery, emptyPaginatedResponse, jsonOk } from '../utils/mock-helpers';
 
 export const memberHandlers = [
   http.get(apiPattern(API_ENDPOINTS.CITIZEN.MEMBERS), async ({ request }) => {
@@ -32,21 +25,8 @@ export const memberHandlers = [
         if (ward && item.wardNumber !== ward) return false;
         return true;
       },
-      getSortValue: (item, sortBy) => (sortBy === 'name' ? item.fullName : item.id),
     });
 
     return jsonOk(result);
-  }),
-
-  http.get(apiPattern('/members/:id'), async ({ request, params }) => {
-    const simulated = await applySimulationMode(resolveSimulationMode(request.url));
-    if (simulated) return simulated;
-
-    const db = getMockDb();
-    const member = db.members.find((m) => m.id === getParamId(params));
-    if (!member) {
-      return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
-    }
-    return jsonOk(member);
   }),
 ];

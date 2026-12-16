@@ -10,7 +10,7 @@
 
 ## Namespaces
 
-`app`, `setup`, `common`, `navigation`, `auth`, `citizen`, `complaints`, `notices`, `schemes`, `gramSabha`, `projects`, `notifications`, `profile`, `validation`, `errors`
+`app`, `setup`, `common`, `navigation`, `accessibility`, `auth`, `citizen`, `complaints`, `notices`, `schemes`, `gramSabha`, `projects`, `members`, `localServices`, `notifications`, `profile`, `validation`, `errors`
 
 ## Indian Localization Utilities
 

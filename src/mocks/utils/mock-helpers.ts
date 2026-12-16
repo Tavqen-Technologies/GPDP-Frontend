@@ -1,6 +1,9 @@
 import { HttpResponse } from 'msw';
 import type { PaginatedResponse, PaginationMeta } from '@/services/api/types';
 
+/**
+ * Matches both relative `/api/...` calls and `apiBaseUrl` (`.../api/v1/...`) calls cleanly.
+ */
 export function apiPattern(path: string): RegExp {
   const normalized = path.startsWith('/') ? path : `/${path}`;
   const escaped = normalized

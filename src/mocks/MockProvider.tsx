@@ -11,6 +11,10 @@ export function useMocksReady(): boolean {
   return useContext(MockReadyContext);
 }
 
+/**
+ * Initializes MSW in the browser before mock-dependent queries execute,
+ * while rendering identically on server and client initial pass to avoid hydration mismatches.
+ */
 export function MockProvider({ children }: { children: ReactNode }) {
   const mocksActive = API_CONFIG.enableMocks && !environment.isProduction;
   const [ready, setReady] = useState(!mocksActive);
@@ -20,7 +24,9 @@ export function MockProvider({ children }: { children: ReactNode }) {
 
     let cancelled = false;
     void initBrowserMocks()
-      .catch(() => {})
+      .catch(() => {
+        // Degrade safely without crashing the shell if service worker is unsupported
+      })
       .finally(() => {
         if (!cancelled) {
           setReady(true);

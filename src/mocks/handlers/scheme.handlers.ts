@@ -29,8 +29,6 @@ export const schemeHandlers = [
         if (category && s.category !== category) return false;
         const status = params.get('status');
         if (status && s.status !== status) return false;
-        const hasDeadline = params.get('hasDeadline');
-        if (hasDeadline === 'true' && !s.deadline) return false;
         return true;
       },
     });

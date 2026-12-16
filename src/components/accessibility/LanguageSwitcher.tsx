@@ -8,6 +8,7 @@ import { useTransition } from 'react';
 import { AppButton } from '@/components/ui/button';
 import { SUPPORTED_LOCALES } from '@/i18n/config';
 import { persistLocalePreference } from '@/i18n/locale-helper';
+import { usePreferenceStore } from '@/store';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale } from '@/types';
 
@@ -26,12 +27,14 @@ export function LanguageSwitcher({
   const t = useTranslations('accessibility');
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const setStoredLocale = usePreferenceStore((state) => state.setLocale);
 
   const handleSelectLocale = (nextLocale: AppLocale) => {
     if (nextLocale === activeLocale) {
       return;
     }
 
+    setStoredLocale(nextLocale);
     persistLocalePreference(nextLocale);
     onLocaleChange?.(nextLocale);
 

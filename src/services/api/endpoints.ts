@@ -8,6 +8,8 @@ export const API_ENDPOINTS = {
     SEND_OTP: '/auth/send-otp',
     VERIFY_OTP: '/auth/verify-otp',
     COMPLETE_PROFILE: '/auth/complete-profile',
+    VERIFY_INVITATION: '/auth/verify-invitation',
+    ADMIN_LOGIN: '/auth/admin-login',
     LOGOUT: '/auth/logout',
     ME: '/auth/me',
   },

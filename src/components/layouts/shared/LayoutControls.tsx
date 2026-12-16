@@ -35,7 +35,7 @@ export function BrandMark({
           flexShrink={0}
         >
           <Landmark
-            size={compact ? ICON_SIZES.sm : ICON_SIZES.md}
+            size={compact ? ICON_SIZES.sm : ICON_STROKE_WIDTH ? ICON_SIZES.md : ICON_SIZES.md}
             strokeWidth={ICON_STROKE_WIDTH}
             aria-hidden="true"
           />
@@ -219,12 +219,14 @@ export function NavItemRow({
   label,
   upcomingLabel,
   isActive,
+  collapsed = false,
   onNavigate,
 }: {
   item: RoleNavigationItem;
   label: string;
   upcomingLabel: string;
   isActive: boolean;
+  collapsed?: boolean;
   onNavigate?: () => void;
 }) {
   if (item.isUpcoming) {
@@ -233,25 +235,31 @@ export function NavItemRow({
         role="button"
         aria-disabled="true"
         alignItems="center"
-        justifyContent="space-between"
+        justifyContent={collapsed ? 'center' : 'space-between'}
         gap="2.5"
         px="3"
         py="2.5"
         minH="44px"
         borderRadius="md"
         color="fg.muted"
+        bg="transparent"
         opacity={0.75}
         cursor="not-allowed"
+        title={`${label} — ${upcomingLabel}`}
       >
         <HStack gap="2.5" minW="0">
           <NavIcon icon={item.icon} />
-          <Text textStyle="bodySmall" truncate>
-            {label}
-          </Text>
+          {!collapsed ? (
+            <Text textStyle="bodySmall" truncate>
+              {label}
+            </Text>
+          ) : null}
         </HStack>
-        <Badge size="sm" variant="subtle" colorPalette="gray" flexShrink={0}>
-          {upcomingLabel}
-        </Badge>
+        {!collapsed ? (
+          <Badge size="sm" variant="subtle" colorPalette="gray" flexShrink={0}>
+            {upcomingLabel}
+          </Badge>
+        ) : null}
       </Flex>
     );
   }
@@ -261,7 +269,7 @@ export function NavItemRow({
       asChild
       display="flex"
       alignItems="center"
-      justifyContent="flex-start"
+      justifyContent={collapsed ? 'center' : 'flex-start'}
       gap="2.5"
       px="3"
       py="2.5"
@@ -273,14 +281,18 @@ export function NavItemRow({
       color={isActive ? 'action.primary' : 'fg.default'}
       _hover={{
         bg: isActive ? 'primary.100' : 'bg.muted',
+        color: isActive ? 'action.primary' : 'fg.default',
       }}
+      title={collapsed ? label : undefined}
       aria-current={isActive ? 'page' : undefined}
     >
       <Link href={item.href} onClick={onNavigate}>
         <NavIcon icon={item.icon} />
-        <Text textStyle="bodySmall" truncate>
-          {label}
-        </Text>
+        {!collapsed ? (
+          <Text textStyle="bodySmall" truncate>
+            {label}
+          </Text>
+        ) : null}
       </Link>
     </Box>
   );

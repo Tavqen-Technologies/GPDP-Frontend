@@ -9,13 +9,12 @@ import type { UserRole } from '@/types';
 import { canAccessRoute } from '@/utils/permissions';
 import { sanitizeRedirectPath } from '@/utils/routes';
 
-export function AuthRouteGuard({
-  requiredRole,
-  children,
-}: {
+export interface AuthRouteGuardProps {
   requiredRole?: UserRole;
   children: ReactNode;
-}) {
+}
+
+export function AuthRouteGuard({ requiredRole, children }: AuthRouteGuardProps) {
   const router = useRouter();
   const pathname = usePathname();
   const status = useAuthStore((state) => state.status);
@@ -28,6 +27,11 @@ export function AuthRouteGuard({
     canAccessRoute(activeRole, pathname);
 
   useEffect(() => {
+    if (status === 'pending_verification') {
+      router.replace(ROUTES.AUTH.ACCESS_PENDING);
+      return;
+    }
+
     if (status === 'unauthenticated' || !activeRole) {
       const search = typeof window !== 'undefined' ? window.location.search : '';
       const intended = sanitizeRedirectPath(`${pathname}${search}`, ROUTES.CITIZEN.ROOT);

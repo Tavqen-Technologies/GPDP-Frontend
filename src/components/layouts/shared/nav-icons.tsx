@@ -2,14 +2,23 @@
 
 import {
   Award,
+  BarChart3,
   Bell,
+  Briefcase,
+  ClipboardCheck,
   FileWarning,
   Hammer,
   Home,
+  KeyRound,
   Landmark,
+  Layers,
   LayoutDashboard,
+  LifeBuoy,
   MapPin,
   Megaphone,
+  ScrollText,
+  Settings,
+  Shield,
   Store,
   User,
   UserCheck,
@@ -56,6 +65,26 @@ export function NavIcon({
       return <Bell {...props} />;
     case 'profile':
       return <User {...props} />;
+    case 'attendance':
+      return <ClipboardCheck {...props} />;
+    case 'business':
+      return <Briefcase {...props} />;
+    case 'reports':
+      return <BarChart3 {...props} />;
+    case 'users':
+      return <Users {...props} />;
+    case 'roles':
+      return <Shield {...props} />;
+    case 'settings':
+      return <Settings {...props} />;
+    case 'modules':
+      return <Layers {...props} />;
+    case 'tickets':
+      return <LifeBuoy {...props} />;
+    case 'audit':
+      return <ScrollText {...props} />;
+    case 'accessReview':
+      return <KeyRound {...props} />;
     default:
       return <Landmark {...props} />;
   }

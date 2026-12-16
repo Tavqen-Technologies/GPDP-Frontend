@@ -9,6 +9,7 @@ import type {
   Notification,
   PanchayatMember,
   Scheme,
+  UserRole,
   Village,
   Ward,
 } from '@/types';
@@ -20,11 +21,178 @@ export const DEMO_EXPIRED_OTP = '000000';
 export const DEMO_PHONE_PRESETS = {
   EXISTING_CITIZEN: '9876543210',
   NEW_CITIZEN: '9876543299',
+  EXISTING_BUSINESS: '9876543219',
+  NEW_BUSINESS: '9876543298',
 } as const;
+
+export type InvitationStatus = 'APPROVED' | 'PENDING' | 'EXPIRED' | 'DENIED';
+
+export interface MockInvitationRecord {
+  code: string;
+  role: UserRole;
+  userId: string;
+  fullName: string;
+  designation: string;
+  status: InvitationStatus;
+}
+
+export const MOCK_ROLE_ACCOUNTS: Record<UserRole, MockUser> = {
+  [USER_ROLES.CITIZEN]: {
+    id: 'usr-demo-citizen-001',
+    fullName: 'श्याम प्रसाद (डेमो)',
+    role: USER_ROLES.CITIZEN,
+    villageId: DEFAULT_VILLAGE.id,
+    wardNumber: '04',
+    preferredLocale: 'hi',
+    isProfileComplete: true,
+    maskedMobile: '******3210',
+  },
+  [USER_ROLES.SARPANCH]: {
+    id: 'usr-demo-sarpanch-001',
+    fullName: 'कमला देवी उइके (डेमो सरपंच)',
+    role: USER_ROLES.SARPANCH,
+    villageId: DEFAULT_VILLAGE.id,
+    wardNumber: '01',
+    preferredLocale: 'hi',
+    isProfileComplete: true,
+    maskedMobile: '******2201',
+  },
+  [USER_ROLES.UP_SARPANCH]: {
+    id: 'usr-demo-up-sarpanch-001',
+    fullName: 'महेश वर्मा (डेमो उप-सरपंच)',
+    role: USER_ROLES.UP_SARPANCH,
+    villageId: DEFAULT_VILLAGE.id,
+    wardNumber: '05',
+    preferredLocale: 'hi',
+    isProfileComplete: true,
+    maskedMobile: '******2202',
+  },
+  [USER_ROLES.SACHIV]: {
+    id: 'usr-demo-sachiv-001',
+    fullName: 'राजेश शर्मा (डेमो सचिव)',
+    role: USER_ROLES.SACHIV,
+    villageId: DEFAULT_VILLAGE.id,
+    preferredLocale: 'hi',
+    isProfileComplete: true,
+    maskedMobile: '******2203',
+  },
+  [USER_ROLES.SAHAYAK_SACHIV]: {
+    id: 'usr-demo-sahayak-001',
+    fullName: 'सुनीता बघेल (डेमो सहायक सचिव)',
+    role: USER_ROLES.SAHAYAK_SACHIV,
+    villageId: DEFAULT_VILLAGE.id,
+    preferredLocale: 'hi',
+    isProfileComplete: true,
+    maskedMobile: '******2204',
+  },
+  [USER_ROLES.PANCH]: {
+    id: 'usr-demo-panch-001',
+    fullName: 'दिलीप बिसेन (डेमो पंच)',
+    role: USER_ROLES.PANCH,
+    villageId: DEFAULT_VILLAGE.id,
+    wardNumber: '07',
+    preferredLocale: 'hi',
+    isProfileComplete: true,
+    maskedMobile: '******2205',
+  },
+  [USER_ROLES.KOTWAR]: {
+    id: 'usr-demo-kotwar-001',
+    fullName: 'श्यामलाल (डेमो कोटवार)',
+    role: USER_ROLES.KOTWAR,
+    villageId: DEFAULT_VILLAGE.id,
+    preferredLocale: 'hi',
+    isProfileComplete: true,
+    maskedMobile: '******2206',
+  },
+  [USER_ROLES.MATE]: {
+    id: 'usr-demo-mate-001',
+    fullName: 'अनीता मरकाम (डेमो मेट)',
+    role: USER_ROLES.MATE,
+    villageId: DEFAULT_VILLAGE.id,
+    wardNumber: '09',
+    preferredLocale: 'hi',
+    isProfileComplete: true,
+    maskedMobile: '******2207',
+  },
+  [USER_ROLES.GRS]: {
+    id: 'usr-demo-grs-001',
+    fullName: 'विनोद राहंगडाले (डेमो जीआरएस)',
+    role: USER_ROLES.GRS,
+    villageId: DEFAULT_VILLAGE.id,
+    preferredLocale: 'hi',
+    isProfileComplete: true,
+    maskedMobile: '******2208',
+  },
+  [USER_ROLES.BUSINESS_OWNER]: {
+    id: 'usr-demo-business-001',
+    fullName: 'संजय कृषि केंद्र (डेमो)',
+    role: USER_ROLES.BUSINESS_OWNER,
+    villageId: DEFAULT_VILLAGE.id,
+    wardNumber: '03',
+    preferredLocale: 'hi',
+    isProfileComplete: true,
+    maskedMobile: '******3219',
+  },
+  [USER_ROLES.TAVQEN_ADMIN]: {
+    id: 'usr-demo-admin-001',
+    fullName: 'TAVQEN Platform Admin (Demo)',
+    role: USER_ROLES.TAVQEN_ADMIN,
+    villageId: DEFAULT_VILLAGE.id,
+    preferredLocale: 'en',
+    isProfileComplete: true,
+    maskedMobile: '******0001',
+  },
+};
+
+export const MOCK_INVITATIONS: readonly MockInvitationRecord[] = [
+  {
+    code: 'INV-SARPANCH-2026',
+    role: USER_ROLES.SARPANCH,
+    userId: 'usr-demo-sarpanch-001',
+    fullName: 'कमला देवी उइके (डेमो सरपंच)',
+    designation: 'सरपंच — डेमो ग्राम पंचायत',
+    status: 'APPROVED',
+  },
+  {
+    code: 'INV-SACHIV-2026',
+    role: USER_ROLES.SACHIV,
+    userId: 'usr-demo-sachiv-001',
+    fullName: 'राजेश शर्मा (डेमो सचिव)',
+    designation: 'ग्राम पंचायत सचिव',
+    status: 'APPROVED',
+  },
+  {
+    code: 'INV-PENDING-2026',
+    role: USER_ROLES.PANCH,
+    userId: 'usr-demo-panch-pending',
+    fullName: 'गीता ठाकरे (डेमो)',
+    designation: 'वार्ड पंच (सत्यापन लंबित)',
+    status: 'PENDING',
+  },
+  {
+    code: 'INV-EXPIRED-2026',
+    role: USER_ROLES.SAHAYAK_SACHIV,
+    userId: 'usr-demo-sahayak-exp',
+    fullName: 'रवि पटले (डेमो)',
+    designation: 'सहायक सचिव',
+    status: 'EXPIRED',
+  },
+  {
+    code: 'INV-DENIED-2026',
+    role: USER_ROLES.GRS,
+    userId: 'usr-demo-grs-denied',
+    fullName: 'अनिल कुमार (डेमो)',
+    designation: 'ग्राम रोजगार सहायक',
+    status: 'DENIED',
+  },
+];
 
 export interface MockDatabaseState {
   activeUserId: string | null;
-  otpRequests: Record<string, { mobile: string; requestedAt: number }>;
+  otpRequests: Record<
+    string,
+    { mobile: string; flow?: 'CITIZEN' | 'BUSINESS'; requestedAt: number }
+  >;
   users: Record<string, MockUser>;
   savedNoticeIdsByUser: Record<string, string[]>;
   village: Village;
@@ -40,27 +208,19 @@ export interface MockDatabaseState {
 }
 
 function createInitialMockState(): MockDatabaseState {
-  const users: Record<string, MockUser> = {
-    'usr-demo-citizen-001': {
-      id: 'usr-demo-citizen-001',
-      fullName: 'श्याम प्रसाद (डेमो)',
-      role: USER_ROLES.CITIZEN,
-      villageId: DEFAULT_VILLAGE.id,
-      wardNumber: '04',
-      preferredLocale: 'hi',
-      isProfileComplete: true,
-      maskedMobile: '******3210',
-    },
-    'usr-demo-citizen-002': {
-      id: 'usr-demo-citizen-002',
-      fullName: 'सीता बाई (डेमो)',
-      role: USER_ROLES.CITIZEN,
-      villageId: DEFAULT_VILLAGE.id,
-      wardNumber: '08',
-      preferredLocale: 'hi',
-      isProfileComplete: true,
-      maskedMobile: '******8877',
-    },
+  const users: Record<string, MockUser> = {};
+  for (const account of Object.values(MOCK_ROLE_ACCOUNTS)) {
+    users[account.id] = { ...account };
+  }
+  users['usr-demo-citizen-002'] = {
+    id: 'usr-demo-citizen-002',
+    fullName: 'सीता बाई (डेमो)',
+    role: USER_ROLES.CITIZEN,
+    villageId: DEFAULT_VILLAGE.id,
+    wardNumber: '08',
+    preferredLocale: 'hi',
+    isProfileComplete: true,
+    maskedMobile: '******8877',
   };
 
   const wards: Ward[] = Array.from({ length: 15 }, (_, index) => {
@@ -76,7 +236,7 @@ function createInitialMockState(): MockDatabaseState {
   });
 
   return {
-    activeUserId: 'usr-demo-citizen-001',
+    activeUserId: MOCK_ROLE_ACCOUNTS[USER_ROLES.CITIZEN].id,
     otpRequests: {},
     users,
     savedNoticeIdsByUser: {

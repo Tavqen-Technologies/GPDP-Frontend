@@ -7,8 +7,11 @@ function encodeSegment(id: string): string {
 export const ROUTES = {
   HOME: '/',
   UNAUTHORIZED: '/unauthorized',
+  ACCESS_DENIED: '/access-denied',
+  SESSION_EXPIRED: '/session-expired',
   AUTH: {
     LOGIN: '/login',
+    ADMIN_LOGIN: '/admin-login',
     VERIFY_OTP: '/verify-otp',
     COMPLETE_PROFILE: '/complete-profile',
     INVITATION: '/invitation',
@@ -69,6 +72,15 @@ export const ROUTES = {
   },
   ADMIN: {
     ROOT: '/admin',
+    ACCOUNTS: '/admin/accounts',
+    ROLES: '/admin/roles',
+    VILLAGE_SETTINGS: '/admin/village-settings',
+    MODULES: '/admin/modules',
+    NOTIFICATIONS: '/admin/notifications',
+    TICKETS: '/admin/tickets',
+    AUDIT_LOGS: '/admin/audit-logs',
+    ACCESS_REVIEW: '/admin/access-review',
+    PROFILE: '/admin/profile',
   },
 } as const;
 
@@ -89,7 +101,10 @@ export const ROLE_ROUTE_PREFIX: Record<UserRole, string> = {
 export const PUBLIC_ROUTES: readonly string[] = [
   ROUTES.HOME,
   ROUTES.UNAUTHORIZED,
+  ROUTES.ACCESS_DENIED,
+  ROUTES.SESSION_EXPIRED,
   ROUTES.AUTH.LOGIN,
+  ROUTES.AUTH.ADMIN_LOGIN,
   ROUTES.AUTH.VERIFY_OTP,
   ROUTES.AUTH.INVITATION,
   ROUTES.AUTH.ACCESS_PENDING,

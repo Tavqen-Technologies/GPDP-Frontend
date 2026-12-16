@@ -51,7 +51,6 @@ export type LocalServiceCategory =
 
 export type NotificationCategory =
   'IMPORTANT' | 'NOTICE' | 'SCHEME' | 'COMPLAINT' | 'MEETING' | 'PROJECT' | 'GENERAL';
-
 export interface Village {
   id: string;
   code: string;
@@ -110,7 +109,6 @@ export interface ComplaintTimelineEntry {
   timestamp: string;
   note?: LocalizedText;
 }
-
 export interface Complaint {
   id: string;
   ticketNumber: string;

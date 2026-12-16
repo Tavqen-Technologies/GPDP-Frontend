@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
+import { Flex, HStack, Stack, Text } from '@chakra-ui/react';
 import { Edit, Settings } from 'lucide-react';
 import { AppLinkButton } from '@/components/ui/button';
 import { useLocale, useTranslations } from 'next-intl';
