@@ -19,10 +19,12 @@ export { semanticColors } from './semantic-tokens/colors';
 export { semanticShadows } from './semantic-tokens/shadows';
 export { semanticSizes } from './semantic-tokens/sizes';
 export {
+  CITIZEN_PASTEL_BADGES,
   COMPLAINT_STATUS_STYLES,
   PROJECT_STATUS_STYLES,
   STATUS_TONE_TOKENS,
   VERIFICATION_STATUS_STYLES,
+  type CitizenPastelTone,
   type ComplaintStatusKey,
   type ProjectStatusKey,
   type SemanticStatusTone,

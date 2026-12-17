@@ -148,11 +148,7 @@ export async function apiRequest<TResponse, TBody = unknown>(
         unauthorizedHandler?.();
       }
       const parsedBody = await parseErrorBody(response);
-      throw normalizeHttpError(
-        response.status,
-        parsedBody?.fieldErrors,
-        parsedBody?.messageKey,
-      );
+      throw normalizeHttpError(response.status, parsedBody?.fieldErrors, parsedBody?.messageKey);
     }
 
     if (response.status === 204) {

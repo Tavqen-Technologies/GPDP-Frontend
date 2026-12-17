@@ -19,17 +19,12 @@ export function LoginExperience({
 }) {
   const router = useRouter();
   const tAuth = useTranslations('auth');
-  const [selectedFlow, setSelectedFlow] = useState<'SELECT' | 'CITIZEN' | 'BUSINESS'>(
-    initialFlow,
-  );
+  const [selectedFlow, setSelectedFlow] = useState<'SELECT' | 'CITIZEN' | 'BUSINESS'>(initialFlow);
 
   if (selectedFlow === 'CITIZEN' || selectedFlow === 'BUSINESS') {
     return (
       <Stack gap="4">
-        <MobileOtpFlow
-          flow={selectedFlow}
-          onBackToSelection={() => setSelectedFlow('SELECT')}
-        />
+        <MobileOtpFlow flow={selectedFlow} onBackToSelection={() => setSelectedFlow('SELECT')} />
         <DevRoleSelector />
       </Stack>
     );

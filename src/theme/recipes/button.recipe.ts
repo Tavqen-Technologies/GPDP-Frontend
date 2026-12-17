@@ -52,7 +52,7 @@ export const buttonRecipe = defineRecipe({
           bg: 'action.secondary.hover',
         },
         _active: {
-          bg: 'secondary.900',
+          bg: 'secondary.800',
         },
       },
       outline: {
@@ -118,10 +118,10 @@ export const buttonRecipe = defineRecipe({
     },
     size: {
       sm: {
-        minH: '9',
-        px: '3',
-        py: '1.5',
-        fontSize: 'sm',
+        minH: '10',
+        px: '3.5',
+        py: '2',
+        fontSize: '0.9375rem',
         _icon: {
           width: '4',
           height: '4',

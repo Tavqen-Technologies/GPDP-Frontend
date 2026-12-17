@@ -40,20 +40,36 @@ export const layerStyles = defineLayerStyles({
       bg: 'bg.surface',
       borderWidth: '1px',
       borderColor: 'border.default',
-      borderRadius: 'lg',
-      boxShadow: 'xs',
+      borderRadius: '14px',
+      boxShadow: 'card',
       padding: { base: '4', md: '5' },
-      minHeight: 'touchTarget',
-      transition: 'all 100ms cubic-bezier(0.2, 0, 0, 1)',
+      transition: 'all 180ms cubic-bezier(0.2, 0, 0, 1)',
       _hover: {
-        borderColor: 'primary.500',
-        bg: 'action.primary.subtle',
-        boxShadow: 'sm',
+        borderColor: 'citizen.borderHover',
+        boxShadow: 'cardHover',
       },
       _focusVisible: {
         outline: 'none',
         boxShadow: 'focusRing',
       },
+    },
+  },
+  citizenSoftTile: {
+    value: {
+      bg: 'citizen.surfaceSoft',
+      borderWidth: '1px',
+      borderColor: 'border.strong',
+      borderRadius: '12px',
+      padding: { base: '3.5', md: '4' },
+    },
+  },
+  citizenGreenTile: {
+    value: {
+      bg: 'citizen.surfaceSoft',
+      borderWidth: '1px',
+      borderColor: 'border.strong',
+      borderRadius: '12px',
+      padding: { base: '3.5', md: '4' },
     },
   },
   statCard: {

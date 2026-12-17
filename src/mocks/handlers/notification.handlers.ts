@@ -60,17 +60,13 @@ export const notificationHandlers = [
 
     const db = getMockDb();
     const id = getParamId(params);
-    const notification = db.notifications.find(
-      (n) => n.id === id && n.userId === actor.id,
-    );
+    const notification = db.notifications.find((n) => n.id === id && n.userId === actor.id);
     if (!notification) {
       return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
     }
 
     notification.isRead = true;
-    const unreadCount = db.notifications.filter(
-      (n) => n.userId === actor.id && !n.isRead,
-    ).length;
+    const unreadCount = db.notifications.filter((n) => n.userId === actor.id && !n.isRead).length;
 
     return jsonOk({ notification, unreadCount });
   }),

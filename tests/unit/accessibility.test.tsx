@@ -120,13 +120,9 @@ describe('Module 05 — Language and Accessibility Controls', () => {
     // Remove 'speechSynthesis' property completely
     delete (window as { speechSynthesis?: unknown }).speechSynthesis;
 
-    const { unmount } = renderWithProviders(
-      <ReadAloudButton text="डिजिटल ग्राम पंचायत" />,
-    );
+    const { unmount } = renderWithProviders(<ReadAloudButton text="डिजिटल ग्राम पंचायत" />);
 
-    fireEvent.click(
-      screen.getByRole('button', { name: hiMessages.accessibility.readAloud }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: hiMessages.accessibility.readAloud }));
     expect(screen.getByText(hiMessages.accessibility.speechUnavailable)).toBeInTheDocument();
     unmount();
 
@@ -172,27 +168,19 @@ describe('Module 05 — Language and Accessibility Controls', () => {
       </div>,
     );
 
-    fireEvent.click(
-      screen.getByRole('button', { name: hiMessages.accessibility.readAloud }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: hiMessages.accessibility.readAloud }));
     expect(speakMock).toHaveBeenCalledTimes(1);
     const spokenUtterance = speakMock.mock.calls[0]?.[0] as { text: string };
     expect(spokenUtterance.text).toContain('सरकारी योजनाएं');
     expect(spokenUtterance.text).not.toContain('999999');
 
-    fireEvent.click(
-      screen.getByRole('button', { name: hiMessages.accessibility.pauseReading }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: hiMessages.accessibility.pauseReading }));
     expect(pauseMock).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(
-      screen.getByRole('button', { name: hiMessages.accessibility.resumeReading }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: hiMessages.accessibility.resumeReading }));
     expect(resumeMock).toHaveBeenCalledTimes(1);
 
-    fireEvent.click(
-      screen.getByRole('button', { name: hiMessages.accessibility.stopReading }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: hiMessages.accessibility.stopReading }));
     expect(cancelMock).toHaveBeenCalled();
   });
 
@@ -201,16 +189,12 @@ describe('Module 05 — Language and Accessibility Controls', () => {
     delete windowWithSpeech.webkitSpeechRecognition;
 
     const onTranscript = vi.fn();
-    const { unmount } = renderWithProviders(
-      <VoiceInputButton onTranscript={onTranscript} />,
-    );
+    const { unmount } = renderWithProviders(<VoiceInputButton onTranscript={onTranscript} />);
 
     expect(
       screen.getByRole('button', { name: hiMessages.accessibility.voiceStart }),
     ).toBeDisabled();
-    expect(
-      screen.getByText(hiMessages.accessibility.voiceUnsupported),
-    ).toBeInTheDocument();
+    expect(screen.getByText(hiMessages.accessibility.voiceUnsupported)).toBeInTheDocument();
     unmount();
 
     const speechInstances: MockSpeechRecognition[] = [];
@@ -256,8 +240,6 @@ describe('Module 05 — Language and Accessibility Controls', () => {
     act(() => {
       activeInstance?.onerror?.({ error: 'not-allowed' });
     });
-    expect(
-      screen.getByText(hiMessages.accessibility.voicePermissionDenied),
-    ).toBeInTheDocument();
+    expect(screen.getByText(hiMessages.accessibility.voicePermissionDenied)).toBeInTheDocument();
   });
 });

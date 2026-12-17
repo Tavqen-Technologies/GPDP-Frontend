@@ -26,22 +26,29 @@ export interface VerifyInvitationResponse {
 }
 
 export const authService = {
-  sendOtp: (payload: { mobile: string; flow: 'CITIZEN' | 'BUSINESS' }) =>
-    apiPost<SendOtpResponse>(API_ENDPOINTS.AUTH.SEND_OTP, payload, {
-      submissionKey: `send-otp:${payload.flow}:${payload.mobile}`,
-    }),
+  sendOtp: (payload: { mobile: string; flow?: 'CITIZEN' | 'BUSINESS' }) => {
+    const flow = payload.flow ?? 'CITIZEN';
+    return apiPost<SendOtpResponse>(
+      API_ENDPOINTS.AUTH.SEND_OTP,
+      { ...payload, flow },
+      { submissionKey: `send-otp:${flow}:${payload.mobile}` },
+    );
+  },
 
-  verifyOtp: (payload: { mobile: string; otp: string; flow: 'CITIZEN' | 'BUSINESS' }) =>
-    apiPost<VerifyOtpResponse>(API_ENDPOINTS.AUTH.VERIFY_OTP, payload, {
-      submissionKey: `verify-otp:${payload.flow}:${payload.mobile}`,
-    }),
+  verifyOtp: (payload: { mobile: string; otp: string; flow?: 'CITIZEN' | 'BUSINESS' }) => {
+    const flow = payload.flow ?? 'CITIZEN';
+    return apiPost<VerifyOtpResponse>(
+      API_ENDPOINTS.AUTH.VERIFY_OTP,
+      { ...payload, flow },
+      { submissionKey: `verify-otp:${flow}:${payload.mobile}` },
+    );
+  },
 
   completeProfile: (payload: {
     fullName: string;
     wardNumber: string;
     preferredLocale: 'hi' | 'en';
-  }) =>
-    apiPost<{ user: MockUser }>(API_ENDPOINTS.AUTH.COMPLETE_PROFILE, payload),
+  }) => apiPost<{ user: MockUser }>(API_ENDPOINTS.AUTH.COMPLETE_PROFILE, payload),
 
   verifyInvitation: (payload: { code: string }) =>
     apiPost<VerifyInvitationResponse>(API_ENDPOINTS.AUTH.VERIFY_INVITATION, payload),

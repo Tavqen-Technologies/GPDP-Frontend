@@ -120,7 +120,8 @@ export function LayoutPreview() {
           {switcherBar}
           <BaseCard>
             <Text textStyle="bodyMedium">
-              Citizen layout shell preview with top utility bar, main nav, footer, and mobile drawer.
+              Citizen layout shell preview with top utility bar, main nav, footer, and mobile
+              drawer.
             </Text>
           </BaseCard>
         </Stack>

@@ -40,33 +40,21 @@ export async function applySimulationMode(mode: MockSimulationMode): Promise<Res
 
   if (mode === 'unauthorized') {
     return HttpResponse.json(
-      {
-        success: false,
-        code: 'UNAUTHORIZED',
-        messageKey: 'errors.api.unauthorized',
-      },
+      { success: false, code: 'UNAUTHORIZED', messageKey: 'errors.api.unauthorized' },
       { status: 401 },
     );
   }
 
   if (mode === 'forbidden') {
     return HttpResponse.json(
-      {
-        success: false,
-        code: 'FORBIDDEN',
-        messageKey: 'errors.api.forbidden',
-      },
+      { success: false, code: 'FORBIDDEN', messageKey: 'errors.api.forbidden' },
       { status: 403 },
     );
   }
 
   if (mode === 'not-found') {
     return HttpResponse.json(
-      {
-        success: false,
-        code: 'NOT_FOUND',
-        messageKey: 'errors.api.notFound',
-      },
+      { success: false, code: 'NOT_FOUND', messageKey: 'errors.api.notFound' },
       { status: 404 },
     );
   }
@@ -77,9 +65,7 @@ export async function applySimulationMode(mode: MockSimulationMode): Promise<Res
         success: false,
         code: 'VALIDATION_ERROR',
         messageKey: 'errors.api.validation',
-        fieldErrors: {
-          title: ['Simulated validation error'],
-        },
+        fieldErrors: { title: ['Simulated validation error'] },
       },
       { status: 422 },
     );

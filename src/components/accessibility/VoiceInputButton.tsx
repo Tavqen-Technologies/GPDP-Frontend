@@ -58,9 +58,7 @@ export interface VoiceInputButtonProps {
 const subscribeNoop = () => () => {};
 
 function getSpeechRecognitionConstructor(): SpeechRecognitionConstructor | null {
-  if (typeof window === 'undefined') {
-    return null;
-  }
+  if (typeof window === 'undefined') return null;
   const speechWindow = window as WindowWithSpeechRecognition;
   return speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition ?? null;
 }
@@ -79,7 +77,7 @@ export function VoiceInputButton({
   const isClient = useSyncExternalStore(
     subscribeNoop,
     () => true,
-    () => false
+    () => false,
   );
   const [isListening, setIsListening] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -116,9 +114,7 @@ export function VoiceInputButton({
       recognition.interimResults = true;
       recognition.continuous = false;
 
-      recognition.onstart = () => {
-        setIsListening(true);
-      };
+      recognition.onstart = () => setIsListening(true);
 
       recognition.onresult = (event) => {
         const finalParts: string[] = [];
@@ -127,28 +123,22 @@ export function VoiceInputButton({
         for (let i = event.resultIndex; i < event.results.length; i += 1) {
           const result = event.results[i];
           const text = result?.[0]?.transcript?.trim();
-          if (text) {
-            finalParts.push(text);
-          }
-          if (result?.isFinal) {
-            hasFinal = true;
-          }
+          if (text) finalParts.push(text);
+          if (result?.isFinal) hasFinal = true;
         }
 
         const joined = finalParts.join(' ').trim();
-        if (joined) {
-          onTranscript(joined, { isFinal: hasFinal });
-        }
+        if (joined) onTranscript(joined, { isFinal: hasFinal });
       };
 
       recognition.onerror = (event) => {
         setIsListening(false);
         setIsError(true);
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-          setStatusMessage(t('voicePermissionDenied'));
-        } else {
-          setStatusMessage(t('voiceUnsupported'));
-        }
+        setStatusMessage(
+          event.error === 'not-allowed' || event.error === 'service-not-allowed'
+            ? t('voicePermissionDenied')
+            : t('voiceUnsupported'),
+        );
       };
 
       recognition.onend = () => {
@@ -176,7 +166,7 @@ export function VoiceInputButton({
             isListening ? (
               <MicOff size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
             ) : (
-              <Mic size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
+              <Mic size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} color="#E87932" />
             )
           }
           aria-pressed={isListening}
@@ -187,13 +177,7 @@ export function VoiceInputButton({
 
         {isListening ? (
           <HStack role="status" aria-live="polite" gap="1.5">
-            <Box
-              w="2.5"
-              h="2.5"
-              borderRadius="full"
-              bg="status.error"
-              aria-hidden="true"
-            />
+            <Box w="2.5" h="2.5" borderRadius="full" bg="status.error" aria-hidden="true" />
             <Text textStyle="caption" color="status.error" fontWeight="semibold">
               {t('voiceListening')}
             </Text>

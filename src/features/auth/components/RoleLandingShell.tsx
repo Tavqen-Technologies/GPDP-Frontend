@@ -58,7 +58,11 @@ export function RoleLandingShell({ role }: RoleLandingShellProps) {
                     </Text>
                     <Badge colorPalette="gray" variant="subtle" size="sm">
                       <HStack gap="1">
-                        <Clock size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                        <Clock
+                          size={ICON_SIZES.sm}
+                          strokeWidth={ICON_STROKE_WIDTH}
+                          aria-hidden="true"
+                        />
                         <span>{tCommon('upcoming')}</span>
                       </HStack>
                     </Badge>

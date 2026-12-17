@@ -28,11 +28,7 @@ export interface MobileOtpFlowProps {
   onBackToSelection?: () => void;
 }
 
-export function MobileOtpFlow({
-  flow,
-  initialMobile = '',
-  onBackToSelection,
-}: MobileOtpFlowProps) {
+export function MobileOtpFlow({ flow, initialMobile = '', onBackToSelection }: MobileOtpFlowProps) {
   const router = useRouter();
   const t = useTranslations();
   const tAuth = useTranslations('auth');
@@ -227,9 +223,7 @@ export function MobileOtpFlow({
               loading={isSending}
               onClick={() => sendOtpRequest(mobile)}
             >
-              {countdown > 0
-                ? tAuth('resendIn', { seconds: countdown })
-                : tAuth('resendOtp')}
+              {countdown > 0 ? tAuth('resendIn', { seconds: countdown }) : tAuth('resendOtp')}
             </AppButton>
           </HStack>
         </Stack>

@@ -26,11 +26,11 @@ describe('Module 07 — Full MSW Mock API Architecture', () => {
     resetMockDb();
   });
 
-  it('serves Demo Gram Panchayat (Balaghat, MP) data across village, members, notices, schemes, meetings, projects, and services', async () => {
+  it('serves Kirnapur Gram Panchayat (Balaghat, MP) data across village, members, notices, schemes, meetings, projects, and services', async () => {
     const villageRes = await apiGet<{ village: Village; wards: Ward[] }>(
       API_ENDPOINTS.CITIZEN.VILLAGE,
     );
-    expect(villageRes.data.village.name.en).toBe('Demo Gram Panchayat');
+    expect(villageRes.data.village.name.en).toBe('Kirnapur Gram Panchayat');
     expect(villageRes.data.village.district.en).toBe('Balaghat');
     expect(villageRes.data.village.totalWards).toBe(15);
     expect(villageRes.data.village.population).toBe(4250);
@@ -51,17 +51,20 @@ describe('Module 07 — Full MSW Mock API Architecture', () => {
     expect(schemes.data.items).toHaveLength(1);
 
     const meetings = await apiGet<PaginatedResponse<GramSabhaMeeting>>(API_ENDPOINTS.MEETINGS.LIST);
-    expect(meetings.data.items).toHaveLength(1);
+    expect(meetings.data.items.length).toBeGreaterThanOrEqual(2);
 
-    const suggestionRes = await apiPost(
-      API_ENDPOINTS.MEETINGS.SUGGESTIONS('mtg-401'),
-      { suggestion: 'नया जल टैंक निर्माण प्रस्ताव' },
-    );
+    const suggestionRes = await apiPost(API_ENDPOINTS.MEETINGS.SUGGESTIONS('mtg-401'), {
+      topic: 'पेयजल व्यवस्था',
+      suggestion: 'नया जल टैंक निर्माण प्रस्ताव',
+    });
     expect(suggestionRes.success).toBe(true);
 
-    const projects = await apiGet<PaginatedResponse<DevelopmentProject>>(API_ENDPOINTS.PROJECTS.LIST, {
-      params: { sortBy: 'progress', sortOrder: 'desc' },
-    });
+    const projects = await apiGet<PaginatedResponse<DevelopmentProject>>(
+      API_ENDPOINTS.PROJECTS.LIST,
+      {
+        params: { sortBy: 'progress', sortOrder: 'desc' },
+      },
+    );
     expect(projects.data.items[0]?.progressPercent).toBe(100);
 
     const services = await apiGet<PaginatedResponse<LocalService>>(API_ENDPOINTS.SERVICES.LIST);
@@ -88,7 +91,9 @@ describe('Module 07 — Full MSW Mock API Architecture', () => {
     await apiPost(API_ENDPOINTS.COMPLAINTS.REPLIES(created.data.id), {
       message: 'निरीक्षण किया जा रहा है।',
     });
-    const reopened = await apiPost<Complaint>(API_ENDPOINTS.COMPLAINTS.REOPEN(created.data.id));
+    const reopened = await apiPost<Complaint>(API_ENDPOINTS.COMPLAINTS.REOPEN(created.data.id), {
+      reason: 'कार्य पूर्ण रूप से ठीक नहीं हुआ है',
+    });
     expect(reopened.data.status).toBe('REOPENED');
     const closed = await apiPost<Complaint>(API_ENDPOINTS.COMPLAINTS.CLOSE(created.data.id));
     expect(closed.data.status).toBe('CLOSED');
@@ -106,9 +111,9 @@ describe('Module 07 — Full MSW Mock API Architecture', () => {
     expect(citizen2List.data.items.every((c) => c.citizenId === 'usr-demo-citizen-002')).toBe(true);
 
     // Notification count decreases on read
-    const notifBefore = await apiGet<
-      PaginatedResponse<Notification> & { unreadCount: number }
-    >(API_ENDPOINTS.NOTIFICATIONS.LIST);
+    const notifBefore = await apiGet<PaginatedResponse<Notification> & { unreadCount: number }>(
+      API_ENDPOINTS.NOTIFICATIONS.LIST,
+    );
     const firstUnread = notifBefore.data.items.find((n) => !n.isRead)!;
     const afterRead = await apiPatch<{ unreadCount: number }>(
       API_ENDPOINTS.NOTIFICATIONS.READ(firstUnread.id),
@@ -153,9 +158,10 @@ describe('Module 07 — Full MSW Mock API Architecture', () => {
       apiGet(API_ENDPOINTS.SCHEMES.LIST, { params: { mode: 'forbidden' } }),
     ).rejects.toMatchObject({ code: 'FORBIDDEN', statusCode: 403 });
 
-    await expect(
-      apiGet(API_ENDPOINTS.NOTICES.DETAIL('missing-id')),
-    ).rejects.toMatchObject({ code: 'NOT_FOUND', statusCode: 404 });
+    await expect(apiGet(API_ENDPOINTS.NOTICES.DETAIL('missing-id'))).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+      statusCode: 404,
+    });
 
     await expect(
       apiPost(API_ENDPOINTS.COMPLAINTS.CREATE, { title: 'a', description: 'b' }),

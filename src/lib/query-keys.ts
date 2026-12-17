@@ -17,6 +17,7 @@ export const QUERY_KEYS = {
     village: ['public', 'village'] as const,
     villageStats: (villageId: string) => ['public', 'village-stats', villageId] as const,
     members: (params?: ListQueryParams) => ['public', 'members', params ?? {}] as const,
+    memberDetail: (id: string) => ['public', 'members', 'detail', id] as const,
     notices: (params?: ListQueryParams) => ['public', 'notices', params ?? {}] as const,
     noticeDetail: (id: string) => ['public', 'notices', 'detail', id] as const,
     schemes: (params?: ListQueryParams) => ['public', 'schemes', params ?? {}] as const,
@@ -32,6 +33,8 @@ export const QUERY_KEYS = {
     all: ['user-scoped'] as const,
     authMe: (userId?: string) => ['user-scoped', 'auth-me', userId ?? 'anonymous'] as const,
     citizenDashboard: (userId: string) => ['user-scoped', 'citizen-dashboard', userId] as const,
+    citizenSearch: (userId: string, query: string) =>
+      ['user-scoped', 'citizen-search', userId, query] as const,
     profile: (userId: string) => ['user-scoped', 'profile', userId] as const,
     complaints: (userId: string, params?: ListQueryParams) =>
       ['user-scoped', 'complaints', userId, params ?? {}] as const,

@@ -51,10 +51,7 @@ export function AuthStatusCard({
 
         <HStack gap="2" flexWrap="wrap">
           {variant === 'unauthorized' && activeRole ? (
-            <AppButton
-              variant="primary"
-              onClick={() => router.push(getRoleDashboard(activeRole))}
-            >
+            <AppButton variant="primary" onClick={() => router.push(getRoleDashboard(activeRole))}>
               {tAuth('proceedToDashboard')}
             </AppButton>
           ) : null}

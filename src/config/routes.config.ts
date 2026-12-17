@@ -18,23 +18,30 @@ export const ROUTES = {
     ACCESS_PENDING: '/access-pending',
   },
   CITIZEN: {
-    ROOT: '/citizen',
-    COMPLAINTS: '/citizen/complaints',
-    COMPLAINT_NEW: '/citizen/complaints/new',
-    COMPLAINT_DETAIL: (id: string) => `/citizen/complaints/${encodeSegment(id)}`,
-    NOTICES: '/citizen/notices',
-    NOTICE_DETAIL: (id: string) => `/citizen/notices/${encodeSegment(id)}`,
-    GRAM_SABHA: '/citizen/gram-sabha',
-    GRAM_SABHA_DETAIL: (id: string) => `/citizen/gram-sabha/${encodeSegment(id)}`,
-    SCHEMES: '/citizen/schemes',
-    SCHEME_DETAIL: (id: string) => `/citizen/schemes/${encodeSegment(id)}`,
-    PROJECTS: '/citizen/projects',
-    PROJECT_DETAIL: (id: string) => `/citizen/projects/${encodeSegment(id)}`,
-    LOCAL_SERVICES: '/citizen/local-services',
-    MEMBERS: '/citizen/members',
-    VILLAGE_PROFILE: '/citizen/village-profile',
-    NOTIFICATIONS: '/citizen/notifications',
-    PROFILE: '/citizen/profile',
+    ROOT: '/',
+    COMPLAINTS: '/complaints',
+    COMPLAINT_NEW: '/complaints/new',
+    COMPLAINT_DETAIL: (id: string) => `/complaints/${encodeSegment(id)}`,
+    COMPLAINT_RECEIPT: (id: string) => `/complaints/${encodeSegment(id)}/receipt`,
+    NOTICES: '/notices',
+    NOTICE_DETAIL: (id: string) => `/notices/${encodeSegment(id)}`,
+    GRAM_SABHA: '/gram-sabha',
+    GRAM_SABHA_DETAIL: (id: string) => `/gram-sabha/${encodeSegment(id)}`,
+    GRAM_SABHA_SUGGESTION: (id: string) => `/gram-sabha/${encodeSegment(id)}/suggestion`,
+    GRAM_SABHA_DECISIONS: '/gram-sabha/decisions',
+    SCHEMES: '/schemes',
+    SCHEME_DETAIL: (id: string) => `/schemes/${encodeSegment(id)}`,
+    PROJECTS: '/projects',
+    PROJECT_DETAIL: (id: string) => `/projects/${encodeSegment(id)}`,
+    LOCAL_SERVICES: '/local-services',
+    LOCAL_SERVICE_DETAIL: (id: string) => `/local-services/${encodeSegment(id)}`,
+    MEMBERS: '/members',
+    MEMBER_DETAIL: (id: string) => `/members/${encodeSegment(id)}`,
+    VILLAGE_PROFILE: '/village-profile',
+    NOTIFICATIONS: '/notifications',
+    PROFILE: '/profile',
+    PROFILE_EDIT: '/profile/edit',
+    PREFERENCES: '/preferences',
   },
   SARPANCH: {
     ROOT: '/sarpanch',
@@ -101,4 +108,42 @@ export const PUBLIC_ROUTES: readonly string[] = [
   ROUTES.AUTH.VERIFY_OTP,
   ROUTES.AUTH.INVITATION,
   ROUTES.AUTH.ACCESS_PENDING,
+  ROUTES.CITIZEN.NOTICES,
+  ROUTES.CITIZEN.SCHEMES,
+  ROUTES.CITIZEN.GRAM_SABHA,
+  ROUTES.CITIZEN.GRAM_SABHA_DECISIONS,
+  ROUTES.CITIZEN.MEMBERS,
+  ROUTES.CITIZEN.PROJECTS,
+  ROUTES.CITIZEN.LOCAL_SERVICES,
+  ROUTES.CITIZEN.VILLAGE_PROFILE,
 ];
+
+const CITIZEN_PUBLIC_PATTERNS: readonly RegExp[] = [
+  /^\/notices\/[^/]+$/,
+  /^\/schemes\/[^/]+$/,
+  /^\/gram-sabha\/[^/]+$/,
+  /^\/members\/[^/]+$/,
+  /^\/projects\/[^/]+$/,
+  /^\/local-services\/[^/]+$/,
+];
+
+const CITIZEN_PROTECTED_PATTERNS: readonly RegExp[] = [
+  /^\/complaints(?:\/.*)?$/,
+  /^\/notifications(?:\/.*)?$/,
+  /^\/profile(?:\/.*)?$/,
+  /^\/preferences(?:\/.*)?$/,
+  /^\/gram-sabha\/[^/]+\/suggestion$/,
+];
+
+export function isPublicCitizenOrAuthRoute(pathname: string): boolean {
+  const normalizedPath = pathname.split('?')[0]?.split('#')[0] ?? '/';
+  if (PUBLIC_ROUTES.includes(normalizedPath)) {
+    return true;
+  }
+  return CITIZEN_PUBLIC_PATTERNS.some((pattern) => pattern.test(normalizedPath));
+}
+
+export function isCitizenProtectedRoute(pathname: string): boolean {
+  const normalizedPath = pathname.split('?')[0]?.split('#')[0] ?? '/';
+  return CITIZEN_PROTECTED_PATTERNS.some((pattern) => pattern.test(normalizedPath));
+}

@@ -7,6 +7,7 @@ import { ROUTES } from '@/config/routes.config';
 import { useAuthStore } from '@/store';
 import type { UserRole } from '@/types';
 import { canAccessRoute } from '@/utils/permissions';
+import { sanitizeRedirectPath } from '@/utils/routes';
 
 export interface AuthRouteGuardProps {
   requiredRole?: UserRole;
@@ -32,7 +33,13 @@ export function AuthRouteGuard({ requiredRole, children }: AuthRouteGuardProps) 
     }
 
     if (status === 'unauthenticated' || !activeRole) {
-      router.replace(ROUTES.AUTH.LOGIN);
+      const search = typeof window !== 'undefined' ? window.location.search : '';
+      const intended = sanitizeRedirectPath(`${pathname}${search}`, ROUTES.CITIZEN.ROOT);
+      const loginHref =
+        intended && intended !== ROUTES.HOME
+          ? `${ROUTES.AUTH.LOGIN}?redirect=${encodeURIComponent(intended)}`
+          : ROUTES.AUTH.LOGIN;
+      router.replace(loginHref);
       return;
     }
 
@@ -42,7 +49,7 @@ export function AuthRouteGuard({ requiredRole, children }: AuthRouteGuardProps) 
   }, [activeRole, isRoleAllowed, pathname, requiredRole, router, status]);
 
   if (!isRoleAllowed) {
-    return <PageLoader minHeight="60vh" label="Loading workspace..." />;
+    return <PageLoader minHeight="60vh" label="लोड हो रहा है..." />;
   }
 
   return <>{children}</>;

@@ -24,12 +24,14 @@ export const serviceHandlers = [
     const db = getMockDb();
     const result = applyListQuery(db.services, request.url, {
       getSearchText: (s) =>
-        `${s.businessName} ${s.ownerName} ${s.description.hi} ${s.description.en}`,
+        `${s.businessName} ${s.ownerName} ${s.description.hi} ${s.description.en} ${s.area.hi} ${s.area.en} ${s.category}`,
       filterPredicate: (s, params) => {
         const category = params.get('category');
         if (category && s.category !== category) return false;
         const ward = params.get('ward');
         if (ward && s.wardNumber !== ward) return false;
+        const availableOnly = params.get('availableOnly');
+        if (availableOnly === 'true' && !s.isAvailable) return false;
         return true;
       },
     });

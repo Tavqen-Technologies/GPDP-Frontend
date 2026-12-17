@@ -23,10 +23,12 @@ export const projectHandlers = [
 
     const db = getMockDb();
     const result = applyListQuery(db.projects, request.url, {
-      getSearchText: (p) => `${p.title.hi} ${p.title.en} ${p.wardNumber}`,
+      getSearchText: (p) => `${p.title.hi} ${p.title.en} ${p.location.hi} ${p.wardNumber}`,
       filterPredicate: (p, params) => {
         const status = params.get('status');
         if (status && p.status !== status) return false;
+        const category = params.get('category');
+        if (category && p.category !== category) return false;
         const ward = params.get('ward');
         if (ward && p.wardNumber !== ward) return false;
         return true;

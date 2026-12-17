@@ -1,0 +1,14 @@
+# Citizen User Flows Traceability Matrix (C01–C10)
+
+| Flow ID | Feature Area                                              | Implemented Routes                                                                   | Integration & UI Coverage                                    | Status    |
+| ------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------ | --------- |
+| C01     | Citizen Homepage & OTP Login (`?redirect=` return-to)     | `/`, `/login`, `/verify-otp`                                                         | `citizen-portal-ui.test.tsx`, `citizen-portal.spec.ts`       | Completed |
+| C02     | Digital Notice Board & Viewer                             | `/notices`, `/notices/[id]`                                                          | `citizen-portal-flows.test.ts`, `citizen-portal.spec.ts`     | Completed |
+| C03     | Gram Sabha Agenda, Suggestion & Decisions                 | `/gram-sabha`, `/gram-sabha/[id]`, `/gram-sabha/[id]/suggestion`, `/decisions`       | `citizen-portal-flows.test.ts`, `citizen-portal.spec.ts`     | Completed |
+| C04     | Complaint Registration, Receipt, Tracking & Reopen        | `/complaints`, `/complaints/new`, `/complaints/[id]`, `/complaints/[id]/receipt`     | `citizen-portal-flows.test.ts`, `citizen-portal.spec.ts`     | Completed |
+| C05     | Development Works Transparency                            | `/projects`, `/projects/[id]`                                                        | `citizen-portal-flows.test.ts`, `citizen-portal.spec.ts`     | Completed |
+| C06     | Local Services Directory                                  | `/local-services`, `/local-services/[id]`                                            | `citizen-portal-flows.test.ts`, `citizen-portal.spec.ts`     | Completed |
+| C07     | Citizen Profile, Onboarding & Village Profile             | `/complete-profile`, `/profile`, `/profile/edit`, `/preferences`, `/village-profile` | `citizen-portal-flows.test.ts`, `citizen-portal.spec.ts`     | Completed |
+| C08     | Government Schemes & Demo Eligibility                     | `/schemes`, `/schemes/[id]`                                                          | `citizen-portal-flows.test.ts`, `citizen-portal.spec.ts`     | Completed |
+| C09     | Notification Center & Header Sync                         | `/notifications`                                                                     | `citizen-portal-ui.test.tsx`, `citizen-portal-flows.test.ts` | Completed |
+| C10     | Accessibility Controls (Font Scale, TTS, Voice, Language) | Global via `CitizenLayout` & `/preferences`                                          | `citizen-portal-ui.test.tsx`, `accessibility` components     | Completed |

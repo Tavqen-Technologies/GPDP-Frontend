@@ -62,14 +62,15 @@ test.describe('Modules 05-08 — Accessibility, Layouts, Mock API & Auth E2E', (
 
     // Switch language to English and verify label change
     await page.getByRole('button', { name: 'English' }).click();
-    await expect(page.getByRole('button', { name: 'Citizen Login' })).toBeVisible();
+    await expect(page.getByText('Citizen Login')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Request OTP' })).toBeVisible();
 
     // Switch back to Hindi
     await page.getByRole('button', { name: 'हिंदी' }).click();
-    await expect(page.getByRole('button', { name: 'नागरिक लॉगिन' })).toBeVisible();
+    await expect(page.getByText('नागरिक लॉगिन')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'ओटीपी प्राप्त करें' })).toBeVisible();
 
     // Citizen OTP login flow
-    await page.getByRole('button', { name: 'नागरिक लॉगिन' }).click();
     await page.getByPlaceholder('10 अंकों का मोबाइल नंबर दर्ज करें').fill('9876543210');
     await page.getByRole('button', { name: 'ओटीपी प्राप्त करें' }).click();
 
@@ -81,8 +82,8 @@ test.describe('Modules 05-08 — Accessibility, Layouts, Mock API & Auth E2E', (
     }
 
     await page.getByRole('button', { name: 'सत्यापित करें और आगे बढ़ें' }).click();
-    await page.waitForURL('**/citizen');
-    await expect(page.getByText(/नागरिक — डेमो ग्राम पंचायत/i)).toBeVisible();
+    await page.waitForURL((url) => url.pathname === '/');
+    await expect(page.getByText(/नमस्ते/i).first()).toBeVisible();
 
     // Test FontSizeControl अ+ scaling
     await page.getByRole('button', { name: /फ़ॉन्ट बड़ा करें/i }).click();
@@ -102,7 +103,7 @@ test.describe('Modules 05-08 — Accessibility, Layouts, Mock API & Auth E2E', (
 
     await page.getByRole('button', { name: 'डैशबोर्ड पर जाएं' }).click();
     await page.waitForURL('**/sarpanch');
-    await expect(page.getByText(/सरपंच — डेमो ग्राम पंचायत/i)).toBeVisible();
+    await expect(page.getByText(/सरपंच — ग्राम पंचायत किरनापुर/i)).toBeVisible();
 
     // Verify Admin login
     await page.goto('/admin-login');

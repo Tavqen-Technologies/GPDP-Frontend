@@ -1,12 +1,12 @@
 'use client';
 
-import { HStack } from '@chakra-ui/react';
+import { chakra, HStack } from '@chakra-ui/react';
 import { Languages } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useTransition } from 'react';
-import { AppButton } from '@/components/ui/button';
-import { LOCALE_COOKIE_NAME, SUPPORTED_LOCALES } from '@/i18n/config';
+import { SUPPORTED_LOCALES } from '@/i18n/config';
+import { persistLocalePreference } from '@/i18n/locale-helper';
 import { usePreferenceStore } from '@/store';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale } from '@/types';
@@ -14,12 +14,14 @@ import type { AppLocale } from '@/types';
 export interface LanguageSwitcherProps {
   size?: 'sm' | 'md';
   showIcon?: boolean;
+  shortLabels?: boolean;
   onLocaleChange?: (locale: AppLocale) => void;
 }
 
 export function LanguageSwitcher({
   size = 'sm',
   showIcon = true,
+  shortLabels = false,
   onLocaleChange,
 }: LanguageSwitcherProps) {
   const activeLocale = useLocale() as AppLocale;
@@ -34,8 +36,7 @@ export function LanguageSwitcher({
     }
 
     setStoredLocale(nextLocale);
-    document.documentElement.lang = nextLocale;
-    document.cookie = `${LOCALE_COOKIE_NAME}=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`;
+    persistLocalePreference(nextLocale);
     onLocaleChange?.(nextLocale);
 
     startTransition(() => {
@@ -43,16 +44,18 @@ export function LanguageSwitcher({
     });
   };
 
+  const minH = size === 'sm' ? '30px' : '38px';
+
   return (
     <HStack
       role="group"
       aria-label={t('languageLabel')}
-      gap="1"
-      bg="bg.surface"
+      gap="0.5"
+      bg="#EFF4FF"
       p="0.5"
       borderRadius="md"
       borderWidth="1px"
-      borderColor="border.default"
+      borderColor="#E4EAF5"
       flexShrink={0}
     >
       {showIcon ? (
@@ -65,19 +68,34 @@ export function LanguageSwitcher({
       ) : null}
       {SUPPORTED_LOCALES.map((localeCode) => {
         const isSelected = activeLocale === localeCode;
-        const label = localeCode === 'hi' ? t('hindi') : t('english');
+        const ariaLabel = localeCode === 'hi' ? t('hindi') : t('english');
+        const visibleText = shortLabels ? (localeCode === 'hi' ? t('hindi') : 'EN') : ariaLabel;
 
         return (
-          <AppButton
+          <chakra.button
             key={localeCode}
-            size={size}
-            variant={isSelected ? 'primary' : 'ghost'}
+            type="button"
+            aria-label={ariaLabel}
             aria-pressed={isSelected}
             disabled={isPending}
             onClick={() => handleSelectLocale(localeCode)}
+            minH={minH}
+            px="8px"
+            borderRadius="sm"
+            fontSize="clamp(11.5px, 0.75rem, 13px)"
+            whiteSpace="nowrap"
+            fontWeight="semibold"
+            bg={isSelected ? 'action.primary' : 'transparent'}
+            color={isSelected ? '#FFFFFF' : '#334155'}
+            cursor="pointer"
+            transition="all 150ms ease"
+            _hover={{
+              bg: isSelected ? 'action.primary.hover' : '#E3EDFF',
+              color: isSelected ? '#FFFFFF' : '#2855AB',
+            }}
           >
-            {label}
-          </AppButton>
+            {visibleText}
+          </chakra.button>
         );
       })}
     </HStack>

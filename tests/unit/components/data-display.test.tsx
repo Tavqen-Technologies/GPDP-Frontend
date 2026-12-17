@@ -144,17 +144,14 @@ describe('Batch 3 Cards & Data Display', () => {
           description="अपनी शिकायत ऑनलाइन दर्ज करें"
           icon={<FileText size={24} />}
           actionLabel="आगे बढ़ें"
-          href="/citizen/complaints/new"
+          href="/complaints/new"
         />
         <StatCard title="कुल वार्ड" value={12} trend="up" percentage="+2%" />
       </AppProviders>,
     );
 
     expect(screen.getByText('समस्या का समाधान हो गया है')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /आगे बढ़ें/i })).toHaveAttribute(
-      'href',
-      '/citizen/complaints/new',
-    );
+    expect(screen.getByRole('link', { name: /आगे बढ़ें/i })).toHaveAttribute('href', '/complaints/new');
     expect(screen.getByText('12')).toBeInTheDocument();
   });
 });

@@ -15,8 +15,10 @@ export const API_ENDPOINTS = {
   },
   CITIZEN: {
     DASHBOARD: '/citizen/dashboard',
+    SEARCH: '/citizen/search',
     VILLAGE: '/village',
     MEMBERS: '/members',
+    MEMBER_DETAIL: (id: string) => `/members/${encodeSegment(id)}`,
   },
   COMPLAINTS: {
     LIST: '/complaints',
@@ -29,6 +31,7 @@ export const API_ENDPOINTS = {
   NOTICES: {
     LIST: '/notices',
     DETAIL: (id: string) => `/notices/${encodeSegment(id)}`,
+    TOGGLE_SAVE: (id: string) => `/notices/${encodeSegment(id)}/save`,
   },
   SCHEMES: {
     LIST: '/schemes',

@@ -1,0 +1,137 @@
+'use client';
+
+import { Badge, Flex, HStack, Stack, Text } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
+import { CheckCircle2, Phone } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
+import { BaseCard } from '@/components/cards/base-card';
+import { PageHeader } from '@/components/common/page-header';
+import { ResponsiveContainer } from '@/components/common/responsive-container';
+import { KeyValueList } from '@/components/data-display/key-value-list';
+import { ErrorState } from '@/components/feedback/error-state';
+import { PageLoader } from '@/components/feedback/page-loader';
+import { AppLinkButton } from '@/components/ui/button';
+import { ROUTES } from '@/config/routes.config';
+import { QUERY_KEYS } from '@/lib/query-keys';
+import { useMocksReady } from '@/mocks/MockProvider';
+import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
+import type { AppLocale } from '@/types';
+import { membersService } from '../services/members.service';
+
+export function MemberDetailView({ memberId }: { memberId: string }) {
+  const locale = useLocale() as AppLocale;
+  const tCommon = useTranslations('common');
+  const tNav = useTranslations('navigation');
+  const tMembers = useTranslations('members');
+  const tErrors = useTranslations('errors');
+
+  const mocksReady = useMocksReady();
+  const detailQuery = useQuery({
+    queryKey: QUERY_KEYS.public.memberDetail(memberId),
+    queryFn: () => membersService.getDetail(memberId),
+    enabled: mocksReady && Boolean(memberId),
+  });
+
+  if (detailQuery.isLoading || !mocksReady) {
+    return <PageLoader minHeight="50vh" label={tCommon('loading')} />;
+  }
+
+  if (detailQuery.isError || !detailQuery.data?.data) {
+    return (
+      <ResponsiveContainer>
+        <ErrorState
+          title={tErrors('genericTitle')}
+          description={tErrors('api.notFound')}
+          retryLabel={tCommon('retry')}
+          onRetry={() => void detailQuery.refetch()}
+        />
+      </ResponsiveContainer>
+    );
+  }
+
+  const member = detailQuery.data.data;
+
+  return (
+    <ResponsiveContainer>
+      <Stack gap="5">
+        <PageHeader
+          title={member.fullName}
+          breadcrumb={[
+            { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
+            { label: tMembers('title'), href: ROUTES.CITIZEN.MEMBERS },
+            { label: member.fullName },
+          ]}
+          backButton={{ label: tCommon('back'), fallbackHref: ROUTES.CITIZEN.MEMBERS }}
+        />
+
+        <BaseCard>
+          <Stack gap="4">
+            <HStack gap="4" flexWrap="wrap">
+              <Flex
+                w="16"
+                h="16"
+                borderRadius="full"
+                bg="citizen.pastelIndigoBg"
+                color="citizen.pastelIndigoFg"
+                fontSize="xl"
+                fontWeight="bold"
+                alignItems="center"
+                justifyContent="center"
+              >
+                {member.avatarInitials}
+              </Flex>
+              <Stack gap="1">
+                <Text as="h2" textStyle="heading3">
+                  {member.fullName}
+                </Text>
+                <HStack gap="2">
+                  <Badge bg="action.primary.subtle" color="action.primary">
+                    {member.designation[locale]}
+                  </Badge>
+                  {member.wardNumber ? (
+                    <Badge variant="outline">
+                      {tCommon('ward')} {member.wardNumber}
+                    </Badge>
+                  ) : null}
+                </HStack>
+              </Stack>
+            </HStack>
+
+            <Text textStyle="bodyMedium">{member.bio[locale]}</Text>
+
+            <KeyValueList
+              items={[
+                { label: tMembers('officeHours'), value: member.officeHours ?? '-' },
+                { label: tMembers('publicDeskContact'), value: member.publicDeskContact },
+              ]}
+            />
+
+            <Stack gap="2">
+              <Text as="h3" textStyle="heading4">
+                {tMembers('responsibilities')}
+              </Text>
+              {member.responsibilities.map((item, idx) => (
+                <HStack key={idx} gap="2" alignItems="flex-start">
+                  <CheckCircle2
+                    size={ICON_SIZES.sm}
+                    strokeWidth={ICON_STROKE_WIDTH}
+                    aria-hidden="true"
+                  />
+                  <Text textStyle="bodySmall">{item[locale]}</Text>
+                </HStack>
+              ))}
+            </Stack>
+
+            <AppLinkButton
+              href={`tel:${member.publicDeskContact.replace(/[^+\d]/g, '')}`}
+              variant="primary"
+              startIcon={<Phone size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+            >
+              {tMembers('publicDeskContact')}: {member.publicDeskContact}
+            </AppLinkButton>
+          </Stack>
+        </BaseCard>
+      </Stack>
+    </ResponsiveContainer>
+  );
+}

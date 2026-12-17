@@ -19,11 +19,7 @@ export const profileCompletionSchema = z.object({
 });
 
 export const invitationCodeSchema = z.object({
-  code: z
-    .string()
-    .trim()
-    .min(4, 'validation.minLength')
-    .max(40),
+  code: z.string().trim().min(4, 'validation.minLength').max(40),
 });
 
 export const adminLoginSchema = z.object({

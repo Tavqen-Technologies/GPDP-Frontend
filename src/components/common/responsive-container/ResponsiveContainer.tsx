@@ -1,28 +1,30 @@
 'use client';
 
-import { Container } from '@chakra-ui/react';
+import { Box, type SystemStyleObject } from '@chakra-ui/react';
 import type { ReactNode } from 'react';
 
 export interface ResponsiveContainerProps {
   children: ReactNode;
-  size?: 'page' | 'content';
-  py?: number | { base?: number; md?: number; lg?: number };
+  size?: 'page' | 'content' | 'narrow';
+  py?: SystemStyleObject['py'];
 }
 
-export function ResponsiveContainer({
-  children,
-  size = 'page',
-  py = { base: 4, md: 6, lg: 8 },
-}: ResponsiveContainerProps) {
+export function ResponsiveContainer({ children, size = 'page', py = 0 }: ResponsiveContainerProps) {
   return (
-    <Container
-      maxW={size === 'page' ? 'containerPage' : 'containerContent'}
-      px={{ base: 4, md: 6, lg: 8 }}
-      py={py}
+    <Box
+      width="100%"
+      maxW={size === 'narrow' ? '920px' : '1920px'}
       mx="auto"
-      width="full"
+      px={{
+        base: '16px',
+        md: '24px',
+        lg: '32px',
+        xl: '44px',
+        '2xl': '64px',
+      }}
+      py={py}
     >
       {children}
-    </Container>
+    </Box>
   );
 }

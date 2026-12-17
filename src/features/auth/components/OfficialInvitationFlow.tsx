@@ -81,8 +81,7 @@ export function OfficialInvitationFlow() {
     router.push(getRoleDashboard(verifiedUser.role));
   };
 
-  const showDevPresets =
-    process.env.NODE_ENV !== 'production' && !environment.isProduction;
+  const showDevPresets = process.env.NODE_ENV !== 'production' && !environment.isProduction;
 
   return (
     <Stack gap="4">
@@ -98,7 +97,11 @@ export function OfficialInvitationFlow() {
         </AppButton>
       </HStack>
 
-      <AppAlert status="info" title={tAuth('officialLogin')} description={tAuth('officialLoginDesc')} />
+      <AppAlert
+        status="info"
+        title={tAuth('officialLogin')}
+        description={tAuth('officialLoginDesc')}
+      />
 
       {errorMessage ? (
         <AppAlert status="error" title={t('errors.genericTitle')} description={errorMessage} />
@@ -108,7 +111,11 @@ export function OfficialInvitationFlow() {
         <BaseCard>
           <Stack gap="3">
             <HStack gap="2">
-              <CheckCircle2 size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+              <CheckCircle2
+                size={ICON_SIZES.md}
+                strokeWidth={ICON_STROKE_WIDTH}
+                aria-hidden="true"
+              />
               <Text textStyle="heading4">{tAuth('appointmentVerified')}</Text>
               <Badge colorPalette="green" size="sm">
                 {ROLES_CONFIG[verifiedData.invitation.role].displayName[locale]}

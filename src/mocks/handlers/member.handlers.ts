@@ -2,12 +2,7 @@ import { http } from 'msw';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { getMockDb } from '../data/mock-db';
 import { applySimulationMode, resolveSimulationMode } from '../fixtures/simulation';
-import {
-  apiPattern,
-  applyListQuery,
-  emptyPaginatedResponse,
-  jsonOk,
-} from '../utils/mock-helpers';
+import { apiPattern, applyListQuery, emptyPaginatedResponse, jsonOk } from '../utils/mock-helpers';
 
 export const memberHandlers = [
   http.get(apiPattern(API_ENDPOINTS.CITIZEN.MEMBERS), async ({ request }) => {
@@ -29,10 +24,6 @@ export const memberHandlers = [
         const ward = params.get('ward');
         if (ward && item.wardNumber !== ward) return false;
         return true;
-      },
-      getSortValue: (item, sortBy) => {
-        if (sortBy === 'name') return item.fullName;
-        return item.id;
       },
     });
 

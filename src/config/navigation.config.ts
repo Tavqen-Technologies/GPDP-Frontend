@@ -17,7 +17,6 @@ export const ROLE_NAVIGATION_CONFIG: Record<UserRole, readonly RoleNavigationIte
       href: ROUTES.CITIZEN.NOTICES,
       icon: 'notices',
       primaryNav: true,
-      isUpcoming: true,
       requiredPermissions: [PERMISSIONS.NOTICE_READ],
     },
     {
@@ -26,7 +25,6 @@ export const ROLE_NAVIGATION_CONFIG: Record<UserRole, readonly RoleNavigationIte
       href: ROUTES.CITIZEN.GRAM_SABHA,
       icon: 'gramSabha',
       primaryNav: true,
-      isUpcoming: true,
       requiredPermissions: [PERMISSIONS.MEETING_VIEW],
     },
     {
@@ -35,7 +33,6 @@ export const ROLE_NAVIGATION_CONFIG: Record<UserRole, readonly RoleNavigationIte
       href: ROUTES.CITIZEN.SCHEMES,
       icon: 'schemes',
       primaryNav: true,
-      isUpcoming: true,
       requiredPermissions: [PERMISSIONS.SCHEME_VIEW],
     },
     {
@@ -44,7 +41,6 @@ export const ROLE_NAVIGATION_CONFIG: Record<UserRole, readonly RoleNavigationIte
       href: ROUTES.CITIZEN.MEMBERS,
       icon: 'members',
       primaryNav: true,
-      isUpcoming: true,
       requiredPermissions: [],
     },
     {
@@ -52,7 +48,6 @@ export const ROLE_NAVIGATION_CONFIG: Record<UserRole, readonly RoleNavigationIte
       labelKey: 'navigation.complaints',
       href: ROUTES.CITIZEN.COMPLAINTS,
       icon: 'complaints',
-      isUpcoming: true,
       requiredPermissions: [PERMISSIONS.COMPLAINT_VIEW_OWN],
     },
     {
@@ -60,7 +55,6 @@ export const ROLE_NAVIGATION_CONFIG: Record<UserRole, readonly RoleNavigationIte
       labelKey: 'navigation.projects',
       href: ROUTES.CITIZEN.PROJECTS,
       icon: 'projects',
-      isUpcoming: true,
       requiredPermissions: [PERMISSIONS.PROJECT_VIEW],
     },
     {
@@ -68,7 +62,6 @@ export const ROLE_NAVIGATION_CONFIG: Record<UserRole, readonly RoleNavigationIte
       labelKey: 'navigation.localServices',
       href: ROUTES.CITIZEN.LOCAL_SERVICES,
       icon: 'localServices',
-      isUpcoming: true,
       requiredPermissions: [],
     },
     {
@@ -76,7 +69,6 @@ export const ROLE_NAVIGATION_CONFIG: Record<UserRole, readonly RoleNavigationIte
       labelKey: 'navigation.villageProfile',
       href: ROUTES.CITIZEN.VILLAGE_PROFILE,
       icon: 'villageProfile',
-      isUpcoming: true,
       requiredPermissions: [],
     },
     {
@@ -84,7 +76,6 @@ export const ROLE_NAVIGATION_CONFIG: Record<UserRole, readonly RoleNavigationIte
       labelKey: 'navigation.notifications',
       href: ROUTES.CITIZEN.NOTIFICATIONS,
       icon: 'notifications',
-      isUpcoming: true,
       requiredPermissions: [],
     },
     {
@@ -92,7 +83,6 @@ export const ROLE_NAVIGATION_CONFIG: Record<UserRole, readonly RoleNavigationIte
       labelKey: 'navigation.profile',
       href: ROUTES.CITIZEN.PROFILE,
       icon: 'profile',
-      isUpcoming: true,
       requiredPermissions: [],
     },
   ],
@@ -516,9 +506,27 @@ export const ROLE_NAVIGATION_CONFIG: Record<UserRole, readonly RoleNavigationIte
   ],
 };
 
+const ROLE_DASHBOARD_ROOTS = new Set<string>([
+  ROUTES.SARPANCH.ROOT,
+  ROUTES.UP_SARPANCH.ROOT,
+  ROUTES.SACHIV.ROOT,
+  ROUTES.SAHAYAK_SACHIV.ROOT,
+  ROUTES.PANCH.ROOT,
+  ROUTES.KOTWAR.ROOT,
+  ROUTES.MATE.ROOT,
+  ROUTES.GRS.ROOT,
+  ROUTES.BUSINESS.ROOT,
+  ROUTES.ADMIN.ROOT,
+]);
+
 export function isNavItemActive(pathname: string, href: string, exactOnly = false): boolean {
   const cleanPath = pathname.split('?')[0]?.split('#')[0] ?? '/';
-  if (exactOnly || href === ROUTES.HOME || href.split('/').length <= 2) {
+  if (
+    exactOnly ||
+    href === ROUTES.HOME ||
+    href === ROUTES.CITIZEN.ROOT ||
+    ROLE_DASHBOARD_ROOTS.has(href)
+  ) {
     return cleanPath === href;
   }
   return cleanPath === href || cleanPath.startsWith(`${href}/`);

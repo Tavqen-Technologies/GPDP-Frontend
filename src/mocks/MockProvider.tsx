@@ -20,9 +20,7 @@ export function MockProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(!mocksActive);
 
   useEffect(() => {
-    if (!mocksActive) {
-      return;
-    }
+    if (!mocksActive) return;
 
     let cancelled = false;
     void initBrowserMocks()

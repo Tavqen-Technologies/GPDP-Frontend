@@ -15,12 +15,13 @@ import { TextField } from '@/components/forms/text-field';
 import { AppButton } from '@/components/ui/button';
 import { APP_CONFIG } from '@/config/app.config';
 import { ROUTES } from '@/config/routes.config';
-import { LOCALE_COOKIE_NAME } from '@/i18n/config';
+import { persistLocalePreference } from '@/i18n/locale-helper';
 import { profileCompletionSchema } from '@/schemas';
 import { AppApiError } from '@/services/api/errors';
 import { useAuthStore, usePreferenceStore } from '@/store';
 import type { AppLocale } from '@/types';
 import { getRoleDashboard } from '@/utils/permissions';
+import { sanitizeRedirectPath } from '@/utils/routes';
 import { authService } from '../services/auth.service';
 
 type ProfileFormValues = z.infer<typeof profileCompletionSchema>;
@@ -59,14 +60,20 @@ export function CompleteProfileForm() {
   });
 
   if (isCompleted && user) {
+    const rawRedirect =
+      typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('redirect')
+        : null;
     const dashboardRoute = getRoleDashboard(user.role);
+    const safeTarget = sanitizeRedirectPath(rawRedirect, dashboardRoute);
+
     return (
       <SuccessState
         title={tAuth('profileSuccessTitle')}
         description={tAuth('profileSuccessDesc')}
         primaryAction={
-          <AppButton variant="primary" onClick={() => router.push(dashboardRoute)}>
-            {tAuth('proceedToDashboard')}
+          <AppButton variant="primary" onClick={() => router.push(safeTarget)}>
+            {tAuth('proceedToPortal')}
           </AppButton>
         }
       />
@@ -80,15 +87,12 @@ export function CompleteProfileForm() {
       const updatedUser = response.data.user;
       mockLogin({ user: updatedUser });
       setLocale(values.preferredLocale);
-      document.documentElement.lang = values.preferredLocale;
-      document.cookie = `${LOCALE_COOKIE_NAME}=${values.preferredLocale}; path=/; max-age=31536000; SameSite=Lax`;
+      persistLocalePreference(values.preferredLocale);
       setIsCompleted(true);
     } catch (error) {
-      if (error instanceof AppApiError) {
-        setSubmitError(t(error.messageKey));
-      } else {
-        setSubmitError(t('errors.genericDescription'));
-      }
+      setSubmitError(
+        error instanceof AppApiError ? t(error.messageKey) : t('errors.genericDescription'),
+      );
     }
   };
 

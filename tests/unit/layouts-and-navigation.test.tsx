@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
@@ -16,7 +17,7 @@ import { USER_ROLES } from '@/types';
 import hiMessages from '../../messages/hi.json';
 
 const mockPush = vi.fn();
-let mockPathname = '/citizen';
+let mockPathname: string = ROUTES.CITIZEN.ROOT;
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
@@ -29,17 +30,25 @@ vi.mock('next/navigation', () => ({
 }));
 
 function renderWithProviders(ui: ReactNode) {
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: { retry: false },
+    },
+  });
+
   return render(
-    <NextIntlClientProvider locale="hi" messages={hiMessages}>
-      <Provider>{ui}</Provider>
-    </NextIntlClientProvider>,
+    <QueryClientProvider client={queryClient}>
+      <NextIntlClientProvider locale="hi" messages={hiMessages}>
+        <Provider>{ui}</Provider>
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
   );
 }
 
 describe('Module 06 — Layout and Navigation', () => {
   beforeEach(() => {
     mockPush.mockReset();
-    mockPathname = '/citizen';
+    mockPathname = ROUTES.CITIZEN.ROOT;
     useAuthStore.getState().clearSession();
     useUiStore.setState({ isSidebarOpen: true, isMobileNavOpen: false });
   });
@@ -62,6 +71,21 @@ describe('Module 06 — Layout and Navigation', () => {
   });
 
   it('renders CitizenLayout with accessibility controls, footer emergency contacts, and mobile drawer', async () => {
+    act(() => {
+      useAuthStore.getState().mockLogin({
+        user: {
+          id: 'usr-demo-citizen-001',
+          fullName: 'श्याम प्रसाद (डेमो)',
+          role: USER_ROLES.CITIZEN,
+          villageId: 'gp-demo-001',
+          wardNumber: '04',
+          preferredLocale: 'hi',
+          isProfileComplete: true,
+          maskedMobile: '******3210',
+        },
+      });
+    });
+
     renderWithProviders(
       <CitizenLayout unreadNotifications={4}>
         <div>Citizen Main Content</div>
@@ -70,8 +94,8 @@ describe('Module 06 — Layout and Navigation', () => {
 
     expect(screen.getByText('Citizen Main Content')).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: `${hiMessages.navigation.notifications} (4)` }),
-    ).toBeInTheDocument();
+      screen.getAllByRole('link', { name: `${hiMessages.navigation.notifications} (4)` }).length,
+    ).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('112')).toBeInTheDocument();
 
     const menuTrigger = screen.getByRole('button', {
@@ -167,8 +191,8 @@ describe('Module 06 — Layout and Navigation', () => {
   });
 
   it('evaluates active navigation matching accurately', () => {
-    expect(isNavItemActive('/citizen', ROUTES.CITIZEN.ROOT)).toBe(true);
-    expect(isNavItemActive('/citizen/complaints', ROUTES.CITIZEN.ROOT)).toBe(false);
-    expect(isNavItemActive('/citizen/complaints/cmp-1', ROUTES.CITIZEN.COMPLAINTS)).toBe(true);
+    expect(isNavItemActive('/', ROUTES.CITIZEN.ROOT)).toBe(true);
+    expect(isNavItemActive('/complaints', ROUTES.CITIZEN.ROOT)).toBe(false);
+    expect(isNavItemActive('/complaints/cmp-1', ROUTES.CITIZEN.COMPLAINTS)).toBe(true);
   });
 });

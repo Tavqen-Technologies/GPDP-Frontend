@@ -32,8 +32,7 @@ export const profileHandlers = [
       preferredLocale?: 'hi' | 'en';
     };
 
-    const fullName =
-      body.fullName !== undefined ? body.fullName.trim() : actor.fullName;
+    const fullName = body.fullName !== undefined ? body.fullName.trim() : actor.fullName;
     if (fullName.length < 2) {
       return jsonError(422, 'VALIDATION_ERROR', 'errors.api.validation', {
         fullName: ['validation.minLength'],

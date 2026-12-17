@@ -1,8 +1,13 @@
 import { ROLE_NAVIGATION_CONFIG } from '@/config/navigation.config';
 import { ROLE_PERMISSIONS } from '@/config/permissions.config';
 import { ROLES_CONFIG } from '@/config/roles.config';
-import { PUBLIC_ROUTES, ROLE_ROUTE_PREFIX, ROUTES } from '@/config/routes.config';
-import type { Permission, RoleNavigationItem, UserRole } from '@/types';
+import {
+  isCitizenProtectedRoute,
+  isPublicCitizenOrAuthRoute,
+  ROLE_ROUTE_PREFIX,
+  ROUTES,
+} from '@/config/routes.config';
+import { type Permission, type RoleNavigationItem, USER_ROLES, type UserRole } from '@/types';
 
 function getRolePermissions(role: UserRole | null | undefined): readonly Permission[] {
   if (!role) {
@@ -88,7 +93,7 @@ export function getAllowedNavigation(
 export function canAccessRoute(role: UserRole | null | undefined, pathname: string): boolean {
   const normalizedPath = pathname.split('?')[0]?.split('#')[0] ?? '';
 
-  if (PUBLIC_ROUTES.includes(normalizedPath)) {
+  if (isPublicCitizenOrAuthRoute(normalizedPath)) {
     return true;
   }
 
@@ -100,8 +105,12 @@ export function canAccessRoute(role: UserRole | null | undefined, pathname: stri
     return true;
   }
 
+  if (isCitizenProtectedRoute(normalizedPath)) {
+    return role === USER_ROLES.CITIZEN;
+  }
+
   const expectedPrefix = ROLE_ROUTE_PREFIX[role];
-  if (!expectedPrefix) {
+  if (!expectedPrefix || expectedPrefix === ROUTES.HOME) {
     return false;
   }
 

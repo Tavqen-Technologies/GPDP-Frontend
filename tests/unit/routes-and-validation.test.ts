@@ -12,13 +12,14 @@ import { validateFile } from '@/utils/validate-file';
 
 describe('Routes, schemas, and file validation', () => {
   it('builds typed dynamic citizen routes safely', () => {
-    expect(ROUTES.CITIZEN.COMPLAINTS).toBe('/citizen/complaints');
-    expect(ROUTES.CITIZEN.COMPLAINT_DETAIL('cmp-101')).toBe('/citizen/complaints/cmp-101');
-    expect(ROUTES.CITIZEN.NOTICE_DETAIL('a/b')).toBe('/citizen/notices/a%2Fb');
+    expect(ROUTES.CITIZEN.ROOT).toBe('/');
+    expect(ROUTES.CITIZEN.COMPLAINTS).toBe('/complaints');
+    expect(ROUTES.CITIZEN.COMPLAINT_DETAIL('cmp-101')).toBe('/complaints/cmp-101');
+    expect(ROUTES.CITIZEN.NOTICE_DETAIL('a/b')).toBe('/notices/a%2Fb');
   });
 
   it('blocks open redirects and unsafe URLs', () => {
-    expect(isSafeInternalPath('/citizen/complaints')).toBe(true);
+    expect(isSafeInternalPath('/complaints')).toBe(true);
     expect(isSafeInternalPath('//evil.example.com')).toBe(false);
     expect(isSafeInternalPath('https://evil.example.com')).toBe(false);
     expect(isSafeInternalPath('javascript:alert(1)')).toBe(false);

@@ -1,10 +1,8 @@
-'use client';
-
 import { Badge, Box, Flex, HStack, Menu, Portal, Stack, Text } from '@chakra-ui/react';
 import { Bell, ChevronDown, Landmark, LogOut, Settings, User } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { AppButton } from '@/components/ui/button';
+import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { AppIconButton } from '@/components/ui/icon-button';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import type { RoleNavigationItem } from '@/types';
@@ -25,29 +23,55 @@ export function BrandMark({
     <Box asChild display="inline-flex" alignItems="center" gap="2.5" textDecoration="none">
       <Link href={href}>
         <Flex
-          w={compact ? '9' : '10'}
-          h={compact ? '9' : '10'}
+          w={compact ? '36px' : { base: '36px', xl: '40px' }}
+          h={compact ? '36px' : { base: '36px', xl: '40px' }}
           borderRadius="lg"
-          bg="action.primary"
-          color="fg.inverted"
+          bg="action.primary.subtle"
+          borderWidth="1px"
+          borderColor="border.strong"
+          color="action.primary"
           alignItems="center"
           justifyContent="center"
           flexShrink={0}
         >
-          <Landmark size={compact ? ICON_SIZES.sm : ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          <Landmark
+            size={compact ? ICON_SIZES.sm : ICON_SIZES.md}
+            strokeWidth={ICON_STROKE_WIDTH}
+            aria-hidden="true"
+          />
         </Flex>
         <Stack gap="0" minW="0">
           <Text
-            textStyle={compact ? 'label' : 'heading4'}
+            fontSize={
+              compact
+                ? '15px'
+                : {
+                    base: '15px',
+                    lg: 'clamp(14.5px, 0.96rem, 16px)',
+                    xl: 'clamp(16px, 1.04rem, 17.5px)',
+                  }
+            }
             color="fg.default"
             fontWeight="bold"
-            lineHeight="tight"
+            lineHeight="1.5"
+            pt="2px"
+            pb="1px"
+            whiteSpace="nowrap"
             truncate
           >
             {title}
           </Text>
           {subtitle && !compact ? (
-            <Text textStyle="caption" color="fg.muted" lineHeight="tight" truncate>
+            <Text
+              display={{ base: 'none', xl: 'block' }}
+              fontSize="clamp(11px, 0.72rem, 12.5px)"
+              color="fg.muted"
+              lineHeight="1.45"
+              pt="1px"
+              pb="1px"
+              whiteSpace="nowrap"
+              truncate
+            >
               {subtitle}
             </Text>
           ) : null}
@@ -59,43 +83,87 @@ export function BrandMark({
 
 export function NotificationBellButton({
   unreadCount = 0,
+  href,
   onClick,
 }: {
   unreadCount?: number;
+  href?: string;
   onClick?: () => void;
 }) {
   const tNav = useTranslations('navigation');
   const label =
-    unreadCount > 0
-      ? `${tNav('notifications')} (${unreadCount})`
-      : tNav('notifications');
+    unreadCount > 0 ? `${tNav('notifications')} (${unreadCount})` : tNav('notifications');
+
+  const badgeNode =
+    unreadCount > 0 ? (
+      <Box
+        as="span"
+        position="absolute"
+        top="-5px"
+        right="-5px"
+        minW="18px"
+        h="18px"
+        px="1"
+        borderRadius="full"
+        bg="citizen.badgeRed"
+        color="#FFFFFF"
+        borderWidth="2px"
+        borderColor="bg.surface"
+        fontSize="10px"
+        fontWeight="700"
+        lineHeight="1"
+        display="inline-flex"
+        alignItems="center"
+        justifyContent="center"
+        boxShadow="xs"
+        pointerEvents="none"
+        data-testid="header-unread-badge"
+      >
+        {unreadCount > 99 ? '99+' : unreadCount}
+      </Box>
+    ) : null;
+
+  if (href) {
+    return (
+      <Box
+        asChild
+        position="relative"
+        display="inline-flex"
+        alignItems="center"
+        justifyContent="center"
+        w="38px"
+        h="38px"
+        overflow="visible"
+        borderRadius="lg"
+        bg="bg.surface"
+        borderWidth="1px"
+        borderColor="border.default"
+        color="fg.default"
+        transition="all 150ms ease"
+        _hover={{
+          bg: 'action.primary.subtle',
+          borderColor: 'action.primary',
+          color: 'action.primary',
+        }}
+      >
+        <Link href={href} aria-label={label}>
+          <Bell size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          {badgeNode}
+        </Link>
+      </Box>
+    );
+  }
 
   return (
-    <Box position="relative" display="inline-flex">
+    <Box position="relative" display="inline-flex" overflow="visible">
       <AppIconButton
         aria-label={label}
-        variant="ghost"
+        variant="outline"
         size="sm"
         onClick={onClick}
-        icon={<Bell size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
+        icon={<Bell size={18} strokeWidth={ICON_STROKE_WIDTH} />}
       />
-      {unreadCount > 0 ? (
-        <Badge
-          position="absolute"
-          top="-1"
-          right="-1"
-          size="sm"
-          borderRadius="full"
-          bg="status.error"
-          color="fg.inverted"
-          px="1.5"
-          fontSize="xs"
-          pointerEvents="none"
-          aria-hidden="true"
-        >
-          {unreadCount > 99 ? '99+' : unreadCount}
-        </Badge>
-      ) : null}
+      {badgeNode}
     </Box>
   );
 }
@@ -119,15 +187,13 @@ export function ProfileMenu({
 
   if (!userName && signInHref) {
     return (
-      <Box asChild>
-        <Link href={signInHref}>
-          <AppButton size="sm" variant="primary">
-            {tNav('signIn')}
-          </AppButton>
-        </Link>
-      </Box>
+      <AppLinkButton href={signInHref} size="sm" variant="primary">
+        {tNav('signIn')}
+      </AppLinkButton>
     );
   }
+
+  const initials = (userName || 'GP').trim().slice(0, 2);
 
   return (
     <Menu.Root>
@@ -138,9 +204,33 @@ export function ProfileMenu({
           aria-label={tNav('profile')}
           endIcon={<ChevronDown size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
         >
-          <HStack gap="1.5" maxW="160px">
-            <User size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
-            <Text truncate>{userName ?? tNav('profile')}</Text>
+          <HStack gap="1.5" maxW={{ base: '110px', lg: '86px', xl: '124px', '2xl': '144px' }}>
+            <Flex
+              w="24px"
+              h="24px"
+              borderRadius="full"
+              bg="action.primary.subtle"
+              color="action.primary"
+              fontSize="11px"
+              fontWeight="bold"
+              alignItems="center"
+              justifyContent="center"
+              flexShrink={0}
+              aria-hidden="true"
+            >
+              {initials}
+            </Flex>
+            <Text
+              fontSize="clamp(12px, 0.82rem, 13.5px)"
+              fontWeight="semibold"
+              lineHeight="1.5"
+              pt="2px"
+              pb="1px"
+              whiteSpace="nowrap"
+              truncate
+            >
+              {userName ?? tNav('profile')}
+            </Text>
           </HStack>
         </AppButton>
       </Menu.Trigger>

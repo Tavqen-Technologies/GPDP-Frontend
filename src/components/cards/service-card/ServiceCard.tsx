@@ -15,6 +15,8 @@ export function ServiceCard({
   title,
   description,
   icon,
+  iconBg = 'action.primary.subtle',
+  iconColor = 'action.primary',
   actionLabel,
   href,
   onAction,
@@ -40,20 +42,21 @@ export function ServiceCard({
       display="flex"
       flexDirection="column"
       justifyContent="space-between"
-      gap={4}
+      gap={3}
       opacity={disabled ? 0.6 : 1}
       aria-disabled={disabled || undefined}
     >
-      <Stack gap={3}>
+      <Stack gap={2.5}>
         <Flex align="flex-start" justify="space-between" gap={3}>
           <Box
             display="inline-flex"
             alignItems="center"
             justifyContent="center"
-            p={2.5}
-            borderRadius="md"
-            bg="action.primary.subtle"
-            color="action.primary"
+            w="52px"
+            h="52px"
+            borderRadius="full"
+            bg={iconBg}
+            color={iconColor}
             flexShrink={0}
             aria-hidden="true"
           >
@@ -62,12 +65,12 @@ export function ServiceCard({
           {badge ? <Box flexShrink={0}>{badge}</Box> : null}
         </Flex>
 
-        <Heading as="h3" textStyle="heading4">
+        <Heading as="h3" textStyle="heading4" fontSize={{ base: '1rem', md: '1.0625rem' }}>
           {title}
         </Heading>
 
         {description ? (
-          <Text textStyle="bodySmall" color="fg.muted">
+          <Text textStyle="bodySmall" color="fg.muted" lineHeight="1.5">
             {description}
           </Text>
         ) : null}
@@ -75,19 +78,23 @@ export function ServiceCard({
 
       {actionLabel ? (
         href && !disabled ? (
-          <Link
-            href={href}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              fontWeight: 600,
-              minHeight: '44px',
-            }}
+          <Box
+            asChild
+            display="inline-flex"
+            alignItems="center"
+            gap={1.5}
+            fontWeight="semibold"
+            fontSize="0.875rem"
+            color="action.primary"
+            minH="10"
+            textDecoration="none"
+            _hover={{ color: 'action.primary.hover', textDecoration: 'underline' }}
           >
-            <span>{actionLabel}</span>
-            <ArrowRight size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
-          </Link>
+            <Link href={href}>
+              <span>{actionLabel}</span>
+              <ArrowRight size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+            </Link>
+          </Box>
         ) : (
           <AppButton
             variant="outline"

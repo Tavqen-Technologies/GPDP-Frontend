@@ -8,10 +8,7 @@ export interface SkipToContentProps {
   label?: string;
 }
 
-export function SkipToContent({
-  targetId = 'main-content',
-  label,
-}: SkipToContentProps) {
+export function SkipToContent({ targetId = 'main-content', label }: SkipToContentProps) {
   const t = useTranslations('accessibility');
   const resolvedLabel = label ?? t('skipToContent');
 

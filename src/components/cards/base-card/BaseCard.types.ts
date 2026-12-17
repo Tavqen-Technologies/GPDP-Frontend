@@ -10,4 +10,6 @@ export interface BaseCardProps {
   bordered?: boolean;
   shadow?: 'none' | 'xs' | 'sm' | 'md' | 'lg';
   size?: 'sm' | 'md' | 'lg';
+  bg?: string;
+  borderColor?: string;
 }

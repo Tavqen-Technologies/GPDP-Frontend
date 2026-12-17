@@ -22,15 +22,14 @@ const subscribeNoop = () => () => {};
 
 function extractSafeReadableText(targetId: string): string {
   const root = document.getElementById(targetId);
-  if (!root) {
-    return '';
-  }
+  if (!root) return '';
 
   const clone = root.cloneNode(true) as HTMLElement;
-  const hiddenOrSensitive = clone.querySelectorAll(
-    '[data-confidential="true"], [data-sensitive="true"], [aria-hidden="true"], input[type="password"], script, style'
-  );
-  hiddenOrSensitive.forEach((node) => node.remove());
+  clone
+    .querySelectorAll(
+      '[data-confidential="true"], [data-sensitive="true"], [aria-hidden="true"], input[type="password"], script, style',
+    )
+    .forEach((node) => node.remove());
 
   return (clone.textContent ?? '').replace(/\s+/g, ' ').trim();
 }
@@ -48,7 +47,7 @@ export function ReadAloudButton({
   const isClient = useSyncExternalStore(
     subscribeNoop,
     () => true,
-    () => false
+    () => false,
   );
   const [status, setStatus] = useState<SpeechStatus>('idle');
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -94,8 +93,7 @@ export function ReadAloudButton({
       window.speechSynthesis.cancel();
 
       const utterance = new SpeechSynthesisUtterance(contentToSpeak);
-      const targetLang = activeLocale === 'hi' ? 'hi-IN' : 'en-IN';
-      utterance.lang = targetLang;
+      utterance.lang = activeLocale === 'hi' ? 'hi-IN' : 'en-IN';
       utterance.rate = 0.95;
 
       const availableVoices =
@@ -103,7 +101,7 @@ export function ReadAloudButton({
           ? window.speechSynthesis.getVoices()
           : [];
       const matchingVoice = availableVoices.find((voice) =>
-        voice.lang.toLowerCase().startsWith(activeLocale.toLowerCase())
+        voice.lang.toLowerCase().startsWith(activeLocale.toLowerCase()),
       );
       if (matchingVoice) {
         utterance.voice = matchingVoice;

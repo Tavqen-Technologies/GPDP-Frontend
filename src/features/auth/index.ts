@@ -1,6 +1,7 @@
 export { AdminSignInForm } from './components/AdminSignInForm';
 export { AuthRouteGuard, type AuthRouteGuardProps } from './components/AuthRouteGuard';
 export { AuthStatusCard } from './components/AuthStatusCard';
+export { CitizenLoginFlow } from './components/CitizenLoginFlow';
 export { CompleteProfileForm } from './components/CompleteProfileForm';
 export { DevRoleSelector } from './components/DevRoleSelector';
 export { LoginExperience } from './components/LoginExperience';

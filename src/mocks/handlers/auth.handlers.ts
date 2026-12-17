@@ -82,9 +82,10 @@ export const authHandlers = [
       const isNewBusiness = mobile === DEMO_PHONE_PRESETS.NEW_BUSINESS;
       if (isNewBusiness) {
         const newBizId = `usr-biz-${mobile.slice(-4)}`;
-        const newUser = {
+        const existingBizNew = db.users[newBizId];
+        const newUser = existingBizNew ?? {
           id: newBizId,
-          fullName: 'नया व्यवसाय (डेमो)',
+          fullName: 'नया व्यवसाय',
           role: USER_ROLES.BUSINESS_OWNER,
           villageId: db.village.id,
           wardNumber: '01',
@@ -94,7 +95,7 @@ export const authHandlers = [
         };
         db.users[newBizId] = newUser;
         db.activeUserId = newBizId;
-        return jsonOk({ user: newUser, isNewUser: true });
+        return jsonOk({ user: newUser, isNewUser: !newUser.isProfileComplete });
       }
 
       const existingBiz = MOCK_ROLE_ACCOUNTS[USER_ROLES.BUSINESS_OWNER];
@@ -107,7 +108,8 @@ export const authHandlers = [
     const isNewCitizen = mobile === DEMO_PHONE_PRESETS.NEW_CITIZEN;
     if (isNewCitizen) {
       const newCitizenId = `usr-cit-${mobile.slice(-4)}`;
-      const newUser = {
+      const existing = db.users[newCitizenId];
+      const newUser = existing ?? {
         id: newCitizenId,
         fullName: '',
         role: USER_ROLES.CITIZEN,
@@ -117,11 +119,12 @@ export const authHandlers = [
         maskedMobile: maskMobile(mobile),
       };
       db.users[newCitizenId] = newUser;
+      db.savedNoticeIdsByUser[newCitizenId] = db.savedNoticeIdsByUser[newCitizenId] ?? [];
       db.activeUserId = newCitizenId;
-      return jsonOk({ user: newUser, isNewUser: true });
+      return jsonOk({ user: newUser, isNewUser: !newUser.isProfileComplete });
     }
 
-    const existingCitizen = db.users[MOCK_ROLE_ACCOUNTS[USER_ROLES.CITIZEN].id]!;
+    const existingCitizen = db.users['usr-demo-citizen-001']!;
     db.activeUserId = existingCitizen.id;
     return jsonOk({ user: existingCitizen, isNewUser: false });
   }),

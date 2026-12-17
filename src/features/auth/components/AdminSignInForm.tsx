@@ -65,7 +65,11 @@ export function AdminSignInForm() {
         </AppButton>
       </HStack>
 
-      <AppAlert status="warning" title={t('common.demoBadge')} description={tAuth('backendAuthDisclaimer')} />
+      <AppAlert
+        status="warning"
+        title={t('common.demoBadge')}
+        description={tAuth('backendAuthDisclaimer')}
+      />
 
       {errorMessage ? (
         <AppAlert status="error" title={tAuth('adminLogin')} description={errorMessage} />

@@ -27,8 +27,11 @@ export const gramSabhaHandlers = [
       filterPredicate: (m, params) => {
         const status = params.get('status');
         if (status && m.status !== status) return false;
+        const fromDate = params.get('fromDate');
+        if (fromDate && m.scheduledAt.slice(0, 10) < fromDate) return false;
         return true;
       },
+      getSortValue: (m) => m.scheduledAt,
     });
     return jsonOk(result);
   }),
@@ -60,23 +63,33 @@ export const gramSabhaHandlers = [
       return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
     }
 
-    const body = (await request.json().catch(() => ({}))) as { suggestion?: string };
+    const body = (await request.json().catch(() => ({}))) as {
+      topic?: string;
+      wardNumber?: string;
+      suggestion?: string;
+    };
+    const topic = (body.topic ?? '').trim();
     const suggestionText = (body.suggestion ?? '').trim();
-    if (suggestionText.length < 3) {
+    if (topic.length < 3 || suggestionText.length < 5) {
       return jsonError(422, 'VALIDATION_ERROR', 'errors.api.validation', {
-        suggestion: ['validation.minLength'],
+        ...(topic.length < 3 ? { topic: ['validation.minLength'] } : {}),
+        ...(suggestionText.length < 5 ? { suggestion: ['validation.minLength'] } : {}),
       });
     }
 
+    const seq = meeting.suggestions.length + 2;
     const created = {
       id: `sug-${Date.now()}`,
+      referenceId: `GS-SUG-2026-${String(seq).padStart(3, '0')}`,
       meetingId: meeting.id,
       authorId: actor.id,
-      authorName: actor.fullName,
+      authorName: actor.fullName || 'नागरिक',
+      topic,
+      wardNumber: body.wardNumber ?? actor.wardNumber ?? '01',
       suggestion: suggestionText,
       createdAt: new Date().toISOString(),
     };
-    meeting.suggestions.push(created);
+    meeting.suggestions.unshift(created);
 
     return jsonOk(created, 201);
   }),

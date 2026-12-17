@@ -11,16 +11,13 @@ export const SYNTHETIC_VILLAGE_PROFILE = {
   approximateHouseholds: 840,
 } as const;
 
-/**
- * Synthetic non-PII sample user fixture for frontend-only mock verification.
- */
 export const SYNTHETIC_MOCK_CITIZEN: MockUser = {
   id: 'usr-demo-citizen-001',
-  fullName: 'रामेश्वर प्रसाद (डेमो)',
+  fullName: 'श्याम प्रसाद',
   role: USER_ROLES.CITIZEN,
   villageId: DEFAULT_VILLAGE.id,
   wardNumber: '04',
   preferredLocale: 'hi',
   isProfileComplete: true,
-  maskedMobile: '******4321',
+  maskedMobile: '******3210',
 };

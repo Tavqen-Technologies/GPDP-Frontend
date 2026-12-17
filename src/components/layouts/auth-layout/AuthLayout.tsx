@@ -26,35 +26,47 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
   const village = APP_CONFIG.activeVillage;
 
   return (
-    <Flex minH="100vh" direction="column" bg="bg.page">
+    <Flex minH="100vh" direction="column" bg="bg.page" data-portal="citizen">
       <SkipToContent targetId="main-content" />
 
       <Box
-        as="header"
-        bg="bg.surface"
         borderBottomWidth="1px"
-        borderColor="border.default"
+        borderColor="#CBD8EF"
+        style={{ background: 'linear-gradient(90deg, #E6F2FF 0%, #EEF0FF 55%, #F2EAFF 100%)' }}
+        color="#27364D"
+        py="1.5"
       >
-        <ResponsiveContainer>
+        <ResponsiveContainer py={0}>
+          <Flex alignItems="center" justifyContent="space-between" gap="2" flexWrap="wrap">
+            <Text fontSize="xs" fontWeight="semibold" color="#27364D">
+              {village.name[locale]} • {village.district[locale]}, {village.state[locale]}
+            </Text>
+            <Badge
+              bg="#FFFFFF"
+              color="#2855AB"
+              borderWidth="1px"
+              borderColor="#CBD8EF"
+              variant="subtle"
+              size="sm"
+              borderRadius="full"
+            >
+              {tCommon('demoBadge')}
+            </Badge>
+          </Flex>
+        </ResponsiveContainer>
+      </Box>
+
+      <Box as="header" bg="bg.surface" borderBottomWidth="1px" borderColor="border.default">
+        <ResponsiveContainer py={{ base: 2, md: 3 }}>
           <Flex
-            minH="64px"
-            py="2.5"
+            minH="52px"
             alignItems="center"
             justifyContent="space-between"
             gap="3"
             flexWrap="wrap"
           >
-            <BrandMark
-              title={tApp('name')}
-              subtitle={`${village.name[locale]} • ${village.district[locale]}`}
-              href={ROUTES.HOME}
-            />
-            <HStack gap="2" flexWrap="wrap">
-              <Badge colorPalette="blue" variant="subtle" size="sm">
-                {tCommon('demoBadge')}
-              </Badge>
-              <LanguageSwitcher size="sm" />
-            </HStack>
+            <BrandMark title={tApp('name')} subtitle={tApp('tagline')} href={ROUTES.HOME} />
+            <LanguageSwitcher size="sm" />
           </Flex>
         </ResponsiveContainer>
       </Box>
@@ -100,20 +112,26 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
 
       <Box
         as="footer"
-        bg="bg.surface"
         borderTopWidth="1px"
-        borderColor="border.default"
+        borderColor="#CBD8EF"
+        style={{ background: 'linear-gradient(120deg, #E6F2FF 0%, #EEF0FF 50%, #F2EAFF 100%)' }}
+        color="#475569"
         py="4"
       >
-        <ResponsiveContainer>
-          <Stack gap="2" textAlign="center" alignItems="center">
-            <HStack gap="2" color="fg.muted">
-              <ShieldCheck size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
-              <Text textStyle="caption">
+        <ResponsiveContainer py={0}>
+          <Stack gap="1.5" textAlign="center" alignItems="center">
+            <HStack gap="2" color="#27364D">
+              <ShieldCheck
+                size={ICON_SIZES.sm}
+                strokeWidth={ICON_STROKE_WIDTH}
+                color="#3768C9"
+                aria-hidden="true"
+              />
+              <Text textStyle="caption" color="#27364D" fontWeight="semibold">
                 {tCommon('help')} • {tCommon('privacy')} • {tApp('vendor')}
               </Text>
             </HStack>
-            <Text textStyle="caption" color="fg.subtle" maxW="720px">
+            <Text textStyle="caption" color="#58677D" maxW="720px">
               {tNav('footerDisclaimer')}
             </Text>
           </Stack>

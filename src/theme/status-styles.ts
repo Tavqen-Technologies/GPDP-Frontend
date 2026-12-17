@@ -67,7 +67,7 @@ export const COMPLAINT_STATUS_STYLES: Record<ComplaintStatusKey, StatusVisualCon
   SUBMITTED: { tone: 'info', ...STATUS_TONE_TOKENS.info, iconName: 'FileText' },
   PENDING: { tone: 'warning', ...STATUS_TONE_TOKENS.warning, iconName: 'Clock' },
   ASSIGNED: { tone: 'info', ...STATUS_TONE_TOKENS.info, iconName: 'UserCheck' },
-  IN_PROGRESS: { tone: 'warning', ...STATUS_TONE_TOKENS.warning, iconName: 'RefreshCw' },
+  IN_PROGRESS: { tone: 'info', ...STATUS_TONE_TOKENS.info, iconName: 'RefreshCw' },
   RESOLVED: { tone: 'success', ...STATUS_TONE_TOKENS.success, iconName: 'CheckCircle2' },
   CLOSED: { tone: 'neutral', ...STATUS_TONE_TOKENS.neutral, iconName: 'Archive' },
   REOPENED: { tone: 'warning', ...STATUS_TONE_TOKENS.warning, iconName: 'AlertTriangle' },
@@ -87,4 +87,33 @@ export const VERIFICATION_STATUS_STYLES: Record<VerificationStatusKey, StatusVis
   PENDING_VERIFICATION: { tone: 'warning', ...STATUS_TONE_TOKENS.warning, iconName: 'Clock' },
   REJECTED: { tone: 'error', ...STATUS_TONE_TOKENS.error, iconName: 'XCircle' },
   INACTIVE: { tone: 'neutral', ...STATUS_TONE_TOKENS.neutral, iconName: 'PauseCircle' },
+};
+
+export type CitizenPastelTone =
+  | 'orange'
+  | 'blue'
+  | 'purple'
+  | 'pink'
+  | 'amber'
+  | 'indigo'
+  | 'coral'
+  | 'sky'
+  | 'violet'
+  | 'green'
+  | 'red'
+  | 'neutral';
+
+export const CITIZEN_PASTEL_BADGES: Record<CitizenPastelTone, { bg: string; color: string }> = {
+  orange: { bg: 'citizen.pastelOrangeBg', color: 'citizen.pastelOrangeFg' },
+  blue: { bg: 'citizen.pastelBlueBg', color: 'citizen.pastelBlueFg' },
+  purple: { bg: 'citizen.pastelPurpleBg', color: 'citizen.pastelPurpleFg' },
+  pink: { bg: 'citizen.pastelPinkBg', color: 'citizen.pastelPinkFg' },
+  amber: { bg: 'citizen.pastelAmberBg', color: 'citizen.pastelAmberFg' },
+  indigo: { bg: 'citizen.pastelIndigoBg', color: 'citizen.pastelIndigoFg' },
+  coral: { bg: 'citizen.pastelCoralBg', color: 'citizen.pastelCoralFg' },
+  sky: { bg: 'citizen.pastelSkyBg', color: 'citizen.pastelSkyFg' },
+  violet: { bg: 'citizen.pastelVioletBg', color: 'citizen.pastelVioletFg' },
+  green: { bg: 'citizen.pastelSkyBg', color: 'citizen.pastelSkyFg' },
+  red: { bg: 'citizen.pastelRedBg', color: 'citizen.pastelRedFg' },
+  neutral: { bg: 'bg.subtle', color: 'fg.muted' },
 };
