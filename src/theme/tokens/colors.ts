@@ -136,4 +136,16 @@ export const colors = defineTokens.colors({
     pastelGreenBg: { value: '#E0F2FE' },
     pastelGreenFg: { value: '#0369A1' },
   },
+  sarpanch: {
+    chartPrimary: { value: '#5288E8' },
+    chartLavender: { value: '#A78BFA' },
+    chartOrange: { value: '#FB923C' },
+    chartSky: { value: '#38BDF8' },
+    chartPink: { value: '#F472B6' },
+    chartYellow: { value: '#FBBF24' },
+    chartIndigo: { value: '#6366F1' },
+    chartOverdue: { value: '#EF6464' },
+    chartRemaining: { value: '#FFD3A5' },
+    chartTrack: { value: '#E8EFFF' },
+  },
 });

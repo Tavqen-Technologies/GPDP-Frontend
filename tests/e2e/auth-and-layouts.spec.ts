@@ -102,8 +102,8 @@ test.describe('Modules 05-08 — Accessibility, Layouts, Mock API & Auth E2E', (
     await expect(page.getByText('नियुक्ति सत्यापित')).toBeVisible();
 
     await page.getByRole('button', { name: 'डैशबोर्ड पर जाएं' }).click();
-    await page.waitForURL('**/sarpanch');
-    await expect(page.getByText(/सरपंच — ग्राम पंचायत किरनापुर/i)).toBeVisible();
+    await page.waitForURL('**/sarpanch/dashboard');
+    await expect(page.getByText(/गाँव का अवलोकन/i)).toBeVisible();
 
     // Verify Admin login
     await page.goto('/admin-login');

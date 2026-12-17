@@ -42,5 +42,36 @@ export const QUERY_KEYS = {
       ['user-scoped', 'complaints', userId, 'detail', id] as const,
     notifications: (userId: string, params?: ListQueryParams) =>
       ['user-scoped', 'notifications', userId, params ?? {}] as const,
+    sarpanchDashboard: (ward: string, period: string) =>
+      ['user-scoped', 'sarpanch', 'dashboard', ward, period] as const,
+    sarpanchWards: (ward: string) => ['user-scoped', 'sarpanch', 'wards', ward] as const,
+    sarpanchApprovals: (params?: Record<string, unknown>) =>
+      ['user-scoped', 'sarpanch', 'approvals', params ?? {}] as const,
+    sarpanchApprovalDetail: (id: string) =>
+      ['user-scoped', 'sarpanch', 'approvals', 'detail', id] as const,
+    sarpanchComplaints: (params?: Record<string, unknown>) =>
+      ['user-scoped', 'sarpanch', 'complaints', params ?? {}] as const,
+    sarpanchComplaintDetail: (id: string) =>
+      ['user-scoped', 'sarpanch', 'complaints', 'detail', id] as const,
+    sarpanchProjects: (params?: Record<string, unknown>) =>
+      ['user-scoped', 'sarpanch', 'projects', params ?? {}] as const,
+    sarpanchProjectDetail: (id: string) =>
+      ['user-scoped', 'sarpanch', 'projects', 'detail', id] as const,
+    sarpanchBudget: (fy: string) => ['user-scoped', 'sarpanch', 'budget', fy] as const,
+    sarpanchReconciliation: (id?: string) =>
+      ['user-scoped', 'sarpanch', 'reconciliation', id ?? 'WB-04'] as const,
+    sarpanchGramSabha: (tab?: string) =>
+      ['user-scoped', 'sarpanch', 'gram-sabha', tab ?? 'all'] as const,
+    sarpanchGramSabhaDetail: (id: string) =>
+      ['user-scoped', 'sarpanch', 'gram-sabha', 'detail', id] as const,
+    sarpanchNotices: (params?: Record<string, unknown>) =>
+      ['user-scoped', 'sarpanch', 'notices', params ?? {}] as const,
+    sarpanchNoticeDetail: (id: string) =>
+      ['user-scoped', 'sarpanch', 'notices', 'detail', id] as const,
+    sarpanchReports: (params?: Record<string, unknown>) =>
+      ['user-scoped', 'sarpanch', 'reports', params ?? {}] as const,
+    sarpanchNotifications: (tab?: string) =>
+      ['user-scoped', 'sarpanch', 'notifications', tab ?? 'ALL'] as const,
+    sarpanchProfile: ['user-scoped', 'sarpanch', 'profile'] as const,
   },
 } as const;

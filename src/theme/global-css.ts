@@ -41,7 +41,7 @@ export const globalCss = defineGlobalStyles({
     lineHeight: 'normal',
     overflowWrap: 'break-word',
   },
-  '[data-portal="citizen"]': {
+  '[data-portal="citizen"], [data-portal="sarpanch"]': {
     '--chakra-colors-bg-page': '#F8FAFF',
     '--chakra-colors-bg-surface': '#FFFFFF',
     '--chakra-colors-bg-panel': '#FFFFFF',
@@ -117,6 +117,43 @@ export const globalCss = defineGlobalStyles({
       boxShadow: '0 6px 20px rgba(71, 102, 158, 0.10)',
     },
   },
+  '[data-portal="sarpanch"] button[data-status="secondary"]': {
+    bg: '#EAF1FF',
+    color: '#2855AB',
+  },
+  '[data-portal="sarpanch"] input:not([type="checkbox"]):not([type="radio"])': {
+    minHeight: '44px',
+    borderRadius: '8px',
+  },
+  '[data-portal="sarpanch"] table thead th': {
+    backgroundColor: '#F1F5FF',
+    color: '#27364D',
+    fontWeight: '600',
+    fontSize: '0.875rem',
+    height: '48px',
+    borderBottomWidth: '1px',
+    borderColor: '#E4EAF5',
+    whiteSpace: 'nowrap',
+  },
+  '[data-portal="sarpanch"] table tbody td': {
+    fontSize: '0.9375rem',
+    color: '#334155',
+    minHeight: '56px',
+    paddingTop: '12px',
+    paddingBottom: '12px',
+    borderBottomWidth: '1px',
+    borderColor: '#E4EAF5',
+  },
+  '[data-portal="sarpanch"] main::-webkit-scrollbar, [data-portal="sarpanch"] nav::-webkit-scrollbar':
+    {
+      width: '6px',
+      height: '6px',
+    },
+  '[data-portal="sarpanch"] main::-webkit-scrollbar-thumb, [data-portal="sarpanch"] nav::-webkit-scrollbar-thumb':
+    {
+      backgroundColor: '#CBD8EF',
+      borderRadius: '9999px',
+    },
   'h1, h2, h3, h4, h5, h6': {
     fontFamily: 'heading',
     color: 'fg.default',

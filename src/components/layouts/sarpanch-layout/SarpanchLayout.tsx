@@ -1,0 +1,844 @@
+'use client';
+
+import { Badge, Box, Flex, HStack, Stack, Text, Tooltip } from '@chakra-ui/react';
+import { useQuery } from '@tanstack/react-query';
+import {
+  BarChart3,
+  Bell,
+  CheckSquare,
+  FileWarning,
+  Hammer,
+  Landmark,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  Megaphone,
+  Menu as MenuIcon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  User,
+  Users,
+  Wallet,
+} from 'lucide-react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { FontSizeControl, LanguageSwitcher, SkipToContent } from '@/components/accessibility';
+import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
+import { AppDrawer } from '@/components/feedback/drawer';
+import { APP_CONFIG } from '@/config/app.config';
+import { ROUTES } from '@/config/routes.config';
+import { sarpanchService } from '@/features/sarpanch/services/sarpanch.service';
+import { QUERY_KEYS } from '@/lib/query-keys';
+import { useMocksReady } from '@/mocks/MockProvider';
+import { useAuthStore, useUiStore } from '@/store';
+import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
+import type { AppLocale } from '@/types';
+import { NotificationBellButton, ProfileMenu } from '../shared/LayoutControls';
+
+interface SarpanchNavItem {
+  id: string;
+  href: string;
+  labelHi: string;
+  labelEn: string;
+  icon: typeof LayoutDashboard;
+}
+
+const SARPANCH_SIDEBAR_ITEMS: readonly SarpanchNavItem[] = [
+  {
+    id: 'dashboard',
+    href: ROUTES.SARPANCH.DASHBOARD,
+    labelHi: 'डैशबोर्ड',
+    labelEn: 'Dashboard',
+    icon: LayoutDashboard,
+  },
+  {
+    id: 'wards',
+    href: ROUTES.SARPANCH.WARDS,
+    labelHi: 'वार्ड समीक्षा',
+    labelEn: 'Ward Review',
+    icon: MapPin,
+  },
+  {
+    id: 'approvals',
+    href: ROUTES.SARPANCH.APPROVALS,
+    labelHi: 'अनुमोदन',
+    labelEn: 'Approvals',
+    icon: CheckSquare,
+  },
+  {
+    id: 'complaints',
+    href: ROUTES.SARPANCH.COMPLAINTS,
+    labelHi: 'शिकायतें',
+    labelEn: 'Complaints',
+    icon: FileWarning,
+  },
+  {
+    id: 'projects',
+    href: ROUTES.SARPANCH.PROJECTS,
+    labelHi: 'विकास कार्य',
+    labelEn: 'Development Works',
+    icon: Hammer,
+  },
+  {
+    id: 'budget',
+    href: ROUTES.SARPANCH.BUDGET,
+    labelHi: 'बजट समीक्षा',
+    labelEn: 'Budget Review',
+    icon: Wallet,
+  },
+  {
+    id: 'gram-sabha',
+    href: ROUTES.SARPANCH.GRAM_SABHA,
+    labelHi: 'ग्राम सभा',
+    labelEn: 'Gram Sabha',
+    icon: Users,
+  },
+  {
+    id: 'notices',
+    href: ROUTES.SARPANCH.NOTICES,
+    labelHi: 'सूचना समीक्षा',
+    labelEn: 'Notice Review',
+    icon: Megaphone,
+  },
+  {
+    id: 'reports',
+    href: ROUTES.SARPANCH.REPORTS,
+    labelHi: 'रिपोर्ट',
+    labelEn: 'Reports',
+    icon: BarChart3,
+  },
+  {
+    id: 'notifications',
+    href: ROUTES.SARPANCH.NOTIFICATIONS,
+    labelHi: 'अधिसूचनाएँ',
+    labelEn: 'Notifications',
+    icon: Bell,
+  },
+  {
+    id: 'profile',
+    href: ROUTES.SARPANCH.PROFILE,
+    labelHi: 'मेरी प्रोफ़ाइल',
+    labelEn: 'My Profile',
+    icon: User,
+  },
+];
+
+function isSarpanchRouteActive(pathname: string, href: string): boolean {
+  if (href === ROUTES.SARPANCH.DASHBOARD) {
+    return pathname === ROUTES.SARPANCH.DASHBOARD;
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function getActiveModuleMeta(pathname: string, locale: AppLocale) {
+  if (pathname.startsWith(ROUTES.SARPANCH.SETTINGS)) {
+    return {
+      title: locale === 'hi' ? 'पोर्टल प्राथमिकताएँ' : 'Portal Preferences',
+      crumb: locale === 'hi' ? 'सेटिंग्स' : 'Settings',
+    };
+  }
+  const match = SARPANCH_SIDEBAR_ITEMS.find((item) => isSarpanchRouteActive(pathname, item.href));
+  if (!match) {
+    return {
+      title: locale === 'hi' ? 'गाँव का अवलोकन' : 'Village Overview',
+      crumb: locale === 'hi' ? 'डैशबोर्ड' : 'Dashboard',
+    };
+  }
+  if (match.id === 'dashboard') {
+    return {
+      title: locale === 'hi' ? 'गाँव का अवलोकन' : 'Village Overview',
+      crumb: locale === 'hi' ? 'डैशबोर्ड' : 'Dashboard',
+    };
+  }
+  return {
+    title: locale === 'hi' ? match.labelHi : match.labelEn,
+    crumb: locale === 'hi' ? match.labelHi : match.labelEn,
+  };
+}
+
+export interface SarpanchLayoutProps {
+  children: ReactNode;
+}
+
+/**
+ * Fixed Viewport Sarpanch Dashboard Layout (100dvh):
+ * - Left Fixed Sidebar (246px expanded / 72px collapsed)
+ * - Fixed Top White Navbar (70px desktop / 60px mobile)
+ * - Independently Scrollable Main Content with auto scroll-to-top on route transitions
+ * - Mobile Drawer + Safe-Area Mobile Bottom Navigation
+ * - Light Sky Blue, Lavender & Peach Citizen Portal Pastel Theme
+ */
+export function SarpanchLayout({ children }: SarpanchLayoutProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const locale = useLocale() as AppLocale;
+  const tApp = useTranslations('app');
+  const tAuth = useTranslations('auth');
+  const tCommon = useTranslations('common');
+  const tNav = useTranslations('navigation');
+
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
+  const isSidebarOpen = useUiStore((state) => state.isSidebarOpen);
+  const toggleSidebar = useUiStore((state) => state.toggleSidebar);
+  const isMobileNavOpen = useUiStore((state) => state.isMobileNavOpen);
+  const setMobileNavOpen = useUiStore((state) => state.setMobileNavOpen);
+  const mocksReady = useMocksReady();
+
+  const [logoutOpen, setLogoutOpen] = useState(false);
+  const mainScrollRef = useRef<HTMLDivElement | null>(null);
+
+  // Reset scroll ONLY when switching between dashboard routes (not filter/state changes)
+  useEffect(() => {
+    if (mainScrollRef.current) {
+      mainScrollRef.current.scrollTop = 0;
+    }
+  }, [pathname]);
+
+  const notifQuery = useQuery({
+    queryKey: QUERY_KEYS.userScoped.sarpanchNotifications('SUMMARY'),
+    queryFn: () => sarpanchService.getNotifications('ALL'),
+    enabled: mocksReady,
+  });
+
+  const unreadCount = notifQuery.data?.unreadCount ?? 3;
+  const village = APP_CONFIG.activeVillage;
+  const currentYear = new Date().getFullYear();
+  const activeMeta = getActiveModuleMeta(pathname, locale);
+
+  const handleConfirmLogout = () => {
+    logout();
+    router.push(ROUTES.SARPANCH.ROOT);
+  };
+
+  const renderSidebarLinks = (collapsed: boolean, onNavigate?: () => void) => (
+    <Stack gap="1.5">
+      {SARPANCH_SIDEBAR_ITEMS.map((item) => {
+        const IconComp = item.icon;
+        const active = isSarpanchRouteActive(pathname, item.href);
+        const label = locale === 'hi' ? item.labelHi : item.labelEn;
+
+        const linkElement = (
+          <Box
+            key={item.id}
+            asChild
+            display="flex"
+            alignItems="center"
+            justifyContent={collapsed ? 'center' : 'flex-start'}
+            gap="3"
+            px={collapsed ? '0' : '4'}
+            py="2.5"
+            minH="44px"
+            borderRadius="8px"
+            borderLeftWidth={active && !collapsed ? '3px' : '0px'}
+            borderLeftColor="#3768C9"
+            bg={active ? '#E3EDFF' : 'transparent'}
+            color={active ? '#2855AB' : '#475569'}
+            fontWeight={active ? '600' : '500'}
+            fontSize="0.9375rem"
+            textDecoration="none"
+            transition="background 150ms ease, color 150ms ease"
+            _hover={{ bg: active ? '#E3EDFF' : '#F1F5FF', color: '#2855AB' }}
+            aria-current={active ? 'page' : undefined}
+          >
+            <Link href={item.href} onClick={onNavigate} title={collapsed ? label : undefined}>
+              <Box
+                color={active ? '#3768C9' : '#64748B'}
+                flexShrink={0}
+                display="inline-flex"
+                alignItems="center"
+              >
+                <IconComp size={20} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+              </Box>
+              {!collapsed ? (
+                <Text
+                  lineHeight="1.55"
+                  pt="1px"
+                  whiteSpace="nowrap"
+                  overflow="hidden"
+                  textOverflow="ellipsis"
+                >
+                  {label}
+                </Text>
+              ) : null}
+            </Link>
+          </Box>
+        );
+
+        if (!collapsed) {
+          return linkElement;
+        }
+
+        return (
+          <Tooltip.Root
+            key={item.id}
+            positioning={{ placement: 'right' }}
+            openDelay={150}
+            closeDelay={80}
+          >
+            <Tooltip.Trigger asChild>{linkElement}</Tooltip.Trigger>
+            <Tooltip.Positioner>
+              <Tooltip.Content
+                bg="#27364D"
+                color="#FFFFFF"
+                px="3"
+                py="1.5"
+                borderRadius="8px"
+                fontSize="0.8125rem"
+                fontWeight="600"
+              >
+                {label}
+              </Tooltip.Content>
+            </Tooltip.Positioner>
+          </Tooltip.Root>
+        );
+      })}
+    </Stack>
+  );
+
+  const renderLogoutButton = (collapsed: boolean, onNavigate?: () => void) => {
+    const logoutBtn = (
+      <Box
+        asChild
+        display="flex"
+        alignItems="center"
+        justifyContent={collapsed ? 'center' : 'flex-start'}
+        gap="3"
+        px={collapsed ? '0' : '4'}
+        py="2.5"
+        minH="44px"
+        borderRadius="8px"
+        bg="transparent"
+        color="#B91C1C"
+        fontWeight="600"
+        fontSize="0.9375rem"
+        cursor="pointer"
+        w="full"
+        transition="background 150ms ease"
+        _hover={{ bg: '#FEE2E2' }}
+      >
+        <button
+          type="button"
+          title={collapsed ? tNav('logout') : undefined}
+          onClick={() => {
+            onNavigate?.();
+            setLogoutOpen(true);
+          }}
+        >
+          <LogOut size={20} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          {!collapsed ? <span>{tNav('logout')}</span> : null}
+        </button>
+      </Box>
+    );
+
+    if (!collapsed) return logoutBtn;
+
+    return (
+      <Tooltip.Root positioning={{ placement: 'right' }} openDelay={150} closeDelay={80}>
+        <Tooltip.Trigger asChild>{logoutBtn}</Tooltip.Trigger>
+        <Tooltip.Positioner>
+          <Tooltip.Content
+            bg="#27364D"
+            color="#FFFFFF"
+            px="3"
+            py="1.5"
+            borderRadius="8px"
+            fontSize="0.8125rem"
+            fontWeight="600"
+          >
+            {tNav('logout')}
+          </Tooltip.Content>
+        </Tooltip.Positioner>
+      </Tooltip.Root>
+    );
+  };
+
+  return (
+    <Flex
+      h="100dvh"
+      w="full"
+      overflow="hidden"
+      direction={{ base: 'column', lg: 'row' }}
+      bg="#F8FAFF"
+      data-portal="sarpanch"
+    >
+      <SkipToContent targetId="main-content" />
+
+      {/* 1. FIXED LEFT SIDEBAR (Desktop 1024px+) */}
+      <Flex
+        as="aside"
+        display={{ base: 'none', lg: 'flex' }}
+        direction="column"
+        h="100dvh"
+        w={isSidebarOpen ? '246px' : '72px'}
+        flexShrink={0}
+        bg="#FFFFFF"
+        borderRightWidth="1px"
+        borderColor="#E4EAF5"
+        overflow="hidden"
+        transition="width 180ms ease"
+        className="no-print"
+      >
+        {/* Sidebar Brand Top Header (matches 70px Navbar Height) */}
+        <Flex
+          h="70px"
+          flexShrink={0}
+          px={isSidebarOpen ? '4' : '2'}
+          alignItems="center"
+          justifyContent={isSidebarOpen ? 'flex-start' : 'center'}
+          borderBottomWidth="1px"
+          borderColor="#E4EAF5"
+        >
+          <Box
+            asChild
+            display="inline-flex"
+            alignItems="center"
+            gap="2.5"
+            textDecoration="none"
+            minW="0"
+          >
+            <Link href={ROUTES.SARPANCH.DASHBOARD}>
+              <Flex
+                w="38px"
+                h="38px"
+                borderRadius="10px"
+                bg="#E3EDFF"
+                borderWidth="1px"
+                borderColor="#CBD8EF"
+                color="#3768C9"
+                alignItems="center"
+                justifyContent="center"
+                flexShrink={0}
+              >
+                <Landmark size={19} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+              </Flex>
+              {isSidebarOpen ? (
+                <Stack gap="0" minW="0">
+                  <Text
+                    fontSize="0.9375rem"
+                    fontWeight="700"
+                    color="#27364D"
+                    lineHeight="1.35"
+                    whiteSpace="nowrap"
+                    overflow="hidden"
+                    textOverflow="ellipsis"
+                  >
+                    {tApp('shortName')} • {locale === 'hi' ? 'सरपंच' : 'Sarpanch'}
+                  </Text>
+                  <Text
+                    fontSize="0.75rem"
+                    color="#58677D"
+                    lineHeight="1.35"
+                    whiteSpace="nowrap"
+                    overflow="hidden"
+                    textOverflow="ellipsis"
+                  >
+                    {village.name[locale]}
+                  </Text>
+                </Stack>
+              ) : null}
+            </Link>
+          </Box>
+        </Flex>
+
+        {/* Scrollable Navigation Region (scrolls internally only when links exceed height) */}
+        <Box
+          as="nav"
+          aria-label={locale === 'hi' ? 'सरपंच पोर्टल साइडबार' : 'Sarpanch Sidebar Navigation'}
+          flex="1"
+          minH="0"
+          overflowY="auto"
+          px={isSidebarOpen ? '3' : '2'}
+          py="3"
+        >
+          {isSidebarOpen ? (
+            <Box
+              px="3"
+              py="2"
+              mb="3"
+              borderRadius="10px"
+              bg="#F1F5FF"
+              borderWidth="1px"
+              borderColor="#E4EAF5"
+            >
+              <Text fontSize="0.8125rem" fontWeight="700" color="#27364D" truncate>
+                {village.name[locale]}
+              </Text>
+              <Text fontSize="0.75rem" color="#58677D" truncate>
+                {village.district[locale]}, {village.state[locale]}
+              </Text>
+            </Box>
+          ) : null}
+
+          {renderSidebarLinks(!isSidebarOpen)}
+        </Box>
+
+        {/* Pinned Bottom Logout Section */}
+        <Box
+          flexShrink={0}
+          borderTopWidth="1px"
+          borderColor="#E4EAF5"
+          p={isSidebarOpen ? '3' : '2'}
+          bg="#FFFFFF"
+        >
+          {renderLogoutButton(!isSidebarOpen)}
+        </Box>
+      </Flex>
+
+      {/* 2. RIGHT CONTENT WRAPPER (Fixed Navbar + Scrollable Main Area) */}
+      <Flex direction="column" flex="1" minW="0" minH="0" overflow="hidden">
+        {/* Fixed Top Navbar */}
+        <Box
+          as="header"
+          flexShrink={0}
+          bg="#FFFFFF"
+          borderBottomWidth="1px"
+          borderColor="#E4EAF5"
+          boxShadow="0 1px 6px rgba(71, 102, 158, 0.04)"
+          zIndex="sticky"
+          className="no-print"
+        >
+          <Flex
+            w="full"
+            h={{ base: '60px', lg: '70px' }}
+            px={{ base: '16px', md: '20px', lg: '24px' }}
+            alignItems="center"
+            justifyContent="space-between"
+            gap="3"
+          >
+            {/* Navbar Left: Toggle + Active Title & Breadcrumb */}
+            <HStack gap="3" minW="0" flex="1">
+              <Box
+                asChild
+                display={{ base: 'inline-flex', lg: 'none' }}
+                alignItems="center"
+                justifyContent="center"
+                w="36px"
+                h="36px"
+                borderRadius="8px"
+                bg="#EFF4FF"
+                borderWidth="1px"
+                borderColor="#CBD8EF"
+                color="#2855AB"
+                cursor="pointer"
+                flexShrink={0}
+              >
+                <button
+                  type="button"
+                  aria-label={tNav('openMenu')}
+                  onClick={() => setMobileNavOpen(true)}
+                >
+                  <MenuIcon size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />
+                </button>
+              </Box>
+
+              <Box
+                asChild
+                display={{ base: 'none', lg: 'inline-flex' }}
+                alignItems="center"
+                justifyContent="center"
+                w="36px"
+                h="36px"
+                borderRadius="8px"
+                bg="#EFF4FF"
+                borderWidth="1px"
+                borderColor="#CBD8EF"
+                color="#2855AB"
+                cursor="pointer"
+                flexShrink={0}
+                _hover={{ bg: '#E3EDFF' }}
+              >
+                <button
+                  type="button"
+                  aria-label={isSidebarOpen ? tNav('collapseSidebar') : tNav('expandSidebar')}
+                  onClick={toggleSidebar}
+                >
+                  {isSidebarOpen ? (
+                    <PanelLeftClose size={18} strokeWidth={ICON_STROKE_WIDTH} />
+                  ) : (
+                    <PanelLeftOpen size={18} strokeWidth={ICON_STROKE_WIDTH} />
+                  )}
+                </button>
+              </Box>
+
+              <Stack gap="0" minW="0">
+                <Text
+                  display={{ base: 'none', sm: 'block' }}
+                  fontSize="0.75rem"
+                  fontWeight="600"
+                  color="#2855AB"
+                  lineHeight="1.3"
+                  whiteSpace="nowrap"
+                  overflow="hidden"
+                  textOverflow="ellipsis"
+                >
+                  GPDP / {activeMeta.crumb}
+                </Text>
+                <Text
+                  fontSize={{ base: '1rem', md: '1.125rem' }}
+                  fontWeight="700"
+                  color="#27364D"
+                  lineHeight="1.4"
+                  pt="1px"
+                  whiteSpace="nowrap"
+                  overflow="hidden"
+                  textOverflow="ellipsis"
+                >
+                  {activeMeta.title}
+                </Text>
+              </Stack>
+            </HStack>
+
+            {/* Navbar Right: Language + Font Size + Bell + Badge + Profile Avatar */}
+            <HStack gap={{ base: '2', md: '3' }} flexShrink={0}>
+              <Box display={{ base: 'none', md: 'block' }}>
+                <FontSizeControl size="sm" />
+              </Box>
+              <LanguageSwitcher size="sm" showIcon={false} shortLabels />
+              <NotificationBellButton
+                unreadCount={unreadCount}
+                href={ROUTES.SARPANCH.NOTIFICATIONS}
+              />
+              <Badge
+                display={{ base: 'none', xl: 'inline-flex' }}
+                bg="#E3EDFF"
+                color="#2855AB"
+                borderWidth="1px"
+                borderColor="#CBD8EF"
+                borderRadius="full"
+                px="3"
+                py="1"
+                fontSize="0.75rem"
+                fontWeight="700"
+              >
+                {locale === 'hi' ? 'सरपंच' : 'Sarpanch'}
+              </Badge>
+              <ProfileMenu
+                portalTheme="citizen"
+                userName={user?.fullName ?? 'कमला देवी उइके'}
+                roleLabel={locale === 'hi' ? 'सरपंच पोर्टल' : 'Sarpanch Portal'}
+                onOpenProfile={() => router.push(ROUTES.SARPANCH.PROFILE)}
+                onOpenPreferences={() => router.push(ROUTES.SARPANCH.SETTINGS)}
+                onRequestLogout={() => setLogoutOpen(true)}
+              />
+            </HStack>
+          </Flex>
+        </Box>
+
+        {/* 3. INDEPENDENTLY SCROLLABLE MAIN CONTENT AREA */}
+        <Box
+          ref={mainScrollRef}
+          as="main"
+          id="main-content"
+          tabIndex={-1}
+          flex="1"
+          minH="0"
+          minW="0"
+          overflowY="auto"
+          overflowX="hidden"
+          display="flex"
+          flexDirection="column"
+          style={{ scrollBehavior: 'smooth' }}
+        >
+          <Box
+            w="full"
+            flex="1"
+            px={{ base: '16px', md: '20px', lg: '28px' }}
+            py={{ base: '16px', md: '20px', lg: '24px' }}
+          >
+            {children}
+          </Box>
+
+          {/* Footer inside scrollable main content area (pushes to bottom on short pages) */}
+          <Box
+            as="footer"
+            mt="auto"
+            borderTopWidth="1px"
+            borderColor="#CBD8EF"
+            style={{
+              background: 'linear-gradient(120deg, #E6F2FF 0%, #EEF0FF 50%, #F2EAFF 100%)',
+            }}
+            color="#475569"
+            px={{ base: '16px', md: '20px', lg: '28px' }}
+            py="3.5"
+            className="no-print"
+          >
+            <Flex
+              direction={{ base: 'column', sm: 'row' }}
+              justifyContent="space-between"
+              alignItems={{ base: 'flex-start', sm: 'center' }}
+              gap="2"
+            >
+              <Text fontSize="0.8125rem" fontWeight="600" color="#27364D">
+                © {currentYear} GPDP | {locale === 'hi' ? 'सरपंच पोर्टल' : 'Sarpanch Portal'}
+              </Text>
+              <Text fontSize="0.8125rem" color="#475569">
+                Developed by{' '}
+                <Box
+                  asChild
+                  color="#2855AB"
+                  fontWeight="700"
+                  textDecoration="none"
+                  _hover={{ textDecoration: 'underline' }}
+                >
+                  <a href={APP_CONFIG.vendorUrl} target="_blank" rel="noopener noreferrer">
+                    {APP_CONFIG.vendor}
+                  </a>
+                </Box>
+              </Text>
+            </Flex>
+          </Box>
+        </Box>
+      </Flex>
+
+      {/* Mobile & Tablet 5-Item Bottom Navigation (flexShrink=0 prevents content overlap) */}
+      <Flex
+        as="nav"
+        aria-label={locale === 'hi' ? 'सरपंच मोबाइल नेविगेशन' : 'Sarpanch Mobile Navigation'}
+        display={{ base: 'flex', lg: 'none' }}
+        flexShrink={0}
+        minH="60px"
+        bg="#FFFFFF"
+        borderTopWidth="1px"
+        borderColor="#E4EAF5"
+        boxShadow="0 -2px 12px rgba(71, 102, 158, 0.06)"
+        px="1.5"
+        pt="1.5"
+        pb="max(6px, env(safe-area-inset-bottom))"
+        alignItems="center"
+        justifyContent="space-around"
+        zIndex="sticky"
+        className="no-print"
+      >
+        {[
+          {
+            href: ROUTES.SARPANCH.DASHBOARD,
+            label: locale === 'hi' ? 'होम' : 'Home',
+            icon: LayoutDashboard,
+          },
+          {
+            href: ROUTES.SARPANCH.APPROVALS,
+            label: locale === 'hi' ? 'अनुमोदन' : 'Approvals',
+            icon: CheckSquare,
+          },
+          {
+            href: ROUTES.SARPANCH.COMPLAINTS,
+            label: locale === 'hi' ? 'शिकायतें' : 'Complaints',
+            icon: FileWarning,
+          },
+          {
+            href: ROUTES.SARPANCH.NOTIFICATIONS,
+            label: locale === 'hi' ? 'सूचनाएँ' : 'Alerts',
+            icon: Bell,
+          },
+        ].map((navItem) => {
+          const active = isSarpanchRouteActive(pathname, navItem.href);
+          const IconComp = navItem.icon;
+          return (
+            <Box
+              key={navItem.href}
+              asChild
+              display="flex"
+              flexDirection="column"
+              alignItems="center"
+              justifyContent="center"
+              gap="0.5"
+              minH="11"
+              minW="14"
+              px="2"
+              py="1"
+              borderRadius="8px"
+              textDecoration="none"
+              bg={active ? '#E3EDFF' : 'transparent'}
+              color={active ? '#2855AB' : '#64748B'}
+            >
+              <Link href={navItem.href}>
+                <IconComp size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                <Text fontSize="xs" fontWeight={active ? 'semibold' : 'medium'} lineHeight="1.3">
+                  {navItem.label}
+                </Text>
+              </Link>
+            </Box>
+          );
+        })}
+
+        <Box
+          asChild
+          display="flex"
+          flexDirection="column"
+          alignItems="center"
+          justifyContent="center"
+          gap="0.5"
+          minH="11"
+          minW="14"
+          px="2"
+          py="1"
+          borderRadius="8px"
+          bg="transparent"
+          color="#64748B"
+          cursor="pointer"
+        >
+          <button type="button" onClick={() => setMobileNavOpen(true)}>
+            <MenuIcon size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+            <Text fontSize="xs" fontWeight="medium" lineHeight="1.3">
+              {locale === 'hi' ? 'मेनू' : 'Menu'}
+            </Text>
+          </button>
+        </Box>
+      </Flex>
+
+      {/* Mobile Navigation Drawer */}
+      <AppDrawer
+        open={isMobileNavOpen}
+        onOpenChange={setMobileNavOpen}
+        placement="start"
+        size="xs"
+        portalTheme="citizen"
+        title={village.name[locale]}
+        description={locale === 'hi' ? 'सरपंच पोर्टल मेनू' : 'Sarpanch Portal Menu'}
+        closeLabel={tCommon('close')}
+      >
+        <Stack gap="4">
+          <HStack
+            justifyContent="space-between"
+            alignItems="center"
+            p="2.5"
+            borderRadius="8px"
+            bg="#F6F8FC"
+            borderWidth="1px"
+            borderColor="#E4EAF5"
+            gap="2"
+            flexWrap="wrap"
+          >
+            <FontSizeControl size="sm" />
+            <LanguageSwitcher size="sm" showIcon={false} shortLabels />
+          </HStack>
+
+          {renderSidebarLinks(false, () => setMobileNavOpen(false))}
+
+          <Box borderTopWidth="1px" borderColor="#E4EAF5" pt="3">
+            {renderLogoutButton(false, () => setMobileNavOpen(false))}
+          </Box>
+        </Stack>
+      </AppDrawer>
+
+      {/* Logout Confirmation */}
+      <ConfirmDialog
+        open={logoutOpen}
+        onOpenChange={setLogoutOpen}
+        title={locale === 'hi' ? 'क्या आप लॉगआउट करना चाहती हैं?' : tAuth('logoutConfirmTitle')}
+        description={
+          locale === 'hi'
+            ? 'इस डिवाइस पर आपका सत्र समाप्त हो जाएगा। डैशबोर्ड देखने के लिए फिर से लॉगिन करें।'
+            : tAuth('logoutConfirmDesc')
+        }
+        confirmLabel={locale === 'hi' ? 'लॉगआउट करें' : tNav('logout')}
+        cancelLabel={locale === 'hi' ? 'वापस जाएँ' : tCommon('cancel')}
+        danger
+        onConfirm={handleConfirmLogout}
+      />
+    </Flex>
+  );
+}

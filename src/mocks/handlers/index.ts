@@ -8,6 +8,7 @@ import { noticeHandlers } from './notice.handlers';
 import { notificationHandlers } from './notification.handlers';
 import { profileHandlers } from './profile.handlers';
 import { projectHandlers } from './project.handlers';
+import { sarpanchHandlers } from './sarpanch.handlers';
 import { schemeHandlers } from './scheme.handlers';
 import { serviceHandlers } from './service.handlers';
 
@@ -24,4 +25,5 @@ export const handlers = [
   ...serviceHandlers,
   ...notificationHandlers,
   ...profileHandlers,
+  ...sarpanchHandlers,
 ];
