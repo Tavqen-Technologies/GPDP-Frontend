@@ -6,4 +6,5 @@ export {
   type OfficialDashboardLayoutProps,
   type OfficialDashboardRole,
 } from './official-layout/OfficialDashboardLayout';
+export { SarpanchLayout, type SarpanchLayoutProps } from './sarpanch-layout/SarpanchLayout';
 export { SuperAdminLayout, type SuperAdminLayoutProps } from './admin-layout/SuperAdminLayout';
