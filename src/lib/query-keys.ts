@@ -73,5 +73,14 @@ export const QUERY_KEYS = {
     sarpanchNotifications: (tab?: string) =>
       ['user-scoped', 'sarpanch', 'notifications', tab ?? 'ALL'] as const,
     sarpanchProfile: ['user-scoped', 'sarpanch', 'profile'] as const,
+    portalDashboard: (roleSlug: string) => ['user-scoped', 'portals', roleSlug, 'dashboard'] as const,
+    portalModule: (roleSlug: string, moduleSlug: string) =>
+      ['user-scoped', 'portals', roleSlug, 'module', moduleSlug] as const,
+    portalDetail: (roleSlug: string, moduleSlug: string, id: string) =>
+      ['user-scoped', 'portals', roleSlug, 'module', moduleSlug, id] as const,
+    portalNotifications: (roleSlug: string) =>
+      ['user-scoped', 'portals', roleSlug, 'notifications'] as const,
+    portalProfile: (roleSlug: string) => ['user-scoped', 'portals', roleSlug, 'profile'] as const,
+    portalSettings: (roleSlug: string) => ['user-scoped', 'portals', roleSlug, 'settings'] as const,
   },
 } as const;

@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { type ReactNode, useEffect } from 'react';
-import { PageLoader } from '@/components/feedback/page-loader';
+import { GPDPBrandLoader } from '@/components/common/GPDPBrandLoader';
 import { ROUTES } from '@/config/routes.config';
 import { useAuthStore } from '@/store';
 import { USER_ROLES } from '@/types';
@@ -35,7 +35,7 @@ export function SarpanchRouteGuard({ children }: { children: ReactNode }) {
   }, [activeRole, router, status]);
 
   if (!isAllowed) {
-    return <PageLoader minHeight="65vh" label="लोड हो रहा है..." />;
+    return <GPDPBrandLoader fullScreen />;
   }
 
   return <>{children}</>;

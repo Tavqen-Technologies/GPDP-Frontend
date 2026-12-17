@@ -1,6 +1,5 @@
-import { ProtectedRoleWorkspace } from '@/features/auth';
-import { USER_ROLES } from '@/types';
+import { RoleLoginView } from '@/features/portals';
 
-export default function GrsLandingPage() {
-  return <ProtectedRoleWorkspace role={USER_ROLES.GRS} />;
+export default function RoleLoginPage() {
+  return <RoleLoginView roleSlug="grs" />;
 }
