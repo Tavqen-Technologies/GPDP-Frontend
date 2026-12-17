@@ -7,6 +7,7 @@ import { memberHandlers } from './member.handlers';
 import { noticeHandlers } from './notice.handlers';
 import { notificationHandlers } from './notification.handlers';
 import { profileHandlers } from './profile.handlers';
+import { portalsHandlers } from './portals.handlers';
 import { projectHandlers } from './project.handlers';
 import { sarpanchHandlers } from './sarpanch.handlers';
 import { schemeHandlers } from './scheme.handlers';
@@ -26,4 +27,5 @@ export const handlers = [
   ...notificationHandlers,
   ...profileHandlers,
   ...sarpanchHandlers,
+  ...portalsHandlers,
 ];

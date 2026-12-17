@@ -1,0 +1,220 @@
+'use client';
+
+import { Box, Flex, Grid, HStack, Stack, Text } from '@chakra-ui/react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Bell, CheckCheck, Save, Settings, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
+import { useLocale } from 'next-intl';
+import { useState } from 'react';
+import { EmptyState } from '@/components/feedback/empty-state';
+import {
+  FormSkeleton,
+  NotificationsSkeleton,
+  ProfileSkeleton,
+} from '@/components/feedback/skeletons';
+import { TextField } from '@/components/forms/text-field';
+import { AppButton } from '@/components/ui/button';
+import { appToaster } from '@/components/feedback/toast';
+import { QUERY_KEYS } from '@/lib/query-keys';
+import { useMocksReady } from '@/mocks/MockProvider';
+import { ICON_STROKE_WIDTH } from '@/theme';
+import type { AppLocale } from '@/types';
+import { getPortalMetaBySlug } from '../role-metadata';
+import { portalService } from '../services/portal.service';
+import type { PortalRoleSlug } from '../types';
+import { PortalSectionCard, PortalStatusBadge } from './PortalPrimitives';
+
+export function RoleNotificationsView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
+  const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
+  const queryClient = useQueryClient();
+
+  const query = useQuery({
+    queryKey: QUERY_KEYS.userScoped.portalNotifications(roleSlug),
+    queryFn: () => portalService.getNotifications(roleSlug),
+    enabled: mocksReady,
+  });
+
+  const readMutation = useMutation({
+    mutationFn: (id: string) => portalService.markNotificationRead(roleSlug, id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.portalNotifications(roleSlug) }),
+  });
+
+  const readAllMutation = useMutation({
+    mutationFn: () => portalService.markAllNotificationsRead(roleSlug),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.portalNotifications(roleSlug) });
+      appToaster.create({ type: 'success', title: locale === 'hi' ? 'सभी अधिसूचनाएं पठित चिह्नित हुईं।' : 'All alerts marked read.' });
+    },
+  });
+
+  if (query.isLoading || !query.data) return <NotificationsSkeleton rows={5} />;
+
+  return (
+    <PortalSectionCard
+      title={locale === 'hi' ? `भूमिका अधिसूचनाएं (${query.data.unreadCount} अपठित)` : `Role Notifications (${query.data.unreadCount} Unread)`}
+      action={
+        <AppButton size="sm" variant="outline" onClick={() => readAllMutation.mutate()} loading={readAllMutation.isPending}>
+          <CheckCheck size={15} strokeWidth={ICON_STROKE_WIDTH} />
+          {locale === 'hi' ? 'सभी पठित करें' : 'Mark All Read'}
+        </AppButton>
+      }
+    >
+      {query.data.items.length === 0 ? (
+        <EmptyState title={locale === 'hi' ? 'कोई अधिसूचना नहीं' : 'No notifications'} />
+      ) : (
+        <Stack gap="3">
+          {query.data.items.map((item) => (
+            <Flex
+              key={item.id}
+              p="4"
+              borderWidth="1px"
+              borderColor={item.isRead ? '#E4EAF5' : '#93C5FD'}
+              bg={item.isRead ? '#FFFFFF' : '#EFF6FF'}
+              borderRadius="12px"
+              justifyContent="space-between"
+              alignItems={{ base: 'flex-start', sm: 'center' }}
+              gap="3"
+              direction={{ base: 'column', sm: 'row' }}
+            >
+              <Stack gap="1">
+                <HStack gap="2">
+                  <Bell size={16} color="#2855AB" />
+                  <Text fontWeight="700" color="#27364D">{item.title[locale]}</Text>
+                  <PortalStatusBadge tone={item.isRead ? 'info' : 'pending'} label={item.isRead ? (locale === 'hi' ? 'पठित' : 'Read') : (locale === 'hi' ? 'नया' : 'New')} />
+                </HStack>
+                <Text fontSize="0.875rem" color="#475569">{item.message[locale]}</Text>
+              </Stack>
+              <HStack gap="2">
+                {!item.isRead ? (
+                <AppButton size="sm" variant="secondary" onClick={() => readMutation.mutate(item.id)}>
+                    {locale === 'hi' ? 'पठित' : 'Mark Read'}
+                  </AppButton>
+                ) : null}
+                <Link href={item.targetHref} style={{ fontSize: '0.8125rem', fontWeight: 700, color: '#2855AB' }}>
+                  {locale === 'hi' ? 'देखें →' : 'Open →'}
+                </Link>
+              </HStack>
+            </Flex>
+          ))}
+        </Stack>
+      )}
+    </PortalSectionCard>
+  );
+}
+
+export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
+  const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
+  const queryClient = useQueryClient();
+  const meta = getPortalMetaBySlug(roleSlug);
+
+  const profileQuery = useQuery({
+    queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug),
+    queryFn: () => portalService.getProfile(roleSlug),
+    enabled: mocksReady,
+  });
+
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [officeHours, setOfficeHours] = useState('');
+
+  const updateMutation = useMutation({
+    mutationFn: () => portalService.updateProfile(roleSlug, { fullName: fullName || undefined, email: email || undefined, officeHours: officeHours || undefined }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug) });
+      appToaster.create({ type: 'success', title: locale === 'hi' ? 'प्रोफ़ाइल अद्यतन हुई।' : 'Profile updated.' });
+    },
+  });
+
+  if (profileQuery.isLoading || !profileQuery.data) return <ProfileSkeleton />;
+  const p = profileQuery.data.profile;
+
+  return (
+    <Grid templateColumns={{ base: '1fr', lg: '1fr 1fr' }} gap="5">
+      <PortalSectionCard title={locale === 'hi' ? `${meta.title.hi} आधिकारिक परिचय` : `${meta.title.en} Profile`}>
+        <Stack gap="3">
+          <HStack gap="2">
+            <ShieldCheck size={18} color="#3768C9" />
+            <Text fontWeight="700" color="#27364D">{p.fullName}</Text>
+          </HStack>
+          <Text fontSize="0.875rem" color="#475569">{p.designation[locale]} • {p.villageName[locale]}</Text>
+          <Box p="3" bg="#F8FAFF" borderRadius="10px" borderWidth="1px" borderColor="#E4EAF5">
+            <Text fontSize="0.75rem" color="#58677D">{locale === 'hi' ? 'संदर्भ / नियुक्ति कोड' : 'Reference Code'}</Text>
+            <Text fontWeight="700" color="#2855AB">{p.employeeOrRefCode}</Text>
+          </Box>
+          <Box p="3" bg="#F8FAFF" borderRadius="10px" borderWidth="1px" borderColor="#E4EAF5">
+            <Text fontSize="0.75rem" color="#58677D">{locale === 'hi' ? 'पंजीकृत मोबाइल / कार्यालय समय' : 'Mobile & Office Hours'}</Text>
+            <Text fontWeight="600" color="#27364D">{p.mobileMasked} • {p.officeHours}</Text>
+          </Box>
+        </Stack>
+      </PortalSectionCard>
+
+      <PortalSectionCard title={locale === 'hi' ? 'प्रोफ़ाइल संपादन' : 'Edit Profile Details'}>
+        <Stack gap="3.5">
+          <TextField label={locale === 'hi' ? 'पूर्ण नाम' : 'Full Name'} defaultValue={p.fullName} onChange={(e) => setFullName(e.target.value)} />
+          <TextField label={locale === 'hi' ? 'आधिकारिक ईमेल' : 'Official Email'} defaultValue={p.email} onChange={(e) => setEmail(e.target.value)} />
+          <TextField label={locale === 'hi' ? 'उपलब्धता समय' : 'Office / Duty Hours'} defaultValue={p.officeHours} onChange={(e) => setOfficeHours(e.target.value)} />
+          <AppButton variant="primary" loading={updateMutation.isPending} onClick={() => updateMutation.mutate()}>
+            <Save size={15} strokeWidth={ICON_STROKE_WIDTH} />
+            {locale === 'hi' ? 'प्रोफ़ाइल सुरक्षित करें' : 'Save Profile'}
+          </AppButton>
+        </Stack>
+      </PortalSectionCard>
+    </Grid>
+  );
+}
+
+export function RoleSettingsView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
+  const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
+  const queryClient = useQueryClient();
+
+  const settingsQuery = useQuery({
+    queryKey: QUERY_KEYS.userScoped.portalSettings(roleSlug),
+    queryFn: () => portalService.getSettings(roleSlug),
+    enabled: mocksReady,
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: (payload: { compactDensity?: boolean; emailAlerts?: boolean; smsAlerts?: boolean }) =>
+      portalService.updateSettings(roleSlug, payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.portalSettings(roleSlug) });
+      appToaster.create({ type: 'success', title: locale === 'hi' ? 'सेटिंग्स सुरक्षित की गईं।' : 'Settings updated.' });
+    },
+  });
+
+  if (settingsQuery.isLoading || !settingsQuery.data) return <FormSkeleton fields={3} />;
+  const s = settingsQuery.data.settings;
+
+  return (
+    <PortalSectionCard title={locale === 'hi' ? 'पोर्टल प्राथमिकताएं एवं सूचना सेटिंग्स' : 'Portal Preferences & Alert Settings'}>
+      <Stack gap="4" maxW="520px">
+        <HStack justifyContent="space-between" p="3.5" bg="#F8FAFF" borderRadius="10px" borderWidth="1px" borderColor="#E4EAF5">
+          <HStack gap="2">
+            <Settings size={17} color="#3768C9" />
+            <Text fontWeight="600" color="#27364D">{locale === 'hi' ? 'सघन तालिका दृश्य' : 'Compact Table Density'}</Text>
+          </HStack>
+          <AppButton size="sm" variant={s.compactDensity ? 'primary' : 'outline'} onClick={() => updateMutation.mutate({ compactDensity: !s.compactDensity })}>
+            {s.compactDensity ? 'ON' : 'OFF'}
+          </AppButton>
+        </HStack>
+
+        <HStack justifyContent="space-between" p="3.5" bg="#F8FAFF" borderRadius="10px" borderWidth="1px" borderColor="#E4EAF5">
+          <Text fontWeight="600" color="#27364D">{locale === 'hi' ? 'कार्यप्रवाह ईमेल अलर्ट' : 'Workflow Email Alerts'}</Text>
+          <AppButton size="sm" variant={s.emailAlerts ? 'primary' : 'outline'} onClick={() => updateMutation.mutate({ emailAlerts: !s.emailAlerts })}>
+            {s.emailAlerts ? 'ON' : 'OFF'}
+          </AppButton>
+        </HStack>
+
+        <HStack justifyContent="space-between" p="3.5" bg="#F8FAFF" borderRadius="10px" borderWidth="1px" borderColor="#E4EAF5">
+          <Text fontWeight="600" color="#27364D">{locale === 'hi' ? 'SMS अनुस्मारक (सिम्युलेटेड)' : 'SMS Reminders (Simulated)'}</Text>
+          <AppButton size="sm" variant={s.smsAlerts ? 'primary' : 'outline'} onClick={() => updateMutation.mutate({ smsAlerts: !s.smsAlerts })}>
+            {s.smsAlerts ? 'ON' : 'OFF'}
+          </AppButton>
+        </HStack>
+      </Stack>
+    </PortalSectionCard>
+  );
+}

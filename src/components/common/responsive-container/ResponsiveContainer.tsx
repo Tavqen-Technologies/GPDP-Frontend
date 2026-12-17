@@ -19,7 +19,7 @@ export function ResponsiveContainer({ children, size = 'page', py = 0 }: Respons
         base: '16px',
         md: '24px',
         lg: '32px',
-        xl: '44px',
+        xl: '48px',
         '2xl': '64px',
       }}
       py={py}

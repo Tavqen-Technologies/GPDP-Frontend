@@ -144,7 +144,7 @@ export function SarpanchNotificationsView() {
             <AppButton
               key={cat.key}
               type="button"
-              size="xs"
+              size="sm"
               variant={category === cat.key ? 'secondary' : 'ghost'}
               onClick={() => setCategory(cat.key)}
             >

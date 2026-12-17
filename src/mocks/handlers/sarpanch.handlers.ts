@@ -37,7 +37,7 @@ function getCombinedComplaints(db: SarpanchMockDatabase): SarpanchComplaintItem[
         attachments: [],
         timeline: cmp.statusTimeline.map((st, idx) => ({
           id: `ctl-${cmp.id}-${idx}`,
-          title: st.note,
+          title: st.note ?? { hi: st.status, en: st.status },
           subtitle: { hi: st.timestamp.slice(0, 10), en: st.timestamp.slice(0, 10) },
           statusLabel: { hi: st.status, en: st.status },
           tone: 'info',

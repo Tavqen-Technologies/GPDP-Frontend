@@ -89,4 +89,20 @@ export const API_ENDPOINTS = {
     PROFILE: '/sarpanch/profile',
     SETTINGS: '/sarpanch/settings',
   },
+  PORTALS: {
+    DASHBOARD: (roleSlug: string) => `/portals/${encodeSegment(roleSlug)}/dashboard`,
+    MODULE: (roleSlug: string, moduleSlug: string) =>
+      `/portals/${encodeSegment(roleSlug)}/modules/${encodeSegment(moduleSlug)}`,
+    RECORD_DETAIL: (roleSlug: string, moduleSlug: string, id: string) =>
+      `/portals/${encodeSegment(roleSlug)}/modules/${encodeSegment(moduleSlug)}/${encodeSegment(id)}`,
+    ACTION: (roleSlug: string, moduleSlug: string) =>
+      `/portals/${encodeSegment(roleSlug)}/modules/${encodeSegment(moduleSlug)}/action`,
+    NOTIFICATIONS: (roleSlug: string) => `/portals/${encodeSegment(roleSlug)}/notifications`,
+    NOTIFICATION_READ: (roleSlug: string, id: string) =>
+      `/portals/${encodeSegment(roleSlug)}/notifications/${encodeSegment(id)}/read`,
+    NOTIFICATIONS_READ_ALL: (roleSlug: string) =>
+      `/portals/${encodeSegment(roleSlug)}/notifications/read-all`,
+    PROFILE: (roleSlug: string) => `/portals/${encodeSegment(roleSlug)}/profile`,
+    SETTINGS: (roleSlug: string) => `/portals/${encodeSegment(roleSlug)}/settings`,
+  },
 } as const;
