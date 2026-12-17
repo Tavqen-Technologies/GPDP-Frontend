@@ -11,7 +11,6 @@ import { FontSizeControl, LanguageSwitcher, SkipToContent } from '@/components/a
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
 import { AppDrawer } from '@/components/feedback/drawer';
-import { AppIconButton } from '@/components/ui/icon-button';
 import { APP_CONFIG } from '@/config/app.config';
 import { isNavItemActive } from '@/config/navigation.config';
 import { ROUTES } from '@/config/routes.config';
@@ -123,7 +122,7 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
             flexWrap="nowrap"
           >
             {/* Left: Logo + Portal Title & Subtitle */}
-            <Box flexShrink={0} minW="0" maxW={{ lg: '215px', xl: '295px', '2xl': 'none' }}>
+            <Box flexShrink={0} minW="0" maxW={{ lg: '195px', xl: '285px', '2xl': 'none' }}>
               <BrandMark
                 title={tApp('name')}
                 subtitle={tApp('tagline')}
@@ -135,11 +134,10 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
             <HStack
               as="nav"
               aria-label={tNav('menu')}
-              gap={{ lg: '1', xl: '2', '2xl': '4' }}
+              gap={{ lg: '1', xl: '2', '2xl': '3.5' }}
               flexWrap="nowrap"
               flexShrink={1}
               minW="0"
-              overflow="hidden"
             >
               {primaryNav.map((item) => {
                 const label = t(item.labelKey);
@@ -152,14 +150,14 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
                     display="inline-flex"
                     alignItems="center"
                     minH="36px"
-                    px={{ lg: '2', xl: '2.5', '2xl': '3' }}
+                    px={{ lg: '7px', xl: '10px', '2xl': '13px' }}
                     py="1.5"
                     borderRadius="md"
                     textDecoration="none"
                     whiteSpace="nowrap"
                     flexShrink={0}
                     fontSize={{
-                      lg: 'clamp(12.5px, 0.82rem, 13.75px)',
+                      lg: 'clamp(12px, 0.8rem, 13.5px)',
                       xl: 'clamp(13.5px, 0.88rem, 15px)',
                       '2xl': 'clamp(14px, 0.92rem, 15.5px)',
                     }}
@@ -187,6 +185,7 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
                 />
               ) : null}
               <ProfileMenu
+                portalTheme="citizen"
                 userName={user?.fullName}
                 roleLabel={user ? t('citizen.portalTitle') : undefined}
                 signInHref={ROUTES.AUTH.LOGIN}
@@ -197,7 +196,7 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
             </HStack>
           </Flex>
 
-          {/* Mobile & Tablet Navbar */}
+          {/* Mobile & Tablet Navbar (Consistent Sky-Blue / White theme, zero crowding) */}
           <Flex
             display={{ base: 'flex', lg: 'none' }}
             minH={{ base: '60px', md: '68px' }}
@@ -205,19 +204,50 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
             justifyContent="space-between"
             gap="2"
             py="2"
+            flexWrap="nowrap"
           >
-            <HStack gap="2.5" minW="0">
-              <AppIconButton
-                aria-label={tNav('openMenu')}
-                variant="outline"
-                size="sm"
-                onClick={() => setMobileNavOpen(true)}
-                icon={<MenuIcon size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
+            <HStack gap={{ base: '2', md: '2.5' }} minW="0" flex="1">
+              <Box
+                asChild
+                display="inline-flex"
+                alignItems="center"
+                justifyContent="center"
+                w="36px"
+                h="36px"
+                flexShrink={0}
+                borderRadius="lg"
+                bg="#EFF4FF"
+                borderWidth="1px"
+                borderColor="#CBD8EF"
+                color="#2855AB"
+                cursor="pointer"
+                transition="all 150ms ease"
+                _hover={{ bg: '#E3EDFF', borderColor: '#5288E8' }}
+              >
+                <button
+                  type="button"
+                  aria-label={tNav('openMenu')}
+                  onClick={() => setMobileNavOpen(true)}
+                >
+                  <MenuIcon
+                    size={ICON_SIZES.md}
+                    strokeWidth={ICON_STROKE_WIDTH}
+                    aria-hidden="true"
+                  />
+                </button>
+              </Box>
+              <BrandMark
+                title={tApp('name')}
+                shortTitle={tApp('shortName')}
+                href={ROUTES.CITIZEN.ROOT}
+                compact
               />
-              <BrandMark title={tApp('name')} href={ROUTES.CITIZEN.ROOT} compact />
             </HStack>
 
-            <HStack gap="2" flexShrink={0}>
+            <HStack gap={{ base: '1.5', md: '2' }} flexShrink={0} flexWrap="nowrap">
+              <Box display={{ base: 'none', md: 'block' }}>
+                <FontSizeControl size="sm" />
+              </Box>
               <LanguageSwitcher size="sm" showIcon={false} shortLabels />
               {user ? (
                 <NotificationBellButton
@@ -226,7 +256,9 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
                 />
               ) : null}
               <ProfileMenu
+                portalTheme="citizen"
                 userName={user?.fullName}
+                roleLabel={user ? t('citizen.portalTitle') : undefined}
                 signInHref={ROUTES.AUTH.LOGIN}
                 onOpenProfile={() => router.push(ROUTES.CITIZEN.PROFILE)}
                 onOpenPreferences={() => router.push(ROUTES.CITIZEN.PREFERENCES)}
@@ -414,6 +446,7 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
         onOpenChange={setMobileNavOpen}
         placement="start"
         size="xs"
+        portalTheme="citizen"
         title={village.name[locale]}
         description={`${village.district[locale]}, ${village.state[locale]}`}
         closeLabel={tCommon('close')}
@@ -422,9 +455,11 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
           <HStack
             justifyContent="space-between"
             alignItems="center"
-            pb="3"
-            borderBottomWidth="1px"
-            borderColor="border.default"
+            p="2.5"
+            borderRadius="lg"
+            bg="#F6F8FC"
+            borderWidth="1px"
+            borderColor="#E4EAF5"
             gap="2"
             flexWrap="wrap"
           >
