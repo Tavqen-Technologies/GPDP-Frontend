@@ -16,7 +16,10 @@ export function AppDrawer({
   children,
   footer,
   closeLabel = 'Close drawer',
+  portalTheme,
 }: AppDrawerProps) {
+  const isCitizen = portalTheme === 'citizen';
+
   return (
     <Drawer.Root
       open={open}
@@ -28,12 +31,28 @@ export function AppDrawer({
       <Portal>
         <Drawer.Backdrop />
         <Drawer.Positioner>
-          <Drawer.Content bg="bg.surface">
-            <Drawer.Header>
+          <Drawer.Content bg={isCitizen ? '#FFFFFF' : 'bg.surface'} data-portal={portalTheme}>
+            <Drawer.Header
+              borderBottomWidth={isCitizen ? '1px' : undefined}
+              borderColor={isCitizen ? '#E4EAF5' : undefined}
+              style={
+                isCitizen
+                  ? {
+                      background: 'linear-gradient(120deg, #E6F2FF 0%, #EEF0FF 55%, #F2EAFF 100%)',
+                    }
+                  : undefined
+              }
+            >
               <div>
-                <Drawer.Title textStyle="heading4">{title}</Drawer.Title>
+                <Drawer.Title textStyle="heading4" color={isCitizen ? '#27364D' : undefined}>
+                  {title}
+                </Drawer.Title>
                 {description ? (
-                  <Drawer.Description textStyle="bodySmall" color="fg.muted" mt={1}>
+                  <Drawer.Description
+                    textStyle="bodySmall"
+                    color={isCitizen ? '#475569' : 'fg.muted'}
+                    mt={1}
+                  >
                     {description}
                   </Drawer.Description>
                 ) : null}

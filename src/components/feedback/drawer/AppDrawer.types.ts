@@ -12,4 +12,5 @@ export interface AppDrawerProps {
   children: ReactNode;
   footer?: ReactNode;
   closeLabel?: string;
+  portalTheme?: 'citizen';
 }

@@ -10,17 +10,19 @@ import { NavIcon } from './nav-icons';
 
 export function BrandMark({
   title,
+  shortTitle,
   subtitle,
   href,
   compact = false,
 }: {
   title: string;
+  shortTitle?: string;
   subtitle?: string;
   href: string;
   compact?: boolean;
 }) {
   return (
-    <Box asChild display="inline-flex" alignItems="center" gap="2.5" textDecoration="none">
+    <Box asChild display="inline-flex" alignItems="center" gap="2.5" textDecoration="none" minW="0">
       <Link href={href}>
         <Flex
           w={compact ? '36px' : { base: '36px', xl: '40px' }}
@@ -41,26 +43,65 @@ export function BrandMark({
           />
         </Flex>
         <Stack gap="0" minW="0">
-          <Text
-            fontSize={
-              compact
-                ? '15px'
-                : {
-                    base: '15px',
-                    lg: 'clamp(14.5px, 0.96rem, 16px)',
-                    xl: 'clamp(16px, 1.04rem, 17.5px)',
-                  }
-            }
-            color="fg.default"
-            fontWeight="bold"
-            lineHeight="1.5"
-            pt="2px"
-            pb="1px"
-            whiteSpace="nowrap"
-            truncate
-          >
-            {title}
-          </Text>
+          {shortTitle ? (
+            <>
+              <Text
+                display={{ base: 'block', sm: 'none' }}
+                fontSize="15px"
+                color="fg.default"
+                fontWeight="bold"
+                lineHeight="1.5"
+                pt="2px"
+                pb="1px"
+                whiteSpace="nowrap"
+                truncate
+              >
+                {shortTitle}
+              </Text>
+              <Text
+                display={{ base: 'none', sm: 'block' }}
+                fontSize={
+                  compact
+                    ? '15px'
+                    : {
+                        base: '15px',
+                        lg: 'clamp(14.5px, 0.96rem, 16px)',
+                        xl: 'clamp(16px, 1.04rem, 17.5px)',
+                      }
+                }
+                color="fg.default"
+                fontWeight="bold"
+                lineHeight="1.5"
+                pt="2px"
+                pb="1px"
+                whiteSpace="nowrap"
+                truncate
+              >
+                {title}
+              </Text>
+            </>
+          ) : (
+            <Text
+              fontSize={
+                compact
+                  ? '15px'
+                  : {
+                      base: '15px',
+                      lg: 'clamp(14.5px, 0.96rem, 16px)',
+                      xl: 'clamp(16px, 1.04rem, 17.5px)',
+                    }
+              }
+              color="fg.default"
+              fontWeight="bold"
+              lineHeight="1.5"
+              pt="2px"
+              pb="1px"
+              whiteSpace="nowrap"
+              truncate
+            >
+              {title}
+            </Text>
+          )}
           {subtitle && !compact ? (
             <Text
               display={{ base: 'none', xl: 'block' }}
@@ -131,13 +172,13 @@ export function NotificationBellButton({
         display="inline-flex"
         alignItems="center"
         justifyContent="center"
-        w="38px"
-        h="38px"
+        w={{ base: '36px', md: '38px' }}
+        h={{ base: '36px', md: '38px' }}
         overflow="visible"
         borderRadius="lg"
         bg="bg.surface"
         borderWidth="1px"
-        borderColor="border.default"
+        borderColor="border.strong"
         color="fg.default"
         transition="all 150ms ease"
         _hover={{
@@ -175,6 +216,7 @@ export function ProfileMenu({
   onOpenPreferences,
   onRequestLogout,
   signInHref,
+  portalTheme,
 }: {
   userName?: string | null;
   roleLabel?: string | null;
@@ -182,6 +224,7 @@ export function ProfileMenu({
   onOpenPreferences?: () => void;
   onRequestLogout?: () => void;
   signInHref?: string;
+  portalTheme?: 'citizen';
 }) {
   const tNav = useTranslations('navigation');
 
@@ -204,7 +247,10 @@ export function ProfileMenu({
           aria-label={tNav('profile')}
           endIcon={<ChevronDown size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
         >
-          <HStack gap="1.5" maxW={{ base: '110px', lg: '86px', xl: '124px', '2xl': '144px' }}>
+          <HStack
+            gap="1.5"
+            maxW={{ base: '32px', sm: '112px', lg: '86px', xl: '124px', '2xl': '144px' }}
+          >
             <Flex
               w="24px"
               h="24px"
@@ -221,6 +267,7 @@ export function ProfileMenu({
               {initials}
             </Flex>
             <Text
+              display={{ base: 'none', sm: 'block' }}
               fontSize="clamp(12px, 0.82rem, 13.5px)"
               fontWeight="semibold"
               lineHeight="1.5"
@@ -237,6 +284,7 @@ export function ProfileMenu({
       <Portal>
         <Menu.Positioner>
           <Menu.Content
+            data-portal={portalTheme}
             bg="bg.surface"
             borderWidth="1px"
             borderColor="border.default"
@@ -342,11 +390,11 @@ export function NavItemRow({
       borderRadius="md"
       textDecoration="none"
       fontWeight={isActive ? 'semibold' : 'medium'}
-      bg={isActive ? 'primary.50' : 'transparent'}
+      bg={isActive ? 'action.primary.subtle' : 'transparent'}
       color={isActive ? 'action.primary' : 'fg.default'}
       _hover={{
-        bg: isActive ? 'primary.100' : 'bg.muted',
-        color: isActive ? 'action.primary' : 'fg.default',
+        bg: isActive ? 'action.primary.subtle' : 'bg.subtle',
+        color: 'action.primary',
       }}
       title={collapsed ? label : undefined}
       aria-current={isActive ? 'page' : undefined}

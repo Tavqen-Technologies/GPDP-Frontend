@@ -48,11 +48,11 @@ export function FontSizeControl({ size = 'sm' }: FontSizeControlProps) {
       role="group"
       aria-label={t('fontSizeGroupLabel')}
       gap="0.5"
-      bg="bg.surface"
+      bg="#EFF4FF"
       p="0.5"
       borderRadius="md"
       borderWidth="1px"
-      borderColor="border.default"
+      borderColor="#E4EAF5"
       flexShrink={0}
     >
       <chakra.button
@@ -69,10 +69,13 @@ export function FontSizeControl({ size = 'sm' }: FontSizeControlProps) {
         whiteSpace="nowrap"
         fontWeight="semibold"
         bg={fontSize === 'sm' ? 'action.primary' : 'transparent'}
-        color={fontSize === 'sm' ? 'white' : 'fg.default'}
+        color={fontSize === 'sm' ? '#FFFFFF' : '#334155'}
         cursor="pointer"
         _disabled={{ opacity: 0.45, cursor: 'not-allowed' }}
-        _hover={{ bg: fontSize === 'sm' ? 'action.primary.hover' : 'bg.subtle' }}
+        _hover={{
+          bg: fontSize === 'sm' ? 'action.primary.hover' : '#E3EDFF',
+          color: fontSize === 'sm' ? '#FFFFFF' : '#2855AB',
+        }}
       >
         अ-
       </chakra.button>
@@ -91,9 +94,12 @@ export function FontSizeControl({ size = 'sm' }: FontSizeControlProps) {
         whiteSpace="nowrap"
         fontWeight="bold"
         bg={fontSize === 'md' ? 'action.primary' : 'transparent'}
-        color={fontSize === 'md' ? 'white' : 'fg.default'}
+        color={fontSize === 'md' ? '#FFFFFF' : '#334155'}
         cursor="pointer"
-        _hover={{ bg: fontSize === 'md' ? 'action.primary.hover' : 'bg.subtle' }}
+        _hover={{
+          bg: fontSize === 'md' ? 'action.primary.hover' : '#E3EDFF',
+          color: fontSize === 'md' ? '#FFFFFF' : '#2855AB',
+        }}
       >
         अ
       </chakra.button>
@@ -112,11 +118,12 @@ export function FontSizeControl({ size = 'sm' }: FontSizeControlProps) {
         whiteSpace="nowrap"
         fontWeight="semibold"
         bg={fontSize === 'lg' || fontSize === 'xl' ? 'action.primary' : 'transparent'}
-        color={fontSize === 'lg' || fontSize === 'xl' ? 'white' : 'fg.default'}
+        color={fontSize === 'lg' || fontSize === 'xl' ? '#FFFFFF' : '#334155'}
         cursor="pointer"
         _disabled={{ opacity: 0.45, cursor: 'not-allowed' }}
         _hover={{
-          bg: fontSize === 'lg' || fontSize === 'xl' ? 'action.primary.hover' : 'bg.subtle',
+          bg: fontSize === 'lg' || fontSize === 'xl' ? 'action.primary.hover' : '#E3EDFF',
+          color: fontSize === 'lg' || fontSize === 'xl' ? '#FFFFFF' : '#2855AB',
         }}
       >
         अ+
