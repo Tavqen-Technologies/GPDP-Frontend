@@ -3,7 +3,7 @@
 import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
 import { Landmark } from 'lucide-react';
 import { useLocale } from 'next-intl';
-import { ICON_STROKE_WIDTH } from '@/theme';
+import { AUTH_HEADER_GRADIENT_STYLE, ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 
 export interface GPDPBrandLoaderProps {
   label?: string;
@@ -14,7 +14,7 @@ export interface GPDPBrandLoaderProps {
 
 /**
  * Custom branded full-screen & initialization loader reusing the original GPDP Landmark mark,
- * dual counter-rotating pastel rings (#5288E8, #A78BFA, #FFB87A), and gentle upright breathing pulse.
+ * dual counter-rotating Jivnara rings (#075A95, #ACABF9), and gentle upright breathing pulse.
  */
 export function GPDPBrandLoader({
   label,
@@ -56,7 +56,8 @@ export function GPDPBrandLoader({
       inset={fullScreen ? '0' : undefined}
       zIndex={fullScreen ? 'overlay' : 'auto'}
       style={{
-        background: 'linear-gradient(135deg, #F8FBFF 0%, #EEF3FF 45%, #F5F0FF 100%)',
+        ...AUTH_HEADER_GRADIENT_STYLE,
+        backgroundColor: '#FFFFFF',
         transition: 'opacity 220ms ease',
       }}
     >
@@ -77,9 +78,9 @@ export function GPDPBrandLoader({
             inset="0"
             borderRadius="full"
             borderWidth="3px"
-            borderColor="#DFE8FA"
-            borderTopColor="#A78BFA"
-            borderRightColor="#FFB87A"
+            borderColor="#DFE8FF"
+            borderTopColor="#ACABF9"
+            borderRightColor="#A9DDFB"
             style={{
               animation: 'gpdpSpinCcw 2.6s linear infinite',
               willChange: 'transform',
@@ -95,9 +96,9 @@ export function GPDPBrandLoader({
             h={{ base: '88px', md: '108px' }}
             borderRadius="full"
             borderWidth="3.5px"
-            borderColor="#DFE8FA"
-            borderTopColor="#5288E8"
-            borderLeftColor="#5288E8"
+            borderColor="#E6EDF4"
+            borderTopColor="#075A95"
+            borderLeftColor="#075A95"
             style={{
               animation: 'gpdpSpinCw 1.45s cubic-bezier(0.55, 0.25, 0.45, 0.75) infinite',
               willChange: 'transform',
@@ -113,9 +114,9 @@ export function GPDPBrandLoader({
             borderRadius="full"
             bg="#FFFFFF"
             borderWidth="1px"
-            borderColor="#E4EAF5"
-            boxShadow="0 4px 16px rgba(82, 136, 232, 0.14)"
-            color="#3768C9"
+            borderColor="#E6EDF4"
+            boxShadow={JIVNARA_SHADOWS.cardAndKpi}
+            color="#075A95"
             alignItems="center"
             justifyContent="center"
             style={{
@@ -137,13 +138,13 @@ export function GPDPBrandLoader({
           <Text
             fontSize={{ base: '1.0625rem', md: '1.25rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
             lineHeight="1.45"
           >
             {titleText}
           </Text>
           <HStack gap="2" alignItems="center" justifyContent="center">
-            <Text fontSize="0.875rem" fontWeight="600" color="#64748B">
+            <Text fontSize="0.875rem" fontWeight="600" color="#566779">
               {statusText}
             </Text>
             <HStack gap="1" aria-hidden="true">
@@ -152,7 +153,7 @@ export function GPDPBrandLoader({
                 w="6px"
                 h="6px"
                 borderRadius="full"
-                bg="#5288E8"
+                bg="#075A95"
                 style={{ animation: 'gpdpDotBounce 1.2s ease-in-out 0s infinite' }}
               />
               <Box
@@ -160,7 +161,7 @@ export function GPDPBrandLoader({
                 w="6px"
                 h="6px"
                 borderRadius="full"
-                bg="#A78BFA"
+                bg="#ACABF9"
                 style={{ animation: 'gpdpDotBounce 1.2s ease-in-out 0.2s infinite' }}
               />
               <Box
@@ -168,7 +169,7 @@ export function GPDPBrandLoader({
                 w="6px"
                 h="6px"
                 borderRadius="full"
-                bg="#FFB87A"
+                bg="#A9DDFB"
                 style={{ animation: 'gpdpDotBounce 1.2s ease-in-out 0.4s infinite' }}
               />
             </HStack>

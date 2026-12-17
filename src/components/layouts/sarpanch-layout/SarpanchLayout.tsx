@@ -33,8 +33,9 @@ import { sarpanchService } from '@/features/sarpanch/services/sarpanch.service';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { useMocksReady } from '@/mocks/MockProvider';
 import { useAuthStore, useUiStore } from '@/store';
-import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
+import { ICON_SIZES, ICON_STROKE_WIDTH, JIVNARA_SHADOWS, TRANSLUCENT_SURFACES } from '@/theme';
 import type { AppLocale } from '@/types';
+import { getGpdpIconMeta } from '@/config/icon.config';
 import { NotificationBellButton, ProfileMenu } from '../shared/LayoutControls';
 
 interface SarpanchNavItem {
@@ -231,21 +232,21 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
             px={collapsed ? '0' : '4'}
             py="2.5"
             minH="44px"
-            borderRadius="8px"
+            borderRadius="12px"
             borderLeftWidth={active && !collapsed ? '3px' : '0px'}
-            borderLeftColor="#3768C9"
-            bg={active ? '#E3EDFF' : 'transparent'}
-            color={active ? '#2855AB' : '#475569'}
-            fontWeight={active ? '600' : '500'}
+            borderLeftColor="#075A95"
+            bg={active ? '#DFE8FF' : 'transparent'}
+            color={active ? '#174D88' : '#344553'}
+            fontWeight={active ? '700' : '500'}
             fontSize="0.9375rem"
             textDecoration="none"
             transition="background 150ms ease, color 150ms ease"
-            _hover={{ bg: active ? '#E3EDFF' : '#F1F5FF', color: '#2855AB' }}
+            _hover={{ bg: active ? '#DFE8FF' : '#F6FAFD', color: active ? '#174D88' : '#075A95' }}
             aria-current={active ? 'page' : undefined}
           >
             <Link href={item.href} onClick={onNavigate} title={collapsed ? label : undefined}>
               <Box
-                color={active ? '#3768C9' : '#64748B'}
+                color={active ? '#174D88' : '#566779'}
                 flexShrink={0}
                 display="inline-flex"
                 alignItems="center"
@@ -361,7 +362,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
       w="full"
       overflow="hidden"
       direction={{ base: 'column', lg: 'row' }}
-      bg="#F8FAFF"
+      bg="#FFFFFF"
       data-portal="sarpanch"
     >
       <SkipToContent targetId="main-content" />
@@ -372,11 +373,11 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
         display={{ base: 'none', lg: 'flex' }}
         direction="column"
         h="100dvh"
-        w={isSidebarOpen ? '246px' : '72px'}
+        w={isSidebarOpen ? '248px' : '72px'}
         flexShrink={0}
         bg="#FFFFFF"
         borderRightWidth="1px"
-        borderColor="#E4EAF5"
+        borderColor="#E6EDF4"
         overflow="hidden"
         transition="width 180ms ease"
         className="no-print"
@@ -389,7 +390,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
           alignItems="center"
           justifyContent={isSidebarOpen ? 'flex-start' : 'center'}
           borderBottomWidth="1px"
-          borderColor="#E4EAF5"
+          borderColor="#E6EDF4"
         >
           <Box
             asChild
@@ -403,11 +404,11 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
               <Flex
                 w="38px"
                 h="38px"
-                borderRadius="10px"
-                bg="#E3EDFF"
+                borderRadius="12px"
+                bg="#E4F3FF"
                 borderWidth="1px"
-                borderColor="#CBD8EF"
-                color="#3768C9"
+                borderColor="#D7E1EB"
+                color="#075A95"
                 alignItems="center"
                 justifyContent="center"
                 flexShrink={0}
@@ -419,7 +420,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
                   <Text
                     fontSize="0.9375rem"
                     fontWeight="700"
-                    color="#27364D"
+                    color="#191D20"
                     lineHeight="1.35"
                     whiteSpace="nowrap"
                     overflow="hidden"
@@ -429,7 +430,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
                   </Text>
                   <Text
                     fontSize="0.75rem"
-                    color="#58677D"
+                    color="#566779"
                     lineHeight="1.35"
                     whiteSpace="nowrap"
                     overflow="hidden"
@@ -458,15 +459,15 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
               px="3"
               py="2"
               mb="3"
-              borderRadius="10px"
-              bg="#F1F5FF"
+              borderRadius="12px"
+              bg="#F6FAFD"
               borderWidth="1px"
-              borderColor="#E4EAF5"
+              borderColor="#E6EDF4"
             >
-              <Text fontSize="0.8125rem" fontWeight="700" color="#27364D" truncate>
+              <Text fontSize="0.8125rem" fontWeight="700" color="#191D20" truncate>
                 {village.name[locale]}
               </Text>
-              <Text fontSize="0.75rem" color="#58677D" truncate>
+              <Text fontSize="0.75rem" color="#566779" truncate>
                 {village.district[locale]}, {village.state[locale]}
               </Text>
             </Box>
@@ -495,8 +496,8 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
           flexShrink={0}
           bg="#FFFFFF"
           borderBottomWidth="1px"
-          borderColor="#E4EAF5"
-          boxShadow="0 1px 6px rgba(71, 102, 158, 0.04)"
+          borderColor="#E6EDF4"
+          boxShadow={JIVNARA_SHADOWS.searchAndButton}
           zIndex="sticky"
           className="no-print"
         >
@@ -517,11 +518,11 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
                 justifyContent="center"
                 w="36px"
                 h="36px"
-                borderRadius="8px"
-                bg="#EFF4FF"
+                borderRadius="12px"
+                bg="#F6FAFD"
                 borderWidth="1px"
-                borderColor="#CBD8EF"
-                color="#2855AB"
+                borderColor="#D7E1EB"
+                color="#075A95"
                 cursor="pointer"
                 flexShrink={0}
               >
@@ -541,14 +542,14 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
                 justifyContent="center"
                 w="36px"
                 h="36px"
-                borderRadius="8px"
-                bg="#EFF4FF"
+                borderRadius="12px"
+                bg="#F6FAFD"
                 borderWidth="1px"
-                borderColor="#CBD8EF"
-                color="#2855AB"
+                borderColor="#D7E1EB"
+                color="#075A95"
                 cursor="pointer"
                 flexShrink={0}
-                _hover={{ bg: '#E3EDFF' }}
+                _hover={{ bg: '#DFE8FF' }}
               >
                 <button
                   type="button"
@@ -567,8 +568,8 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
                 <Text
                   display={{ base: 'none', sm: 'block' }}
                   fontSize="0.75rem"
-                  fontWeight="600"
-                  color="#2855AB"
+                  fontWeight="700"
+                  color="#075A95"
                   lineHeight="1.3"
                   whiteSpace="nowrap"
                   overflow="hidden"
@@ -579,7 +580,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
                 <Text
                   fontSize={{ base: '1rem', md: '1.125rem' }}
                   fontWeight="700"
-                  color="#27364D"
+                  color="#191D20"
                   lineHeight="1.4"
                   pt="1px"
                   whiteSpace="nowrap"
@@ -603,10 +604,10 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
               />
               <Badge
                 display={{ base: 'none', xl: 'inline-flex' }}
-                bg="#E3EDFF"
-                color="#2855AB"
+                bg="#DFE8FF"
+                color="#174D88"
                 borderWidth="1px"
-                borderColor="#CBD8EF"
+                borderColor="#D7E1EB"
                 borderRadius="full"
                 px="3"
                 py="1"
@@ -656,11 +657,9 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
             as="footer"
             mt="auto"
             borderTopWidth="1px"
-            borderColor="#CBD8EF"
-            style={{
-              background: 'linear-gradient(120deg, #E6F2FF 0%, #EEF0FF 50%, #F2EAFF 100%)',
-            }}
-            color="#475569"
+            borderColor="#D7E1EB"
+            bg="#F6FAFD"
+            color="#566779"
             px={{ base: '16px', md: '20px', lg: '28px' }}
             py="3.5"
             className="no-print"
@@ -671,14 +670,14 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
               alignItems={{ base: 'flex-start', sm: 'center' }}
               gap="2"
             >
-              <Text fontSize="0.8125rem" fontWeight="600" color="#27364D">
+              <Text fontSize="0.8125rem" fontWeight="700" color="#191D20">
                 © {currentYear} GPDP | {locale === 'hi' ? 'सरपंच पोर्टल' : 'Sarpanch Portal'}
               </Text>
-              <Text fontSize="0.8125rem" color="#475569">
+              <Text fontSize="0.8125rem" color="#566779">
                 Developed by{' '}
                 <Box
                   asChild
-                  color="#2855AB"
+                  color="#075A95"
                   fontWeight="700"
                   textDecoration="none"
                   _hover={{ textDecoration: 'underline' }}
@@ -700,10 +699,11 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
         display={{ base: 'flex', lg: 'none' }}
         flexShrink={0}
         minH="60px"
-        bg="#FFFFFF"
+        bg="#FFFFFFEB"
         borderTopWidth="1px"
-        borderColor="#E4EAF5"
-        boxShadow="0 -2px 12px rgba(71, 102, 158, 0.06)"
+        borderColor="#E6EDF4"
+        boxShadow={JIVNARA_SHADOWS.bottomNav}
+        style={TRANSLUCENT_SURFACES.stickyNav}
         px="1.5"
         pt="1.5"
         pb="max(6px, env(safe-area-inset-bottom))"
@@ -716,22 +716,22 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
           {
             href: ROUTES.SARPANCH.DASHBOARD,
             label: locale === 'hi' ? 'होम' : 'Home',
-            icon: LayoutDashboard,
+            icon: getGpdpIconMeta('dashboard').icon,
           },
           {
             href: ROUTES.SARPANCH.APPROVALS,
             label: locale === 'hi' ? 'अनुमोदन' : 'Approvals',
-            icon: CheckSquare,
+            icon: getGpdpIconMeta('approvals').icon,
           },
           {
             href: ROUTES.SARPANCH.COMPLAINTS,
             label: locale === 'hi' ? 'शिकायतें' : 'Complaints',
-            icon: FileWarning,
+            icon: getGpdpIconMeta('complaints').icon,
           },
           {
             href: ROUTES.SARPANCH.NOTIFICATIONS,
             label: locale === 'hi' ? 'सूचनाएँ' : 'Alerts',
-            icon: Bell,
+            icon: getGpdpIconMeta('notifications').icon,
           },
         ].map((navItem) => {
           const active = isSarpanchRouteActive(pathname, navItem.href);
@@ -747,12 +747,12 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
               gap="0.5"
               minH="11"
               minW="14"
-              px="2"
+              px="2.5"
               py="1"
-              borderRadius="8px"
+              borderRadius="12px"
               textDecoration="none"
-              bg={active ? '#E3EDFF' : 'transparent'}
-              color={active ? '#2855AB' : '#64748B'}
+              bg={active ? '#DFE8FF' : 'transparent'}
+              color={active ? '#174D88' : '#566779'}
             >
               <Link href={navItem.href}>
                 <IconComp size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />

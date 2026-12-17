@@ -14,6 +14,7 @@ import { notify } from '@/components/feedback/toast';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
 import { QUERY_KEYS } from '@/lib/query-keys';
+import { useMocksReady } from '@/mocks/MockProvider';
 import { ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale } from '@/types';
 import { sarpanchService } from '../services/sarpanch.service';
@@ -30,6 +31,7 @@ const TONE_DOT_COLORS: Record<SarpanchNotificationItem['tone'], string> = {
 
 export function SarpanchNotificationsView() {
   const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<'ALL' | 'UNREAD'>('ALL');
@@ -38,6 +40,7 @@ export function SarpanchNotificationsView() {
   const query = useQuery({
     queryKey: [QUERY_KEYS.userScoped.sarpanchNotifications(tab), category],
     queryFn: () => sarpanchService.getNotifications(tab, category),
+    enabled: mocksReady,
   });
 
   const markReadMutation = useMutation({
@@ -74,18 +77,18 @@ export function SarpanchNotificationsView() {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="flex-end" gap="4" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#2855AB">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
             GPDP / {locale === 'hi' ? 'सूचनाएँ' : 'Notifications'}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
           >
             {locale === 'hi' ? 'सूचना केंद्र' : 'Notifications Center'}
           </Text>
-          <Text fontSize="0.9375rem" color="#475569">
+          <Text fontSize="0.9375rem" color="#344553">
             {locale === 'hi'
               ? 'लंबित प्रस्ताव, समय सीमा पार शिकायतें और बजट मिलान अलर्ट।'
               : 'Pending proposals, overdue SLA complaints, and reconciliation alerts.'}
@@ -115,7 +118,11 @@ export function SarpanchNotificationsView() {
           <AppButton
             type="button"
             size="sm"
-            variant={tab === 'ALL' ? 'primary' : 'outline'}
+            variant="outline"
+            bg={tab === 'ALL' ? '#DFE8FF' : '#FFFFFF'}
+            color={tab === 'ALL' ? '#174D88' : '#344553'}
+            borderColor={tab === 'ALL' ? '#075A95' : '#D7E1EB'}
+            _hover={{ bg: tab === 'ALL' ? '#DFE8FF' : '#F6FAFD', color: tab === 'ALL' ? '#174D88' : '#075A95' }}
             onClick={() => setTab('ALL')}
           >
             {locale === 'hi' ? 'सभी' : 'All'}
@@ -123,7 +130,11 @@ export function SarpanchNotificationsView() {
           <AppButton
             type="button"
             size="sm"
-            variant={tab === 'UNREAD' ? 'primary' : 'outline'}
+            variant="outline"
+            bg={tab === 'UNREAD' ? '#DFE8FF' : '#FFFFFF'}
+            color={tab === 'UNREAD' ? '#174D88' : '#344553'}
+            borderColor={tab === 'UNREAD' ? '#075A95' : '#D7E1EB'}
+            _hover={{ bg: tab === 'UNREAD' ? '#DFE8FF' : '#F6FAFD', color: tab === 'UNREAD' ? '#174D88' : '#075A95' }}
             onClick={() => setTab('UNREAD')}
           >
             {locale === 'hi' ? `अपठित (${unreadCount})` : `Unread (${unreadCount})`}
@@ -140,21 +151,28 @@ export function SarpanchNotificationsView() {
               { key: 'GRAM_SABHA', hi: 'ग्राम सभा', en: 'Gram Sabha' },
               { key: 'WORKS', hi: 'विकास कार्य', en: 'Works' },
             ] as const
-          ).map((cat) => (
-            <AppButton
-              key={cat.key}
-              type="button"
-              size="sm"
-              variant={category === cat.key ? 'secondary' : 'ghost'}
-              onClick={() => setCategory(cat.key)}
-            >
-              {locale === 'hi' ? cat.hi : cat.en}
-            </AppButton>
-          ))}
+          ).map((cat) => {
+            const isSelected = category === cat.key;
+            return (
+              <AppButton
+                key={cat.key}
+                type="button"
+                size="sm"
+                variant="outline"
+                bg={isSelected ? '#DFE8FF' : '#FFFFFF'}
+                color={isSelected ? '#174D88' : '#344553'}
+                borderColor={isSelected ? '#075A95' : '#D7E1EB'}
+                _hover={{ bg: isSelected ? '#DFE8FF' : '#F6FAFD', color: isSelected ? '#174D88' : '#075A95' }}
+                onClick={() => setCategory(cat.key)}
+              >
+                {locale === 'hi' ? cat.hi : cat.en}
+              </AppButton>
+            );
+          })}
         </HStack>
       </Flex>
 
-      {query.isLoading ? <CardSkeleton count={3} /> : null}
+      {!mocksReady || query.isLoading ? <CardSkeleton count={3} /> : null}
       {query.isError ? (
         <ErrorState
           title={locale === 'hi' ? 'सूचनाएँ लोड नहीं हो सकीं' : 'Could not load notifications'}
@@ -163,7 +181,7 @@ export function SarpanchNotificationsView() {
         />
       ) : null}
 
-      {!query.isLoading && !query.isError ? (
+      {mocksReady && !query.isLoading && !query.isError ? (
         items.length === 0 ? (
           <EmptyState
             title={locale === 'hi' ? 'कोई नई सूचना नहीं है' : 'No notifications'}
@@ -177,14 +195,15 @@ export function SarpanchNotificationsView() {
           <Stack gap="5">
             {todayItems.length > 0 ? (
               <Stack gap="2.5">
-                <Text fontSize="0.875rem" fontWeight="700" color="#58677D">
+                <Text fontSize="0.875rem" fontWeight="700" color="#566779">
                   {locale === 'hi' ? 'आज' : 'Today'}
                 </Text>
                 {todayItems.map((item) => (
                   <BaseCard
                     key={item.id}
-                    bg={item.isRead ? '#FFFFFF' : '#F1F5FF'}
-                    borderColor={item.isRead ? '#E4EAF5' : '#BFD3F8'}
+                    bg={item.isRead ? '#FFFFFF' : '#E4F3FF'}
+                    borderColor={item.isRead ? '#E6EDF4' : '#D7E1EB'}
+                    borderRadius="18px"
                   >
                     <Flex
                       justifyContent="space-between"
@@ -203,7 +222,7 @@ export function SarpanchNotificationsView() {
                         />
                         <Stack gap="0.5" minW="0">
                           <HStack gap="2" flexWrap="wrap">
-                            <Text fontSize="0.9375rem" fontWeight="700" color="#27364D">
+                            <Text fontSize="0.9375rem" fontWeight="700" color="#191D20">
                               {item.title[locale]}
                             </Text>
                             {!item.isRead ? (
@@ -213,7 +232,7 @@ export function SarpanchNotificationsView() {
                               />
                             ) : null}
                           </HStack>
-                          <Text fontSize="0.8125rem" color="#475569">
+                          <Text fontSize="0.8125rem" color="#344553">
                             {item.subtitle[locale]}
                           </Text>
                         </Stack>
@@ -236,14 +255,15 @@ export function SarpanchNotificationsView() {
 
             {yesterdayItems.length > 0 ? (
               <Stack gap="2.5">
-                <Text fontSize="0.875rem" fontWeight="700" color="#58677D">
+                <Text fontSize="0.875rem" fontWeight="700" color="#566779">
                   {locale === 'hi' ? 'कल' : 'Yesterday'}
                 </Text>
                 {yesterdayItems.map((item) => (
                   <BaseCard
                     key={item.id}
-                    bg={item.isRead ? '#FFFFFF' : '#F1F5FF'}
-                    borderColor={item.isRead ? '#E4EAF5' : '#BFD3F8'}
+                    bg={item.isRead ? '#FFFFFF' : '#E4F3FF'}
+                    borderColor={item.isRead ? '#E6EDF4' : '#D7E1EB'}
+                    borderRadius="18px"
                   >
                     <Flex
                       justifyContent="space-between"
@@ -261,10 +281,10 @@ export function SarpanchNotificationsView() {
                           flexShrink={0}
                         />
                         <Stack gap="0.5" minW="0">
-                          <Text fontSize="0.9375rem" fontWeight="700" color="#27364D">
+                          <Text fontSize="0.9375rem" fontWeight="700" color="#191D20">
                             {item.title[locale]}
                           </Text>
-                          <Text fontSize="0.8125rem" color="#475569">
+                          <Text fontSize="0.8125rem" color="#344553">
                             {item.subtitle[locale]}
                           </Text>
                         </Stack>

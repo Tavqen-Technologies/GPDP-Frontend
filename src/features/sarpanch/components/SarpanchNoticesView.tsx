@@ -16,7 +16,8 @@ import { SelectField } from '@/components/forms/select-field';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { ICON_STROKE_WIDTH } from '@/theme';
+import { useMocksReady } from '@/mocks/MockProvider';
+import { ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 import type { AppLocale } from '@/types';
 import { sarpanchService } from '../services/sarpanch.service';
 import type { SarpanchNoticeReviewStatus } from '../types';
@@ -40,6 +41,7 @@ function getNoticeStatusLabel(status: SarpanchNoticeReviewStatus, locale: AppLoc
 
 export function SarpanchNoticesListView() {
   const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
   const [tab, setTab] = useState<NoticeTab>('ALL');
   const [category, setCategory] = useState('ALL');
   const [search, setSearch] = useState('');
@@ -47,6 +49,7 @@ export function SarpanchNoticesListView() {
   const query = useQuery({
     queryKey: QUERY_KEYS.userScoped.sarpanchNotices({ tab, category, search }),
     queryFn: () => sarpanchService.getNotices({ status: tab, category, search }),
+    enabled: mocksReady,
   });
 
   const counts = query.data?.counts ?? {
@@ -61,18 +64,18 @@ export function SarpanchNoticesListView() {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="flex-end" gap="4" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#2855AB">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
             GPDP / {locale === 'hi' ? 'सूचना समीक्षा' : 'Notice Review'}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
           >
             {locale === 'hi' ? 'सूचना समीक्षा और प्रारूप' : 'Notice Review & Drafts'}
           </Text>
-          <Text fontSize="0.9375rem" color="#475569">
+          <Text fontSize="0.9375rem" color="#344553">
             {locale === 'hi'
               ? 'नागरिक सूचना पटल पर प्रकाशन से पहले मसौदा सूचनाओं की जाँच व सुधार सुझाव भेजें।'
               : 'Review draft citizen notices prepared by Sachiv before public release.'}
@@ -105,17 +108,27 @@ export function SarpanchNoticesListView() {
               en: `Published (${counts.PUBLISHED})`,
             },
           ] as const
-        ).map((item) => (
-          <AppButton
-            key={item.key}
-            type="button"
-            size="sm"
-            variant={tab === item.key ? 'primary' : 'outline'}
-            onClick={() => setTab(item.key)}
-          >
-            {locale === 'hi' ? item.hi : item.en}
-          </AppButton>
-        ))}
+        ).map((item) => {
+          const isSelected = tab === item.key;
+          return (
+            <AppButton
+              key={item.key}
+              type="button"
+              size="sm"
+              variant="outline"
+              bg={isSelected ? '#DFE8FF' : '#FFFFFF'}
+              color={isSelected ? '#174D88' : '#344553'}
+              borderColor={isSelected ? '#075A95' : '#D7E1EB'}
+              _hover={{
+                bg: isSelected ? '#DFE8FF' : '#F6FAFD',
+                color: isSelected ? '#174D88' : '#075A95',
+              }}
+              onClick={() => setTab(item.key)}
+            >
+              {locale === 'hi' ? item.hi : item.en}
+            </AppButton>
+          );
+        })}
       </HStack>
 
       <Flex gap="3" flexWrap="wrap" alignItems="flex-end">
@@ -145,7 +158,7 @@ export function SarpanchNoticesListView() {
         </Box>
       </Flex>
 
-      {query.isLoading ? <CardSkeleton count={3} /> : null}
+      {!mocksReady || query.isLoading ? <CardSkeleton count={3} /> : null}
       {query.isError ? (
         <ErrorState
           title={locale === 'hi' ? 'सूचना सूची लोड नहीं हो सकी' : 'Unable to load notices'}
@@ -154,7 +167,7 @@ export function SarpanchNoticesListView() {
         />
       ) : null}
 
-      {!query.isLoading && !query.isError ? (
+      {mocksReady && !query.isLoading && !query.isError ? (
         items.length === 0 ? (
           <EmptyState
             title={locale === 'hi' ? 'कोई सूचना नहीं मिली' : 'No notices found'}
@@ -172,45 +185,45 @@ export function SarpanchNoticesListView() {
               overflowX="auto"
               bg="#FFFFFF"
               borderWidth="1px"
-              borderColor="#E4EAF5"
-              borderRadius="14px"
-              boxShadow="0 2px 8px rgba(71, 102, 158, 0.05)"
+              borderColor="#E6EDF4"
+              borderRadius="18px"
+              boxShadow={JIVNARA_SHADOWS.cardAndKpi}
             >
               <Table.Root size="md" interactive>
-                <Table.Header>
-                  <Table.Row>
-                    <Table.ColumnHeader ps="5">
+                <Table.Header bg="#E4F3FF">
+                  <Table.Row bg="#E4F3FF">
+                    <Table.ColumnHeader ps="5" color="#191D20" fontWeight="700">
                       {locale === 'hi' ? 'कोड' : 'Code'}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader>
+                    <Table.ColumnHeader color="#191D20" fontWeight="700">
                       {locale === 'hi' ? 'सूचना शीर्षक' : 'Notice Title'}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader>
+                    <Table.ColumnHeader color="#191D20" fontWeight="700">
                       {locale === 'hi' ? 'वार्ड / तिथि' : 'Ward / Date'}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader>{locale === 'hi' ? 'स्थिति' : 'Status'}</Table.ColumnHeader>
-                    <Table.ColumnHeader textAlign="end" pe="5">
+                    <Table.ColumnHeader color="#191D20" fontWeight="700">{locale === 'hi' ? 'स्थिति' : 'Status'}</Table.ColumnHeader>
+                    <Table.ColumnHeader textAlign="end" pe="5" color="#191D20" fontWeight="700">
                       {locale === 'hi' ? 'कार्रवाई' : 'Action'}
                     </Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
                   {items.map((notice) => (
-                    <Table.Row key={notice.id} _hover={{ bg: '#F8FAFF' }}>
-                      <Table.Cell ps="5" fontWeight="700" color="#2855AB">
+                    <Table.Row key={notice.id} _hover={{ bg: '#F6FAFD' }} borderColor="#E6EDF4">
+                      <Table.Cell ps="5" fontWeight="700" color="#075A95">
                         {notice.code}
                       </Table.Cell>
                       <Table.Cell>
                         <Stack gap="0.5">
-                          <Text fontWeight="600" color="#27364D" fontSize="0.9375rem">
+                          <Text fontWeight="600" color="#191D20" fontSize="0.9375rem">
                             {notice.title[locale]}
                           </Text>
-                          <Text fontSize="0.8125rem" color="#58677D">
+                          <Text fontSize="0.8125rem" color="#566779">
                             {notice.categoryLabel[locale]}
                           </Text>
                         </Stack>
                       </Table.Cell>
-                      <Table.Cell>
+                      <Table.Cell color="#344553">
                         {notice.wardLabel[locale]} • {notice.dateLabel[locale]}
                       </Table.Cell>
                       <Table.Cell>
@@ -237,11 +250,11 @@ export function SarpanchNoticesListView() {
             {/* Mobile Cards */}
             <Stack gap="3.5" display={{ base: 'flex', lg: 'none' }}>
               {items.map((notice) => (
-                <BaseCard key={notice.id} bg="#FFFFFF" borderColor="#E4EAF5">
+                <BaseCard key={notice.id} bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
                   <Flex justifyContent="space-between" alignItems="center" gap="4" flexWrap="wrap">
                     <Stack gap="1.5" flex="1" minW="0">
                       <HStack gap="2" flexWrap="wrap">
-                        <Text fontSize="0.8125rem" fontWeight="700" color="#2855AB">
+                        <Text fontSize="0.8125rem" fontWeight="700" color="#075A95">
                           {notice.code}
                         </Text>
                         <SarpanchStatusBadge
@@ -250,10 +263,10 @@ export function SarpanchNoticesListView() {
                         />
                         <SarpanchStatusBadge tone="info" label={notice.categoryLabel[locale]} />
                       </HStack>
-                      <Text fontSize="1rem" fontWeight="600" color="#27364D">
+                      <Text fontSize="1rem" fontWeight="600" color="#191D20">
                         {notice.title[locale]}
                       </Text>
-                      <Text fontSize="0.875rem" color="#475569">
+                      <Text fontSize="0.875rem" color="#344553">
                         {notice.wardLabel[locale]} • {notice.dateLabel[locale]}
                       </Text>
                     </Stack>
@@ -278,6 +291,7 @@ export function SarpanchNoticesListView() {
 
 export function SarpanchNoticeDetailView({ id }: { id: string }) {
   const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
   const queryClient = useQueryClient();
   const [suggestion, setSuggestion] = useState('');
   const [err, setErr] = useState<string | null>(null);
@@ -285,6 +299,7 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
   const query = useQuery({
     queryKey: QUERY_KEYS.userScoped.sarpanchNoticeDetail(id),
     queryFn: () => sarpanchService.getNoticeDetail(id),
+    enabled: mocksReady,
   });
 
   const reviewMutation = useMutation({
@@ -329,14 +344,14 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="center" gap="3" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#2855AB">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
             GPDP / {locale === 'hi' ? 'सूचना समीक्षा' : 'Notice Review'} / {notice?.code ?? id}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
           >
             {notice?.title[locale] ?? (locale === 'hi' ? 'सूचना प्रारूप' : 'Notice Draft')}
           </Text>
@@ -351,7 +366,7 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
         </AppLinkButton>
       </Flex>
 
-      {query.isLoading ? <CardSkeleton count={3} /> : null}
+      {!mocksReady || query.isLoading ? <CardSkeleton count={3} /> : null}
       {query.isError ? (
         <ErrorState
           title={locale === 'hi' ? 'सूचना प्रारूप नहीं मिला' : 'Notice not found'}
@@ -360,16 +375,16 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
         />
       ) : null}
 
-      {notice ? (
+      {mocksReady && notice ? (
         <>
           <Grid templateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap="5">
             {/* Left: Citizen-Facing Preview Box */}
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="4">
                 <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
                   <HStack gap="2">
-                    <FileText size={18} color="#3768C9" strokeWidth={ICON_STROKE_WIDTH} />
-                    <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                    <FileText size={18} color="#075A95" strokeWidth={ICON_STROKE_WIDTH} />
+                    <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                       {locale === 'hi' ? 'नागरिक पोर्टल पूर्वावलोकन' : 'Citizen-Facing Preview'}
                     </Text>
                   </HStack>
@@ -382,16 +397,16 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
                 <Box
                   p="4.5"
                   borderRadius="14px"
-                  bg="#F8FAFF"
+                  bg="#F6FAFD"
                   borderWidth="1px"
-                  borderColor="#DCE6F8"
+                  borderColor="#D7E1EB"
                 >
                   <Stack gap="2.5">
                     <SarpanchStatusBadge tone="info" label={notice.categoryLabel[locale]} />
-                    <Text fontSize="1.125rem" fontWeight="700" color="#27364D">
+                    <Text fontSize="1.125rem" fontWeight="700" color="#191D20">
                       {notice.title[locale]}
                     </Text>
-                    <Text fontSize="0.9375rem" color="#334155" lineHeight="1.65">
+                    <Text fontSize="0.9375rem" color="#344553" lineHeight="1.65">
                       {notice.citizenPreviewBody[locale]}
                     </Text>
                   </Stack>
@@ -400,43 +415,43 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
                 <Grid templateColumns={{ base: '1fr', sm: 'repeat(3, 1fr)' }} gap="3">
                   <Box
                     p="3"
-                    borderRadius="10px"
-                    bg="#F6F8FC"
+                    borderRadius="12px"
+                    bg="#F6FAFD"
                     borderWidth="1px"
-                    borderColor="#E4EAF5"
+                    borderColor="#E6EDF4"
                   >
-                    <Text fontSize="0.75rem" color="#58677D">
+                    <Text fontSize="0.75rem" color="#566779">
                       {locale === 'hi' ? 'जारी तिथि' : 'Issue Date'}
                     </Text>
-                    <Text fontSize="0.875rem" fontWeight="700" color="#27364D">
+                    <Text fontSize="0.875rem" fontWeight="700" color="#191D20">
                       {notice.issueDateLabel[locale]}
                     </Text>
                   </Box>
                   <Box
                     p="3"
-                    borderRadius="10px"
-                    bg="#F6F8FC"
+                    borderRadius="12px"
+                    bg="#F6FAFD"
                     borderWidth="1px"
-                    borderColor="#E4EAF5"
+                    borderColor="#E6EDF4"
                   >
-                    <Text fontSize="0.75rem" color="#58677D">
+                    <Text fontSize="0.75rem" color="#566779">
                       {locale === 'hi' ? 'प्रभावी अवधि' : 'Duration'}
                     </Text>
-                    <Text fontSize="0.875rem" fontWeight="700" color="#27364D">
+                    <Text fontSize="0.875rem" fontWeight="700" color="#191D20">
                       {notice.durationLabel[locale]}
                     </Text>
                   </Box>
                   <Box
                     p="3"
-                    borderRadius="10px"
-                    bg="#F6F8FC"
+                    borderRadius="12px"
+                    bg="#F6FAFD"
                     borderWidth="1px"
-                    borderColor="#E4EAF5"
+                    borderColor="#E6EDF4"
                   >
-                    <Text fontSize="0.75rem" color="#58677D">
+                    <Text fontSize="0.75rem" color="#566779">
                       {locale === 'hi' ? 'प्रभावित क्षेत्र' : 'Affected Area'}
                     </Text>
-                    <Text fontSize="0.875rem" fontWeight="700" color="#27364D">
+                    <Text fontSize="0.875rem" fontWeight="700" color="#191D20">
                       {notice.affectedArea[locale]}
                     </Text>
                   </Box>
@@ -446,9 +461,9 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
 
             {/* Right: Corrections & Complete Action */}
             <Stack gap="5">
-              <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+              <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
                 <Stack gap="3.5">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                     {locale === 'hi' ? 'सुधार या समीक्षा पूर्ण करें' : 'Corrections or Complete Review'}
                   </Text>
                   <TextareaField
@@ -489,21 +504,21 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
               </BaseCard>
 
               {notice.suggestions.length > 0 ? (
-                <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+                <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
                   <Stack gap="2.5">
-                    <Text fontSize="1rem" fontWeight="700" color="#27364D">
+                    <Text fontSize="1rem" fontWeight="700" color="#191D20">
                       {locale === 'hi' ? 'समीक्षा इतिहास' : 'Review Log'}
                     </Text>
                     {notice.suggestions.map((sg) => (
                       <Box
                         key={sg.id}
                         p="3"
-                        borderRadius="10px"
-                        bg="#F8FAFF"
+                        borderRadius="12px"
+                        bg="#F6FAFD"
                         borderWidth="1px"
-                        borderColor="#E4EAF5"
+                        borderColor="#E6EDF4"
                       >
-                        <Text fontSize="0.875rem" color="#27364D">
+                        <Text fontSize="0.875rem" color="#191D20">
                           {sg.text}
                         </Text>
                       </Box>

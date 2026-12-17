@@ -29,7 +29,8 @@ import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
 import { DocumentViewer } from '@/features/citizen-shared';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { ICON_STROKE_WIDTH } from '@/theme';
+import { useMocksReady } from '@/mocks/MockProvider';
+import { ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 import type { AppLocale } from '@/types';
 import { sarpanchService } from '../services/sarpanch.service';
 import type { SarpanchProposalDoc } from '../types';
@@ -40,6 +41,7 @@ type ComplaintFilterChip =
 
 export function SarpanchComplaintsListView() {
   const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
   const [filter, setFilter] = useState<ComplaintFilterChip>('ALL');
   const [ward, setWard] = useState('ALL');
   const [category, setCategory] = useState('ALL');
@@ -56,6 +58,7 @@ export function SarpanchComplaintsListView() {
       search,
     }),
     queryFn: () => sarpanchService.getComplaints({ filter, ward, category, priority, search }),
+    enabled: mocksReady,
   });
 
   const data = query.data;
@@ -67,18 +70,18 @@ export function SarpanchComplaintsListView() {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="flex-end" gap="4" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#2855AB">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
             GPDP / {locale === 'hi' ? 'शिकायत निगरानी' : 'Complaint Monitoring'}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
           >
             {locale === 'hi' ? 'शिकायत निगरानी' : 'Complaint Monitoring'}
           </Text>
-          <Text fontSize="0.9375rem" color="#475569">
+          <Text fontSize="0.9375rem" color="#344553">
             {locale === 'hi'
               ? 'लंबित, समय सीमा पार और उच्च प्राथमिकता वाली शिकायतों की समीक्षा करें।'
               : 'Monitor open, overdue, and high-priority complaints across all village wards.'}
@@ -89,7 +92,7 @@ export function SarpanchComplaintsListView() {
         </AppLinkButton>
       </Flex>
 
-      {data ? (
+      {mocksReady && data ? (
         <Grid
           templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' }}
           gap={{ base: '3.5', md: '5' }}
@@ -97,30 +100,26 @@ export function SarpanchComplaintsListView() {
           <SarpanchStatCard
             label={locale === 'hi' ? 'कुल खुली शिकायतें' : 'Total Open'}
             value={data.summary.open}
-            icon={<AlertCircle size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-            iconBg="#DBEAFE"
-            iconColor="#2563EB"
+            icon={<AlertCircle size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+            tone="blue"
           />
           <SarpanchStatCard
             label={locale === 'hi' ? 'उच्च प्राथमिकता' : 'High Priority'}
             value={data.summary.highPriority}
-            icon={<AlertTriangle size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-            iconBg="#FEF3C7"
-            iconColor="#B45309"
+            icon={<AlertTriangle size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+            tone="amber"
           />
           <SarpanchStatCard
             label={locale === 'hi' ? 'समय सीमा पार' : 'Overdue'}
             value={data.summary.overdue}
-            icon={<AlertTriangle size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-            iconBg="#FEE2E2"
-            iconColor="#DC2626"
+            icon={<AlertTriangle size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+            tone="red"
           />
           <SarpanchStatCard
             label={locale === 'hi' ? 'इस माह समाधान' : 'Resolved This Month'}
             value={data.summary.resolvedThisMonth}
-            icon={<CheckCircle2 size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-            iconBg="#EDE9FE"
-            iconColor="#7C3AED"
+            icon={<CheckCircle2 size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+            tone="green"
           />
         </Grid>
       ) : null}
@@ -136,20 +135,30 @@ export function SarpanchComplaintsListView() {
             { key: 'IN_PROGRESS', hi: 'प्रगति पर', en: 'In Progress' },
             { key: 'CONFIDENTIAL', hi: 'गोपनीय', en: 'Confidential' },
           ] as const
-        ).map((chip) => (
-          <AppButton
-            key={chip.key}
-            type="button"
-            size="sm"
-            variant={filter === chip.key ? 'primary' : 'outline'}
-            onClick={() => {
-              setFilter(chip.key);
-              setPage(1);
-            }}
-          >
-            {locale === 'hi' ? chip.hi : chip.en}
-          </AppButton>
-        ))}
+        ).map((chip) => {
+          const isSelected = filter === chip.key;
+          return (
+            <AppButton
+              key={chip.key}
+              type="button"
+              size="sm"
+              variant="outline"
+              bg={isSelected ? '#DFE8FF' : '#FFFFFF'}
+              color={isSelected ? '#174D88' : '#344553'}
+              borderColor={isSelected ? '#075A95' : '#D7E1EB'}
+              _hover={{
+                bg: isSelected ? '#DFE8FF' : '#F6FAFD',
+                color: isSelected ? '#174D88' : '#075A95',
+              }}
+              onClick={() => {
+                setFilter(chip.key);
+                setPage(1);
+              }}
+            >
+              {locale === 'hi' ? chip.hi : chip.en}
+            </AppButton>
+          );
+        })}
       </HStack>
 
       <Flex gap="3" flexWrap="wrap" alignItems="flex-end">
@@ -222,7 +231,7 @@ export function SarpanchComplaintsListView() {
         </Box>
       </Flex>
 
-      {query.isLoading ? <CardSkeleton count={3} /> : null}
+      {!mocksReady || query.isLoading ? <CardSkeleton count={3} /> : null}
       {query.isError ? (
         <ErrorState
           title={locale === 'hi' ? 'शिकायत सूची लोड नहीं हो सकी' : 'Unable to load complaints'}
@@ -231,7 +240,7 @@ export function SarpanchComplaintsListView() {
         />
       ) : null}
 
-      {!query.isLoading && !query.isError ? (
+      {mocksReady && !query.isLoading && !query.isError ? (
         pagedItems.length === 0 ? (
           <EmptyState
             title={locale === 'hi' ? 'कोई शिकायत नहीं मिली' : 'No matching complaints'}
@@ -245,43 +254,43 @@ export function SarpanchComplaintsListView() {
               overflowX="auto"
               bg="#FFFFFF"
               borderWidth="1px"
-              borderColor="#E4EAF5"
-              borderRadius="14px"
-              boxShadow="0 2px 8px rgba(71, 102, 158, 0.05)"
+              borderColor="#E6EDF4"
+              borderRadius="18px"
+              boxShadow={JIVNARA_SHADOWS.cardAndKpi}
             >
               <Table.Root size="md" interactive>
-                <Table.Header>
-                  <Table.Row>
-                    <Table.ColumnHeader ps="5">
+                <Table.Header bg="#E4F3FF">
+                  <Table.Row bg="#E4F3FF">
+                    <Table.ColumnHeader ps="5" color="#191D20" fontWeight="700">
                       {locale === 'hi' ? 'टिकट' : 'Ticket'}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader>
+                    <Table.ColumnHeader color="#191D20" fontWeight="700">
                       {locale === 'hi' ? 'शिकायत विषय' : 'Subject'}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader>{locale === 'hi' ? 'वार्ड' : 'Ward'}</Table.ColumnHeader>
-                    <Table.ColumnHeader>{locale === 'hi' ? 'स्थिति' : 'Status'}</Table.ColumnHeader>
-                    <Table.ColumnHeader textAlign="end" pe="5">
+                    <Table.ColumnHeader color="#191D20" fontWeight="700">{locale === 'hi' ? 'वार्ड' : 'Ward'}</Table.ColumnHeader>
+                    <Table.ColumnHeader color="#191D20" fontWeight="700">{locale === 'hi' ? 'स्थिति' : 'Status'}</Table.ColumnHeader>
+                    <Table.ColumnHeader textAlign="end" pe="5" color="#191D20" fontWeight="700">
                       {locale === 'hi' ? 'कार्रवाई' : 'Action'}
                     </Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
                   {pagedItems.map((item) => (
-                    <Table.Row key={item.id} _hover={{ bg: '#F8FAFF' }}>
-                      <Table.Cell ps="5" fontWeight="700" color="#2855AB">
+                    <Table.Row key={item.id} _hover={{ bg: '#F6FAFD' }} borderColor="#E6EDF4">
+                      <Table.Cell ps="5" fontWeight="700" color="#075A95">
                         {item.ticketNumber}
                       </Table.Cell>
                       <Table.Cell>
                         <Stack gap="0.5">
-                          <Text fontWeight="600" color="#27364D" fontSize="0.9375rem">
+                          <Text fontWeight="600" color="#191D20" fontSize="0.9375rem">
                             {item.title[locale]}
                           </Text>
-                          <Text fontSize="0.8125rem" color="#58677D">
+                          <Text fontSize="0.8125rem" color="#566779">
                             {item.category[locale]} • {item.slaDeadlineNote[locale]}
                           </Text>
                         </Stack>
                       </Table.Cell>
-                      <Table.Cell>
+                      <Table.Cell color="#344553">
                         {locale === 'hi' ? `वार्ड ${item.wardNumber}` : `Ward ${item.wardNumber}`}
                       </Table.Cell>
                       <Table.Cell>
@@ -334,11 +343,11 @@ export function SarpanchComplaintsListView() {
             {/* Mobile Cards */}
             <Stack gap="3.5" display={{ base: 'flex', lg: 'none' }}>
               {pagedItems.map((item) => (
-                <BaseCard key={item.id} bg="#FFFFFF" borderColor="#E4EAF5">
+                <BaseCard key={item.id} bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
                   <Flex justifyContent="space-between" alignItems="center" gap="4" flexWrap="wrap">
                     <Stack gap="1.5" flex="1" minW="0">
                       <HStack gap="2" flexWrap="wrap">
-                        <Text fontSize="0.8125rem" fontWeight="700" color="#2855AB">
+                        <Text fontSize="0.8125rem" fontWeight="700" color="#075A95">
                           {item.ticketNumber}
                         </Text>
                         <SarpanchStatusBadge
@@ -371,11 +380,11 @@ export function SarpanchComplaintsListView() {
                         ) : null}
                       </HStack>
 
-                      <Text fontSize="1rem" fontWeight="600" color="#27364D">
+                      <Text fontSize="1rem" fontWeight="600" color="#191D20">
                         {item.title[locale]}
                       </Text>
 
-                      <Text fontSize="0.875rem" color="#475569">
+                      <Text fontSize="0.875rem" color="#344553">
                         {locale === 'hi' ? `वार्ड ${item.wardNumber}` : `Ward ${item.wardNumber}`} •{' '}
                         {item.category[locale]} • {item.slaDeadlineNote[locale]}
                       </Text>
@@ -408,6 +417,7 @@ export function SarpanchComplaintsListView() {
 
 export function SarpanchComplaintDetailView({ id }: { id: string }) {
   const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
   const queryClient = useQueryClient();
   const [dueDate, setDueDate] = useState('2026-12-20');
   const [message, setMessage] = useState('');
@@ -416,6 +426,7 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
   const query = useQuery({
     queryKey: QUERY_KEYS.userScoped.sarpanchComplaintDetail(id),
     queryFn: () => sarpanchService.getComplaintDetail(id),
+    enabled: mocksReady,
   });
 
   const followupMutation = useMutation({
@@ -442,7 +453,7 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="center" gap="3" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#2855AB">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
             GPDP / {locale === 'hi' ? 'शिकायत निगरानी' : 'Complaints'} /{' '}
             {complaint?.ticketNumber ?? id}
           </Text>
@@ -450,7 +461,7 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
           >
             {complaint?.title[locale] ??
               (locale === 'hi' ? 'शिकायत फ़ॉलो-अप' : 'Complaint Follow-up')}
@@ -467,7 +478,7 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
         </AppLinkButton>
       </Flex>
 
-      {query.isLoading ? <CardSkeleton count={3} /> : null}
+      {!mocksReady || query.isLoading ? <CardSkeleton count={3} /> : null}
       {query.isError ? (
         <ErrorState
           title={locale === 'hi' ? 'शिकायत विवरण नहीं मिला' : 'Complaint not found'}
@@ -476,7 +487,7 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
         />
       ) : null}
 
-      {complaint ? (
+      {mocksReady && complaint ? (
         <>
           {complaint.state === 'OVERDUE' ? (
             <SarpanchAlertStrip tone="danger">
@@ -488,11 +499,11 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
 
           {complaint.isConfidential ? (
             <HStack
-              bg="#EAF1FF"
-              color="#2855AB"
+              bg="#E4F3FF"
+              color="#075A95"
               borderWidth="1px"
-              borderColor="#CBD8EF"
-              borderRadius="12px"
+              borderColor="#D7E1EB"
+              borderRadius="14px"
               px="4"
               py="2.5"
               gap="2"
@@ -508,10 +519,10 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
 
           <Grid templateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap="5">
             <Stack gap="5">
-              <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+              <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
                 <Stack gap="3">
                   <Flex justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="2">
-                    <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                    <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                       {locale === 'hi' ? 'शिकायत सारांश' : 'Complaint Summary'}
                     </Text>
                     <SarpanchStatusBadge
@@ -520,11 +531,11 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
                     />
                   </Flex>
 
-                  <Text fontSize="0.9375rem" color="#334155" lineHeight="1.65">
+                  <Text fontSize="0.9375rem" color="#344553" lineHeight="1.65">
                     {complaint.description[locale]}
                   </Text>
 
-                  <Text fontSize="0.875rem" color="#58677D">
+                  <Text fontSize="0.875rem" color="#566779">
                     {locale === 'hi'
                       ? `वार्ड ${complaint.wardNumber}`
                       : `Ward ${complaint.wardNumber}`}{' '}
@@ -536,9 +547,9 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
                 </Stack>
               </BaseCard>
 
-              <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+              <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
                 <Stack gap="3">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                     {locale === 'hi' ? 'संलग्न साक्ष्य' : 'Submitted Evidence'}
                   </Text>
                   <Stack gap="2.5">
@@ -546,21 +557,21 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
                       <Flex
                         key={doc.id}
                         p="3"
-                        borderRadius="10px"
-                        bg="#F8FAFF"
+                        borderRadius="12px"
+                        bg="#F6FAFD"
                         borderWidth="1px"
-                        borderColor="#E4EAF5"
+                        borderColor="#E6EDF4"
                         justifyContent="space-between"
                         alignItems="center"
                         gap="3"
                       >
                         <HStack gap="2.5">
-                          <FileText size={18} color="#3768C9" strokeWidth={ICON_STROKE_WIDTH} />
+                          <FileText size={18} color="#1D4ED8" strokeWidth={ICON_STROKE_WIDTH} />
                           <Stack gap="0">
-                            <Text fontSize="0.875rem" fontWeight="600" color="#27364D">
+                            <Text fontSize="0.875rem" fontWeight="600" color="#191D20">
                               {doc.title[locale]}
                             </Text>
-                            <Text fontSize="0.75rem" color="#58677D">
+                            <Text fontSize="0.75rem" color="#566779">
                               {doc.fileType} • {doc.sizeLabel}
                             </Text>
                           </Stack>
@@ -582,9 +593,9 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
             </Stack>
 
             <Stack gap="5">
-              <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+              <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
                 <Stack gap="3.5">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                     {locale === 'hi' ? 'सचिव से कार्रवाई माँगें' : 'Request Sachiv Action'}
                   </Text>
                   <DateField
@@ -615,9 +626,9 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
                 </Stack>
               </BaseCard>
 
-              <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+              <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
                 <Stack gap="3">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                     {locale === 'hi' ? 'कार्रवाई टाइमलाइन' : 'Action Timeline'}
                   </Text>
                   <Stack gap="2.5">
@@ -625,18 +636,18 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
                       <Box
                         key={step.id}
                         p="3"
-                        borderRadius="10px"
-                        bg="#F8FAFF"
+                        borderRadius="12px"
+                        bg="#F6FAFD"
                         borderWidth="1px"
-                        borderColor="#E4EAF5"
+                        borderColor="#E6EDF4"
                       >
                         <Flex justifyContent="space-between" alignItems="center" gap="2" mb="1">
-                          <Text fontSize="0.875rem" fontWeight="700" color="#27364D">
+                          <Text fontSize="0.875rem" fontWeight="700" color="#191D20">
                             {step.title[locale]}
                           </Text>
                           <SarpanchStatusBadge tone={step.tone} label={step.statusLabel[locale]} />
                         </Flex>
-                        <Text fontSize="0.8125rem" color="#58677D">
+                        <Text fontSize="0.8125rem" color="#566779">
                           {step.subtitle[locale]}
                         </Text>
                       </Box>

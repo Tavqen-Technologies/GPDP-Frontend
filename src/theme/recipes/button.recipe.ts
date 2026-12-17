@@ -6,130 +6,141 @@ export const buttonRecipe = defineRecipe({
     alignItems: 'center',
     justifyContent: 'center',
     gap: '2',
-    fontWeight: 'semibold',
-    borderRadius: 'md',
+    fontWeight: '700',
+    borderRadius: 'lg', // 12px per Jivnara UI Guide
     whiteSpace: 'normal',
     textAlign: 'center',
-    lineHeight: '1.4',
+    lineHeight: '1.35',
     cursor: 'pointer',
     userSelect: 'none',
     transitionProperty: 'common',
     transitionDuration: 'fast',
     _focusVisible: {
-      outline: 'none',
-      boxShadow: 'focusRing',
+      outline: '3px solid #1263AC',
+      outlineOffset: '3px',
     },
     _disabled: {
-      opacity: 0.55,
+      bg: '#EDF1F5',
+      color: '#596575',
+      borderColor: 'transparent',
+      opacity: 1,
       cursor: 'not-allowed',
       pointerEvents: 'none',
     },
     _loading: {
-      opacity: 0.75,
+      opacity: 0.8,
       cursor: 'wait',
     },
   },
   variants: {
     variant: {
       primary: {
-        bg: 'action.primary',
-        color: 'action.primary.fg',
+        bg: '#075A95',
+        color: '#FFFFFF',
         borderWidth: '1px',
         borderColor: 'transparent',
+        boxShadow: 'xs',
         _hover: {
-          bg: 'action.primary.hover',
+          bg: '#064979',
         },
         _active: {
-          bg: 'action.primary.active',
+          bg: '#07355A',
         },
       },
       secondary: {
-        bg: 'action.secondary',
-        color: 'action.secondary.fg',
+        bg: '#E4F3FF',
+        color: '#075A95',
         borderWidth: '1px',
         borderColor: 'transparent',
         _hover: {
-          bg: 'action.secondary.hover',
+          bg: '#DFE8FF',
+          color: '#174D88',
         },
         _active: {
-          bg: 'secondary.800',
+          bg: '#CFE2FF',
         },
       },
       outline: {
-        bg: 'bg.surface',
-        color: 'fg.default',
+        bg: '#FFFFFF',
+        color: '#344553',
         borderWidth: '1px',
-        borderColor: 'border.strong',
+        borderColor: '#D7E1EB',
         _hover: {
-          bg: 'bg.subtle',
-          borderColor: 'primary.600',
+          bg: '#F6FAFD',
+          color: '#075A95',
+          borderColor: '#075A95',
         },
         _active: {
-          bg: 'primary.50',
+          bg: '#DFE8FF',
+          color: '#174D88',
         },
       },
       ghost: {
         bg: 'transparent',
-        color: 'fg.default',
+        color: '#344553',
         borderWidth: '1px',
         borderColor: 'transparent',
         _hover: {
-          bg: 'bg.subtle',
+          bg: '#F6FAFD',
+          color: '#075A95',
         },
         _active: {
-          bg: 'neutral.200',
+          bg: '#DFE8FF',
+          color: '#174D88',
         },
       },
       danger: {
-        bg: 'status.error',
-        color: 'fg.inverted',
+        bg: '#AE1633',
+        color: '#FFFFFF',
         borderWidth: '1px',
         borderColor: 'transparent',
+        boxShadow: 'xs',
         _hover: {
-          bg: '#991B1B',
+          bg: '#8F1129',
         },
         _active: {
-          bg: '#7F1D1D',
+          bg: '#730D20',
         },
       },
       success: {
-        bg: 'status.success',
-        color: 'fg.inverted',
+        bg: '#19663D',
+        color: '#FFFFFF',
         borderWidth: '1px',
         borderColor: 'transparent',
+        boxShadow: 'xs',
         _hover: {
-          bg: '#166534',
+          bg: '#145231',
         },
         _active: {
-          bg: '#14532D',
+          bg: '#0E3D24',
         },
       },
       link: {
         bg: 'transparent',
-        color: 'action.primary',
+        color: '#075A95',
         px: '1',
         minH: 'auto',
         textDecoration: 'underline',
         textUnderlineOffset: '3px',
         _hover: {
-          color: 'action.primary.hover',
+          color: '#064979',
         },
       },
     },
     size: {
       sm: {
-        minH: '10',
+        minH: '2.875rem', // 46px minimum button height per Jivnara UI Guide
         px: '3.5',
         py: '2',
-        fontSize: '0.9375rem',
+        fontSize: '0.875rem',
         _icon: {
           width: '4',
           height: '4',
         },
       },
       md: {
-        minH: 'touchTarget', // 44px comfortable touch target
-        px: '4',
+        minH: '2.875rem', // 46px minimum button height
+        px: '4.5',
         py: '2.5',
         fontSize: 'md',
         _icon: {
@@ -138,7 +149,7 @@ export const buttonRecipe = defineRecipe({
         },
       },
       lg: {
-        minH: '12',
+        minH: '3rem', // 48px
         px: '5',
         py: '3',
         fontSize: 'md',
@@ -148,7 +159,7 @@ export const buttonRecipe = defineRecipe({
         },
       },
       xl: {
-        minH: '14',
+        minH: '3.5rem', // 56px
         px: '6',
         py: '3.5',
         fontSize: 'lg',

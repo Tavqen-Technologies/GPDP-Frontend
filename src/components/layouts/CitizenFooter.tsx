@@ -11,8 +11,8 @@ import { ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale } from '@/types';
 
 const FOOTER_LINK_FOCUS = {
-  outline: '2px solid #3768C9',
-  outlineOffset: '2px',
+  outline: '3px solid #1263AC',
+  outlineOffset: '3px',
   borderRadius: '4px',
 } as const;
 
@@ -36,9 +36,9 @@ function FooterLinkList({
         as="h2"
         fontSize={{ base: '1.0625rem', md: '1.125rem' }}
         fontWeight="700"
-        color="#27364D"
+        color="#191D20"
         mb="14px"
-        lineHeight="1.45"
+        lineHeight="1.35"
       >
         {heading}
       </Text>
@@ -48,13 +48,13 @@ function FooterLinkList({
             key={`${item.href}-${item.label}`}
             asChild
             fontSize="0.9375rem"
-            color="#475569"
+            color="#344553"
             fontWeight="500"
             textDecoration="none"
             lineHeight="1.55"
             w="fit-content"
             transition="color 150ms ease"
-            _hover={{ color: '#2855AB', textDecoration: 'underline' }}
+            _hover={{ color: '#075A95', textDecoration: 'underline' }}
             _focusVisible={FOOTER_LINK_FOCUS}
           >
             <Link href={item.href}>{item.label}</Link>
@@ -110,13 +110,10 @@ export function CitizenFooter() {
   return (
     <Box
       as="footer"
-      bg="#EAF1FF"
-      style={{
-        background: 'linear-gradient(120deg, #E6F2FF 0%, #EEF0FF 50%, #F2EAFF 100%)',
-      }}
-      color="#475569"
+      bg="#F6FAFD"
+      color="#344553"
       borderTopWidth="1px"
-      borderColor="#CBD8EF"
+      borderColor="#D7E1EB"
       pt={{ base: '24px', md: '44px' }}
       pb={{ base: '24px', md: '32px' }}
       mt="auto"
@@ -143,9 +140,9 @@ export function CitizenFooter() {
                   borderRadius="xl"
                   bg="#FFFFFF"
                   borderWidth="1px"
-                  borderColor="#CBD8EF"
-                  color="#3768C9"
-                  boxShadow="0 2px 8px rgba(71, 102, 158, 0.08)"
+                  borderColor="#D7E1EB"
+                  color="#075A95"
+                  boxShadow="0 2px 4px #15345617"
                   alignItems="center"
                   justifyContent="center"
                   flexShrink={0}

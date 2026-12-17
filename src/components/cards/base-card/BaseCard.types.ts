@@ -12,4 +12,6 @@ export interface BaseCardProps {
   size?: 'sm' | 'md' | 'lg';
   bg?: string;
   borderColor?: string;
+  borderRadius?: string;
+  boxShadow?: string;
 }

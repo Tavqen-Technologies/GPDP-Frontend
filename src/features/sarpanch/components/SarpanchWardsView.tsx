@@ -17,6 +17,7 @@ import { TextareaField } from '@/components/forms/textarea-field';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
 import { QUERY_KEYS } from '@/lib/query-keys';
+import { useMocksReady } from '@/mocks/MockProvider';
 import { ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale } from '@/types';
 import { sarpanchService } from '../services/sarpanch.service';
@@ -28,6 +29,7 @@ const WARD_NUMBERS = ['01', '02', '03', '04', '05', '06', '07', '08'];
 
 export function SarpanchWardsView({ initialWard = '04' }: { initialWard?: string }) {
   const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -42,6 +44,7 @@ export function SarpanchWardsView({ initialWard = '04' }: { initialWard?: string
   const wardQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.sarpanchWards(selectedWard),
     queryFn: () => sarpanchService.getWards(selectedWard),
+    enabled: mocksReady,
   });
 
   const requestUpdateMutation = useMutation({
@@ -87,18 +90,18 @@ export function SarpanchWardsView({ initialWard = '04' }: { initialWard?: string
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="flex-end" gap="4" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#2855AB">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
             GPDP / {locale === 'hi' ? 'वार्ड समीक्षा' : 'Ward Review'}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
           >
             {locale === 'hi' ? 'वार्ड के अनुसार समीक्षा' : 'Ward-wise Review'}
           </Text>
-          <Text fontSize="0.9375rem" color="#475569">
+          <Text fontSize="0.9375rem" color="#344553">
             {locale === 'hi'
               ? 'प्रत्येक वार्ड की शिकायतें, देरी, प्रगति और स्टाफ अपडेट देखें।'
               : 'Inspect complaints, delays, active works, and staff follow-ups per ward.'}
@@ -152,7 +155,14 @@ export function SarpanchWardsView({ initialWard = '04' }: { initialWard?: string
               key={chip.key}
               type="button"
               size="sm"
-              variant={active ? 'primary' : 'outline'}
+              variant="outline"
+              bg={active ? '#DFE8FF' : '#FFFFFF'}
+              color={active ? '#174D88' : '#344553'}
+              borderColor={active ? '#075A95' : '#D7E1EB'}
+              _hover={{
+                bg: active ? '#DFE8FF' : '#F6FAFD',
+                color: active ? '#174D88' : '#075A95',
+              }}
               onClick={() => setFilterChip(chip.key)}
             >
               {locale === 'hi' ? chip.labelHi : chip.labelEn}
@@ -161,7 +171,7 @@ export function SarpanchWardsView({ initialWard = '04' }: { initialWard?: string
         })}
       </HStack>
 
-      {wardQuery.isLoading ? <CardSkeleton count={4} /> : null}
+      {!mocksReady || wardQuery.isLoading ? <CardSkeleton count={4} /> : null}
       {wardQuery.isError ? (
         <ErrorState
           title={locale === 'hi' ? 'वार्ड विवरण लोड नहीं हो सका' : 'Could not load ward summary'}
@@ -170,7 +180,7 @@ export function SarpanchWardsView({ initialWard = '04' }: { initialWard?: string
         />
       ) : null}
 
-      {data ? (
+      {mocksReady && data ? (
         <>
           <Grid
             templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' }}
@@ -181,39 +191,35 @@ export function SarpanchWardsView({ initialWard = '04' }: { initialWard?: string
                 locale === 'hi' ? `वार्ड ${selectedWard} जनसंख्या` : `Ward ${selectedWard} Population`
               }
               value={data.selectedWard.population}
-              icon={<Users size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#E0F2FE"
-              iconColor="#0369A1"
+              icon={<Users size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="blue"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'खुली शिकायतें' : 'Open Complaints'}
               value={data.selectedWard.openComplaints}
-              icon={<MessageSquarePlus size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#DBEAFE"
-              iconColor="#2563EB"
+              icon={<MessageSquarePlus size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="amber"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'समय सीमा पार' : 'Overdue'}
               value={data.selectedWard.overdueComplaints}
-              icon={<AlertTriangle size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#FFEDD5"
-              iconColor="#EA580C"
+              icon={<AlertTriangle size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="red"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'चालू कार्य' : 'Active Works'}
               value={data.selectedWard.activeWorks}
-              icon={<HardHat size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#E0E7FF"
-              iconColor="#4F46E5"
+              icon={<HardHat size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="purple"
             />
           </Grid>
 
           <Grid templateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap="5">
             {/* Left: Ward Issues */}
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="4">
                 <Flex justifyContent="space-between" alignItems="center">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                     {locale === 'hi'
                       ? `वार्ड ${selectedWard} मुद्दे और प्रगति`
                       : `Ward ${selectedWard} Issues & Progress`}
@@ -238,10 +244,10 @@ export function SarpanchWardsView({ initialWard = '04' }: { initialWard?: string
                       <Flex
                         key={issue.id}
                         p="3.5"
-                        borderRadius="12px"
-                        bg="#F8FAFF"
+                        borderRadius="14px"
+                        bg="#F6FAFD"
                         borderWidth="1px"
-                        borderColor="#E4EAF5"
+                        borderColor="#E6EDF4"
                         justifyContent="space-between"
                         alignItems="center"
                         gap="3"
@@ -249,7 +255,7 @@ export function SarpanchWardsView({ initialWard = '04' }: { initialWard?: string
                       >
                         <Stack gap="1" flex="1" minW="0">
                           <HStack gap="2" flexWrap="wrap">
-                            <Text fontSize="0.75rem" fontWeight="700" color="#2855AB">
+                            <Text fontSize="0.75rem" fontWeight="700" color="#075A95">
                               {issue.ticketNumber}
                             </Text>
                             <SarpanchStatusBadge
@@ -275,10 +281,10 @@ export function SarpanchWardsView({ initialWard = '04' }: { initialWard?: string
                               }
                             />
                           </HStack>
-                          <Text fontSize="0.9375rem" fontWeight="600" color="#27364D">
+                          <Text fontSize="0.9375rem" fontWeight="600" color="#191D20">
                             {issue.title[locale]}
                           </Text>
-                          <Text fontSize="0.8125rem" color="#58677D">
+                          <Text fontSize="0.8125rem" color="#566779">
                             {issue.category[locale]} • {issue.slaDeadlineNote[locale]}
                           </Text>
                         </Stack>
@@ -298,9 +304,9 @@ export function SarpanchWardsView({ initialWard = '04' }: { initialWard?: string
 
             {/* Right: Request Staff Update + Recent Updates */}
             <Stack gap="5">
-              <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+              <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
                 <Stack gap="3.5">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                     {locale === 'hi' ? 'स्टाफ से अपडेट माँगें' : 'Request Staff Update'}
                   </Text>
                   <TextField
@@ -345,11 +351,11 @@ export function SarpanchWardsView({ initialWard = '04' }: { initialWard?: string
                 </Stack>
               </BaseCard>
 
-              <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+              <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
                 <Stack gap="3">
                   <HStack gap="2">
-                    <CheckCircle2 size={18} color="#3768C9" strokeWidth={ICON_STROKE_WIDTH} />
-                    <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                    <CheckCircle2 size={18} color="#075A95" strokeWidth={ICON_STROKE_WIDTH} />
+                    <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                       {locale === 'hi' ? 'हाल के अपडेट' : 'Recent Updates'}
                     </Text>
                   </HStack>
@@ -359,18 +365,18 @@ export function SarpanchWardsView({ initialWard = '04' }: { initialWard?: string
                       <Box
                         key={upd.id}
                         p="3"
-                        borderRadius="10px"
-                        bg="#F8FAFF"
+                        borderRadius="12px"
+                        bg="#F6FAFD"
                         borderWidth="1px"
-                        borderColor="#E4EAF5"
+                        borderColor="#E6EDF4"
                       >
                         <Flex justifyContent="space-between" alignItems="center" gap="2" mb="1">
-                          <Text fontSize="0.875rem" fontWeight="700" color="#27364D">
+                          <Text fontSize="0.875rem" fontWeight="700" color="#191D20">
                             {upd.title[locale]}
                           </Text>
                           <SarpanchStatusBadge tone={upd.tone} label={upd.statusLabel[locale]} />
                         </Flex>
-                        <Text fontSize="0.8125rem" color="#58677D">
+                        <Text fontSize="0.8125rem" color="#566779">
                           {upd.subtitle[locale]}
                         </Text>
                       </Box>

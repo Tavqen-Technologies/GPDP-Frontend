@@ -5,22 +5,25 @@ import { useQuery } from '@tanstack/react-query';
 import {
   AlertCircle,
   ArrowRight,
-  CalendarDays,
   ClipboardCheck,
   HardHat,
   RefreshCw,
   Users,
 } from 'lucide-react';
+import Link from 'next/link';
 import { useLocale } from 'next-intl';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
+import { GradientIcon } from '@/components/common/GradientIcon';
+import { GramSabhaBanner } from '@/components/common/GramSabhaBanner';
 import { ErrorState } from '@/components/feedback/error-state';
 import { CardSkeleton } from '@/components/feedback/skeletons';
 import { SelectField } from '@/components/forms/select-field';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { ICON_STROKE_WIDTH } from '@/theme';
+import { useMocksReady } from '@/mocks/MockProvider';
+import { HEADER_GRADIENT_STYLE, ICON_STROKE_WIDTH, JIVNARA_SHADOWS, TRANSLUCENT_SURFACES } from '@/theme';
 import type { AppLocale } from '@/types';
 import { sarpanchService } from '../services/sarpanch.service';
 import {
@@ -72,12 +75,14 @@ const PERIOD_OPTIONS_EN = [
 
 export function SarpanchDashboardView() {
   const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
   const [ward, setWard] = useState('ALL');
   const [period, setPeriod] = useState('dec-2026');
 
   const query = useQuery({
     queryKey: QUERY_KEYS.userScoped.sarpanchDashboard(ward, period),
     queryFn: () => sarpanchService.getDashboard(ward, period),
+    enabled: mocksReady,
   });
 
   const data = query.data;
@@ -92,19 +97,19 @@ export function SarpanchDashboardView() {
       {/* Breadcrumb & Header */}
       <Flex justifyContent="space-between" alignItems="flex-end" gap="4" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#2855AB">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
             GPDP / {locale === 'hi' ? 'डैशबोर्ड' : 'Dashboard'}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
             lineHeight="1.35"
           >
             {locale === 'hi' ? 'गाँव का अवलोकन' : 'Village Overview'}
           </Text>
-          <Text fontSize="0.9375rem" color="#475569">
+          <Text fontSize="0.9375rem" color="#344553">
             {locale === 'hi'
               ? 'वार्ड, अनुमोदन, शिकायतें, विकास कार्य और बजट का सारांश।'
               : 'Summary of wards, pending approvals, complaints, works, and budget.'}
@@ -142,18 +147,15 @@ export function SarpanchDashboardView() {
         </HStack>
       </Flex>
 
-      {/* Welcome Hero Banner (PDF Page 01 & 23 layout in Citizen Portal Pastel Mesh Theme) */}
+      {/* Welcome Hero Banner with 105deg Jivnara Header Gradient */}
       <Box
         borderRadius="18px"
         borderWidth="1px"
-        borderColor="#DCE6F8"
+        borderColor="#E6EDF4"
         px={{ base: '5', md: '7' }}
         py={{ base: '5', md: '6' }}
-        boxShadow="0 4px 20px rgba(71, 102, 158, 0.08)"
-        style={{
-          background:
-            'radial-gradient(ellipse at 10% 15%, #CDEFFF 0%, transparent 55%), radial-gradient(ellipse at 90% 15%, #E5D8FF 0%, transparent 55%), radial-gradient(ellipse at 55% 95%, #FFE6D6 0%, transparent 50%), linear-gradient(120deg, #DDF3FF, #E8EAFF, #F1E8FF)',
-        }}
+        boxShadow={JIVNARA_SHADOWS.cardAndKpi}
+        style={HEADER_GRADIENT_STYLE}
       >
         <Flex alignItems="center" justifyContent="space-between" gap="5">
           <Stack gap="2.5" maxW="640px">
@@ -163,12 +165,12 @@ export function SarpanchDashboardView() {
                 px="3"
                 py="1"
                 borderRadius="full"
-                bg="#FFFFFF"
                 borderWidth="1px"
-                borderColor="#CBD8EF"
+                borderColor="#D7E1EB"
                 fontSize="0.75rem"
                 fontWeight="700"
-                color="#2855AB"
+                color="#075A95"
+                style={TRANSLUCENT_SURFACES.headerControl}
               >
                 {locale === 'hi'
                   ? 'सरपंच पोर्टल • ग्राम पंचायत किरनापुर'
@@ -179,25 +181,25 @@ export function SarpanchDashboardView() {
                 px="3"
                 py="1"
                 borderRadius="full"
-                bg="#EAF1FF"
+                bg="#DFE8FF"
                 borderWidth="1px"
-                borderColor="#CBD8EF"
+                borderColor="#D7E1EB"
                 fontSize="0.75rem"
-                fontWeight="600"
-                color="#27364D"
+                fontWeight="700"
+                color="#174D88"
               >
                 {todayLabel}
               </Box>
             </HStack>
             <Text
-              fontSize={{ base: '1.375rem', md: '1.75rem' }}
+              fontSize={{ base: '1.625rem', md: '2rem' }}
               fontWeight="700"
-              color="#27364D"
+              color="#191D20"
               lineHeight="1.35"
             >
               {locale === 'hi' ? 'नमस्ते, सरपंच जी!' : 'Namaste, Sarpanch Ji!'}
             </Text>
-            <Text fontSize="0.9375rem" color="#334155" lineHeight="1.55">
+            <Text fontSize="1rem" color="#344553" lineHeight="1.55">
               {locale === 'hi'
                 ? 'आज की ग्राम पंचायत स्थिति, लंबित प्रस्ताव, शिकायतें और बजट प्रगति एक नज़र में देखें।'
                 : 'Review today’s Panchayat status, pending proposals, citizen complaints, and budget progress at a glance.'}
@@ -206,7 +208,7 @@ export function SarpanchDashboardView() {
               <AppLinkButton href={ROUTES.SARPANCH.APPROVALS} variant="primary" size="sm">
                 {locale === 'hi' ? 'लंबित अनुमोदन देखें' : 'Review Approvals'}
               </AppLinkButton>
-              <AppLinkButton href={ROUTES.SARPANCH.WARDS} variant="outline" size="sm">
+              <AppLinkButton href={ROUTES.SARPANCH.WARDS} variant="secondary" size="sm">
                 {locale === 'hi' ? 'वार्ड समीक्षा' : 'Ward Review'}
               </AppLinkButton>
             </HStack>
@@ -215,7 +217,7 @@ export function SarpanchDashboardView() {
         </Flex>
       </Box>
 
-      {query.isLoading ? <CardSkeleton count={4} /> : null}
+      {!mocksReady || query.isLoading ? <CardSkeleton count={4} /> : null}
 
       {query.isError ? (
         <ErrorState
@@ -229,7 +231,7 @@ export function SarpanchDashboardView() {
 
       {data ? (
         <>
-          {/* 4 KPI Summary Cards (2x2 mobile, 4-col desktop) */}
+          {/* 4 KPI Summary Cards (140deg Tinted Cards per UI Guide) */}
           <Grid
             templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' }}
             gap={{ base: '3.5', md: '5' }}
@@ -237,47 +239,86 @@ export function SarpanchDashboardView() {
             <SarpanchStatCard
               label={locale === 'hi' ? 'कुल जनसंख्या' : 'Total Population'}
               value={data.stats.totalPopulation.toLocaleString(locale === 'hi' ? 'en-IN' : 'en-US')}
-              icon={<Users size={22} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#E0F2FE"
-              iconColor="#0369A1"
+              icon={<Users size={24} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="blue"
               href={ward === 'ALL' ? ROUTES.SARPANCH.WARDS : ROUTES.SARPANCH.WARD_DETAIL(ward)}
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'खुली शिकायतें' : 'Open Complaints'}
               value={data.stats.openComplaints}
-              icon={<AlertCircle size={22} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#FFEDD5"
-              iconColor="#EA580C"
+              icon={<AlertCircle size={24} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="red"
               href={ROUTES.SARPANCH.COMPLAINTS}
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'लंबित अनुमोदन' : 'Pending Approvals'}
               value={data.stats.pendingApprovals}
-              icon={<ClipboardCheck size={22} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#FEF3C7"
-              iconColor="#B45309"
+              icon={<ClipboardCheck size={24} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="amber"
               href={ROUTES.SARPANCH.APPROVALS}
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'चालू कार्य' : 'Active Works'}
               value={data.stats.activeWorks}
-              icon={<HardHat size={22} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#E0E7FF"
-              iconColor="#4F46E5"
+              icon={<HardHat size={24} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="green"
               href={ROUTES.SARPANCH.PROJECTS}
             />
           </Grid>
 
+          {/* Quick Services Strip (Circular 160deg Gradient Icons per Page 1 & 4) */}
+          <BaseCard bg="#FFFFFF" borderColor="#E6EDF4">
+            <Stack gap="4">
+              <Text fontSize="1.125rem" fontWeight="700" color="#191D20">
+                {locale === 'hi' ? 'त्वरित सेवाएं' : 'Quick services'}
+              </Text>
+              <Grid
+                templateColumns={{ base: 'repeat(3, 1fr)', md: 'repeat(6, 1fr)' }}
+                gap={{ base: '3', md: '4' }}
+              >
+                {[
+                  { href: ROUTES.SARPANCH.NOTICES, key: 'notices' as const, hi: 'सूचनाएं', en: 'Notices' },
+                  { href: ROUTES.SARPANCH.APPROVALS, key: 'approvals' as const, hi: 'अनुमोदन', en: 'Approvals' },
+                  { href: ROUTES.SARPANCH.COMPLAINTS, key: 'complaints' as const, hi: 'शिकायतें', en: 'Complaints' },
+                  { href: ROUTES.SARPANCH.PROJECTS, key: 'projects' as const, hi: 'विकास कार्य', en: 'Projects' },
+                  { href: ROUTES.SARPANCH.REPORTS, key: 'documents' as const, hi: 'रिपोर्ट', en: 'Reports' },
+                  { href: ROUTES.SARPANCH.WARDS, key: 'waterSupply' as const, hi: 'वार्ड समीक्षा', en: 'Wards' },
+                ].map((svc) => (
+                  <Box
+                    key={svc.href}
+                    asChild
+                    display="flex"
+                    flexDirection="column"
+                    alignItems="center"
+                    p="2"
+                    borderRadius="12px"
+                    textDecoration="none"
+                    _hover={{ bg: '#F6FAFD' }}
+                  >
+                    <Link href={svc.href}>
+                      <GradientIcon
+                        iconKey={svc.key}
+                        label={locale === 'hi' ? svc.hi : svc.en}
+                        size={56}
+                        iconSize={26}
+                      />
+                    </Link>
+                  </Box>
+                ))}
+              </Grid>
+            </Stack>
+          </BaseCard>
+
           {/* Analytical Row: Monthly Bar Chart + Budget Donut Chart */}
           <Grid templateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap="5">
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="3">
                 <Flex justifyContent="space-between" alignItems="center" gap="2" flexWrap="wrap">
                   <Stack gap="0.5">
-                    <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                    <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                       {locale === 'hi' ? 'मासिक खुली शिकायतें' : 'Monthly Open Complaints'}
                     </Text>
-                    <Text fontSize="0.8125rem" color="#58677D">
+                    <Text fontSize="0.8125rem" color="#566779">
                       {locale === 'hi' ? 'जुलाई से दिसंबर 2026' : 'July to December 2026'}
                     </Text>
                   </Stack>
@@ -295,14 +336,14 @@ export function SarpanchDashboardView() {
               </Stack>
             </BaseCard>
 
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="3" h="full" justifyContent="space-between">
                 <Flex justifyContent="space-between" alignItems="center" gap="2">
                   <Stack gap="0.5">
-                    <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                    <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                       {locale === 'hi' ? 'बजट और खर्च' : 'Budget & Expenditure'}
                     </Text>
-                    <Text fontSize="0.8125rem" color="#58677D">
+                    <Text fontSize="0.8125rem" color="#566779">
                       {locale === 'hi'
                         ? `स्वीकृत ₹${data.stats.totalBudgetLakhs} लाख`
                         : `Sanctioned ₹${data.stats.totalBudgetLakhs}L`}
@@ -332,10 +373,10 @@ export function SarpanchDashboardView() {
 
           {/* Action Queues: Pending Proposals + Immediate Attention Complaints */}
           <Grid templateColumns={{ base: '1fr', lg: '1fr 1fr' }} gap="5">
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="3.5">
                 <Flex justifyContent="space-between" alignItems="center">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                     {locale === 'hi' ? 'लंबित प्रस्ताव' : 'Pending Proposals'}
                   </Text>
                   <AppLinkButton
@@ -353,10 +394,10 @@ export function SarpanchDashboardView() {
                     <Flex
                       key={proposal.id}
                       p="3.5"
-                      borderRadius="12px"
-                      bg="#F8FAFF"
+                      borderRadius="14px"
+                      bg="#F6FAFD"
                       borderWidth="1px"
-                      borderColor="#E4EAF5"
+                      borderColor="#E6EDF4"
                       justifyContent="space-between"
                       alignItems="center"
                       gap="3"
@@ -364,7 +405,7 @@ export function SarpanchDashboardView() {
                     >
                       <Stack gap="1" minW="0" flex="1">
                         <HStack gap="2" flexWrap="wrap">
-                          <Text fontSize="0.75rem" fontWeight="700" color="#2855AB">
+                          <Text fontSize="0.75rem" fontWeight="700" color="#075A95">
                             {proposal.code}
                           </Text>
                           <SarpanchStatusBadge
@@ -372,10 +413,10 @@ export function SarpanchDashboardView() {
                             label={locale === 'hi' ? 'लंबित' : 'Pending'}
                           />
                         </HStack>
-                        <Text fontSize="0.9375rem" fontWeight="600" color="#27364D">
+                        <Text fontSize="0.9375rem" fontWeight="600" color="#191D20">
                           {proposal.title[locale]}
                         </Text>
-                        <Text fontSize="0.8125rem" color="#58677D">
+                        <Text fontSize="0.8125rem" color="#566779">
                           {locale === 'hi'
                             ? `वार्ड ${proposal.wardNumber}`
                             : `Ward ${proposal.wardNumber}`}{' '}
@@ -395,10 +436,10 @@ export function SarpanchDashboardView() {
               </Stack>
             </BaseCard>
 
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="3.5">
                 <Flex justifyContent="space-between" alignItems="center">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                     {locale === 'hi' ? 'तुरंत ध्यान दें' : 'Immediate Attention'}
                   </Text>
                   <AppLinkButton
@@ -416,10 +457,10 @@ export function SarpanchDashboardView() {
                     <Flex
                       key={complaint.id}
                       p="3.5"
-                      borderRadius="12px"
-                      bg="#FFF8F3"
+                      borderRadius="14px"
+                      bg="#FFEDD5"
                       borderWidth="1px"
-                      borderColor="#FFDCB8"
+                      borderColor="#FED7AA"
                       justifyContent="space-between"
                       alignItems="center"
                       gap="3"
@@ -427,7 +468,7 @@ export function SarpanchDashboardView() {
                     >
                       <Stack gap="1" minW="0" flex="1">
                         <HStack gap="2" flexWrap="wrap">
-                          <Text fontSize="0.75rem" fontWeight="700" color="#9A3412">
+                          <Text fontSize="0.75rem" fontWeight="700" color="#C2410C">
                             {complaint.ticketNumber}
                           </Text>
                           <SarpanchStatusBadge
@@ -443,10 +484,10 @@ export function SarpanchDashboardView() {
                             }
                           />
                         </HStack>
-                        <Text fontSize="0.9375rem" fontWeight="600" color="#27364D">
+                        <Text fontSize="0.9375rem" fontWeight="600" color="#191D20">
                           {complaint.title[locale]}
                         </Text>
-                        <Text fontSize="0.8125rem" color="#58677D">
+                        <Text fontSize="0.8125rem" color="#566779">
                           {locale === 'hi'
                             ? `वार्ड ${complaint.wardNumber}`
                             : `Ward ${complaint.wardNumber}`}{' '}
@@ -472,10 +513,10 @@ export function SarpanchDashboardView() {
 
           {/* Bottom Row: Development Progress & Upcoming Gram Sabha */}
           <Grid templateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap="5">
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="4">
                 <Flex justifyContent="space-between" alignItems="center">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                     {locale === 'hi' ? 'विकास कार्य प्रगति' : 'Development Works Progress'}
                   </Text>
                   <AppLinkButton
@@ -501,67 +542,31 @@ export function SarpanchDashboardView() {
               </Stack>
             </BaseCard>
 
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
-              <Stack gap="3.5" h="full" justifyContent="space-between">
-                <Stack gap="2">
-                  <HStack justifyContent="space-between">
-                    <HStack gap="2" color="#2855AB">
-                      <CalendarDays size={18} strokeWidth={ICON_STROKE_WIDTH} />
-                      <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
-                        {locale === 'hi' ? 'आगामी ग्राम सभा' : 'Upcoming Gram Sabha'}
-                      </Text>
-                    </HStack>
-                    <SarpanchStatusBadge
-                      tone="info"
-                      label={locale === 'hi' ? 'आगामी' : 'Upcoming'}
-                    />
-                  </HStack>
-
-                  {data.upcomingMeeting ? (
-                    <Stack
-                      gap="1.5"
-                      p="3.5"
-                      borderRadius="12px"
-                      bg="#F1F5FF"
-                      borderWidth="1px"
-                      borderColor="#DCE6F8"
-                    >
-                      <Text fontSize="0.9375rem" fontWeight="700" color="#27364D">
-                        {data.upcomingMeeting.title[locale]}
-                      </Text>
-                      <Text fontSize="0.875rem" color="#475569">
-                        {data.upcomingMeeting.dateLabel[locale]} •{' '}
-                        {data.upcomingMeeting.timeLabel[locale]}
-                      </Text>
-                      <Text fontSize="0.8125rem" color="#58677D">
-                        {data.upcomingMeeting.venue[locale]}
-                      </Text>
-                    </Stack>
-                  ) : null}
-                </Stack>
-
-                {data.upcomingMeeting ? (
-                  <HStack gap="2.5" flexWrap="wrap">
-                    <AppLinkButton
-                      href={ROUTES.SARPANCH.GRAM_SABHA_AGENDA(data.upcomingMeeting.id)}
-                      variant="primary"
-                      size="sm"
-                    >
-                      {locale === 'hi' ? 'कार्यसूची देखें' : 'Draft Agenda'}
-                    </AppLinkButton>
-                    <AppLinkButton href={ROUTES.SARPANCH.GRAM_SABHA} variant="outline" size="sm">
-                      {locale === 'hi' ? 'सभी बैठकें' : 'All Meetings'}
-                    </AppLinkButton>
-                  </HStack>
-                ) : null}
-              </Stack>
-            </BaseCard>
+            {data.upcomingMeeting ? (
+              <GramSabhaBanner
+                eyebrow={locale === 'hi' ? 'आगामी ग्राम सभा' : 'Upcoming Gram Sabha'}
+                title={data.upcomingMeeting.title[locale]}
+                dateTimeText={`${data.upcomingMeeting.dateLabel[locale]} • ${data.upcomingMeeting.timeLabel[locale]}`}
+                locationText={data.upcomingMeeting.venue[locale]}
+                ctaLabel={locale === 'hi' ? 'कार्यसूची देखें' : 'View details'}
+                ctaHref={ROUTES.SARPANCH.GRAM_SABHA_AGENDA(data.upcomingMeeting.id)}
+              />
+            ) : (
+              <GramSabhaBanner
+                eyebrow={locale === 'hi' ? 'ग्राम सभा पोर्टल' : 'Gram Sabha Portal'}
+                title={locale === 'hi' ? 'ग्राम सभा बैठक एवं कार्यवृत्त' : 'Gram Sabha'}
+                dateTimeText={todayLabel}
+                locationText={locale === 'hi' ? 'पंचायत भवन, किरनापुर' : 'Panchayat Bhavan, Kirnapur'}
+                ctaLabel={locale === 'hi' ? 'सभी बैठकें' : 'View details'}
+                ctaHref={ROUTES.SARPANCH.GRAM_SABHA}
+              />
+            )}
           </Grid>
 
           {data.recentActivity && data.recentActivity.length > 0 ? (
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="3">
-                <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                   {locale === 'hi' ? 'हाल की गतिविधियाँ' : 'Recent Activity'}
                 </Text>
                 <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap="3">
@@ -569,19 +574,19 @@ export function SarpanchDashboardView() {
                     <Flex
                       key={act.id}
                       p="3"
-                      borderRadius="10px"
-                      bg="#F8FAFF"
+                      borderRadius="12px"
+                      bg="#F6FAFD"
                       borderWidth="1px"
-                      borderColor="#E4EAF5"
+                      borderColor="#E6EDF4"
                       justifyContent="space-between"
                       alignItems="center"
                       gap="3"
                     >
                       <Stack gap="0.5" minW="0">
-                        <Text fontSize="0.875rem" fontWeight="600" color="#27364D" truncate>
+                        <Text fontSize="0.875rem" fontWeight="600" color="#191D20" truncate>
                           {act.title[locale]}
                         </Text>
-                        <Text fontSize="0.75rem" color="#58677D" truncate>
+                        <Text fontSize="0.75rem" color="#566779" truncate>
                           {act.subtitle[locale]}
                         </Text>
                       </Stack>

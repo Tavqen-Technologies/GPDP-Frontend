@@ -22,7 +22,8 @@ import { SelectField } from '@/components/forms/select-field';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { ICON_STROKE_WIDTH } from '@/theme';
+import { useMocksReady } from '@/mocks/MockProvider';
+import { ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 import type { AppLocale } from '@/types';
 import { sarpanchService } from '../services/sarpanch.service';
 import { SarpanchComplaintsBarChart, SarpanchProgressBar } from './SarpanchCharts';
@@ -30,6 +31,7 @@ import { SarpanchAlertStrip, SarpanchStatCard, SarpanchStatusBadge } from './Sar
 
 export function SarpanchReportsView() {
   const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
   const [draftWard, setDraftWard] = useState('ALL');
   const [draftModule, setDraftModule] = useState('COMPLAINTS');
   const [draftPeriod, setDraftPeriod] = useState('DEC-2026');
@@ -43,6 +45,7 @@ export function SarpanchReportsView() {
   const query = useQuery({
     queryKey: QUERY_KEYS.userScoped.sarpanchReports(appliedFilters),
     queryFn: () => sarpanchService.getReports(appliedFilters),
+    enabled: mocksReady,
   });
 
   const data = query.data;
@@ -91,18 +94,18 @@ export function SarpanchReportsView() {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="flex-end" gap="4" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#2855AB">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
             GPDP / {locale === 'hi' ? 'रिपोर्ट और निर्यात' : 'Reports & Export'}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.6875rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
           >
             {locale === 'hi' ? 'रिपोर्ट और सारांश निर्यात' : 'Reports & Summary Export'}
           </Text>
-          <Text fontSize="0.9375rem" color="#475569">
+          <Text fontSize="0.9375rem" color="#344553">
             {locale === 'hi'
               ? 'मॉड्यूल, वार्ड और अवधि चुनकर सारांश तालिका देखें तथा CSV या प्रिंट प्रारूप में डाउनलोड करें।'
               : 'Filter by module, ward, and period to review analytics and export CSV / Print reports.'}
@@ -208,7 +211,7 @@ export function SarpanchReportsView() {
         </HStack>
       </Flex>
 
-      {query.isLoading ? <CardSkeleton count={4} /> : null}
+      {!mocksReady || query.isLoading ? <CardSkeleton count={4} /> : null}
       {query.isError ? (
         <ErrorState
           title={locale === 'hi' ? 'रिपोर्ट लोड नहीं हो सकी' : 'Could not load report'}
@@ -217,7 +220,7 @@ export function SarpanchReportsView() {
         />
       ) : null}
 
-      {data ? (
+      {mocksReady && data ? (
         <>
           <Grid
             templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' }}
@@ -227,45 +230,41 @@ export function SarpanchReportsView() {
               label={locale === 'hi' ? 'पूर्व में खुली' : 'Previously Open'}
               value={data.summary.previouslyOpen}
               icon={<History size={22} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#E0F2FE"
-              iconColor="#0369A1"
+              tone="blue"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'नई प्रविष्टियाँ' : 'New Entries'}
               value={data.summary.newComplaints}
               icon={<FilePlus2 size={22} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#DBEAFE"
-              iconColor="#2563EB"
+              tone="purple"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'पूर्ण / समाधान' : 'Resolved'}
               value={data.summary.resolved}
               icon={<CheckCircle2 size={22} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#EDE9FE"
-              iconColor="#7C3AED"
+              tone="green"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'वर्तमान सक्रिय' : 'Currently Open'}
               value={data.summary.currentlyOpen}
               icon={<AlertCircle size={22} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#FFEDD5"
-              iconColor="#EA580C"
+              tone="amber"
             />
           </Grid>
 
           <Grid templateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap="5">
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="3">
-                <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                   {locale === 'hi' ? 'मासिक शिकायत प्रवृत्ति' : 'Monthly Trend'}
                 </Text>
                 <SarpanchComplaintsBarChart points={data.monthlyComplaints} locale={locale} />
               </Stack>
             </BaseCard>
 
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="3.5">
-                <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                   {locale === 'hi' ? 'वार्ड-वार खुली शिकायतें' : 'Ward-wise Open Issues'}
                 </Text>
                 <Stack gap="3">
@@ -292,39 +291,39 @@ export function SarpanchReportsView() {
               overflowX="auto"
               bg="#FFFFFF"
               borderWidth="1px"
-              borderColor="#E4EAF5"
-              borderRadius="14px"
-              boxShadow="0 2px 8px rgba(71, 102, 158, 0.05)"
+              borderColor="#E6EDF4"
+              borderRadius="18px"
+              boxShadow={JIVNARA_SHADOWS.cardAndKpi}
             >
               <Table.Root size="md" interactive>
-                <Table.Header>
-                  <Table.Row>
-                    <Table.ColumnHeader ps="5">
+                <Table.Header bg="#E4F3FF">
+                  <Table.Row bg="#E4F3FF">
+                    <Table.ColumnHeader ps="5" color="#191D20" fontWeight="700">
                       {locale === 'hi' ? 'कोड' : 'Code'}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader>{locale === 'hi' ? 'विवरण' : 'Item'}</Table.ColumnHeader>
-                    <Table.ColumnHeader>
+                    <Table.ColumnHeader color="#191D20" fontWeight="700">{locale === 'hi' ? 'विवरण' : 'Item'}</Table.ColumnHeader>
+                    <Table.ColumnHeader color="#191D20" fontWeight="700">
                       {locale === 'hi' ? 'मुख्य मान' : 'Primary'}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader>
+                    <Table.ColumnHeader color="#191D20" fontWeight="700">
                       {locale === 'hi' ? 'विवरण / मेट्रिक' : 'Detail'}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader textAlign="end" pe="5">
+                    <Table.ColumnHeader textAlign="end" pe="5" color="#191D20" fontWeight="700">
                       {locale === 'hi' ? 'स्थिति' : 'Status'}
                     </Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
                   {data.tableRows.map((row) => (
-                    <Table.Row key={row.id}>
-                      <Table.Cell ps="5" fontWeight="700" color="#2855AB">
+                    <Table.Row key={row.id} _hover={{ bg: '#F6FAFD' }} borderColor="#E6EDF4">
+                      <Table.Cell ps="5" fontWeight="700" color="#075A95">
                         {row.code}
                       </Table.Cell>
-                      <Table.Cell fontWeight="600" color="#27364D">
+                      <Table.Cell fontWeight="600" color="#191D20">
                         {row.label[locale]}
                       </Table.Cell>
-                      <Table.Cell>{row.metricPrimary}</Table.Cell>
-                      <Table.Cell color="#58677D">{row.metricSecondary}</Table.Cell>
+                      <Table.Cell color="#344553">{row.metricPrimary}</Table.Cell>
+                      <Table.Cell color="#566779">{row.metricSecondary}</Table.Cell>
                       <Table.Cell textAlign="end" pe="5">
                         <SarpanchStatusBadge tone={row.tone} label={row.statusLabel[locale]} />
                       </Table.Cell>

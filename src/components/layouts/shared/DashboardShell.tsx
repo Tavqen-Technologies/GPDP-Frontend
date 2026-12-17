@@ -216,7 +216,7 @@ export function DashboardShell({
         <Box
           as="aside"
           display={{ base: 'none', lg: 'block' }}
-          w={isSidebarOpen ? '272px' : '76px'}
+          w={isSidebarOpen ? '248px' : '72px'}
           flexShrink={0}
           bg="bg.surface"
           borderEndWidth="1px"

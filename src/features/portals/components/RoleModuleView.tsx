@@ -8,14 +8,16 @@ import { useLocale } from 'next-intl';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
 import { EmptyState } from '@/components/feedback/empty-state';
+import { ErrorState } from '@/components/feedback/error-state';
 import { CardSkeleton, TableSkeleton } from '@/components/feedback/skeletons';
 import { TextField } from '@/components/forms/text-field';
 import { AppButton } from '@/components/ui/button';
 import { appToaster } from '@/components/feedback/toast';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { useMocksReady } from '@/mocks/MockProvider';
-import { ICON_STROKE_WIDTH } from '@/theme';
+import { HEADER_GRADIENT_STYLE, ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 import type { AppLocale } from '@/types';
+import { KPIIcon } from '@/components/common/KPIIcon';
 import { getPortalMetaBySlug } from '../role-metadata';
 import { type PortalActionPayload, portalService } from '../services/portal.service';
 import type { PortalModuleRecord, PortalRoleSlug } from '../types';
@@ -101,7 +103,31 @@ export function RoleModuleView({
     },
   });
 
-  if (moduleQuery.isLoading || !moduleQuery.data) {
+  if (!mocksReady || (moduleQuery.isLoading && !moduleQuery.data)) {
+    return (
+      <Stack gap="5" aria-busy="true">
+        <CardSkeleton count={1} />
+        <TableSkeleton rows={5} />
+      </Stack>
+    );
+  }
+
+  if (moduleQuery.isError && !moduleQuery.data) {
+    return (
+      <ErrorState
+        title={locale === 'hi' ? 'मॉड्यूल डेटा लोड नहीं हो सका' : 'Unable to load module'}
+        description={
+          locale === 'hi'
+            ? 'डेटा लोड करने में त्रुटि हुई। कृपया पुनः प्रयास करें।'
+            : 'Failed to load module records. Please try again.'
+        }
+        retryLabel={locale === 'hi' ? 'पुनः प्रयास करें' : 'Retry'}
+        onRetry={() => void moduleQuery.refetch()}
+      />
+    );
+  }
+
+  if (!moduleQuery.data) {
     return (
       <Stack gap="5" aria-busy="true">
         <CardSkeleton count={1} />
@@ -347,28 +373,30 @@ export function RoleModuleView({
 
   return (
     <Stack gap="5">
-      {/* Header Row */}
+      {/* Header Row with Jivnara 105deg Header Gradient */}
       <Flex
-        bg="#FFFFFF"
         borderWidth="1px"
-        borderColor="#E4EAF5"
-        borderRadius="14px"
+        borderColor="#E6EDF4"
+        borderRadius="18px"
         p={{ base: '4', md: '5' }}
+        boxShadow={JIVNARA_SHADOWS.cardAndKpi}
+        style={HEADER_GRADIENT_STYLE}
         alignItems={{ base: 'flex-start', md: 'center' }}
         justifyContent="space-between"
         gap="3"
         direction={{ base: 'column', md: 'row' }}
       >
-        <Stack gap="1">
-          <HStack gap="2">
-            <Text fontSize="0.75rem" fontWeight="700" color="#2855AB">
+        <HStack gap="3.5" alignItems="center">
+          <KPIIcon iconKey={navConfig?.iconKey ?? 'panchayat'} size={48} iconSize={24} />
+          <Stack gap="0.5">
+            <Text fontSize="0.75rem" fontWeight="700" color="#075A95">
               {navConfig?.flowId ?? roleSlug.toUpperCase()} • {meta.title[locale]}
             </Text>
-          </HStack>
-          <Text as="h1" fontSize={{ base: '1.25rem', md: '1.5rem' }} fontWeight="700" color="#27364D">
-            {locale === 'hi' ? navConfig?.labelHi ?? moduleSlug : navConfig?.labelEn ?? moduleSlug}
-          </Text>
-        </Stack>
+            <Text as="h1" fontSize={{ base: '1.375rem', md: '1.625rem' }} fontWeight="700" color="#191D20" lineHeight="1.35">
+              {locale === 'hi' ? navConfig?.labelHi ?? moduleSlug : navConfig?.labelEn ?? moduleSlug}
+            </Text>
+          </Stack>
+        </HStack>
 
         <HStack gap="2.5" flexWrap="wrap">
           {CREATION_ENABLED_MODULES.has(moduleSlug) ? (
@@ -507,21 +535,42 @@ export function RoleModuleView({
           title={locale === 'hi' ? `अभिलेख सूची (${records.length})` : `Records List (${records.length})`}
           action={
             <Flex gap="2" flexWrap="wrap" alignItems="center">
-              <Flex alignItems="center" borderWidth="1px" borderColor="#CBD8EF" borderRadius="8px" px="2.5" bg="#F8FAFF" h="36px">
-                <Search size={15} color="#58677D" />
+              <Flex alignItems="center" borderWidth="1px" borderColor="#D7E1EB" borderRadius="12px" px="3" bg="#FFFFFF" minH="46px" boxShadow={JIVNARA_SHADOWS.searchAndButton}>
+                <Search size={16} color="#075A95" />
                 <input
                   type="search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={locale === 'hi' ? 'खोजें...' : 'Search...'}
-                  style={{ border: 'none', outline: 'none', background: 'transparent', paddingLeft: '6px', fontSize: '0.8125rem' }}
+                  style={{ border: 'none', outline: 'none', background: 'transparent', paddingLeft: '8px', fontSize: '0.875rem', color: '#191D20' }}
                 />
               </Flex>
-              {(['ALL', 'PENDING', 'PROGRESS', 'DONE'] as const).map((tab) => (
-                <AppButton key={tab} size="sm" variant={statusFilter === tab ? 'primary' : 'outline'} onClick={() => setStatusFilter(tab)}>
-                  {tab}
-                </AppButton>
-              ))}
+              {(['ALL', 'PENDING', 'PROGRESS', 'DONE'] as const).map((tab) => {
+                const isSelected = statusFilter === tab;
+                return (
+                  <AppButton
+                    key={tab}
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setStatusFilter(tab)}
+                    style={
+                      isSelected
+                        ? {
+                            backgroundColor: '#DFE8FF',
+                            color: '#174D88',
+                            borderColor: '#075A95',
+                          }
+                        : {
+                            backgroundColor: '#FFFFFF',
+                            color: '#344553',
+                            borderColor: '#D7E1EB',
+                          }
+                    }
+                  >
+                    {tab}
+                  </AppButton>
+                );
+              })}
             </Flex>
           }
         >
@@ -549,22 +598,22 @@ export function RoleModuleView({
                         <td style={{ padding: '12px', maxWidth: '380px' }}>
                           <Link
                             href={`${meta.rootRoute}/${moduleSlug}/${item.id}`}
-                            style={{ color: '#2855AB', fontWeight: 700, fontSize: '0.8125rem', textDecoration: 'none' }}
+                            style={{ color: '#075A95', fontWeight: 700, fontSize: '0.8125rem', textDecoration: 'none' }}
                           >
                             {item.code}
                           </Link>
-                          <Text fontWeight="600" color="#27364D" fontSize="0.9375rem">
+                          <Text fontWeight="700" color="#191D20" fontSize="0.9375rem">
                             {item.title[locale]}
                           </Text>
-                          <Text fontSize="0.8125rem" color="#58677D">
+                          <Text fontSize="0.8125rem" color="#566779">
                             {item.subtitle[locale]}
                           </Text>
                         </td>
                         <td style={{ padding: '12px' }}>
-                          <Text fontSize="0.875rem" fontWeight="600" color="#334155">
+                          <Text fontSize="0.875rem" fontWeight="600" color="#23374B">
                             {locale === 'hi' ? `वार्ड ${item.wardNumber}` : `Ward ${item.wardNumber}`}
                           </Text>
-                          <Text fontSize="0.8125rem" color="#58677D">
+                          <Text fontSize="0.8125rem" color="#566779">
                             {item.assigneeOrOwner}
                           </Text>
                         </td>
@@ -576,7 +625,7 @@ export function RoleModuleView({
                             {renderRecordActions(item)}
                             <Link
                               href={`${meta.rootRoute}/${moduleSlug}/${item.id}`}
-                              style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#2855AB', whiteSpace: 'nowrap' }}
+                              style={{ fontSize: '0.875rem', fontWeight: 700, color: '#075A95', whiteSpace: 'nowrap' }}
                             >
                               {locale === 'hi' ? 'विवरण' : 'Details'}
                             </Link>
@@ -595,27 +644,28 @@ export function RoleModuleView({
                     key={`${item.id}-mob`}
                     p="4"
                     borderWidth="1px"
-                    borderColor="#E4EAF5"
-                    borderRadius="12px"
-                    bg="#F8FAFF"
+                    borderColor="#E6EDF4"
+                    borderRadius="18px"
+                    bg="#FFFFFF"
+                    boxShadow={JIVNARA_SHADOWS.cardAndKpi}
                   >
                     <Stack gap="2.5">
                       <Flex justifyContent="space-between" alignItems="center" gap="2" flexWrap="wrap">
                         <Link
                           href={`${meta.rootRoute}/${moduleSlug}/${item.id}`}
-                          style={{ color: '#2855AB', fontWeight: 700, fontSize: '0.8125rem', textDecoration: 'none' }}
+                          style={{ color: '#075A95', fontWeight: 700, fontSize: '0.8125rem', textDecoration: 'none' }}
                         >
                           {item.code}
                         </Link>
                         <PortalStatusBadge tone={item.statusTone} label={item.statusLabel[locale]} />
                       </Flex>
-                      <Text fontWeight="700" color="#27364D" fontSize="0.9375rem" lineHeight="1.45">
+                      <Text fontWeight="700" color="#191D20" fontSize="0.9375rem" lineHeight="1.45">
                         {item.title[locale]}
                       </Text>
-                      <Text fontSize="0.8125rem" color="#58677D">
+                      <Text fontSize="0.8125rem" color="#566779">
                         {item.subtitle[locale]}
                       </Text>
-                      <Text fontSize="0.8125rem" color="#334155" fontWeight="600">
+                      <Text fontSize="0.8125rem" color="#344553" fontWeight="600">
                         {locale === 'hi' ? `वार्ड ${item.wardNumber}` : `Ward ${item.wardNumber}`} • {item.assigneeOrOwner}
                       </Text>
                       <Flex gap="2" flexWrap="wrap" alignItems="center" pt="1">
@@ -628,8 +678,8 @@ export function RoleModuleView({
                             alignItems: 'center',
                             padding: '0 12px',
                             fontSize: '0.875rem',
-                            fontWeight: 600,
-                            color: '#2855AB',
+                            fontWeight: 700,
+                            color: '#075A95',
                           }}
                         >
                           {locale === 'hi' ? 'विवरण →' : 'Details →'}

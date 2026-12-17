@@ -12,19 +12,19 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { ICON_STROKE_WIDTH } from '@/theme';
+import { ICON_STROKE_WIDTH, JIVNARA_SHADOWS, KPI_CARD_STYLES, type KpiTone } from '@/theme';
 
 export type SarpanchBadgeTone =
   'pending' | 'approved' | 'inProgress' | 'completed' | 'rejected' | 'returned' | 'info';
 
 const BADGE_STYLES: Record<SarpanchBadgeTone, { bg: string; color: string; border: string }> = {
-  pending: { bg: '#FEF3C7', color: '#92400E', border: '#FDE68A' },
-  approved: { bg: '#E0E7FF', color: '#3730A3', border: '#C7D2FE' },
-  inProgress: { bg: '#DBEAFE', color: '#1D4ED8', border: '#BFDBFE' },
-  completed: { bg: '#EDE9FE', color: '#5B21B6', border: '#DDD6FE' },
-  rejected: { bg: '#FEE2E2', color: '#B91C1C', border: '#FCA5A5' },
-  returned: { bg: '#FFEDD5', color: '#9A3412', border: '#FED7AA' },
-  info: { bg: '#E0F2FE', color: '#075985', border: '#BAE6FD' },
+  pending: { bg: '#FFF1DE', color: '#924400', border: '#F5C98E' },
+  approved: { bg: '#E4F6EB', color: '#19663D', border: '#A7DFBE' },
+  inProgress: { bg: '#E4F3FF', color: '#075A95', border: '#B4D9F7' },
+  completed: { bg: '#E4F6EB', color: '#19663D', border: '#A7DFBE' },
+  rejected: { bg: '#FFE8EE', color: '#AE1633', border: '#F5B5C2' },
+  returned: { bg: '#FFEDD5', color: '#C2410C', border: '#FED7AA' },
+  info: { bg: '#F1E8FF', color: '#6838A2', border: '#DDD6FE' },
 };
 
 function renderBadgeIcon(tone: SarpanchBadgeTone) {
@@ -77,53 +77,57 @@ export function SarpanchStatCard({
   icon,
   iconBg,
   iconColor,
+  tone = 'blue',
   href,
 }: {
   label: string;
   value: string | number;
   icon: ReactNode;
-  iconBg: string;
-  iconColor: string;
+  iconBg?: string;
+  iconColor?: string;
+  tone?: KpiTone;
   href?: string;
 }) {
+  const kpiStyle = KPI_CARD_STYLES[tone];
   const cardBody = (
     <Box
+      position="relative"
+      overflow="hidden"
       bg="#FFFFFF"
       borderWidth="1px"
-      borderColor="#E4EAF5"
-      borderRadius="14px"
-      boxShadow="0 2px 8px rgba(71, 102, 158, 0.05)"
-      p={{ base: '4', md: '5' }}
+      borderColor="#E6EDF4"
+      borderRadius="18px"
+      boxShadow={JIVNARA_SHADOWS.cardAndKpi}
+      p={{ base: '14px', md: '20px' }}
       h="full"
       display="flex"
       flexDirection="column"
       justifyContent="space-between"
       transition="box-shadow 180ms ease, border-color 180ms ease"
+      style={{ backgroundImage: kpiStyle.gradient }}
       _hover={{
-        borderColor: href ? '#9BB8F0' : '#BFD3F8',
-        boxShadow: '0 6px 20px rgba(71, 102, 158, 0.10)',
+        borderColor: href ? '#075A95' : '#D7E1EB',
+        boxShadow: JIVNARA_SHADOWS.menuAndHover,
       }}
     >
-      <Flex alignItems="flex-start" justifyContent="space-between" gap="3">
-        <Stack gap="1.5" minW="0">
-          <Text fontSize="0.875rem" fontWeight="500" color="#475569" lineHeight="1.5">
-            {label}
-          </Text>
-          <Text
-            fontSize={{ base: '1.375rem', md: '1.75rem' }}
-            fontWeight="700"
-            color="#27364D"
-            lineHeight="1.3"
-          >
-            {value}
-          </Text>
-        </Stack>
+      <Box
+        position="absolute"
+        top="-24px"
+        insetInlineEnd="-24px"
+        w="84px"
+        h="84px"
+        borderRadius="full"
+        pointerEvents="none"
+        aria-hidden="true"
+        style={{ backgroundColor: kpiStyle.accentCornerBg }}
+      />
+      <Flex position="relative" alignItems="center" gap={{ base: '3', md: '3.5' }}>
         <Flex
-          w="40px"
-          h="40px"
-          borderRadius="10px"
-          bg={iconBg}
-          color={iconColor}
+          w="48px"
+          h="48px"
+          borderRadius="14px"
+          bg={iconBg ?? kpiStyle.tileBg}
+          color={iconColor ?? kpiStyle.iconColor}
           alignItems="center"
           justifyContent="center"
           flexShrink={0}
@@ -131,13 +135,26 @@ export function SarpanchStatCard({
         >
           {icon}
         </Flex>
+        <Stack gap="0.5" minW="0">
+          <Text fontSize="0.875rem" fontWeight="600" color="#566779" lineHeight="1.35">
+            {label}
+          </Text>
+          <Text
+            fontSize={{ base: '1.625rem', md: '2rem' }}
+            fontWeight="700"
+            color="#191D20"
+            lineHeight="1.2"
+          >
+            {value}
+          </Text>
+        </Stack>
       </Flex>
     </Box>
   );
 
   if (href) {
     return (
-      <Box asChild display="block" textDecoration="none" borderRadius="14px" h="full">
+      <Box asChild display="block" textDecoration="none" borderRadius="18px" h="full">
         <Link href={href}>{cardBody}</Link>
       </Box>
     );
@@ -155,10 +172,10 @@ export function SarpanchAlertStrip({
 }) {
   const palette =
     tone === 'danger'
-      ? { bg: '#FEE2E2', border: '#FCA5A5', color: '#B91C1C' }
+      ? { bg: '#FFE8EE', border: '#F5B5C2', color: '#AE1633' }
       : tone === 'warning'
-        ? { bg: '#FFF3E5', border: '#FFDCB8', color: '#92400E' }
-        : { bg: '#EAF1FF', border: '#CBD8EF', color: '#2855AB' };
+        ? { bg: '#FFF1DE', border: '#F5C98E', color: '#924400' }
+        : { bg: '#E4F3FF', border: '#B4D9F7', color: '#075A95' };
 
   return (
     <HStack

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { AppIconButton } from '@/components/ui/icon-button';
-import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
+import { ICON_SIZES, ICON_STROKE_WIDTH, JIVNARA_SHADOWS, TRANSLUCENT_SURFACES } from '@/theme';
 import type { RoleNavigationItem } from '@/types';
 import { NavIcon } from './nav-icons';
 
@@ -146,7 +146,7 @@ export function NotificationBellButton({
         h="18px"
         px="1"
         borderRadius="full"
-        bg="citizen.badgeRed"
+        bg="#AE1633"
         color="#FFFFFF"
         borderWidth="2px"
         borderColor="bg.surface"
@@ -175,16 +175,17 @@ export function NotificationBellButton({
         w={{ base: '36px', md: '38px' }}
         h={{ base: '36px', md: '38px' }}
         overflow="visible"
-        borderRadius="lg"
-        bg="bg.surface"
+        borderRadius="12px"
+        bg="#FFFFFFB8"
         borderWidth="1px"
-        borderColor="border.strong"
-        color="fg.default"
+        borderColor="#D7E1EB"
+        color="#191D20"
         transition="all 150ms ease"
+        style={TRANSLUCENT_SURFACES.headerControl}
         _hover={{
-          bg: 'action.primary.subtle',
-          borderColor: 'action.primary',
-          color: 'action.primary',
+          bg: '#F6FAFD',
+          borderColor: '#075A95',
+          color: '#075A95',
         }}
       >
         <Link href={href} aria-label={label}>
@@ -285,11 +286,11 @@ export function ProfileMenu({
         <Menu.Positioner>
           <Menu.Content
             data-portal={portalTheme}
-            bg="bg.surface"
+            bg="#FFFFFF"
             borderWidth="1px"
-            borderColor="border.default"
-            borderRadius="lg"
-            boxShadow="md"
+            borderColor="#E6EDF4"
+            borderRadius="14px"
+            boxShadow={JIVNARA_SHADOWS.menuAndHover}
             p="1.5"
             minW="210px"
             zIndex="1500"
@@ -387,14 +388,16 @@ export function NavItemRow({
       px="3"
       py="2.5"
       minH="44px"
-      borderRadius="md"
+      borderRadius="12px"
       textDecoration="none"
-      fontWeight={isActive ? 'semibold' : 'medium'}
-      bg={isActive ? 'action.primary.subtle' : 'transparent'}
-      color={isActive ? 'action.primary' : 'fg.default'}
+      fontWeight={isActive ? 'bold' : 'medium'}
+      bg={isActive ? '#DFE8FF' : 'transparent'}
+      color={isActive ? '#174D88' : '#344553'}
+      borderWidth={isActive ? '1px' : '0px'}
+      borderColor={isActive ? '#075A95' : 'transparent'}
       _hover={{
-        bg: isActive ? 'action.primary.subtle' : 'bg.subtle',
-        color: 'action.primary',
+        bg: isActive ? '#DFE8FF' : '#F6FAFD',
+        color: isActive ? '#174D88' : '#075A95',
       }}
       title={collapsed ? label : undefined}
       aria-current={isActive ? 'page' : undefined}

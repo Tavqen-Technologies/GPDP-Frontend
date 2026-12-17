@@ -59,8 +59,8 @@ describe('RBAC permissions & role utilities', () => {
     expect(canAccessRoute(null, ROUTES.CITIZEN.COMPLAINTS)).toBe(false);
     expect(canAccessRoute(null, ROUTES.CITIZEN.PROFILE)).toBe(false);
     expect(canAccessRoute(USER_ROLES.CITIZEN, ROUTES.CITIZEN.COMPLAINTS)).toBe(true);
-    expect(canAccessRoute(USER_ROLES.CITIZEN, ROUTES.ADMIN.ROOT)).toBe(false);
-    expect(canAccessRoute(USER_ROLES.SARPANCH, ROUTES.SARPANCH.ROOT)).toBe(true);
+    expect(canAccessRoute(USER_ROLES.CITIZEN, ROUTES.ADMIN.DASHBOARD)).toBe(false);
+    expect(canAccessRoute(USER_ROLES.SARPANCH, ROUTES.SARPANCH.DASHBOARD)).toBe(true);
   });
 
   it('returns filtered navigation items for valid roles and empty for null', () => {

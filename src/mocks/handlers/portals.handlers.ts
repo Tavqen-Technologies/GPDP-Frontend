@@ -1,7 +1,7 @@
 import { http } from 'msw';
 import { getMockDb } from '@/mocks/data/mock-db';
 import { applySimulationMode, resolveSimulationMode } from '@/mocks/fixtures/simulation';
-import { apiPattern, jsonError, jsonOk } from '@/mocks/utils/mock-helpers';
+import { apiPattern, getRouteParam, jsonError, jsonOk } from '@/mocks/utils/mock-helpers';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import type { Permission, UserRole } from '@/types';
 import { USER_ROLES } from '@/types';
@@ -78,7 +78,7 @@ export const portalsHandlers = [
     const simulated = await applySimulationMode(resolveSimulationMode(request.url));
     if (simulated) return simulated;
 
-    const slug = String(params.roleSlug ?? '');
+    const slug = getRouteParam(params, 'roleSlug', 0);
     if (!isValidRoleSlug(slug)) {
       return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
     }
@@ -149,9 +149,9 @@ export const portalsHandlers = [
         { key: 'apr', label: { hi: 'अप्रै', en: 'Apr' }, primaryValue: allRecords.length + 12, secondaryValue: doneCount + 8 },
       ],
       statusBreakdown: [
-        { id: 'pending', label: { hi: 'लंबित / सुधार', en: 'Pending / Action' }, value: Math.max(pendingCount, 1), color: '#5288E8' },
-        { id: 'inProgress', label: { hi: 'प्रगति पर', en: 'In Progress' }, value: Math.max(progressCount, 1), color: '#8B7AE6' },
-        { id: 'completed', label: { hi: 'पूर्ण / स्वीकृत', en: 'Completed / Approved' }, value: Math.max(doneCount, 1), color: '#F59E6C' },
+        { id: 'pending', label: { hi: 'लंबित / सुधार', en: 'Pending / Action' }, value: Math.max(pendingCount, 1), color: '#075A95' },
+        { id: 'inProgress', label: { hi: 'प्रगति पर', en: 'In Progress' }, value: Math.max(progressCount, 1), color: '#6838A2' },
+        { id: 'completed', label: { hi: 'पूर्ण / स्वीकृत', en: 'Completed / Approved' }, value: Math.max(doneCount, 1), color: '#19663D' },
       ],
       priorityItems: allRecords.slice(0, 4),
       recentActivity: db.activities.slice(0, 6),
@@ -164,8 +164,8 @@ export const portalsHandlers = [
     const simulated = await applySimulationMode(resolveSimulationMode(request.url));
     if (simulated) return simulated;
 
-    const slug = String(params.roleSlug ?? '');
-    const moduleSlug = String(params.moduleSlug ?? '');
+    const slug = getRouteParam(params, 'roleSlug', 0);
+    const moduleSlug = getRouteParam(params, 'moduleSlug', 1);
     if (!isValidRoleSlug(slug)) {
       return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
     }
@@ -194,8 +194,8 @@ export const portalsHandlers = [
     const simulated = await applySimulationMode(resolveSimulationMode(request.url));
     if (simulated) return simulated;
 
-    const slug = String(params.roleSlug ?? '');
-    const id = String(params.id ?? '');
+    const slug = getRouteParam(params, 'roleSlug', 0);
+    const id = getRouteParam(params, 'id', 2);
     if (!isValidRoleSlug(slug)) {
       return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
     }
@@ -211,8 +211,8 @@ export const portalsHandlers = [
     const simulated = await applySimulationMode(resolveSimulationMode(request.url));
     if (simulated) return simulated;
 
-    const slug = String(params.roleSlug ?? '');
-    const moduleSlug = String(params.moduleSlug ?? '');
+    const slug = getRouteParam(params, 'roleSlug', 0);
+    const moduleSlug = getRouteParam(params, 'moduleSlug', 1);
     if (!isValidRoleSlug(slug)) {
       return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
     }
@@ -526,7 +526,7 @@ export const portalsHandlers = [
     const simulated = await applySimulationMode(resolveSimulationMode(request.url));
     if (simulated) return simulated;
 
-    const slug = String(params.roleSlug ?? '');
+    const slug = getRouteParam(params, 'roleSlug', 0);
     if (!isValidRoleSlug(slug)) return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
 
     const db = getCrossRoleMockDb();
@@ -538,8 +538,8 @@ export const portalsHandlers = [
     const simulated = await applySimulationMode(resolveSimulationMode(request.url));
     if (simulated) return simulated;
 
-    const slug = String(params.roleSlug ?? '');
-    const id = String(params.id ?? '');
+    const slug = getRouteParam(params, 'roleSlug', 0);
+    const id = getRouteParam(params, 'id', 1);
     const db = getCrossRoleMockDb();
     const target = db.notifications.find((n) => n.roleSlug === slug && n.id === id);
     if (!target) return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
@@ -551,7 +551,7 @@ export const portalsHandlers = [
     const simulated = await applySimulationMode(resolveSimulationMode(request.url));
     if (simulated) return simulated;
 
-    const slug = String(params.roleSlug ?? '');
+    const slug = getRouteParam(params, 'roleSlug', 0);
     const db = getCrossRoleMockDb();
     db.notifications.forEach((n) => {
       if (n.roleSlug === slug) n.isRead = true;
@@ -562,7 +562,7 @@ export const portalsHandlers = [
   http.get(apiPattern('/portals/:roleSlug/profile'), async ({ params, request }) => {
     const simulated = await applySimulationMode(resolveSimulationMode(request.url));
     if (simulated) return simulated;
-    const slug = String(params.roleSlug ?? '');
+    const slug = getRouteParam(params, 'roleSlug', 0);
     if (!isValidRoleSlug(slug)) return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
     return jsonOk({ profile: getCrossRoleMockDb().profiles[slug] });
   }),
@@ -570,7 +570,7 @@ export const portalsHandlers = [
   http.patch(apiPattern('/portals/:roleSlug/profile'), async ({ params, request }) => {
     const simulated = await applySimulationMode(resolveSimulationMode(request.url));
     if (simulated) return simulated;
-    const slug = String(params.roleSlug ?? '');
+    const slug = getRouteParam(params, 'roleSlug', 0);
     if (!isValidRoleSlug(slug)) return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
     const body = (await request.json().catch(() => ({}))) as {
       fullName?: string;
@@ -589,7 +589,7 @@ export const portalsHandlers = [
   http.get(apiPattern('/portals/:roleSlug/settings'), async ({ params, request }) => {
     const simulated = await applySimulationMode(resolveSimulationMode(request.url));
     if (simulated) return simulated;
-    const slug = String(params.roleSlug ?? '');
+    const slug = getRouteParam(params, 'roleSlug', 0);
     if (!isValidRoleSlug(slug)) return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
     return jsonOk({ settings: getCrossRoleMockDb().settings[slug] });
   }),
@@ -597,7 +597,7 @@ export const portalsHandlers = [
   http.patch(apiPattern('/portals/:roleSlug/settings'), async ({ params, request }) => {
     const simulated = await applySimulationMode(resolveSimulationMode(request.url));
     if (simulated) return simulated;
-    const slug = String(params.roleSlug ?? '');
+    const slug = getRouteParam(params, 'roleSlug', 0);
     if (!isValidRoleSlug(slug)) return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
     const body = (await request.json().catch(() => ({}))) as {
       defaultLocale?: 'hi' | 'en';

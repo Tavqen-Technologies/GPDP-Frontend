@@ -8,7 +8,10 @@ let browserMocksPromise: Promise<void> | null = null;
  * Shares a single initialization promise and awaits service worker readiness before releasing queries.
  */
 export async function initBrowserMocks(): Promise<void> {
-  if (typeof window === 'undefined' || !API_CONFIG.enableMocks || environment.isProduction) {
+  const mocksAllowed =
+    API_CONFIG.enableMocks &&
+    (!environment.isProduction || process.env.NEXT_PUBLIC_ENABLE_MOCKS === 'true');
+  if (typeof window === 'undefined' || !mocksAllowed) {
     return;
   }
 
@@ -18,6 +21,12 @@ export async function initBrowserMocks(): Promise<void> {
       await worker.start({
         onUnhandledRequest: 'bypass',
         waitUntilReady: true,
+        serviceWorker: {
+          url: '/mockServiceWorker.js',
+          options: {
+            scope: '/',
+          },
+        },
       } as Parameters<typeof worker.start>[0]);
 
       if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) {
