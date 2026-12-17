@@ -13,5 +13,13 @@ export interface AppButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
   startIcon?: ReactNode;
   endIcon?: ReactNode;
   fullWidth?: boolean;
+  bg?: string;
+  color?: string;
+  borderColor?: string;
+  _hover?: {
+    bg?: string;
+    color?: string;
+    borderColor?: string;
+  };
   children?: ReactNode;
 }

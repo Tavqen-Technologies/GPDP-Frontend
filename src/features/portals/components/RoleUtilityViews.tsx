@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useLocale } from 'next-intl';
 import { useState } from 'react';
 import { EmptyState } from '@/components/feedback/empty-state';
+import { ErrorState } from '@/components/feedback/error-state';
 import {
   FormSkeleton,
   NotificationsSkeleton,
@@ -48,7 +49,20 @@ export function RoleNotificationsView({ roleSlug }: { roleSlug: PortalRoleSlug }
     },
   });
 
-  if (query.isLoading || !query.data) return <NotificationsSkeleton rows={5} />;
+  if (!mocksReady || (query.isLoading && !query.data)) return <NotificationsSkeleton rows={5} />;
+
+  if (query.isError && !query.data) {
+    return (
+      <ErrorState
+        title={locale === 'hi' ? 'अधिसूचनाएं लोड नहीं हो सकीं' : 'Unable to load notifications'}
+        description={locale === 'hi' ? 'कृपया पुनः प्रयास करें।' : 'Please try again.'}
+        retryLabel={locale === 'hi' ? 'पुनः प्रयास करें' : 'Retry'}
+        onRetry={() => void query.refetch()}
+      />
+    );
+  }
+
+  if (!query.data) return <NotificationsSkeleton rows={5} />;
 
   return (
     <PortalSectionCard
@@ -69,9 +83,9 @@ export function RoleNotificationsView({ roleSlug }: { roleSlug: PortalRoleSlug }
               key={item.id}
               p="4"
               borderWidth="1px"
-              borderColor={item.isRead ? '#E4EAF5' : '#93C5FD'}
-              bg={item.isRead ? '#FFFFFF' : '#EFF6FF'}
-              borderRadius="12px"
+              borderColor={item.isRead ? '#E6EDF4' : '#075A95'}
+              bg={item.isRead ? '#FFFFFF' : '#E4F3FF'}
+              borderRadius="14px"
               justifyContent="space-between"
               alignItems={{ base: 'flex-start', sm: 'center' }}
               gap="3"
@@ -79,11 +93,11 @@ export function RoleNotificationsView({ roleSlug }: { roleSlug: PortalRoleSlug }
             >
               <Stack gap="1">
                 <HStack gap="2">
-                  <Bell size={16} color="#2855AB" />
-                  <Text fontWeight="700" color="#27364D">{item.title[locale]}</Text>
+                  <Bell size={16} color="#075A95" />
+                  <Text fontWeight="700" color="#191D20">{item.title[locale]}</Text>
                   <PortalStatusBadge tone={item.isRead ? 'info' : 'pending'} label={item.isRead ? (locale === 'hi' ? 'पठित' : 'Read') : (locale === 'hi' ? 'नया' : 'New')} />
                 </HStack>
-                <Text fontSize="0.875rem" color="#475569">{item.message[locale]}</Text>
+                <Text fontSize="0.875rem" color="#344553">{item.message[locale]}</Text>
               </Stack>
               <HStack gap="2">
                 {!item.isRead ? (
@@ -91,7 +105,7 @@ export function RoleNotificationsView({ roleSlug }: { roleSlug: PortalRoleSlug }
                     {locale === 'hi' ? 'पठित' : 'Mark Read'}
                   </AppButton>
                 ) : null}
-                <Link href={item.targetHref} style={{ fontSize: '0.8125rem', fontWeight: 700, color: '#2855AB' }}>
+                <Link href={item.targetHref} style={{ fontSize: '0.875rem', fontWeight: 700, color: '#075A95' }}>
                   {locale === 'hi' ? 'देखें →' : 'Open →'}
                 </Link>
               </HStack>
@@ -127,7 +141,20 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
     },
   });
 
-  if (profileQuery.isLoading || !profileQuery.data) return <ProfileSkeleton />;
+  if (!mocksReady || (profileQuery.isLoading && !profileQuery.data)) return <ProfileSkeleton />;
+
+  if (profileQuery.isError && !profileQuery.data) {
+    return (
+      <ErrorState
+        title={locale === 'hi' ? 'प्रोफ़ाइल लोड नहीं हो सकी' : 'Unable to load profile'}
+        description={locale === 'hi' ? 'कृपया पुनः प्रयास करें।' : 'Please try again.'}
+        retryLabel={locale === 'hi' ? 'पुनः प्रयास करें' : 'Retry'}
+        onRetry={() => void profileQuery.refetch()}
+      />
+    );
+  }
+
+  if (!profileQuery.data) return <ProfileSkeleton />;
   const p = profileQuery.data.profile;
 
   return (
@@ -135,17 +162,17 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
       <PortalSectionCard title={locale === 'hi' ? `${meta.title.hi} आधिकारिक परिचय` : `${meta.title.en} Profile`}>
         <Stack gap="3">
           <HStack gap="2">
-            <ShieldCheck size={18} color="#3768C9" />
-            <Text fontWeight="700" color="#27364D">{p.fullName}</Text>
+            <ShieldCheck size={18} color="#075A95" />
+            <Text fontWeight="700" color="#191D20">{p.fullName}</Text>
           </HStack>
-          <Text fontSize="0.875rem" color="#475569">{p.designation[locale]} • {p.villageName[locale]}</Text>
-          <Box p="3" bg="#F8FAFF" borderRadius="10px" borderWidth="1px" borderColor="#E4EAF5">
-            <Text fontSize="0.75rem" color="#58677D">{locale === 'hi' ? 'संदर्भ / नियुक्ति कोड' : 'Reference Code'}</Text>
-            <Text fontWeight="700" color="#2855AB">{p.employeeOrRefCode}</Text>
+          <Text fontSize="0.875rem" color="#344553">{p.designation[locale]} • {p.villageName[locale]}</Text>
+          <Box p="3" bg="#F6FAFD" borderRadius="12px" borderWidth="1px" borderColor="#E6EDF4">
+            <Text fontSize="0.75rem" color="#566779">{locale === 'hi' ? 'संदर्भ / नियुक्ति कोड' : 'Reference Code'}</Text>
+            <Text fontWeight="700" color="#075A95">{p.employeeOrRefCode}</Text>
           </Box>
-          <Box p="3" bg="#F8FAFF" borderRadius="10px" borderWidth="1px" borderColor="#E4EAF5">
-            <Text fontSize="0.75rem" color="#58677D">{locale === 'hi' ? 'पंजीकृत मोबाइल / कार्यालय समय' : 'Mobile & Office Hours'}</Text>
-            <Text fontWeight="600" color="#27364D">{p.mobileMasked} • {p.officeHours}</Text>
+          <Box p="3" bg="#F6FAFD" borderRadius="12px" borderWidth="1px" borderColor="#E6EDF4">
+            <Text fontSize="0.75rem" color="#566779">{locale === 'hi' ? 'पंजीकृत मोबाइल / कार्यालय समय' : 'Mobile & Office Hours'}</Text>
+            <Text fontWeight="600" color="#191D20">{p.mobileMasked} • {p.officeHours}</Text>
           </Box>
         </Stack>
       </PortalSectionCard>
@@ -185,31 +212,44 @@ export function RoleSettingsView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
     },
   });
 
-  if (settingsQuery.isLoading || !settingsQuery.data) return <FormSkeleton fields={3} />;
+  if (!mocksReady || (settingsQuery.isLoading && !settingsQuery.data)) return <FormSkeleton fields={3} />;
+
+  if (settingsQuery.isError && !settingsQuery.data) {
+    return (
+      <ErrorState
+        title={locale === 'hi' ? 'सेटिंग्स लोड नहीं हो सकीं' : 'Unable to load settings'}
+        description={locale === 'hi' ? 'कृपया पुनः प्रयास करें।' : 'Please try again.'}
+        retryLabel={locale === 'hi' ? 'पुनः प्रयास करें' : 'Retry'}
+        onRetry={() => void settingsQuery.refetch()}
+      />
+    );
+  }
+
+  if (!settingsQuery.data) return <FormSkeleton fields={3} />;
   const s = settingsQuery.data.settings;
 
   return (
     <PortalSectionCard title={locale === 'hi' ? 'पोर्टल प्राथमिकताएं एवं सूचना सेटिंग्स' : 'Portal Preferences & Alert Settings'}>
       <Stack gap="4" maxW="520px">
-        <HStack justifyContent="space-between" p="3.5" bg="#F8FAFF" borderRadius="10px" borderWidth="1px" borderColor="#E4EAF5">
+        <HStack justifyContent="space-between" p="3.5" bg="#F6FAFD" borderRadius="12px" borderWidth="1px" borderColor="#E6EDF4">
           <HStack gap="2">
-            <Settings size={17} color="#3768C9" />
-            <Text fontWeight="600" color="#27364D">{locale === 'hi' ? 'सघन तालिका दृश्य' : 'Compact Table Density'}</Text>
+            <Settings size={17} color="#075A95" />
+            <Text fontWeight="600" color="#191D20">{locale === 'hi' ? 'सघन तालिका दृश्य' : 'Compact Table Density'}</Text>
           </HStack>
           <AppButton size="sm" variant={s.compactDensity ? 'primary' : 'outline'} onClick={() => updateMutation.mutate({ compactDensity: !s.compactDensity })}>
             {s.compactDensity ? 'ON' : 'OFF'}
           </AppButton>
         </HStack>
 
-        <HStack justifyContent="space-between" p="3.5" bg="#F8FAFF" borderRadius="10px" borderWidth="1px" borderColor="#E4EAF5">
-          <Text fontWeight="600" color="#27364D">{locale === 'hi' ? 'कार्यप्रवाह ईमेल अलर्ट' : 'Workflow Email Alerts'}</Text>
+        <HStack justifyContent="space-between" p="3.5" bg="#F6FAFD" borderRadius="12px" borderWidth="1px" borderColor="#E6EDF4">
+          <Text fontWeight="600" color="#191D20">{locale === 'hi' ? 'कार्यप्रवाह ईमेल अलर्ट' : 'Workflow Email Alerts'}</Text>
           <AppButton size="sm" variant={s.emailAlerts ? 'primary' : 'outline'} onClick={() => updateMutation.mutate({ emailAlerts: !s.emailAlerts })}>
             {s.emailAlerts ? 'ON' : 'OFF'}
           </AppButton>
         </HStack>
 
-        <HStack justifyContent="space-between" p="3.5" bg="#F8FAFF" borderRadius="10px" borderWidth="1px" borderColor="#E4EAF5">
-          <Text fontWeight="600" color="#27364D">{locale === 'hi' ? 'SMS अनुस्मारक (सिम्युलेटेड)' : 'SMS Reminders (Simulated)'}</Text>
+        <HStack justifyContent="space-between" p="3.5" bg="#F6FAFD" borderRadius="12px" borderWidth="1px" borderColor="#E6EDF4">
+          <Text fontWeight="600" color="#191D20">{locale === 'hi' ? 'SMS अनुस्मारक (सिम्युलेटेड)' : 'SMS Reminders (Simulated)'}</Text>
           <AppButton size="sm" variant={s.smsAlerts ? 'primary' : 'outline'} onClick={() => updateMutation.mutate({ smsAlerts: !s.smsAlerts })}>
             {s.smsAlerts ? 'ON' : 'OFF'}
           </AppButton>

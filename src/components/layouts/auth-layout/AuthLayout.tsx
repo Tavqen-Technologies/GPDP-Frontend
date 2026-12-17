@@ -8,7 +8,7 @@ import { LanguageSwitcher, SkipToContent } from '@/components/accessibility';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { APP_CONFIG } from '@/config/app.config';
 import { ROUTES } from '@/config/routes.config';
-import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
+import { AUTH_HEADER_GRADIENT_STYLE, ICON_SIZES, ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 import type { AppLocale } from '@/types';
 import { BrandMark } from '../shared/LayoutControls';
 
@@ -26,26 +26,26 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
   const village = APP_CONFIG.activeVillage;
 
   return (
-    <Flex minH="100vh" direction="column" bg="bg.page" data-portal="citizen">
+    <Flex minH="100vh" direction="column" bg="#FFFFFF" style={AUTH_HEADER_GRADIENT_STYLE} data-portal="citizen">
       <SkipToContent targetId="main-content" />
 
       <Box
         borderBottomWidth="1px"
-        borderColor="#CBD8EF"
-        style={{ background: 'linear-gradient(90deg, #E6F2FF 0%, #EEF0FF 55%, #F2EAFF 100%)' }}
-        color="#27364D"
+        borderColor="#D7E1EB"
+        bg="#FFFFFFB8"
+        color="#191D20"
         py="1.5"
       >
         <ResponsiveContainer py={0}>
           <Flex alignItems="center" justifyContent="space-between" gap="2" flexWrap="wrap">
-            <Text fontSize="xs" fontWeight="semibold" color="#27364D">
+            <Text fontSize="xs" fontWeight="semibold" color="#191D20">
               {village.name[locale]} • {village.district[locale]}, {village.state[locale]}
             </Text>
             <Badge
               bg="#FFFFFF"
-              color="#2855AB"
+              color="#075A95"
               borderWidth="1px"
-              borderColor="#CBD8EF"
+              borderColor="#D7E1EB"
               variant="subtle"
               size="sm"
               borderRadius="full"
@@ -98,11 +98,11 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
           ) : null}
 
           <Box
-            bg="bg.surface"
+            bg="#FFFFFF"
             borderWidth="1px"
-            borderColor="border.default"
-            borderRadius="xl"
-            boxShadow="sm"
+            borderColor="#E6EDF4"
+            borderRadius="18px"
+            boxShadow={JIVNARA_SHADOWS.cardAndKpi}
             p={{ base: 5, md: 7 }}
           >
             {children}
@@ -113,25 +113,25 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
       <Box
         as="footer"
         borderTopWidth="1px"
-        borderColor="#CBD8EF"
-        style={{ background: 'linear-gradient(120deg, #E6F2FF 0%, #EEF0FF 50%, #F2EAFF 100%)' }}
-        color="#475569"
+        borderColor="#E6EDF4"
+        bg="#F6FAFD"
+        color="#344553"
         py="4"
       >
         <ResponsiveContainer py={0}>
           <Stack gap="1.5" textAlign="center" alignItems="center">
-            <HStack gap="2" color="#27364D">
+            <HStack gap="2" color="#191D20">
               <ShieldCheck
                 size={ICON_SIZES.sm}
                 strokeWidth={ICON_STROKE_WIDTH}
-                color="#3768C9"
+                color="#075A95"
                 aria-hidden="true"
               />
-              <Text textStyle="caption" color="#27364D" fontWeight="semibold">
+              <Text textStyle="caption" color="#191D20" fontWeight="semibold">
                 {tCommon('help')} • {tCommon('privacy')} • {tApp('vendor')}
               </Text>
             </HStack>
-            <Text textStyle="caption" color="#58677D" maxW="720px">
+            <Text textStyle="caption" color="#566779" maxW="720px">
               {tNav('footerDisclaimer')}
             </Text>
           </Stack>

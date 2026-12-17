@@ -3,71 +3,72 @@ import { defineRecipe } from '@chakra-ui/react';
 export const inputRecipe = defineRecipe({
   base: {
     width: '100%',
-    minH: 'inputMinHeight', // 44px minimum comfortable height
-    borderRadius: 'md',
+    minH: 'inputMinHeight', // 46px
+    borderRadius: 'lg', // 12px
     fontFamily: 'body',
     fontSize: 'md',
-    lineHeight: '1.5',
-    color: 'fg.default',
+    lineHeight: '1.55',
+    color: '#191D20',
     transitionProperty: 'border-color, box-shadow, background-color',
     transitionDuration: 'fast',
     _placeholder: {
-      color: 'fg.subtle',
+      color: '#566779',
       opacity: 1,
     },
     _hover: {
-      borderColor: 'border.strong',
+      borderColor: '#075A95',
     },
     _focusVisible: {
-      outline: 'none',
-      borderColor: 'border.focus',
-      boxShadow: 'focusRing',
+      outline: '3px solid #1263AC',
+      outlineOffset: '3px',
+      borderColor: '#1263AC',
     },
     _invalid: {
-      borderColor: 'status.error',
+      borderColor: '#AE1633',
       _focusVisible: {
-        borderColor: 'status.error',
-        boxShadow: '0 0 0 3px rgba(185, 28, 28, 0.25)',
+        borderColor: '#AE1633',
+        outline: '3px solid #AE1633',
+        outlineOffset: '3px',
       },
     },
     '&[data-status="success"]': {
-      borderColor: 'status.success',
+      borderColor: '#19663D',
     },
     _disabled: {
-      bg: 'bg.subtle',
-      color: 'fg.subtle',
-      borderColor: 'border.default',
+      bg: '#EDF1F5',
+      color: '#596575',
+      borderColor: '#D7E1EB',
       cursor: 'not-allowed',
-      opacity: 0.75,
+      opacity: 1,
     },
     _readOnly: {
-      bg: 'bg.muted',
-      borderColor: 'border.default',
+      bg: '#F6FAFD',
+      borderColor: '#D7E1EB',
     },
   },
   variants: {
     variant: {
       outline: {
-        bg: 'bg.surface',
+        bg: '#FFFFFF',
         borderWidth: '1px',
-        borderColor: 'border.default',
+        borderColor: '#D7E1EB',
       },
       subtle: {
-        bg: 'bg.subtle',
+        bg: '#F6FAFD',
         borderWidth: '1px',
         borderColor: 'transparent',
       },
       flushed: {
         bg: 'transparent',
         borderBottomWidth: '1px',
-        borderBottomColor: 'border.default',
+        borderBottomColor: '#D7E1EB',
         borderRadius: '0',
         px: '0',
       },
     },
     size: {
       sm: {
-        minH: '10',
+        minH: '2.875rem',
         px: '3',
         fontSize: 'sm',
       },
@@ -77,12 +78,12 @@ export const inputRecipe = defineRecipe({
         fontSize: 'md',
       },
       lg: {
-        minH: '12',
+        minH: '3rem',
         px: '4',
         fontSize: 'md',
       },
       xl: {
-        minH: '14',
+        minH: '3.5rem',
         px: '4',
         fontSize: 'lg',
       },

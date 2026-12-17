@@ -4,42 +4,66 @@ export const textStyles = defineTextStyles({
   display: {
     value: {
       fontFamily: 'heading',
-      fontSize: { base: '1.75rem', md: '2.25rem' }, // 28px mobile, 36px desktop
+      fontSize: { base: '1.625rem', md: '2.125rem' }, // 26px–34px
       fontWeight: '700',
-      lineHeight: '1.42',
-      letterSpacing: '-0.01em',
+      lineHeight: '1.35',
+      letterSpacing: '-0.015em',
     },
   },
   heading1: {
     value: {
       fontFamily: 'heading',
-      fontSize: { base: '1.5rem', md: '1.875rem' }, // 24px mobile, 30px desktop
+      fontSize: { base: '1.625rem', md: '2rem' }, // 26px–32px
       fontWeight: '700',
-      lineHeight: '1.45',
+      lineHeight: '1.35',
     },
   },
   heading2: {
     value: {
       fontFamily: 'heading',
-      fontSize: { base: '1.25rem', md: '1.5rem' }, // 20px mobile, 24px desktop
-      fontWeight: '600',
-      lineHeight: '1.45',
+      fontSize: { base: '1.25rem', md: '1.375rem' }, // 20px–22px
+      fontWeight: '700',
+      lineHeight: '1.35',
     },
   },
   heading3: {
     value: {
       fontFamily: 'heading',
-      fontSize: { base: '1.1875rem', md: '1.375rem' }, // 19px mobile, 22px desktop
-      fontWeight: '600',
-      lineHeight: '1.48',
+      fontSize: '1.25rem', // 20px
+      fontWeight: '700',
+      lineHeight: '1.35',
     },
   },
   heading4: {
     value: {
       fontFamily: 'heading',
-      fontSize: { base: '1rem', md: '1.125rem' }, // 16px mobile, 18px desktop
-      fontWeight: '600',
-      lineHeight: '1.5',
+      fontSize: '1.125rem', // 18px
+      fontWeight: '700',
+      lineHeight: '1.35',
+    },
+  },
+  heading5: {
+    value: {
+      fontFamily: 'heading',
+      fontSize: '1rem', // 16px
+      fontWeight: '700',
+      lineHeight: '1.35',
+    },
+  },
+  heading6: {
+    value: {
+      fontFamily: 'heading',
+      fontSize: '0.875rem', // 14px
+      fontWeight: '700',
+      lineHeight: '1.35',
+    },
+  },
+  kpiValue: {
+    value: {
+      fontFamily: 'heading',
+      fontSize: '2rem', // 32px
+      fontWeight: '700',
+      lineHeight: '1.2',
     },
   },
   bodyLarge: {
@@ -47,7 +71,7 @@ export const textStyles = defineTextStyles({
       fontFamily: 'body',
       fontSize: '1.125rem', // 18px
       fontWeight: '400',
-      lineHeight: '1.65',
+      lineHeight: '1.55',
     },
   },
   bodyMedium: {
@@ -55,7 +79,7 @@ export const textStyles = defineTextStyles({
       fontFamily: 'body',
       fontSize: '1rem', // 16px
       fontWeight: '400',
-      lineHeight: '1.6',
+      lineHeight: '1.55',
     },
   },
   bodySmall: {
@@ -69,17 +93,17 @@ export const textStyles = defineTextStyles({
   label: {
     value: {
       fontFamily: 'body',
-      fontSize: '0.9375rem', // 15px
-      fontWeight: '600',
-      lineHeight: '1.5',
+      fontSize: '1rem', // 16px field heading/label
+      fontWeight: '700',
+      lineHeight: '1.35',
     },
   },
   caption: {
     value: {
       fontFamily: 'body',
-      fontSize: '0.875rem', // 14px metadata
+      fontSize: '0.875rem', // 14px caption/placeholder
       fontWeight: '400',
-      lineHeight: '1.5',
+      lineHeight: '1.55',
     },
   },
 });

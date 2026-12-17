@@ -52,9 +52,9 @@ export function SarpanchComplaintsBarChart({
                 maxW={{ base: '28px', md: '44px' }}
                 h={`${heightPercent}%`}
                 borderTopRadius="8px"
-                bg="#5288E8"
+                bg="#075A95"
                 transition="height 220ms ease, background 150ms ease"
-                _hover={{ bg: '#3768C9' }}
+                _hover={{ bg: '#064979' }}
                 title={`${point.label[locale]}: ${point.open}`}
               />
             </Flex>
@@ -88,8 +88,8 @@ export function SarpanchComplaintsBarChart({
 
       <HStack justifyContent="center" gap="4" pt="3">
         <HStack gap="1.5">
-          <Box w="10px" h="10px" borderRadius="3px" bg="#5288E8" />
-          <Text fontSize="0.75rem" fontWeight="600" color="#475569">
+          <Box w="10px" h="10px" borderRadius="3px" bg="#075A95" />
+          <Text fontSize="0.75rem" fontWeight="600" color="#344553">
             {locale === 'hi' ? 'मासिक खुली शिकायतें' : 'Monthly Open Complaints'}
           </Text>
         </HStack>
@@ -120,13 +120,13 @@ export function SarpanchBudgetDonutChart({
     <Stack gap="4" alignItems="center" justifyContent="center" py="2">
       <Box position="relative" w="148px" h="148px" role="img" aria-label={`${clamped}%`}>
         <svg viewBox="0 0 130 130" width="148" height="148">
-          <circle cx="65" cy="65" r={radius} fill="none" stroke="#FFD3A5" strokeWidth="16" />
+          <circle cx="65" cy="65" r={radius} fill="none" stroke="#E4F3FF" strokeWidth="16" />
           <circle
             cx="65"
             cy="65"
             r={radius}
             fill="none"
-            stroke="#5288E8"
+            stroke="#075A95"
             strokeWidth="16"
             strokeDasharray={`${dashLength} ${circumference - dashLength}`}
             strokeDashoffset={circumference * 0.25}
@@ -134,7 +134,7 @@ export function SarpanchBudgetDonutChart({
           />
         </svg>
         <Flex position="absolute" inset="0" alignItems="center" justifyContent="center">
-          <Text fontSize="1.5rem" fontWeight="700" color="#27364D">
+          <Text fontSize="1.5rem" fontWeight="700" color="#191D20">
             {clamped}%
           </Text>
         </Flex>
@@ -145,10 +145,10 @@ export function SarpanchBudgetDonutChart({
           px="3"
           py="1"
           borderRadius="full"
-          bg="#E3EDFF"
-          color="#2855AB"
+          bg="#DFE8FF"
+          color="#174D88"
           borderWidth="1px"
-          borderColor="#CBD8EF"
+          borderColor="#D7E1EB"
           fontSize="0.8125rem"
           fontWeight="600"
         >

@@ -3,6 +3,7 @@
 import { Dialog, HStack, Portal } from '@chakra-ui/react';
 import { useRef, useState } from 'react';
 import { AppButton } from '@/components/ui/button';
+import { JIVNARA_SHADOWS, TRANSLUCENT_SURFACES } from '@/theme';
 import type { ConfirmDialogProps } from './ConfirmDialog.types';
 
 /**
@@ -55,9 +56,15 @@ export function ConfirmDialog({
       onOpenChange={(details) => onOpenChange(details.open)}
     >
       <Portal>
-        <Dialog.Backdrop />
+        <Dialog.Backdrop style={TRANSLUCENT_SURFACES.dialogBackdrop} />
         <Dialog.Positioner p={{ base: 3, md: 6 }}>
-          <Dialog.Content bg="bg.surface" borderRadius="xl" boxShadow="overlay">
+          <Dialog.Content
+            bg="#FFFFFF"
+            borderRadius="18px"
+            borderWidth="1px"
+            borderColor="#E6EDF4"
+            boxShadow={JIVNARA_SHADOWS.dialog}
+          >
             <Dialog.Header>
               <Dialog.Title textStyle="heading4">{title}</Dialog.Title>
             </Dialog.Header>

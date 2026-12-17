@@ -6,11 +6,11 @@ export const cardSlotRecipe = defineSlotRecipe({
     root: {
       display: 'flex',
       flexDirection: 'column',
-      bg: 'bg.surface',
-      color: 'fg.default',
-      borderRadius: 'lg',
+      bg: '#FFFFFF',
+      color: '#344553',
+      borderRadius: 'xl', // 18px
       borderWidth: '1px',
-      borderColor: 'border.default',
+      borderColor: '#E6EDF4',
       overflow: 'hidden',
       transitionProperty: 'box-shadow, border-color, background-color',
       transitionDuration: 'normal',
@@ -37,12 +37,12 @@ export const cardSlotRecipe = defineSlotRecipe({
     },
     title: {
       fontFamily: 'heading',
-      fontWeight: 'semibold',
-      color: 'fg.default',
-      lineHeight: '1.4',
+      fontWeight: '700',
+      color: '#191D20',
+      lineHeight: '1.35',
     },
     description: {
-      color: 'fg.muted',
+      color: '#566779',
       fontSize: 'sm',
       lineHeight: '1.55',
     },
@@ -50,57 +50,56 @@ export const cardSlotRecipe = defineSlotRecipe({
   variants: {
     size: {
       sm: {
-        root: { '--card-padding': 'spacing.4' },
+        root: { '--card-padding': '14px' },
         title: { fontSize: 'md' },
       },
       md: {
-        root: { '--card-padding': 'spacing.5' },
-        title: { fontSize: 'lg' },
+        root: { '--card-padding': { base: '14px', md: '20px' } },
+        title: { fontSize: 'h3Desktop' },
       },
       lg: {
-        root: { '--card-padding': 'spacing.6' },
-        title: { fontSize: 'h4Desktop' },
+        root: { '--card-padding': { base: '16px', md: '24px' } },
+        title: { fontSize: 'h2Desktop' },
       },
     },
     variant: {
       elevated: {
         root: {
-          bg: 'bg.surface',
-          borderColor: 'border.default',
-          boxShadow: 'sm',
+          bg: '#FFFFFF',
+          borderColor: '#E6EDF4',
+          boxShadow: 'card',
         },
       },
       outline: {
         root: {
-          bg: 'bg.surface',
-          borderColor: 'border.default',
+          bg: '#FFFFFF',
+          borderColor: '#E6EDF4',
           boxShadow: 'card',
         },
       },
       subtle: {
         root: {
-          bg: 'bg.subtle',
-          borderColor: 'transparent',
+          bg: '#F6FAFD',
+          borderColor: '#D7E1EB',
           boxShadow: 'none',
         },
       },
       interactive: {
         root: {
-          bg: 'bg.surface',
-          borderColor: 'border.default',
+          bg: '#FFFFFF',
+          borderColor: '#E6EDF4',
           boxShadow: 'card',
           cursor: 'pointer',
           _hover: {
-            borderColor: 'primary.500',
+            borderColor: '#075A95',
             boxShadow: 'cardHover',
           },
           _focusVisible: {
-            outline: 'none',
-            borderColor: 'border.focus',
-            boxShadow: 'focusRing',
+            outline: '3px solid #1263AC',
+            outlineOffset: '3px',
           },
           _active: {
-            bg: 'bg.subtle',
+            bg: '#F6FAFD',
           },
         },
       },

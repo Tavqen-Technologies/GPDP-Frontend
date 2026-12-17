@@ -88,9 +88,12 @@ describe('All 9 Remaining Role Portals + /demo Hub', () => {
     const quickLoginButtons = screen.getAllByRole('button', { name: /त्वरित प्रवेश/i });
     expect(quickLoginButtons).toHaveLength(11);
 
-    fireEvent.click(quickLoginButtons[3]!); // Sachiv
+    fireEvent.click(quickLoginButtons[2]!); // Sachiv
     expect(useAuthStore.getState().activeRole).toBe(USER_ROLES.SACHIV);
     expect(mockPush).toHaveBeenCalledWith(ROUTES.SACHIV.DASHBOARD);
+
+    fireEvent.click(quickLoginButtons[3]!); // Up-Sarpanch
+    expect(useAuthStore.getState().activeRole).toBe(USER_ROLES.UP_SARPANCH);
   });
 
   it('enforces RoleRouteGuard unauthenticated and cross-role boundaries', async () => {

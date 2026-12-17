@@ -3,7 +3,7 @@
 import { Dialog, Portal } from '@chakra-ui/react';
 import { X } from 'lucide-react';
 import { AppIconButton } from '@/components/ui/icon-button';
-import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
+import { ICON_SIZES, ICON_STROKE_WIDTH, JIVNARA_SHADOWS, TRANSLUCENT_SURFACES } from '@/theme';
 import type { AppModalProps } from './AppModal.types';
 
 export function AppModal({
@@ -32,9 +32,16 @@ export function AppModal({
       onOpenChange={(details) => onOpenChange(details.open)}
     >
       <Portal>
-        <Dialog.Backdrop />
+        <Dialog.Backdrop style={TRANSLUCENT_SURFACES.dialogBackdrop} />
         <Dialog.Positioner p={{ base: 3, md: 6 }}>
-          <Dialog.Content bg="bg.surface" borderRadius="xl" boxShadow="overlay" maxH="90vh">
+          <Dialog.Content
+            bg="#FFFFFF"
+            borderRadius="18px"
+            borderWidth="1px"
+            borderColor="#E6EDF4"
+            boxShadow={JIVNARA_SHADOWS.dialog}
+            maxH="90vh"
+          >
             <Dialog.Header>
               <div>
                 <Dialog.Title textStyle="heading4">{title}</Dialog.Title>

@@ -83,19 +83,19 @@ export function AttendanceMatrixWidget({
       <Box overflowX="auto">
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
-            <tr>
-              <th style={{ textAlign: 'left', padding: '10px 12px' }}>{locale === 'hi' ? 'श्रमिक एवं जॉब कार्ड' : 'Worker & Job Card'}</th>
-              <th style={{ textAlign: 'left', padding: '10px 12px' }}>{locale === 'hi' ? 'उपस्थिति' : 'Attendance'}</th>
-              <th style={{ textAlign: 'left', padding: '10px 12px' }}>{locale === 'hi' ? 'सत्यापन स्थिति' : 'Status'}</th>
-              <th style={{ textAlign: 'left', padding: '10px 12px' }}>{locale === 'hi' ? 'टिप्पणी / कार्रवाई' : 'Note & Action'}</th>
+            <tr style={{ backgroundColor: '#E4F3FF', color: '#191D20' }}>
+              <th style={{ textAlign: 'left', padding: '12px', fontSize: '0.8125rem', fontWeight: 700 }}>{locale === 'hi' ? 'श्रमिक एवं जॉब कार्ड' : 'Worker & Job Card'}</th>
+              <th style={{ textAlign: 'left', padding: '12px', fontSize: '0.8125rem', fontWeight: 700 }}>{locale === 'hi' ? 'उपस्थिति' : 'Attendance'}</th>
+              <th style={{ textAlign: 'left', padding: '12px', fontSize: '0.8125rem', fontWeight: 700 }}>{locale === 'hi' ? 'सत्यापन स्थिति' : 'Status'}</th>
+              <th style={{ textAlign: 'left', padding: '12px', fontSize: '0.8125rem', fontWeight: 700 }}>{locale === 'hi' ? 'टिप्पणी / कार्रवाई' : 'Note & Action'}</th>
             </tr>
           </thead>
           <tbody>
             {entries.map((row) => (
-              <tr key={row.id}>
+              <tr key={row.id} style={{ borderBottom: '1px solid #E6EDF4' }}>
                 <td style={{ padding: '12px' }}>
-                  <Text fontWeight="700" color="#27364D">{row.workerName}</Text>
-                  <Text fontSize="0.75rem" color="#58677D">{row.jobCardNo} • {locale === 'hi' ? `वार्ड ${row.wardNumber}` : `Ward ${row.wardNumber}`}</Text>
+                  <Text fontWeight="700" color="#191D20">{row.workerName}</Text>
+                  <Text fontSize="0.75rem" color="#566779">{row.jobCardNo} • {locale === 'hi' ? `वार्ड ${row.wardNumber}` : `Ward ${row.wardNumber}`}</Text>
                 </td>
                 <td style={{ padding: '12px' }}>
                   <HStack gap="2">
@@ -140,7 +140,7 @@ export function AttendanceMatrixWidget({
                     label={row.verificationStatus}
                   />
                   {row.grsRemark ? (
-                    <Text fontSize="0.75rem" color="#9A3412" mt="1">{row.grsRemark}</Text>
+                    <Text fontSize="0.75rem" color="#C2410C" mt="1">{row.grsRemark}</Text>
                   ) : null}
                 </td>
                 <td style={{ padding: '12px' }}>
@@ -151,10 +151,11 @@ export function AttendanceMatrixWidget({
                       onChange={(e) => setRemarkById((prev) => ({ ...prev, [row.id]: e.target.value }))}
                       placeholder={locale === 'hi' ? 'टिप्पणी लिखें...' : 'Add note...'}
                       style={{
-                        border: '1px solid #CBD8EF',
-                        borderRadius: '8px',
-                        padding: '6px 10px',
+                        border: '1px solid #D7E1EB',
+                        borderRadius: '10px',
+                        padding: '8px 12px',
                         fontSize: '0.8125rem',
+                        color: '#191D20',
                         minWidth: '150px',
                       }}
                     />
@@ -237,29 +238,29 @@ export function KotwarRoutePlannerWidget({
             key={stop.id}
             p="4"
             borderWidth="1px"
-            borderColor="#E4EAF5"
-            borderRadius="12px"
-            bg="#F8FAFF"
+            borderColor="#E6EDF4"
+            borderRadius="16px"
+            bg="#F6FAFD"
             alignItems={{ base: 'flex-start', md: 'center' }}
             justifyContent="space-between"
             gap="3"
             direction={{ base: 'column', md: 'row' }}
           >
             <HStack gap="3" alignItems="flex-start">
-              <Flex w="32px" h="32px" borderRadius="full" bg="#E3EDFF" color="#2855AB" fontWeight="700" alignItems="center" justifyContent="center" flexShrink={0}>
+              <Flex w="34px" h="34px" borderRadius="full" bg="#DFE8FF" color="#075A95" fontWeight="700" alignItems="center" justifyContent="center" flexShrink={0}>
                 {stop.order}
               </Flex>
               <Stack gap="0.5">
                 <HStack gap="2" flexWrap="wrap">
-                  <Text fontWeight="700" color="#27364D">
+                  <Text fontWeight="700" color="#191D20">
                     {stop.locationName[locale]}
                   </Text>
-                  <Badge bg="#FFFFFF" borderWidth="1px" borderColor="#CBD8EF" color="#475569">
+                  <Badge bg="#FFFFFF" borderWidth="1px" borderColor="#D7E1EB" color="#344553" borderRadius="full" px="2.5">
                     <MapPin size={12} style={{ display: 'inline', marginRight: '3px' }} />
                     {locale === 'hi' ? `वार्ड ${stop.wardNumber}` : `Ward ${stop.wardNumber}`}
                   </Badge>
                 </HStack>
-                <Text fontSize="0.8125rem" color="#58677D">
+                <Text fontSize="0.8125rem" color="#566779">
                   {stop.note} • {stop.deliveryCount} {locale === 'hi' ? 'आवास' : 'houses'}
                 </Text>
               </Stack>
@@ -336,10 +337,10 @@ export function AdminPermissionsMatrixWidget({
       <Box overflowX="auto">
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
-            <tr>
-              <th style={{ textAlign: 'left', padding: '10px 12px' }}>{locale === 'hi' ? 'भूमिका' : 'Role'}</th>
+            <tr style={{ backgroundColor: '#E4F3FF', color: '#191D20' }}>
+              <th style={{ textAlign: 'left', padding: '12px', fontSize: '0.8125rem', fontWeight: 700 }}>{locale === 'hi' ? 'भूमिका' : 'Role'}</th>
               {KEY_MATRIX_PERMISSIONS.map((perm) => (
-                <th key={perm} style={{ textAlign: 'center', padding: '10px 8px', fontSize: '0.75rem' }}>
+                <th key={perm} style={{ textAlign: 'center', padding: '12px 8px', fontSize: '0.75rem', fontWeight: 700 }}>
                   {perm}
                 </th>
               ))}
@@ -347,8 +348,8 @@ export function AdminPermissionsMatrixWidget({
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.role}>
-                <td style={{ padding: '10px 12px', fontWeight: 700, color: '#27364D' }}>
+              <tr key={row.role} style={{ borderBottom: '1px solid #E6EDF4' }}>
+                <td style={{ padding: '12px', fontWeight: 700, color: '#191D20' }}>
                   {row.roleLabel[locale]}
                 </td>
                 {KEY_MATRIX_PERMISSIONS.map((perm) => {
@@ -390,25 +391,25 @@ export function AdminModulesWidget({
     >
       <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap="4">
         {modules.map((mod) => (
-          <Box key={mod.id} p="4" borderWidth="1px" borderColor="#E4EAF5" borderRadius="12px" bg="#F8FAFF">
+          <Box key={mod.id} p="4" borderWidth="1px" borderColor="#E6EDF4" borderRadius="18px" bg="#F6FAFD">
             <Stack gap="3">
               <Flex justifyContent="space-between" alignItems="center" gap="2">
-                <Text fontWeight="700" color="#27364D">{mod.label[locale]}</Text>
+                <Text fontWeight="700" color="#191D20">{mod.label[locale]}</Text>
                 {mod.dependsOn ? (
-                  <Badge bg="#EDE0FF" color="#5B21B6" borderRadius="full" px="2.5">
+                  <Badge bg="#F1E8FF" color="#6838A2" borderRadius="full" px="2.5">
                     {locale === 'hi' ? `निर्भर: ${mod.dependsOn}` : `Depends: ${mod.dependsOn}`}
                   </Badge>
                 ) : null}
               </Flex>
               <HStack justifyContent="space-between">
-                <Text fontSize="0.875rem" color="#475569">{locale === 'hi' ? 'नागरिक पोर्टल' : 'Citizen Portal'}</Text>
+                <Text fontSize="0.875rem" color="#344553">{locale === 'hi' ? 'नागरिक पोर्टल' : 'Citizen Portal'}</Text>
                 <AppButton size="sm" variant={mod.enabledForCitizen ? 'primary' : 'outline'} onClick={() => onToggle(mod.id, 'citizen')}>
                   {mod.enabledForCitizen ? <ToggleRight size={15} /> : <ToggleLeft size={15} />}
                   {mod.enabledForCitizen ? (locale === 'hi' ? 'सक्रिय' : 'Enabled') : locale === 'hi' ? 'निष्क्रिय' : 'Disabled'}
                 </AppButton>
               </HStack>
               <HStack justifyContent="space-between">
-                <Text fontSize="0.875rem" color="#475569">{locale === 'hi' ? 'अधिकारी पोर्टल' : 'Official Portals'}</Text>
+                <Text fontSize="0.875rem" color="#344553">{locale === 'hi' ? 'अधिकारी पोर्टल' : 'Official Portals'}</Text>
                 <AppButton size="sm" variant={mod.enabledForOfficials ? 'primary' : 'outline'} onClick={() => onToggle(mod.id, 'officials')}>
                   {mod.enabledForOfficials ? <ToggleRight size={15} /> : <ToggleLeft size={15} />}
                   {mod.enabledForOfficials ? (locale === 'hi' ? 'सक्रिय' : 'Enabled') : locale === 'hi' ? 'निष्क्रिय' : 'Disabled'}
@@ -441,8 +442,8 @@ export function AdminVillageConfigWidget({
     >
       <Stack gap="4" maxW="540px">
         <HStack gap="2">
-          <Shield size={17} color="#3768C9" />
-          <Text fontSize="0.875rem" fontWeight="600" color="#2855AB">
+          <Shield size={17} color="#075A95" />
+          <Text fontSize="0.875rem" fontWeight="600" color="#075A95">
             {config.villageName[locale]} ({config.stateName[locale]})
           </Text>
         </HStack>
@@ -471,11 +472,23 @@ export function AdminAuditLogsWidget({
       title={locale === 'hi' ? 'सिस्टम ऑडिट एवं सुरक्षा लॉग' : 'System Audit & Security Logs'}
       action={
         <HStack gap="2" flexWrap="wrap">
-          {(['ALL', 'SUCCESS', 'DENIED'] as const).map((tab) => (
-            <AppButton key={tab} size="sm" variant={filterResult === tab ? 'primary' : 'outline'} onClick={() => setFilterResult(tab)}>
-              {tab}
-            </AppButton>
-          ))}
+          {(['ALL', 'SUCCESS', 'DENIED'] as const).map((tab) => {
+            const isSelected = filterResult === tab;
+            return (
+              <AppButton
+                key={tab}
+                size="sm"
+                variant="outline"
+                bg={isSelected ? '#DFE8FF' : '#FFFFFF'}
+                color={isSelected ? '#174D88' : '#344553'}
+                borderColor={isSelected ? '#075A95' : '#D7E1EB'}
+                _hover={{ bg: isSelected ? '#DFE8FF' : '#F6FAFD', color: isSelected ? '#174D88' : '#075A95' }}
+                onClick={() => setFilterResult(tab)}
+              >
+                {tab}
+              </AppButton>
+            );
+          })}
           <CsvExportButton
             label="CSV"
             onExport={() =>
@@ -492,26 +505,26 @@ export function AdminAuditLogsWidget({
       <Box overflowX="auto">
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
-            <tr>
-              <th style={{ textAlign: 'left', padding: '10px 12px' }}>{locale === 'hi' ? 'अभिनेता' : 'Actor'}</th>
-              <th style={{ textAlign: 'left', padding: '10px 12px' }}>{locale === 'hi' ? 'कार्रवाई' : 'Action'}</th>
-              <th style={{ textAlign: 'left', padding: '10px 12px' }}>{locale === 'hi' ? 'मॉड्यूल' : 'Module'}</th>
-              <th style={{ textAlign: 'left', padding: '10px 12px' }}>{locale === 'hi' ? 'परिणाम' : 'Result'}</th>
+            <tr style={{ backgroundColor: '#E4F3FF', color: '#191D20' }}>
+              <th style={{ textAlign: 'left', padding: '12px', fontSize: '0.8125rem', fontWeight: 700 }}>{locale === 'hi' ? 'अभिनेता' : 'Actor'}</th>
+              <th style={{ textAlign: 'left', padding: '12px', fontSize: '0.8125rem', fontWeight: 700 }}>{locale === 'hi' ? 'कार्रवाई' : 'Action'}</th>
+              <th style={{ textAlign: 'left', padding: '12px', fontSize: '0.8125rem', fontWeight: 700 }}>{locale === 'hi' ? 'मॉड्यूल' : 'Module'}</th>
+              <th style={{ textAlign: 'left', padding: '12px', fontSize: '0.8125rem', fontWeight: 700 }}>{locale === 'hi' ? 'परिणाम' : 'Result'}</th>
             </tr>
           </thead>
           <tbody>
             {filtered.map((log) => (
-              <tr key={log.id}>
-                <td style={{ padding: '10px 12px' }}>
-                  <Text fontWeight="600" color="#27364D">{log.actorName}</Text>
-                  <Text fontSize="0.72rem" color="#58677D">{log.actorRole}</Text>
+              <tr key={log.id} style={{ borderBottom: '1px solid #E6EDF4' }}>
+                <td style={{ padding: '12px' }}>
+                  <Text fontWeight="600" color="#191D20">{log.actorName}</Text>
+                  <Text fontSize="0.72rem" color="#566779">{log.actorRole}</Text>
                 </td>
-                <td style={{ padding: '10px 12px' }}>
-                  <Text fontWeight="600" color="#2855AB">{log.action}</Text>
-                  <Text fontSize="0.75rem" color="#58677D">{log.target}</Text>
+                <td style={{ padding: '12px' }}>
+                  <Text fontWeight="600" color="#075A95">{log.action}</Text>
+                  <Text fontSize="0.75rem" color="#566779">{log.target}</Text>
                 </td>
-                <td style={{ padding: '10px 12px' }}>{log.module}</td>
-                <td style={{ padding: '10px 12px' }}>
+                <td style={{ padding: '12px', color: '#344553' }}>{log.module}</td>
+                <td style={{ padding: '12px' }}>
                   <PortalStatusBadge tone={log.result === 'SUCCESS' ? 'completed' : 'rejected'} label={log.result} />
                 </td>
               </tr>
@@ -525,14 +538,14 @@ export function AdminAuditLogsWidget({
 
 export function BusinessPublicPreviewBanner({ locale }: { locale: AppLocale }) {
   return (
-    <Box p="4" borderWidth="1px" borderColor="#C7D2FE" bg="#EFF6FF" borderRadius="12px">
-      <HStack gap="2" color="#2855AB" mb="1">
+    <Box p="4" borderWidth="1px" borderColor="#D7E1EB" bg="#E4F3FF" borderRadius="18px">
+      <HStack gap="2" color="#075A95" mb="1">
         <Eye size={17} strokeWidth={ICON_STROKE_WIDTH} />
         <Text fontWeight="700" fontSize="0.9375rem">
           {locale === 'hi' ? 'नागरिक पोर्टल सार्वजनिक पूर्वावलोकन सिंक सक्रिय' : 'Live Sync with Citizen Public Local Services'}
         </Text>
       </HStack>
-      <Text fontSize="0.8125rem" color="#475569">
+      <Text fontSize="0.8125rem" color="#344553">
         {locale === 'hi'
           ? 'सत्यापित होने और उपलब्धता सक्रिय रहने पर आपका व्यवसाय नागरिक /local-services पृष्ठ पर स्वतः प्रदर्शित होता है।'
           : 'When verified and available, your business updates appear live on the Citizen /local-services directory.'}

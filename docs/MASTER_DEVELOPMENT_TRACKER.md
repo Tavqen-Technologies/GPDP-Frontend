@@ -121,3 +121,18 @@
 
 ### Development-Only Hub
 - **`/demo`** All 11 Roles Selector Portal (Automatically disabled when `environment.isProduction === true`) (Done)
+
+---
+
+## 3. MSW API Bug Fix & Jivnara UI Design Standardization (Completed)
+
+- **MSW v3 RegExp Parameter Resolution Fix**:
+  - Updated `src/mocks/utils/mock-helpers.ts` (`getRouteParam`, `getParamId`) to extract positional RegExp capture groups alongside named params, resolving all 404 errors across `/api/v1/portals/:roleSlug/*` and `:id` endpoints in `src/mocks/handlers/portals.handlers.ts`, `sarpanch.handlers.ts`, and `member.handlers.ts`.
+  - Enabled explicit root `scope: '/'` worker registration in `src/mocks/index.ts` and `MockProvider.tsx`, plus mock initialization support for preview/Vercel deployments when `NEXT_PUBLIC_ENABLE_MOCKS === 'true'`.
+  - Configured `shouldRetryQuery` in `src/lib/query-client.ts` to skip retry loops on permanent non-retryable 404 responses.
+- **Infinite Skeleton & Query Gating Fix**:
+  - Gated all role portal and Sarpanch module/dashboard queries with `useMocksReady()` and ensured error states (`<ErrorState onRetry={...} />`) render immediately instead of permanent skeletons.
+- **Centralized Jivnara UI Guide Design System Across All 11 Portals**:
+  - Built centralized gradients, KPI gradients, shadows, translucent surfaces, radii, typography (`Inter` + `Noto Sans Devanagari`), and focus outline (`3px solid #1263AC`, offset `3px`) in `src/theme/`.
+  - Implemented global `GPDP_ICON_MAP`, `GradientIcon` (Variant A circular 160° gradient icons), `KPIIcon` (Variant B pastel rounded-square tiles), `ServiceIcon`, `DashboardStatCard`, and `GramSabhaBanner` (`#1E1E69`).
+  - Standardized Citizen portal (`CitizenHomepageView`, `CitizenLayout`, `CitizenFooter`, `PageHeader`), Sarpanch portal (`SarpanchDashboardView` + all 10 sub-modules + `SarpanchAuthViews`), all 9 remaining official/admin portals (`RoleDashboardView`, `RoleModuleView`, `RoleRecordDetailView`, `RoleUtilityViews`, `RoleSpecialWidgets`, `RolePortalLayout`, `RoleAuthViews`), `DemoPortalView`, `AuthLayout`, `DashboardShell`, and `GPDPBrandLoader`.

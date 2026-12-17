@@ -16,7 +16,9 @@ export function useMocksReady(): boolean {
  * while rendering identically on server and client initial pass to avoid hydration mismatches.
  */
 export function MockProvider({ children }: { children: ReactNode }) {
-  const mocksActive = API_CONFIG.enableMocks && !environment.isProduction;
+  const mocksActive =
+    API_CONFIG.enableMocks &&
+    (!environment.isProduction || process.env.NEXT_PUBLIC_ENABLE_MOCKS === 'true');
   const [ready, setReady] = useState(!mocksActive);
 
   useEffect(() => {

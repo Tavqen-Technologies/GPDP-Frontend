@@ -11,7 +11,7 @@ import type {
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { getMockDb } from '../data/mock-db';
 import { applySimulationMode, resolveSimulationMode } from '../fixtures/simulation';
-import { apiPattern, jsonError, jsonOk } from '../utils/mock-helpers';
+import { apiPattern, getParamId, jsonError, jsonOk } from '../utils/mock-helpers';
 
 const CITIZEN_SEEDED_TICKET_SET = new Set(['CMP-2026-00101', 'CMP-2026-00102']);
 
@@ -183,7 +183,7 @@ export const sarpanchHandlers = [
   }),
 
   http.post(apiPattern('/sarpanch/wards/:id/update-request'), async ({ params, request }) => {
-    const wardNumber = String(params.id);
+    const wardNumber = getParamId(params);
     const body = (await request.json().catch(() => ({}))) as {
       complaintId?: string;
       officer?: string;
@@ -243,14 +243,14 @@ export const sarpanchHandlers = [
 
   http.get(apiPattern('/sarpanch/approvals/:id'), async ({ params }) => {
     const db = getSarpanchMockDb();
-    const item = db.approvals.find((a) => a.id === String(params.id));
+    const item = db.approvals.find((a) => a.id === getParamId(params));
     if (!item) return jsonError(404, 'NOT_FOUND', 'Proposal not found');
     return jsonOk(item);
   }),
 
   http.post(apiPattern('/sarpanch/approvals/:id/decision'), async ({ params, request }) => {
     const db = getSarpanchMockDb();
-    const item = db.approvals.find((a) => a.id === String(params.id));
+    const item = db.approvals.find((a) => a.id === getParamId(params));
     if (!item) return jsonError(404, 'NOT_FOUND', 'Proposal not found');
 
     if (item.status !== 'PENDING') {
@@ -353,7 +353,7 @@ export const sarpanchHandlers = [
     const db = getSarpanchMockDb();
     const combined = getCombinedComplaints(db);
     const item = combined.find(
-      (c) => c.id === String(params.id) || c.ticketNumber === String(params.id),
+      (c) => c.id === getParamId(params) || c.ticketNumber === getParamId(params),
     );
     if (!item) return jsonError(404, 'NOT_FOUND', 'Complaint not found');
     return jsonOk(item);
@@ -363,7 +363,7 @@ export const sarpanchHandlers = [
     const db = getSarpanchMockDb();
     const combined = getCombinedComplaints(db);
     const item = combined.find(
-      (c) => c.id === String(params.id) || c.ticketNumber === String(params.id),
+      (c) => c.id === getParamId(params) || c.ticketNumber === getParamId(params),
     );
     if (!item) return jsonError(404, 'NOT_FOUND', 'Complaint not found');
 
@@ -420,14 +420,14 @@ export const sarpanchHandlers = [
 
   http.get(apiPattern('/sarpanch/projects/:id'), async ({ params }) => {
     const db = getSarpanchMockDb();
-    const item = db.projects.find((p) => p.id === String(params.id));
+    const item = db.projects.find((p) => p.id === getParamId(params));
     if (!item) return jsonError(404, 'NOT_FOUND', 'Project not found');
     return jsonOk(item);
   }),
 
   http.post(apiPattern('/sarpanch/projects/:id/remark'), async ({ params, request }) => {
     const db = getSarpanchMockDb();
-    const item = db.projects.find((p) => p.id === String(params.id));
+    const item = db.projects.find((p) => p.id === getParamId(params));
     if (!item) return jsonError(404, 'NOT_FOUND', 'Project not found');
 
     const body = (await request.json().catch(() => ({}))) as {
@@ -523,14 +523,14 @@ export const sarpanchHandlers = [
   http.get(apiPattern('/sarpanch/gram-sabha/:id'), async ({ params }) => {
     const db = getSarpanchMockDb();
     const meeting =
-      db.gramSabhaMeetings.find((m) => m.id === String(params.id)) ?? db.gramSabhaMeetings[0]!;
+      db.gramSabhaMeetings.find((m) => m.id === getParamId(params)) ?? db.gramSabhaMeetings[0]!;
     return jsonOk(meeting);
   }),
 
   http.post(apiPattern('/sarpanch/gram-sabha/:id/agenda'), async ({ params, request }) => {
     const db = getSarpanchMockDb();
     const meeting =
-      db.gramSabhaMeetings.find((m) => m.id === String(params.id)) ?? db.gramSabhaMeetings[0]!;
+      db.gramSabhaMeetings.find((m) => m.id === getParamId(params)) ?? db.gramSabhaMeetings[0]!;
     const body = (await request.json().catch(() => ({}))) as {
       title?: string;
       wardNumber?: string;
@@ -557,7 +557,7 @@ export const sarpanchHandlers = [
   http.post(apiPattern('/sarpanch/gram-sabha/:id/minutes'), async ({ params, request }) => {
     const db = getSarpanchMockDb();
     const meeting =
-      db.gramSabhaMeetings.find((m) => m.id === String(params.id)) ?? db.gramSabhaMeetings[1]!;
+      db.gramSabhaMeetings.find((m) => m.id === getParamId(params)) ?? db.gramSabhaMeetings[1]!;
     const body = (await request.json().catch(() => ({}))) as {
       message?: string;
       confirm?: boolean;
@@ -604,14 +604,14 @@ export const sarpanchHandlers = [
 
   http.get(apiPattern('/sarpanch/notices/:id'), async ({ params }) => {
     const db = getSarpanchMockDb();
-    const item = db.notices.find((n) => n.id === String(params.id));
+    const item = db.notices.find((n) => n.id === getParamId(params));
     if (!item) return jsonError(404, 'NOT_FOUND', 'Notice not found');
     return jsonOk(item);
   }),
 
   http.post(apiPattern('/sarpanch/notices/:id/review'), async ({ params, request }) => {
     const db = getSarpanchMockDb();
-    const item = db.notices.find((n) => n.id === String(params.id));
+    const item = db.notices.find((n) => n.id === getParamId(params));
     if (!item) return jsonError(404, 'NOT_FOUND', 'Notice not found');
 
     const body = (await request.json().catch(() => ({}))) as {
@@ -777,7 +777,7 @@ export const sarpanchHandlers = [
 
   http.patch(apiPattern('/sarpanch/notifications/:id/read'), async ({ params }) => {
     const db = getSarpanchMockDb();
-    const item = db.notifications.find((n) => n.id === String(params.id));
+    const item = db.notifications.find((n) => n.id === getParamId(params));
     if (item) item.isRead = true;
     return jsonOk({ success: true });
   }),

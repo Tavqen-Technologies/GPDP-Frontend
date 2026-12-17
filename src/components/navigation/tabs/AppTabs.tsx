@@ -36,7 +36,7 @@ export function AppTabs({
       width="full"
     >
       <Box overflowX="auto">
-        <Tabs.List flexWrap="nowrap" minW="max-content">
+        <Tabs.List flexWrap="nowrap" minW="max-content" gap="1.5" borderColor="#E6EDF4">
           {items.map((item) => (
             <Tabs.Trigger
               key={item.value}
@@ -44,6 +44,20 @@ export function AppTabs({
               disabled={item.disabled}
               minH="touchTarget"
               whiteSpace="nowrap"
+              px="4"
+              borderRadius="12px"
+              fontWeight="600"
+              color="#344553"
+              _hover={{
+                bg: '#F6FAFD',
+                color: '#075A95',
+              }}
+              _selected={{
+                bg: '#DFE8FF',
+                color: '#174D88',
+                borderWidth: '1px',
+                borderColor: '#075A95',
+              }}
             >
               {item.label}
             </Tabs.Trigger>

@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useLocale } from 'next-intl';
 import { useState } from 'react';
 import { EmptyState } from '@/components/feedback/empty-state';
+import { ErrorState } from '@/components/feedback/error-state';
 import { ComplaintDetailSkeleton } from '@/components/feedback/skeletons';
 import { TextField } from '@/components/forms/text-field';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
@@ -63,8 +64,23 @@ export function RoleRecordDetailView({
     },
   });
 
-  if (detailQuery.isLoading) {
+  if (!mocksReady || (detailQuery.isLoading && !detailQuery.data)) {
     return <ComplaintDetailSkeleton />;
+  }
+
+  if (detailQuery.isError && !detailQuery.data) {
+    return (
+      <ErrorState
+        title={locale === 'hi' ? 'विवरण लोड नहीं हो सका' : 'Unable to load record details'}
+        description={
+          locale === 'hi'
+            ? 'रिकॉर्ड जानकारी प्राप्त करने में समस्या आई। कृपया पुनः प्रयास करें।'
+            : 'Failed to fetch record details. Please try again.'
+        }
+        retryLabel={locale === 'hi' ? 'पुनः प्रयास करें' : 'Retry'}
+        onRetry={() => void detailQuery.refetch()}
+      />
+    );
   }
 
   const record = detailQuery.data?.record;
@@ -94,32 +110,32 @@ export function RoleRecordDetailView({
           </Text>
 
           <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }} gap="3">
-            <Box p="3" bg="#F8FAFF" borderRadius="10px" borderWidth="1px" borderColor="#E4EAF5">
-              <Text fontSize="0.75rem" color="#58677D">{locale === 'hi' ? 'वार्ड / क्षेत्र' : 'Ward / Scope'}</Text>
-              <Text fontWeight="700" color="#27364D">{record.wardNumber}</Text>
+            <Box p="3" bg="#F6FAFD" borderRadius="12px" borderWidth="1px" borderColor="#E6EDF4">
+              <Text fontSize="0.75rem" color="#566779">{locale === 'hi' ? 'वार्ड / क्षेत्र' : 'Ward / Scope'}</Text>
+              <Text fontWeight="700" color="#191D20">{record.wardNumber}</Text>
             </Box>
-            <Box p="3" bg="#F8FAFF" borderRadius="10px" borderWidth="1px" borderColor="#E4EAF5">
-              <Text fontSize="0.75rem" color="#58677D">{locale === 'hi' ? 'प्रभारी' : 'Owner / Assignee'}</Text>
-              <Text fontWeight="700" color="#27364D">{record.assigneeOrOwner}</Text>
+            <Box p="3" bg="#F6FAFD" borderRadius="12px" borderWidth="1px" borderColor="#E6EDF4">
+              <Text fontSize="0.75rem" color="#566779">{locale === 'hi' ? 'प्रभारी' : 'Owner / Assignee'}</Text>
+              <Text fontWeight="700" color="#191D20">{record.assigneeOrOwner}</Text>
             </Box>
             {Object.entries(record.details).map(([k, v]) => (
-              <Box key={k} p="3" bg="#F8FAFF" borderRadius="10px" borderWidth="1px" borderColor="#E4EAF5">
-                <Text fontSize="0.75rem" color="#58677D">{k}</Text>
-                <Text fontWeight="600" color="#27364D">{v}</Text>
+              <Box key={k} p="3" bg="#F6FAFD" borderRadius="12px" borderWidth="1px" borderColor="#E6EDF4">
+                <Text fontSize="0.75rem" color="#566779">{k}</Text>
+                <Text fontWeight="600" color="#191D20">{v}</Text>
               </Box>
             ))}
           </Grid>
 
           {record.evidenceLabel ? (
-            <Flex p="3.5" bg="#EFF6FF" borderRadius="10px" borderWidth="1px" borderColor="#CBD8EF" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="2">
+            <Flex p="3.5" bg="#E4F3FF" borderRadius="12px" borderWidth="1px" borderColor="#D7E1EB" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="2">
               <HStack gap="2">
-                <FileText size={18} color="#2855AB" />
-                <Text fontWeight="600" color="#2855AB">{record.evidenceLabel}</Text>
+                <FileText size={18} color="#075A95" />
+                <Text fontWeight="600" color="#075A95">{record.evidenceLabel}</Text>
               </HStack>
               <Link
                 href={record.evidenceLabel.endsWith('.pdf') ? `/documents/${record.evidenceLabel}` : `/images/${record.evidenceLabel}`}
                 target="_blank"
-                style={{ fontSize: '0.8125rem', fontWeight: 700, color: '#2855AB' }}
+                style={{ fontSize: '0.8125rem', fontWeight: 700, color: '#075A95' }}
               >
                 {locale === 'hi' ? 'दस्तावेज़ देखें ↗' : 'Preview Attachment ↗'}
               </Link>
@@ -132,12 +148,12 @@ export function RoleRecordDetailView({
         <PortalSectionCard title={locale === 'hi' ? 'कार्रवाई समयरेखा (Audit Trail)' : 'Action Timeline'}>
           <Stack gap="3">
             {record.timeline.map((step) => (
-              <Box key={step.id} p="3" borderLeftWidth="3px" borderLeftColor="#5288E8" bg="#F8FAFF" borderRadius="8px">
+              <Box key={step.id} p="3" borderLeftWidth="3px" borderLeftColor="#075A95" bg="#F6FAFD" borderRadius="12px">
                 <Flex justifyContent="space-between" gap="2" mb="1">
-                  <Text fontWeight="700" fontSize="0.875rem" color="#27364D">{step.actor}</Text>
-                  <Text fontSize="0.75rem" color="#58677D">{step.roleLabel[locale]}</Text>
+                  <Text fontWeight="700" fontSize="0.875rem" color="#191D20">{step.actor}</Text>
+                  <Text fontSize="0.75rem" color="#566779">{step.roleLabel[locale]}</Text>
                 </Flex>
-                <Text fontSize="0.875rem" color="#334155">{step.note[locale]}</Text>
+                <Text fontSize="0.875rem" color="#344553">{step.note[locale]}</Text>
               </Box>
             ))}
           </Stack>

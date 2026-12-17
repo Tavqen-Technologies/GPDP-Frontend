@@ -12,12 +12,21 @@ export function apiPattern(path: string): RegExp {
   return new RegExp(`/api(?:/v1)?${escaped}(?:\\?.*)?$`, 'i');
 }
 
+export function getRouteParam(
+  params: Record<string, string | readonly string[] | undefined>,
+  name: string,
+  positionalIndex = 0,
+): string {
+  const value = params[name] ?? params[String(positionalIndex)];
+  return Array.isArray(value) ? String(value[0] ?? '') : String(value ?? '');
+}
+
 export function getParamId(
   params: Record<string, string | readonly string[] | undefined>,
   name = 'id',
+  positionalIndex = 0,
 ): string {
-  const named = params[name] ?? params['0'];
-  return Array.isArray(named) ? String(named[0] ?? '') : String(named ?? '');
+  return getRouteParam(params, name, positionalIndex);
 }
 
 export function jsonOk<T>(data: T, status = 200, message?: string) {

@@ -1,7 +1,15 @@
 import { isServer, MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { QUERY_CONFIG } from '@/config/query.config';
+import { AppApiError } from '@/services/api/errors';
 import { logSafeError } from './errors';
 import { QUERY_KEYS } from './query-keys';
+
+function shouldRetryQuery(failureCount: number, error: unknown): boolean {
+  if (error instanceof AppApiError && !error.retryable) {
+    return false;
+  }
+  return failureCount < QUERY_CONFIG.default.retry;
+}
 
 function makeQueryClient(): QueryClient {
   return new QueryClient({
@@ -19,7 +27,7 @@ function makeQueryClient(): QueryClient {
       queries: {
         staleTime: QUERY_CONFIG.default.staleTime,
         gcTime: QUERY_CONFIG.default.gcTime,
-        retry: QUERY_CONFIG.default.retry,
+        retry: shouldRetryQuery,
         refetchOnWindowFocus: QUERY_CONFIG.default.refetchOnWindowFocus,
       },
       mutations: {

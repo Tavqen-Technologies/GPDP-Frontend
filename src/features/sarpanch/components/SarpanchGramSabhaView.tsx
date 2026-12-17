@@ -26,6 +26,7 @@ import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
 import { DocumentViewer } from '@/features/citizen-shared';
 import { QUERY_KEYS } from '@/lib/query-keys';
+import { useMocksReady } from '@/mocks/MockProvider';
 import { ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale } from '@/types';
 import { sarpanchService } from '../services/sarpanch.service';
@@ -35,11 +36,13 @@ type MeetingFilterTab = 'ALL' | 'UPCOMING' | 'PAST';
 
 export function SarpanchGramSabhaMeetingsView() {
   const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
   const [tab, setTab] = useState<MeetingFilterTab>('ALL');
 
   const query = useQuery({
     queryKey: QUERY_KEYS.userScoped.sarpanchGramSabha(),
     queryFn: () => sarpanchService.getGramSabhaMeetings(),
+    enabled: mocksReady,
   });
 
   const meetings = (query.data?.meetings ?? []).filter((m) =>
@@ -50,18 +53,18 @@ export function SarpanchGramSabhaMeetingsView() {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="flex-end" gap="4" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#2855AB">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
             GPDP / {locale === 'hi' ? 'ग्राम सभा' : 'Gram Sabha'}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
           >
             {locale === 'hi' ? 'ग्राम सभा बैठकें' : 'Gram Sabha Meetings'}
           </Text>
-          <Text fontSize="0.9375rem" color="#475569">
+          <Text fontSize="0.9375rem" color="#344553">
             {locale === 'hi'
               ? 'आगामी बैठक कार्यसूची की समीक्षा करें और पिछली बैठकों के निर्णय व जिम्मेदारियाँ जांचें।'
               : 'Review upcoming draft agendas and monitor action owners from past meetings.'}
@@ -80,20 +83,30 @@ export function SarpanchGramSabhaMeetingsView() {
             { key: 'UPCOMING', hi: 'आगामी', en: 'Upcoming' },
             { key: 'PAST', hi: 'पिछली बैठकें', en: 'Past Meetings' },
           ] as const
-        ).map((item) => (
-          <AppButton
-            key={item.key}
-            type="button"
-            size="sm"
-            variant={tab === item.key ? 'primary' : 'outline'}
-            onClick={() => setTab(item.key)}
-          >
-            {locale === 'hi' ? item.hi : item.en}
-          </AppButton>
-        ))}
+        ).map((item) => {
+          const isSelected = tab === item.key;
+          return (
+            <AppButton
+              key={item.key}
+              type="button"
+              size="sm"
+              variant="outline"
+              bg={isSelected ? '#DFE8FF' : '#FFFFFF'}
+              color={isSelected ? '#174D88' : '#344553'}
+              borderColor={isSelected ? '#075A95' : '#D7E1EB'}
+              _hover={{
+                bg: isSelected ? '#DFE8FF' : '#F6FAFD',
+                color: isSelected ? '#174D88' : '#075A95',
+              }}
+              onClick={() => setTab(item.key)}
+            >
+              {locale === 'hi' ? item.hi : item.en}
+            </AppButton>
+          );
+        })}
       </HStack>
 
-      {query.isLoading ? <CardSkeleton count={2} /> : null}
+      {!mocksReady || query.isLoading ? <CardSkeleton count={2} /> : null}
       {query.isError ? (
         <ErrorState
           title={locale === 'hi' ? 'ग्राम सभा बैठकें लोड नहीं हो सकीं' : 'Could not load meetings'}
@@ -104,11 +117,11 @@ export function SarpanchGramSabhaMeetingsView() {
 
       <Stack gap="4">
         {meetings.map((meeting) => (
-          <BaseCard key={meeting.id} bg="#FFFFFF" borderColor="#E4EAF5">
+          <BaseCard key={meeting.id} bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
             <Flex justifyContent="space-between" alignItems="center" gap="4" flexWrap="wrap">
               <Stack gap="1.5" flex="1" minW="0">
                 <HStack gap="2" flexWrap="wrap">
-                  <Text fontSize="0.8125rem" fontWeight="700" color="#2855AB">
+                  <Text fontSize="0.8125rem" fontWeight="700" color="#075A95">
                     {meeting.code}
                   </Text>
                   <SarpanchStatusBadge
@@ -124,14 +137,14 @@ export function SarpanchGramSabhaMeetingsView() {
                     }
                   />
                 </HStack>
-                <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                   {meeting.title[locale]}
                 </Text>
-                <Text fontSize="0.875rem" color="#475569">
+                <Text fontSize="0.875rem" color="#344553">
                   {meeting.dateLabel[locale]} • {meeting.timeLabel[locale]} •{' '}
                   {meeting.venue[locale]}
                 </Text>
-                <Text fontSize="0.8125rem" color="#58677D">
+                <Text fontSize="0.8125rem" color="#566779">
                   {locale === 'hi'
                     ? `कार्यसूची विषय: ${meeting.agendaItems.length} • निर्णय: ${meeting.decisionsCount}`
                     : `Agenda topics: ${meeting.agendaItems.length} • Decisions: ${meeting.decisionsCount}`}
@@ -171,9 +184,11 @@ export function SarpanchGramSabhaMeetingsView() {
 
 export function SarpanchGramSabhaDetailView({ id }: { id: string }) {
   const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
   const query = useQuery({
     queryKey: QUERY_KEYS.userScoped.sarpanchGramSabhaDetail(id),
     queryFn: () => sarpanchService.getGramSabhaDetail(id),
+    enabled: mocksReady,
   });
   const meeting = query.data;
 
@@ -181,14 +196,14 @@ export function SarpanchGramSabhaDetailView({ id }: { id: string }) {
     <Stack gap="5">
       <Flex justifyContent="space-between" alignItems="center" gap="3" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#2855AB">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
             GPDP / {locale === 'hi' ? 'ग्राम सभा' : 'Gram Sabha'} / {meeting?.code ?? id}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
           >
             {meeting?.title[locale] ?? (locale === 'hi' ? 'बैठक विवरण' : 'Meeting Overview')}
           </Text>
@@ -203,7 +218,7 @@ export function SarpanchGramSabhaDetailView({ id }: { id: string }) {
         </AppLinkButton>
       </Flex>
 
-      {query.isLoading ? <CardSkeleton count={2} /> : null}
+      {!mocksReady || query.isLoading ? <CardSkeleton count={2} /> : null}
       {query.isError ? (
         <ErrorState
           title={locale === 'hi' ? 'बैठक विवरण नहीं मिला' : 'Meeting not found'}
@@ -212,7 +227,7 @@ export function SarpanchGramSabhaDetailView({ id }: { id: string }) {
         />
       ) : null}
 
-      {meeting ? (
+      {mocksReady && meeting ? (
         <>
           <SarpanchAlertStrip tone="info">
             {meeting.dateLabel[locale]} • {meeting.timeLabel[locale]} • {meeting.venue[locale]}
@@ -227,9 +242,9 @@ export function SarpanchGramSabhaDetailView({ id }: { id: string }) {
             </AppLinkButton>
           </HStack>
 
-          <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+          <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
             <Stack gap="3">
-              <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+              <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                 {locale === 'hi' ? 'शामिल कार्यसूची विषय' : 'Agenda Topics'}
               </Text>
               <Stack gap="2.5">
@@ -237,15 +252,15 @@ export function SarpanchGramSabhaDetailView({ id }: { id: string }) {
                   <Box
                     key={item.id}
                     p="3"
-                    borderRadius="10px"
-                    bg="#F8FAFF"
+                    borderRadius="12px"
+                    bg="#F6FAFD"
                     borderWidth="1px"
-                    borderColor="#E4EAF5"
+                    borderColor="#E6EDF4"
                   >
-                    <Text fontSize="0.9375rem" fontWeight="700" color="#27364D">
+                    <Text fontSize="0.9375rem" fontWeight="700" color="#191D20">
                       {item.order}. {item.title[locale]}
                     </Text>
-                    <Text fontSize="0.8125rem" color="#58677D">
+                    <Text fontSize="0.8125rem" color="#566779">
                       {item.subtitle[locale]} •{' '}
                       {locale === 'hi' ? `वार्ड ${item.wardNumber}` : `Ward ${item.wardNumber}`} •{' '}
                       {item.durationMinutes} {locale === 'hi' ? 'मिनट' : 'mins'}
@@ -263,6 +278,7 @@ export function SarpanchGramSabhaDetailView({ id }: { id: string }) {
 
 export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
   const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
   const queryClient = useQueryClient();
   const [title, setTitle] = useState('');
   const [wardNumber, setWardNumber] = useState('04');
@@ -271,6 +287,7 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
   const query = useQuery({
     queryKey: QUERY_KEYS.userScoped.sarpanchGramSabhaDetail(id),
     queryFn: () => sarpanchService.getGramSabhaDetail(id),
+    enabled: mocksReady,
   });
 
   const addMutation = useMutation({
@@ -299,7 +316,7 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="center" gap="3" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#2855AB">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
             GPDP / {locale === 'hi' ? 'ग्राम सभा' : 'Gram Sabha'} /{' '}
             {locale === 'hi' ? 'प्रारूप कार्यसूची' : 'Draft Agenda'}
           </Text>
@@ -307,7 +324,7 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
           >
             {locale === 'hi' ? 'प्रारूप कार्यसूची समीक्षा' : 'Draft Agenda Review'}
           </Text>
@@ -323,7 +340,7 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
         </AppLinkButton>
       </Flex>
 
-      {query.isLoading ? <CardSkeleton count={3} /> : null}
+      {!mocksReady || query.isLoading ? <CardSkeleton count={3} /> : null}
       {query.isError ? (
         <ErrorState
           title={locale === 'hi' ? 'कार्यसूची लोड नहीं हो सकी' : 'Could not load agenda'}
@@ -332,7 +349,7 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
         />
       ) : null}
 
-      {meeting ? (
+      {mocksReady && meeting ? (
         <>
           <SarpanchAlertStrip tone="info">
             {meeting.title[locale]} • {meeting.dateLabel[locale]} ({meeting.timeLabel[locale]}) •{' '}
@@ -340,10 +357,10 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
           </SarpanchAlertStrip>
 
           <Grid templateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap="5">
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="3.5">
                 <HStack justifyContent="space-between">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                     {locale === 'hi' ? 'प्रस्तावित चर्चा बिंदु' : 'Proposed Discussion Points'}
                   </Text>
                   <SarpanchStatusBadge
@@ -358,12 +375,12 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
                       key={item.id}
                       p="3.5"
                       borderRadius="12px"
-                      bg="#F8FAFF"
+                      bg="#F6FAFD"
                       borderWidth="1px"
-                      borderColor="#E4EAF5"
+                      borderColor="#E6EDF4"
                     >
                       <Flex justifyContent="space-between" alignItems="center" gap="2" mb="1">
-                        <Text fontSize="0.9375rem" fontWeight="700" color="#27364D">
+                        <Text fontSize="0.9375rem" fontWeight="700" color="#191D20">
                           {item.order}. {item.title[locale]}
                         </Text>
                         <SarpanchStatusBadge
@@ -371,7 +388,7 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
                           label={`${item.durationMinutes} ${locale === 'hi' ? 'मिनट' : 'min'}`}
                         />
                       </Flex>
-                      <Text fontSize="0.8125rem" color="#58677D">
+                      <Text fontSize="0.8125rem" color="#566779">
                         {item.subtitle[locale]} •{' '}
                         {locale === 'hi' ? `वार्ड ${item.wardNumber}` : `Ward ${item.wardNumber}`}
                       </Text>
@@ -381,9 +398,9 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
               </Stack>
             </BaseCard>
 
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="3.5">
-                <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                   {locale === 'hi' ? 'चर्चा का नया विषय जोड़ें' : 'Add Agenda Topic'}
                 </Text>
                 <TextField
@@ -438,6 +455,7 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
 
 export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
   const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
   const queryClient = useQueryClient();
   const [remark, setRemark] = useState('');
   const [showDoc, setShowDoc] = useState(false);
@@ -445,6 +463,7 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
   const query = useQuery({
     queryKey: QUERY_KEYS.userScoped.sarpanchGramSabhaDetail(id),
     queryFn: () => sarpanchService.getGramSabhaDetail(id),
+    enabled: mocksReady,
   });
 
   const remarkMutation = useMutation({
@@ -477,7 +496,7 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="center" gap="3" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#2855AB">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
             GPDP / {locale === 'hi' ? 'ग्राम सभा' : 'Gram Sabha'} /{' '}
             {locale === 'hi' ? 'कार्यवाही व जिम्मेदारियाँ' : 'Minutes & Action Owners'}
           </Text>
@@ -485,7 +504,7 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
           >
             {locale === 'hi' ? 'कार्यवाही और जिम्मेदार अधिकारी' : 'Minutes & Action Owners'}
           </Text>
@@ -512,7 +531,7 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
         </HStack>
       </Flex>
 
-      {query.isLoading ? <CardSkeleton count={4} /> : null}
+      {!mocksReady || query.isLoading ? <CardSkeleton count={4} /> : null}
       {query.isError ? (
         <ErrorState
           title={locale === 'hi' ? 'कार्यवाही लोड नहीं हो सकी' : 'Could not load minutes'}
@@ -521,7 +540,7 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
         />
       ) : null}
 
-      {meeting ? (
+      {mocksReady && meeting ? (
         <>
           <Grid
             templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' }}
@@ -530,37 +549,33 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
             <SarpanchStatCard
               label={locale === 'hi' ? 'कुल निर्णय' : 'Total Decisions'}
               value={meeting.decisionsCount}
-              icon={<ClipboardList size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#E0F2FE"
-              iconColor="#0369A1"
+              icon={<ClipboardList size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="blue"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'पूर्ण कार्य' : 'Completed'}
               value={meeting.completedActionsCount}
-              icon={<CheckCircle2 size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#EDE9FE"
-              iconColor="#7C3AED"
+              icon={<CheckCircle2 size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="green"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'लंबित कार्य' : 'Pending Actions'}
               value={meeting.pendingActionsCount}
-              icon={<Clock size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#FEF3C7"
-              iconColor="#B45309"
+              icon={<Clock size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="amber"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'जिम्मेदार अधिकारी' : 'Action Owners'}
               value={meeting.ownersCount}
-              icon={<Users size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#DBEAFE"
-              iconColor="#2563EB"
+              icon={<Users size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="purple"
             />
           </Grid>
 
           <Grid templateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap="5">
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="3.5">
-                <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                   {locale === 'hi' ? 'निर्णय एवं क्रियान्वयन स्थिति' : 'Decisions & Action Status'}
                 </Text>
                 <Stack gap="2.5">
@@ -569,19 +584,19 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
                       key={owner.id}
                       p="3.5"
                       borderRadius="12px"
-                      bg="#F8FAFF"
+                      bg="#F6FAFD"
                       borderWidth="1px"
-                      borderColor="#E4EAF5"
+                      borderColor="#E6EDF4"
                       justifyContent="space-between"
                       alignItems="center"
                       gap="3"
                       flexWrap="wrap"
                     >
                       <Stack gap="0.5">
-                        <Text fontSize="0.9375rem" fontWeight="700" color="#27364D">
+                        <Text fontSize="0.9375rem" fontWeight="700" color="#191D20">
                           {owner.title[locale]}
                         </Text>
-                        <Text fontSize="0.8125rem" color="#58677D">
+                        <Text fontSize="0.8125rem" color="#566779">
                           {owner.owner[locale]} • {owner.dueLabel[locale]}
                         </Text>
                       </Stack>
@@ -613,9 +628,9 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
               </Stack>
             </BaseCard>
 
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="3.5">
-                <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                   {locale === 'hi' ? 'कार्यवाही पुष्टि एवं टिप्पणी' : 'Confirm Minutes / Remark'}
                 </Text>
                 <TextareaField
@@ -655,12 +670,12 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
                       <Box
                         key={entry.id}
                         p="2.5"
-                        borderRadius="10px"
-                        bg="#F1F5FF"
+                        borderRadius="12px"
+                        bg="#E4F3FF"
                         borderWidth="1px"
-                        borderColor="#DCE6F8"
+                        borderColor="#D7E1EB"
                       >
-                        <Text fontSize="0.8125rem" color="#27364D">
+                        <Text fontSize="0.8125rem" color="#191D20">
                           {entry.message}
                         </Text>
                       </Box>

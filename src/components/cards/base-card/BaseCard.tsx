@@ -13,15 +13,18 @@ export function BaseCard({
   size = 'md',
   bg,
   borderColor,
+  borderRadius = '18px',
+  boxShadow,
 }: BaseCardProps) {
   return (
     <Card.Root
       variant={variant === 'interactive' ? 'outline' : variant}
       size={size}
       borderWidth={bordered ? '1px' : '0px'}
-      boxShadow={shadow}
+      boxShadow={boxShadow ?? shadow}
       bg={bg}
       borderColor={borderColor}
+      borderRadius={borderRadius}
       width="full"
     >
       {header ? <Card.Header>{header}</Card.Header> : null}

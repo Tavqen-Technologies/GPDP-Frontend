@@ -77,11 +77,11 @@ export function ActiveFilterChips({
           pe={1}
           py={1}
           borderRadius="full"
-          bg="action.primary.subtle"
+          bg="#DFE8FF"
           borderWidth="1px"
-          borderColor="primary.200"
+          borderColor="#075A95"
         >
-          <Text textStyle="caption" fontWeight="medium" color="fg.default">
+          <Text textStyle="caption" fontWeight="600" color="#174D88">
             {item.filterLabel}: {item.valueLabel}
           </Text>
           <AppIconButton

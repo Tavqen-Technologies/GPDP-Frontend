@@ -25,6 +25,7 @@ import { TextareaField } from '@/components/forms/textarea-field';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
 import { QUERY_KEYS } from '@/lib/query-keys';
+import { useMocksReady } from '@/mocks/MockProvider';
 import { ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale } from '@/types';
 import { sarpanchService } from '../services/sarpanch.service';
@@ -33,12 +34,14 @@ import { SarpanchAlertStrip, SarpanchStatCard, SarpanchStatusBadge } from './Sar
 
 export function SarpanchBudgetOverviewView() {
   const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
   const [fy, setFy] = useState('2026-27');
   const [category, setCategory] = useState('ALL');
 
   const query = useQuery({
     queryKey: [QUERY_KEYS.userScoped.sarpanchBudget(fy), category],
     queryFn: () => sarpanchService.getBudget(fy, category),
+    enabled: mocksReady,
   });
 
   const data = query.data;
@@ -47,18 +50,18 @@ export function SarpanchBudgetOverviewView() {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="flex-end" gap="4" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#2855AB">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
             GPDP / {locale === 'hi' ? 'बजट समीक्षा' : 'Budget Review'}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
           >
             {locale === 'hi' ? 'बजट और मिलान समीक्षा' : 'Budget & Expenditure Review'}
           </Text>
-          <Text fontSize="0.9375rem" color="#475569">
+          <Text fontSize="0.9375rem" color="#344553">
             {locale === 'hi'
               ? 'वित्तीय वर्ष के मद-वार आवंटन, व्यय अनुपात और बिल मिलान देखें।'
               : 'Track annual allocation, head-wise spending, and bill reconciliation.'}
@@ -102,7 +105,7 @@ export function SarpanchBudgetOverviewView() {
         </HStack>
       </Flex>
 
-      {query.isLoading ? <CardSkeleton count={4} /> : null}
+      {!mocksReady || query.isLoading ? <CardSkeleton count={4} /> : null}
       {query.isError ? (
         <ErrorState
           title={locale === 'hi' ? 'बजट विवरण लोड नहीं हो सका' : 'Could not load budget'}
@@ -111,7 +114,7 @@ export function SarpanchBudgetOverviewView() {
         />
       ) : null}
 
-      {data ? (
+      {mocksReady && data ? (
         <>
           <Grid
             templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' }}
@@ -120,37 +123,33 @@ export function SarpanchBudgetOverviewView() {
             <SarpanchStatCard
               label={locale === 'hi' ? 'स्वीकृत बजट' : 'Sanctioned Budget'}
               value={`₹${data.sanctionedLakhs} ${locale === 'hi' ? 'लाख' : 'L'}`}
-              icon={<Wallet size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#E0F2FE"
-              iconColor="#0369A1"
+              icon={<Wallet size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="blue"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'कुल खर्च' : 'Total Spent'}
               value={`₹${data.spentLakhs} ${locale === 'hi' ? 'लाख' : 'L'}`}
-              icon={<IndianRupee size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#DBEAFE"
-              iconColor="#2563EB"
+              icon={<IndianRupee size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="green"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'शेष राशि' : 'Remaining'}
               value={`₹${data.remainingLakhs} ${locale === 'hi' ? 'लाख' : 'L'}`}
-              icon={<IndianRupee size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#FEF3C7"
-              iconColor="#B45309"
+              icon={<IndianRupee size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="amber"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'बजट उपयोग' : 'Utilization'}
               value={`${data.utilizationPercent}%`}
-              icon={<PieChart size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#EDE9FE"
-              iconColor="#7C3AED"
+              icon={<PieChart size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="purple"
             />
           </Grid>
 
           <Grid templateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap="5">
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="4">
-                <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                   {locale === 'hi' ? 'मद-वार बजट उपयोग' : 'Head-wise Utilization'}
                 </Text>
                 <Stack gap="4">
@@ -161,7 +160,7 @@ export function SarpanchBudgetOverviewView() {
                         percent={head.percent}
                         delayed={head.percent >= 80}
                       />
-                      <Text fontSize="0.75rem" color="#58677D">
+                      <Text fontSize="0.75rem" color="#566779">
                         {locale === 'hi'
                           ? `खर्च ₹${head.spentLakhs} लाख / स्वीकृत ₹${head.allocatedLakhs} लाख`
                           : `Spent ₹${head.spentLakhs}L of ₹${head.allocatedLakhs}L`}
@@ -172,9 +171,9 @@ export function SarpanchBudgetOverviewView() {
               </Stack>
             </BaseCard>
 
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="3" alignItems="center" justifyContent="center" h="full">
-                <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                   {locale === 'hi' ? 'खर्च बनाम शेष' : 'Spent vs Remaining'}
                 </Text>
                 <SarpanchBudgetDonutChart
@@ -192,12 +191,12 @@ export function SarpanchBudgetOverviewView() {
             </BaseCard>
           </Grid>
 
-          <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+          <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
             <Stack gap="3.5">
               <Flex justifyContent="space-between" alignItems="center" gap="2" flexWrap="wrap">
                 <HStack gap="2">
-                  <AlertTriangle size={18} color="#B45309" strokeWidth={ICON_STROKE_WIDTH} />
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                  <AlertTriangle size={18} color="#924400" strokeWidth={ICON_STROKE_WIDTH} />
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                     {locale === 'hi' ? 'बिल और लेखा मिलान अंतर' : 'Billing Reconciliation Items'}
                   </Text>
                 </HStack>
@@ -216,10 +215,10 @@ export function SarpanchBudgetOverviewView() {
                   <Flex
                     key={rec.id}
                     p="3.5"
-                    borderRadius="12px"
-                    bg="#FFF8F3"
+                    borderRadius="14px"
+                    bg="#FFEDD5"
                     borderWidth="1px"
-                    borderColor="#FFDCB8"
+                    borderColor="#FED7AA"
                     justifyContent="space-between"
                     alignItems="center"
                     gap="3"
@@ -227,7 +226,7 @@ export function SarpanchBudgetOverviewView() {
                   >
                     <Stack gap="1">
                       <HStack gap="2" flexWrap="wrap">
-                        <Text fontSize="0.8125rem" fontWeight="700" color="#9A3412">
+                        <Text fontSize="0.8125rem" fontWeight="700" color="#C2410C">
                           {rec.code}
                         </Text>
                         <SarpanchStatusBadge
@@ -253,10 +252,10 @@ export function SarpanchBudgetOverviewView() {
                           }
                         />
                       </HStack>
-                      <Text fontSize="0.9375rem" fontWeight="700" color="#27364D">
+                      <Text fontSize="0.9375rem" fontWeight="700" color="#191D20">
                         {rec.headName[locale]}
                       </Text>
-                      <Text fontSize="0.8125rem" color="#58677D">
+                      <Text fontSize="0.8125rem" color="#566779">
                         {rec.subtitle[locale]} •{' '}
                         {locale === 'hi'
                           ? `अंतर ₹${rec.differenceRupees.toLocaleString('en-IN')}`
@@ -284,6 +283,7 @@ export function SarpanchBudgetOverviewView() {
 
 export function SarpanchBudgetReconciliationView({ initialId = 'WB-04' }: { initialId?: string }) {
   const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
   const queryClient = useQueryClient();
 
   const [subject, setSubject] = useState(
@@ -295,6 +295,7 @@ export function SarpanchBudgetReconciliationView({ initialId = 'WB-04' }: { init
   const query = useQuery({
     queryKey: QUERY_KEYS.userScoped.sarpanchReconciliation(initialId),
     queryFn: () => sarpanchService.getReconciliation(initialId),
+    enabled: mocksReady,
   });
 
   const submitMutation = useMutation({
@@ -331,14 +332,14 @@ export function SarpanchBudgetReconciliationView({ initialId = 'WB-04' }: { init
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="center" gap="3" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#2855AB">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
             GPDP / {locale === 'hi' ? 'बजट' : 'Budget'} / {rec?.code ?? initialId}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
           >
             {locale === 'hi' ? 'मिलान अनुरोध' : 'Reconciliation Request'}
           </Text>
@@ -354,7 +355,7 @@ export function SarpanchBudgetReconciliationView({ initialId = 'WB-04' }: { init
         </AppLinkButton>
       </Flex>
 
-      {query.isLoading ? <CardSkeleton count={3} /> : null}
+      {!mocksReady || query.isLoading ? <CardSkeleton count={3} /> : null}
       {query.isError ? (
         <ErrorState
           title={locale === 'hi' ? 'मिलान विवरण लोड नहीं हो सका' : 'Could not load reconciliation'}
@@ -363,7 +364,7 @@ export function SarpanchBudgetReconciliationView({ initialId = 'WB-04' }: { init
         />
       ) : null}
 
-      {rec ? (
+      {mocksReady && rec ? (
         <>
           <SarpanchAlertStrip tone={rec.status === 'MISMATCH' ? 'warning' : 'info'}>
             {rec.subtitle[locale]} • {rec.periodLabel[locale]}
@@ -373,30 +374,27 @@ export function SarpanchBudgetReconciliationView({ initialId = 'WB-04' }: { init
             <SarpanchStatCard
               label={locale === 'hi' ? 'दर्ज लेखा राशि' : 'Recorded Ledger'}
               value={`₹${rec.recordedRupees.toLocaleString('en-IN')}`}
-              icon={<Wallet size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#E0F2FE"
-              iconColor="#0369A1"
+              icon={<Wallet size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="blue"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'प्रस्तुत बिल राशि' : 'Submitted Bills'}
               value={`₹${rec.billedRupees.toLocaleString('en-IN')}`}
-              icon={<IndianRupee size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#DBEAFE"
-              iconColor="#2563EB"
+              icon={<IndianRupee size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="amber"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'अंतर राशि' : 'Mismatch Amount'}
               value={`₹${rec.differenceRupees.toLocaleString('en-IN')}`}
-              icon={<AlertTriangle size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#FEE2E2"
-              iconColor="#DC2626"
+              icon={<AlertTriangle size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="red"
             />
           </Grid>
 
           <Grid templateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap="5">
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="3.5">
-                <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                   {locale === 'hi' ? 'पंचायत सचिव को अनुरोध' : 'Request to Panchayat Sachiv'}
                 </Text>
                 <TextField
@@ -444,13 +442,13 @@ export function SarpanchBudgetReconciliationView({ initialId = 'WB-04' }: { init
               </Stack>
             </BaseCard>
 
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="3">
-                <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                   {locale === 'hi' ? 'भेजे गए अनुरोध' : 'Submitted Requests'}
                 </Text>
                 {rec.requests.length === 0 ? (
-                  <Text fontSize="0.875rem" color="#58677D">
+                  <Text fontSize="0.875rem" color="#566779">
                     {locale === 'hi'
                       ? 'अभी तक कोई मिलान अनुरोध नहीं भेजा गया है।'
                       : 'No reconciliation requests submitted yet.'}
@@ -461,18 +459,18 @@ export function SarpanchBudgetReconciliationView({ initialId = 'WB-04' }: { init
                       <Box
                         key={item.id}
                         p="3"
-                        borderRadius="10px"
-                        bg="#F8FAFF"
+                        borderRadius="12px"
+                        bg="#F6FAFD"
                         borderWidth="1px"
-                        borderColor="#E4EAF5"
+                        borderColor="#E6EDF4"
                       >
-                        <Text fontSize="0.875rem" fontWeight="700" color="#27364D">
+                        <Text fontSize="0.875rem" fontWeight="700" color="#191D20">
                           {item.subject}
                         </Text>
-                        <Text fontSize="0.8125rem" color="#475569" mt="1">
+                        <Text fontSize="0.8125rem" color="#344553" mt="1">
                           {item.reason}
                         </Text>
-                        <Text fontSize="0.75rem" color="#58677D" mt="1">
+                        <Text fontSize="0.75rem" color="#566779" mt="1">
                           {locale === 'hi' ? `लक्ष्य तिथि: ${item.dueDate}` : `Due: ${item.dueDate}`}
                         </Text>
                       </Box>

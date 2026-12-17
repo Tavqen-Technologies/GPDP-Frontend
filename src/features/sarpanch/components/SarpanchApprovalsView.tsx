@@ -30,7 +30,8 @@ import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
 import { DocumentViewer } from '@/features/citizen-shared';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { ICON_STROKE_WIDTH } from '@/theme';
+import { useMocksReady } from '@/mocks/MockProvider';
+import { ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 import type { AppLocale } from '@/types';
 import { sarpanchService } from '../services/sarpanch.service';
 import type { SarpanchProposalDoc } from '../types';
@@ -40,6 +41,7 @@ type ApprovalTab = 'PENDING' | 'APPROVED' | 'RETURNED';
 
 export function SarpanchApprovalsListView() {
   const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
   const [statusTab, setStatusTab] = useState<ApprovalTab>('PENDING');
   const [search, setSearch] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('ALL');
@@ -63,6 +65,7 @@ export function SarpanchApprovalsListView() {
         priority: priorityFilter,
         ward: wardFilter,
       }),
+    enabled: mocksReady,
   });
 
   const filteredItems = query.data?.items ?? [];
@@ -75,18 +78,18 @@ export function SarpanchApprovalsListView() {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="flex-end" gap="4" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#2855AB">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
             GPDP / {locale === 'hi' ? 'अनुमोदन कतार' : 'Approval Queue'}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
           >
             {locale === 'hi' ? 'अनुमोदन कतार' : 'Approval Queue'}
           </Text>
-          <Text fontSize="0.9375rem" color="#475569">
+          <Text fontSize="0.9375rem" color="#344553">
             {locale === 'hi'
               ? 'वार्ड, लागत और संलग्न दस्तावेज़ के साथ प्रस्ताव सूची।'
               : 'Review proposals submitted by Sachiv and engineering team with cost & attachments.'}
@@ -117,20 +120,30 @@ export function SarpanchApprovalsListView() {
               labelEn: `Returned (${counts.RETURNED})`,
             },
           ] as const
-        ).map((tab) => (
-          <AppButton
-            key={tab.key}
-            type="button"
-            size="sm"
-            variant={statusTab === tab.key ? 'primary' : 'outline'}
-            onClick={() => {
-              setStatusTab(tab.key);
-              setPage(1);
-            }}
-          >
-            {locale === 'hi' ? tab.labelHi : tab.labelEn}
-          </AppButton>
-        ))}
+        ).map((tab) => {
+          const isSelected = statusTab === tab.key;
+          return (
+            <AppButton
+              key={tab.key}
+              type="button"
+              size="sm"
+              variant="outline"
+              bg={isSelected ? '#DFE8FF' : '#FFFFFF'}
+              color={isSelected ? '#174D88' : '#344553'}
+              borderColor={isSelected ? '#075A95' : '#D7E1EB'}
+              _hover={{
+                bg: isSelected ? '#DFE8FF' : '#F6FAFD',
+                color: isSelected ? '#174D88' : '#075A95',
+              }}
+              onClick={() => {
+                setStatusTab(tab.key);
+                setPage(1);
+              }}
+            >
+              {locale === 'hi' ? tab.labelHi : tab.labelEn}
+            </AppButton>
+          );
+        })}
       </HStack>
 
       {/* Search + Priority Filter */}
@@ -207,7 +220,7 @@ export function SarpanchApprovalsListView() {
         </Box>
       </Flex>
 
-      {query.isLoading ? <CardSkeleton count={3} /> : null}
+      {!mocksReady || query.isLoading ? <CardSkeleton count={3} /> : null}
       {query.isError ? (
         <ErrorState
           title={locale === 'hi' ? 'प्रस्ताव सूची लोड नहीं हो सकी' : 'Could not load approvals'}
@@ -216,7 +229,7 @@ export function SarpanchApprovalsListView() {
         />
       ) : null}
 
-      {!query.isLoading && !query.isError ? (
+      {mocksReady && !query.isLoading && !query.isError ? (
         pagedItems.length === 0 ? (
           <EmptyState
             title={locale === 'hi' ? 'कोई प्रस्ताव नहीं मिला' : 'No proposals found'}
@@ -234,47 +247,47 @@ export function SarpanchApprovalsListView() {
               overflowX="auto"
               bg="#FFFFFF"
               borderWidth="1px"
-              borderColor="#E4EAF5"
-              borderRadius="14px"
-              boxShadow="0 2px 8px rgba(71, 102, 158, 0.05)"
+              borderColor="#E6EDF4"
+              borderRadius="18px"
+              boxShadow={JIVNARA_SHADOWS.cardAndKpi}
             >
               <Table.Root size="md" interactive>
-                <Table.Header>
-                  <Table.Row>
-                    <Table.ColumnHeader ps="5">
+                <Table.Header bg="#E4F3FF">
+                  <Table.Row bg="#E4F3FF">
+                    <Table.ColumnHeader ps="5" color="#191D20" fontWeight="700">
                       {locale === 'hi' ? 'कोड' : 'Code'}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader>
+                    <Table.ColumnHeader color="#191D20" fontWeight="700">
                       {locale === 'hi' ? 'प्रस्ताव शीर्षक' : 'Proposal Title'}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader>{locale === 'hi' ? 'वार्ड' : 'Ward'}</Table.ColumnHeader>
-                    <Table.ColumnHeader>{locale === 'hi' ? 'लागत' : 'Cost'}</Table.ColumnHeader>
-                    <Table.ColumnHeader>{locale === 'hi' ? 'स्थिति' : 'Status'}</Table.ColumnHeader>
-                    <Table.ColumnHeader textAlign="end" pe="5">
+                    <Table.ColumnHeader color="#191D20" fontWeight="700">{locale === 'hi' ? 'वार्ड' : 'Ward'}</Table.ColumnHeader>
+                    <Table.ColumnHeader color="#191D20" fontWeight="700">{locale === 'hi' ? 'लागत' : 'Cost'}</Table.ColumnHeader>
+                    <Table.ColumnHeader color="#191D20" fontWeight="700">{locale === 'hi' ? 'स्थिति' : 'Status'}</Table.ColumnHeader>
+                    <Table.ColumnHeader textAlign="end" pe="5" color="#191D20" fontWeight="700">
                       {locale === 'hi' ? 'कार्रवाई' : 'Action'}
                     </Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
                   {pagedItems.map((item) => (
-                    <Table.Row key={item.id} _hover={{ bg: '#F8FAFF' }}>
-                      <Table.Cell ps="5" fontWeight="700" color="#2855AB">
+                    <Table.Row key={item.id} _hover={{ bg: '#F6FAFD' }} borderColor="#E6EDF4">
+                      <Table.Cell ps="5" fontWeight="700" color="#075A95">
                         {item.code}
                       </Table.Cell>
                       <Table.Cell>
                         <Stack gap="0.5">
-                          <Text fontWeight="600" color="#27364D" fontSize="0.9375rem">
+                          <Text fontWeight="600" color="#191D20" fontSize="0.9375rem">
                             {item.title[locale]}
                           </Text>
-                          <Text fontSize="0.8125rem" color="#58677D">
+                          <Text fontSize="0.8125rem" color="#566779">
                             {item.submittedBy[locale]} • {item.submittedDateLabel[locale]}
                           </Text>
                         </Stack>
                       </Table.Cell>
-                      <Table.Cell>
+                      <Table.Cell color="#344553">
                         {locale === 'hi' ? `वार्ड ${item.wardNumber}` : `Ward ${item.wardNumber}`}
                       </Table.Cell>
-                      <Table.Cell fontWeight="700" color="#27364D">
+                      <Table.Cell fontWeight="700" color="#191D20">
                         {item.amountFormatted}
                       </Table.Cell>
                       <Table.Cell>
@@ -319,11 +332,11 @@ export function SarpanchApprovalsListView() {
             {/* Mobile Cards */}
             <Stack gap="3.5" display={{ base: 'flex', lg: 'none' }}>
               {pagedItems.map((item) => (
-                <BaseCard key={item.id} bg="#FFFFFF" borderColor="#E4EAF5">
+                <BaseCard key={item.id} bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
                   <Flex justifyContent="space-between" alignItems="center" gap="4" flexWrap="wrap">
                     <Stack gap="1.5" flex="1" minW="0">
                       <HStack gap="2" flexWrap="wrap">
-                        <Text fontSize="0.8125rem" fontWeight="700" color="#2855AB">
+                        <Text fontSize="0.8125rem" fontWeight="700" color="#075A95">
                           {item.code}
                         </Text>
                         <SarpanchStatusBadge
@@ -350,14 +363,14 @@ export function SarpanchApprovalsListView() {
                         />
                       </HStack>
 
-                      <Text fontSize="1rem" fontWeight="600" color="#27364D">
+                      <Text fontSize="1rem" fontWeight="600" color="#191D20">
                         {item.title[locale]}
                       </Text>
 
-                      <Text fontSize="0.875rem" color="#475569">
+                      <Text fontSize="0.875rem" color="#344553">
                         {item.submittedBy[locale]} • {item.submittedDateLabel[locale]} •{' '}
                         {locale === 'hi' ? `वार्ड ${item.wardNumber}` : `Ward ${item.wardNumber}`} •{' '}
-                        <Text as="span" fontWeight="700" color="#27364D">
+                        <Text as="span" fontWeight="700" color="#191D20">
                           {item.amountFormatted}
                         </Text>
                       </Text>
@@ -390,6 +403,7 @@ export function SarpanchApprovalsListView() {
 
 export function SarpanchApprovalDetailView({ id }: { id: string }) {
   const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
   const queryClient = useQueryClient();
   const [remarks, setRemarks] = useState('');
   const [remarkError, setRemarkError] = useState<string | null>(null);
@@ -399,6 +413,7 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
   const query = useQuery({
     queryKey: QUERY_KEYS.userScoped.sarpanchApprovalDetail(id),
     queryFn: () => sarpanchService.getApprovalDetail(id),
+    enabled: mocksReady,
   });
 
   const decisionMutation = useMutation({
@@ -442,14 +457,14 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="center" gap="3" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#2855AB">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
             GPDP / {locale === 'hi' ? 'अनुमोदन कतार' : 'Approvals'} / {proposal?.code ?? id}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
           >
             {proposal?.title[locale] ?? (locale === 'hi' ? 'प्रस्ताव निर्णय' : 'Proposal Decision')}
           </Text>
@@ -465,7 +480,7 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
         </AppLinkButton>
       </Flex>
 
-      {query.isLoading ? <CardSkeleton count={4} /> : null}
+      {!mocksReady || query.isLoading ? <CardSkeleton count={4} /> : null}
       {query.isError ? (
         <ErrorState
           title={locale === 'hi' ? 'प्रस्ताव विवरण नहीं मिला' : 'Proposal details unavailable'}
@@ -489,44 +504,40 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
             <SarpanchStatCard
               label={locale === 'hi' ? 'प्रस्तावित लागत' : 'Estimated Cost'}
               value={proposal.amountFormatted}
-              icon={<IndianRupee size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#FEF3C7"
-              iconColor="#B45309"
+              icon={<IndianRupee size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="amber"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'वार्ड' : 'Ward'}
               value={
                 locale === 'hi' ? `वार्ड ${proposal.wardNumber}` : `Ward ${proposal.wardNumber}`
               }
-              icon={<MapPin size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#DBEAFE"
-              iconColor="#2563EB"
+              icon={<MapPin size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="blue"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'अनुमानित अवधि' : 'Est. Duration'}
               value={
                 locale === 'hi' ? `${proposal.durationDays} दिन` : `${proposal.durationDays} days`
               }
-              icon={<Calendar size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#EDE9FE"
-              iconColor="#7C3AED"
+              icon={<Calendar size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="purple"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'दस्तावेज़' : 'Documents'}
               value={proposal.documents.length}
-              icon={<FileText size={20} strokeWidth={ICON_STROKE_WIDTH} />}
-              iconBg="#E0F2FE"
-              iconColor="#0369A1"
+              icon={<FileText size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              tone="blue"
             />
           </Grid>
 
           <Grid templateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap="5">
             {/* Left: Proposal Summary + Documents */}
             <Stack gap="5">
-              <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+              <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
                 <Stack gap="3">
                   <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                    <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                    <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                       {locale === 'hi' ? 'प्रस्ताव विवरण' : 'Proposal Details'}
                     </Text>
                     <SarpanchStatusBadge
@@ -553,30 +564,30 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
                     />
                   </HStack>
 
-                  <Text fontSize="0.9375rem" color="#334155" lineHeight="1.6">
+                  <Text fontSize="0.9375rem" color="#344553" lineHeight="1.6">
                     {proposal.summary[locale]}
                   </Text>
 
                   <Box
                     p="3"
-                    borderRadius="10px"
-                    bg="#F1F5FF"
+                    borderRadius="12px"
+                    bg="#E4F3FF"
                     borderWidth="1px"
-                    borderColor="#DCE6F8"
+                    borderColor="#D7E1EB"
                   >
-                    <Text fontSize="0.8125rem" fontWeight="700" color="#2855AB">
+                    <Text fontSize="0.8125rem" fontWeight="700" color="#075A95">
                       {locale === 'hi' ? 'सौंपा गया नोट' : 'Submission Note'}
                     </Text>
-                    <Text fontSize="0.875rem" color="#27364D">
+                    <Text fontSize="0.875rem" color="#191D20">
                       {proposal.assignedNote[locale]}
                     </Text>
                   </Box>
                 </Stack>
               </BaseCard>
 
-              <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+              <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
                 <Stack gap="3">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                     {locale === 'hi' ? 'संलग्न दस्तावेज़' : 'Attached Documents'}
                   </Text>
                   <Stack gap="2.5">
@@ -584,22 +595,22 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
                       <Flex
                         key={doc.id}
                         p="3"
-                        borderRadius="10px"
-                        bg="#F8FAFF"
+                        borderRadius="12px"
+                        bg="#F6FAFD"
                         borderWidth="1px"
-                        borderColor="#E4EAF5"
+                        borderColor="#E6EDF4"
                         justifyContent="space-between"
                         alignItems="center"
                         gap="3"
                         flexWrap="wrap"
                       >
                         <HStack gap="2.5">
-                          <FileText size={18} color="#3768C9" strokeWidth={ICON_STROKE_WIDTH} />
+                          <FileText size={18} color="#1D4ED8" strokeWidth={ICON_STROKE_WIDTH} />
                           <Stack gap="0">
-                            <Text fontSize="0.875rem" fontWeight="600" color="#27364D">
+                            <Text fontSize="0.875rem" fontWeight="600" color="#191D20">
                               {doc.title[locale]}
                             </Text>
-                            <Text fontSize="0.75rem" color="#58677D">
+                            <Text fontSize="0.75rem" color="#566779">
                               {doc.fileType} • {doc.sizeLabel}
                             </Text>
                           </Stack>
@@ -623,12 +634,12 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: '4px',
-                                padding: '6px 10px',
-                                borderRadius: '8px',
-                                border: '1px solid #CBD8EF',
+                                padding: '6px 12px',
+                                borderRadius: '10px',
+                                border: '1px solid #D7E1EB',
                                 fontSize: '0.8125rem',
                                 fontWeight: 600,
-                                color: '#2855AB',
+                                color: '#075A95',
                                 textDecoration: 'none',
                               }}
                             >
@@ -646,9 +657,9 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
 
             {/* Right: Decision Form + History */}
             <Stack gap="5">
-              <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+              <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
                 <Stack gap="3.5">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                     {locale === 'hi' ? 'सरपंच निर्णय' : 'Sarpanch Decision'}
                   </Text>
 
@@ -690,7 +701,7 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
                     </AppButton>
                   </HStack>
                   {proposal.status !== 'PENDING' ? (
-                    <Text fontSize="0.8125rem" color="#58677D">
+                    <Text fontSize="0.8125rem" color="#566779">
                       {locale === 'hi'
                         ? 'इस प्रस्ताव पर निर्णय पहले ही दर्ज किया जा चुका है।'
                         : 'A decision has already been recorded for this proposal.'}
@@ -699,9 +710,9 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
                 </Stack>
               </BaseCard>
 
-              <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+              <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
                 <Stack gap="3">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                     {locale === 'hi' ? 'प्रस्ताव इतिहास' : 'Proposal History'}
                   </Text>
                   <Stack gap="2.5">
@@ -709,18 +720,18 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
                       <Box
                         key={hist.id}
                         p="3"
-                        borderRadius="10px"
-                        bg="#F8FAFF"
+                        borderRadius="12px"
+                        bg="#F6FAFD"
                         borderWidth="1px"
-                        borderColor="#E4EAF5"
+                        borderColor="#E6EDF4"
                       >
                         <Flex justifyContent="space-between" alignItems="center" gap="2" mb="1">
-                          <Text fontSize="0.875rem" fontWeight="700" color="#27364D">
+                          <Text fontSize="0.875rem" fontWeight="700" color="#191D20">
                             {hist.title[locale]}
                           </Text>
                           <SarpanchStatusBadge tone={hist.tone} label={hist.statusLabel[locale]} />
                         </Flex>
-                        <Text fontSize="0.75rem" color="#58677D">
+                        <Text fontSize="0.75rem" color="#566779">
                           {hist.timestampLabel[locale]}
                         </Text>
                       </Box>

@@ -5,7 +5,7 @@ import { Search, X } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { AppButton } from '@/components/ui/button';
 import { AppIconButton } from '@/components/ui/icon-button';
-import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
+import { ICON_SIZES, ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 import type { SearchBarProps } from './SearchBar.types';
 
 /**
@@ -91,7 +91,7 @@ export function SearchBar({
           transform="translateY(-50%)"
           zIndex={1}
           display="inline-flex"
-          color="action.primary"
+          color="#075A95"
           pointerEvents="none"
           aria-hidden="true"
         >
@@ -105,11 +105,12 @@ export function SearchBar({
           placeholder={placeholder}
           value={currentValue}
           disabled={disabled}
-          bg="bg.surface"
-          borderColor="#DFE8F7"
-          color="fg.default"
-          borderRadius="lg"
-          _placeholder={{ color: '#64748B', opacity: 1 }}
+          bg="#FFFFFF"
+          borderColor="#D7E1EB"
+          color="#191D20"
+          borderRadius="14px"
+          boxShadow={JIVNARA_SHADOWS.searchAndButton}
+          _placeholder={{ color: '#566779', opacity: 1 }}
           ps={10}
           pe={currentValue || loading ? 12 : 3.5}
           onChange={(e) => setSearchValue(e.target.value)}

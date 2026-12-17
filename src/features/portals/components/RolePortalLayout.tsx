@@ -3,45 +3,10 @@
 import { Badge, Box, Flex, HStack, Stack, Text, Tooltip } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Activity,
-  AlertCircle,
-  BarChart3,
-  Bell,
-  Building2,
-  Calendar,
-  CheckSquare,
-  ClipboardCheck,
-  ClipboardList,
-  Clock,
-  Eye,
-  FileCheck,
-  FileEdit,
-  FilePlus2,
-  FileText,
-  FileWarning,
-  FolderKanban,
-  Hammer,
-  KeyRound,
-  LayoutDashboard,
-  LifeBuoy,
   LogOut,
-  Map,
-  MapPin,
-  Megaphone,
   Menu as MenuIcon,
   PanelLeftClose,
   PanelLeftOpen,
-  Power,
-  RefreshCw,
-  Route,
-  Settings,
-  ShieldCheck,
-  Store,
-  ToggleRight,
-  Upload,
-  User,
-  UserCheck,
-  Users,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -52,117 +17,26 @@ import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
 import { AppDrawer } from '@/components/feedback/drawer';
 import { NotificationBellButton, ProfileMenu } from '@/components/layouts/shared/LayoutControls';
 import { APP_CONFIG } from '@/config/app.config';
+import { getGpdpIconMeta } from '@/config/icon.config';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { useMocksReady } from '@/mocks/MockProvider';
 import { useAuthStore, useUiStore } from '@/store';
-import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
+import { ICON_SIZES, ICON_STROKE_WIDTH, JIVNARA_SHADOWS, TRANSLUCENT_SURFACES } from '@/theme';
 import type { AppLocale } from '@/types';
 import { getPortalMetaBySlug } from '../role-metadata';
 import { portalService } from '../services/portal.service';
 import type { PortalNavItemConfig, PortalRoleSlug } from '../types';
 
 function renderNavIcon(iconKey: PortalNavItemConfig['iconKey'], active: boolean) {
-  const props = {
-    size: 20,
-    strokeWidth: ICON_STROKE_WIDTH,
-    color: active ? '#3768C9' : 'currentColor',
-    'aria-hidden': true as const,
-  };
-
-  switch (iconKey) {
-    case 'dashboard':
-      return <LayoutDashboard {...props} />;
-    case 'notices':
-      return <Megaphone {...props} />;
-    case 'gramSabha':
-    case 'meetings':
-      return <Users {...props} />;
-    case 'complaints':
-      return <FileWarning {...props} />;
-    case 'citizens':
-    case 'workers':
-      return <UserCheck {...props} />;
-    case 'projects':
-      return <Hammer {...props} />;
-    case 'schemes':
-      return <FolderKanban {...props} />;
-    case 'services':
-    case 'listings':
-    case 'register':
-      return <Store {...props} />;
-    case 'reports':
-      return <BarChart3 {...props} />;
-    case 'tasks':
-    case 'assignments':
-      return <CheckSquare {...props} />;
-    case 'visits':
-      return <MapPin {...props} />;
-    case 'wards':
-      return <Map {...props} />;
-    case 'documents':
-    case 'evidence':
-      return <FileText {...props} />;
-    case 'followUps':
-    case 'updates':
-      return <RefreshCw {...props} />;
-    case 'dataEntry':
-      return <FilePlus2 {...props} />;
-    case 'applications':
-      return <ClipboardList {...props} />;
-    case 'revisions':
-    case 'corrections':
-      return <FileEdit {...props} />;
-    case 'summary':
-      return <FileCheck {...props} />;
-    case 'proposals':
-      return <ClipboardCheck {...props} />;
-    case 'deliveries':
-    case 'allocation':
-      return <Upload {...props} />;
-    case 'announcements':
-      return <Megaphone {...props} />;
-    case 'reminders':
-      return <Calendar {...props} />;
-    case 'routes':
-      return <Route {...props} />;
-    case 'missedVisits':
-    case 'issues':
-      return <AlertCircle {...props} />;
-    case 'attendance':
-      return <ClipboardCheck {...props} />;
-    case 'progress':
-      return <Activity {...props} />;
-    case 'requests':
-      return <ClipboardList {...props} />;
-    case 'hours':
-      return <Clock {...props} />;
-    case 'verification':
-      return <ShieldCheck {...props} />;
-    case 'publicProfile':
-      return <Eye {...props} />;
-    case 'availability':
-      return <Power {...props} />;
-    case 'users':
-      return <Users {...props} />;
-    case 'roles':
-      return <KeyRound {...props} />;
-    case 'villages':
-      return <Building2 {...props} />;
-    case 'modules':
-      return <ToggleRight {...props} />;
-    case 'support':
-      return <LifeBuoy {...props} />;
-    case 'auditLogs':
-      return <ShieldCheck {...props} />;
-    case 'accessReview':
-      return <UserCheck {...props} />;
-    case 'notifications':
-      return <Bell {...props} />;
-    case 'profile':
-      return <User {...props} />;
-    case 'settings':
-      return <Settings {...props} />;
-  }
+  const IconComp = getGpdpIconMeta(iconKey).icon;
+  return (
+    <IconComp
+      size={20}
+      strokeWidth={ICON_STROKE_WIDTH}
+      color={active ? '#174D88' : '#566779'}
+      aria-hidden="true"
+    />
+  );
 }
 
 export function RolePortalLayout({
@@ -219,7 +93,7 @@ export function RolePortalLayout({
       h={{ base: 'auto', lg: '100dvh' }}
       minH="100dvh"
       w="full"
-      bg="#F8FAFF"
+      bg="#FFFFFF"
       overflow={{ base: 'visible', lg: 'hidden' }}
       data-portal="sarpanch"
     >
@@ -235,7 +109,7 @@ export function RolePortalLayout({
         flexShrink={0}
         bg="#FFFFFF"
         borderRightWidth="1px"
-        borderColor="#E4EAF5"
+        borderColor="#E6EDF4"
         transition="width 180ms ease"
       >
         <Flex
@@ -245,15 +119,17 @@ export function RolePortalLayout({
           justifyContent={isSidebarOpen ? 'flex-start' : 'center'}
           gap="3"
           borderBottomWidth="1px"
-          borderColor="#E4EAF5"
+          borderColor="#E6EDF4"
           flexShrink={0}
         >
           <Flex
             w="38px"
             h="38px"
-            borderRadius="10px"
-            bg="#E3EDFF"
-            color="#3768C9"
+            borderRadius="12px"
+            bg="#E4F3FF"
+            borderWidth="1px"
+            borderColor="#D7E1EB"
+            color="#075A95"
             alignItems="center"
             justifyContent="center"
             flexShrink={0}
@@ -262,10 +138,10 @@ export function RolePortalLayout({
           </Flex>
           {isSidebarOpen ? (
             <Stack gap="0" minW="0" flex="1">
-              <Text fontSize="0.9375rem" fontWeight="700" color="#27364D" lineHeight="1.3">
+              <Text fontSize="0.9375rem" fontWeight="700" color="#191D20" lineHeight="1.3">
                 {meta.portalName[locale]}
               </Text>
-              <Text fontSize="0.72rem" color="#58677D" lineHeight="1.3">
+              <Text fontSize="0.72rem" color="#566779" lineHeight="1.3">
                 {tApp('shortName')} • {APP_CONFIG.activeVillage.name[locale]}
               </Text>
             </Stack>
@@ -291,11 +167,12 @@ export function RolePortalLayout({
                     minHeight: '44px',
                     paddingLeft: isSidebarOpen ? '12px' : '0',
                     paddingRight: isSidebarOpen ? '12px' : '0',
-                    borderRadius: '10px',
+                    borderRadius: '12px',
                     fontSize: '0.92rem',
                     fontWeight: isActive ? 700 : 500,
-                    background: isActive ? '#E3EDFF' : 'transparent',
-                    color: isActive ? '#2855AB' : '#475569',
+                    background: isActive ? '#DFE8FF' : 'transparent',
+                    color: isActive ? '#174D88' : '#344553',
+                    borderLeft: isActive && isSidebarOpen ? '3px solid #075A95' : 'none',
                     textDecoration: 'none',
                   }}
                 >
@@ -361,7 +238,8 @@ export function RolePortalLayout({
           as="header"
           bg="#FFFFFF"
           borderBottomWidth="1px"
-          borderColor="#E4EAF5"
+          borderColor="#E6EDF4"
+          boxShadow={JIVNARA_SHADOWS.searchAndButton}
           h={{ base: '60px', lg: '70px' }}
           flexShrink={0}
           px={{ base: '3', md: '6' }}
@@ -382,10 +260,10 @@ export function RolePortalLayout({
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    borderRadius: '8px',
-                    border: '1px solid #CBD8EF',
-                    background: '#F8FAFF',
-                    color: '#27364D',
+                    borderRadius: '12px',
+                    border: '1px solid #D7E1EB',
+                    background: '#F6FAFD',
+                    color: '#075A95',
                     cursor: 'pointer',
                   }}
                 >
@@ -404,10 +282,10 @@ export function RolePortalLayout({
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    borderRadius: '8px',
-                    border: '1px solid #E4EAF5',
-                    background: '#F8FAFF',
-                    color: '#334155',
+                    borderRadius: '12px',
+                    border: '1px solid #D7E1EB',
+                    background: '#F6FAFD',
+                    color: '#075A95',
                     cursor: 'pointer',
                   }}
                 >
@@ -421,14 +299,14 @@ export function RolePortalLayout({
 
               <Stack gap="0" minW="0">
                 <HStack gap="2" alignItems="center" minW="0">
-                  <Text fontSize={{ base: '0.95rem', md: '1.1rem' }} fontWeight="700" color="#27364D" lineHeight="1.35">
+                  <Text fontSize={{ base: '0.95rem', md: '1.125rem' }} fontWeight="700" color="#191D20" lineHeight="1.35">
                     {locale === 'hi' ? activeNavItem?.labelHi : activeNavItem?.labelEn}
                   </Text>
-                  <Badge display={{ base: 'none', md: 'inline-flex' }} bg="#E3EDFF" color="#2855AB" borderRadius="full" px="2" py="0.5" fontSize="0.72rem" fontWeight="600">
+                  <Badge display={{ base: 'none', md: 'inline-flex' }} bg="#DFE8FF" color="#174D88" borderRadius="full" px="2.5" py="0.5" fontSize="0.72rem" fontWeight="700">
                     {meta.title[locale]}
                   </Badge>
                 </HStack>
-                <Text display={{ base: 'none', sm: 'block' }} fontSize="0.75rem" color="#58677D">
+                <Text display={{ base: 'none', sm: 'block' }} fontSize="0.75rem" color="#566779">
                   {meta.portalName[locale]} / {locale === 'hi' ? activeNavItem?.labelHi : activeNavItem?.labelEn}
                 </Text>
               </Stack>
@@ -476,7 +354,7 @@ export function RolePortalLayout({
             {children}
           </Box>
 
-          <Box bg="#EAF1FF" borderTopWidth="1px" borderColor="#D8E3F6" px={{ base: '4', md: '6' }} py="4" pb={{ base: '84px', lg: '4' }}>
+          <Box bg="#F6FAFD" borderTopWidth="1px" borderColor="#D7E1EB" px={{ base: '4', md: '6' }} py="4" pb={{ base: '84px', lg: '4' }}>
             <Flex
               maxW="1320px"
               mx="auto"
@@ -485,13 +363,13 @@ export function RolePortalLayout({
               gap="2"
               flexWrap="wrap"
               fontSize="0.8125rem"
-              color="#475569"
+              color="#566779"
             >
               <Text>
                 © {new Date().getFullYear()} {tApp('name')} • {meta.portalName[locale]}
               </Text>
               <Text>
-                Designed &amp; Developed by <strong style={{ color: '#2855AB' }}>TAVQEN Technologies</strong>
+                Designed &amp; Developed by <strong style={{ color: '#075A95' }}>TAVQEN Technologies</strong>
               </Text>
             </Flex>
           </Box>
@@ -567,9 +445,11 @@ export function RolePortalLayout({
         position="fixed"
         bottom="0"
         insetX="0"
-        bg="#FFFFFF"
+        bg="#FFFFFFEB"
         borderTopWidth="1px"
-        borderColor="#E4EAF5"
+        borderColor="#E6EDF4"
+        boxShadow={JIVNARA_SHADOWS.bottomNav}
+        style={TRANSLUCENT_SURFACES.stickyNav}
         zIndex="30"
         px="1"
         py="1"
@@ -589,9 +469,9 @@ export function RolePortalLayout({
                   gap: '2px',
                   flex: 1,
                   minHeight: '52px',
-                  borderRadius: '8px',
-                  background: isActive ? '#EFF6FF' : 'transparent',
-                  color: isActive ? '#2855AB' : '#475569',
+                  borderRadius: '12px',
+                  background: isActive ? '#DFE8FF' : 'transparent',
+                  color: isActive ? '#174D88' : '#566779',
                   textDecoration: 'none',
                 }}
               >

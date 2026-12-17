@@ -33,6 +33,7 @@ import { DEMO_VALID_OTP, MOCK_ROLE_ACCOUNTS } from '@/mocks/data/mock-db';
 import { indianMobileSchema, invitationCodeSchema, verifyOtpSchema } from '@/schemas';
 import { useAuthStore } from '@/store';
 import { ICON_STROKE_WIDTH } from '@/theme';
+import { AUTH_HEADER_GRADIENT_STYLE, JIVNARA_SHADOWS } from '@/theme';
 import type { AppLocale } from '@/types';
 import { getPortalMetaBySlug } from '../role-metadata';
 import type { PortalRoleSlug } from '../types';
@@ -75,15 +76,13 @@ export function RoleAuthShell({
     <Flex
       minH="100vh"
       direction="column"
+      bg="#FFFFFF"
       data-portal="sarpanch"
-      style={{
-        background:
-          'radial-gradient(ellipse at 10% 15%, #CDEFFF 0%, transparent 55%), radial-gradient(ellipse at 90% 15%, #E5D8FF 0%, transparent 55%), linear-gradient(120deg, #DDF3FF, #E8EAFF, #F1E8FF)',
-      }}
+      style={AUTH_HEADER_GRADIENT_STYLE}
     >
       <SkipToContent targetId="main-content" />
 
-      <Box as="header" bg="#FFFFFF" borderBottomWidth="1px" borderColor="#E4EAF5">
+      <Box as="header" bg="#FFFFFF" borderBottomWidth="1px" borderColor="#E6EDF4">
         <ResponsiveContainer py={0}>
           <Flex minH="66px" alignItems="center" justifyContent="space-between" gap="3" flexWrap="wrap">
             <BrandMark
@@ -105,46 +104,46 @@ export function RoleAuthShell({
 
       <Flex as="main" id="main-content" flex="1" alignItems="center" justifyContent="center" px="4" py={{ base: '6', md: '10' }}>
         <Box w="full" maxW="480px">
-          <HStack mb="3" gap="2" fontSize="0.8125rem" color="#475569" flexWrap="wrap">
-            <Link href={ROUTES.HOME} style={{ color: '#2855AB', fontWeight: 600 }}>
+          <HStack mb="3" gap="2" fontSize="0.8125rem" color="#566779" flexWrap="wrap">
+            <Link href={ROUTES.HOME} style={{ color: '#075A95', fontWeight: 600 }}>
               {locale === 'hi' ? 'होम' : 'Home'}
             </Link>
             <span>/</span>
             <span>{meta.title[locale]}</span>
             <span>/</span>
-            <Text as="span" fontWeight="600" color="#27364D">
+            <Text as="span" fontWeight="600" color="#191D20">
               {breadcrumbLabel}
             </Text>
           </HStack>
 
-          <BaseCard bg="#FFFFFF" borderColor="#E4EAF5" shadow="md">
+          <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px" boxShadow={JIVNARA_SHADOWS.cardAndKpi}>
             <Stack gap="5" p={{ base: '5', md: '7' }}>
               <Stack gap="1.5">
                 <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                  <Badge bg="#E3EDFF" color="#2855AB" borderRadius="full" px="3" py="1" fontSize="0.75rem" fontWeight="700">
+                  <Badge bg="#DFE8FF" color="#174D88" borderRadius="full" px="3" py="1" fontSize="0.75rem" fontWeight="700">
                     {meta.title[locale]}
                   </Badge>
-                  <Badge bg="#F1F5FF" color="#475569" borderRadius="full" px="2.5" py="1" fontSize="0.75rem">
+                  <Badge bg="#E4F3FF" color="#075A95" borderRadius="full" px="2.5" py="1" fontSize="0.75rem">
                     {APP_CONFIG.activeVillage.name[locale]}
                   </Badge>
                 </HStack>
-                <Text as="h1" fontSize={{ base: '1.35rem', md: '1.55rem' }} fontWeight="700" color="#27364D" lineHeight="1.35">
+                <Text as="h1" fontSize={{ base: '1.35rem', md: '1.55rem' }} fontWeight="700" color="#191D20" lineHeight="1.35">
                   {title}
                 </Text>
-                <Text fontSize="0.9375rem" color="#475569" lineHeight="1.55">
+                <Text fontSize="0.9375rem" color="#344553" lineHeight="1.55">
                   {subtitle}
                 </Text>
               </Stack>
 
               {children}
 
-              <Flex pt="3" borderTopWidth="1px" borderColor="#E4EAF5" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="2">
+              <Flex pt="3" borderTopWidth="1px" borderColor="#E6EDF4" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="2">
                 <AppLinkButton href={ROUTES.HOME} variant="ghost" size="sm">
                   <ArrowLeft size={16} strokeWidth={ICON_STROKE_WIDTH} />
                   {locale === 'hi' ? 'नागरिक पोर्टल पर लौटें' : 'Citizen Portal'}
                 </AppLinkButton>
                 {!environment.isProduction ? (
-                  <Link href={ROUTES.DEMO} style={{ fontSize: '0.8125rem', color: '#2855AB', fontWeight: 600 }}>
+                  <Link href={ROUTES.DEMO} style={{ fontSize: '0.8125rem', color: '#075A95', fontWeight: 600 }}>
                     {locale === 'hi' ? 'सभी 11 पोर्टल देखें (/demo)' : 'All 11 Portals (/demo)'}
                   </Link>
                 ) : null}
@@ -154,10 +153,10 @@ export function RoleAuthShell({
         </Box>
       </Flex>
 
-      <Box as="footer" py="4" px="4" textAlign="center">
-        <Text fontSize="0.8125rem" color="#475569">
+      <Box as="footer" py="4" px="4" textAlign="center" borderTopWidth="1px" borderColor="#E6EDF4" bg="#F6FAFD">
+        <Text fontSize="0.8125rem" color="#344553">
           © {new Date().getFullYear()} {tApp('name')} • Designed &amp; Developed by{' '}
-          <strong style={{ color: '#2855AB' }}>TAVQEN Technologies</strong>
+          <strong style={{ color: '#075A95' }}>TAVQEN Technologies</strong>
         </Text>
       </Box>
     </Flex>
@@ -361,7 +360,7 @@ function RoleLoginViewInner({ roleSlug }: { roleSlug: PortalRoleSlug }) {
                       : 'Send Verification OTP'}
                 </AppButton>
                 {otpRequested ? (
-                  <Text fontSize="0.75rem" color="#2855AB" fontWeight="600">
+                  <Text fontSize="0.75rem" color="#075A95" fontWeight="600">
                     {locale === 'hi' ? 'OTP भेजा गया (123456)' : 'OTP Sent (123456)'}
                   </Text>
                 ) : null}
@@ -372,12 +371,12 @@ function RoleLoginViewInner({ roleSlug }: { roleSlug: PortalRoleSlug }) {
                 name="otp"
                 render={({ field }) => (
                   <Stack gap="1.5">
-                    <Text fontSize="0.875rem" fontWeight="600" color="#27364D">
+                    <Text fontSize="0.875rem" fontWeight="600" color="#191D20">
                       {locale === 'hi' ? '6-अंकीय सत्यापन OTP' : '6-Digit Verification OTP'}
                     </Text>
                     <OTPInput value={field.value} onChange={field.onChange} />
                     {officialForm.formState.errors.otp ? (
-                      <Text fontSize="0.75rem" color="#B91C1C">
+                      <Text fontSize="0.75rem" color="#AE1633">
                         {officialForm.formState.errors.otp.message}
                       </Text>
                     ) : null}
@@ -419,7 +418,7 @@ function RoleLoginViewInner({ roleSlug }: { roleSlug: PortalRoleSlug }) {
                       : 'Send OTP'}
                 </AppButton>
                 {otpRequested ? (
-                  <Text fontSize="0.75rem" color="#2855AB" fontWeight="600">
+                  <Text fontSize="0.75rem" color="#075A95" fontWeight="600">
                     OTP: 123456
                   </Text>
                 ) : null}
@@ -430,7 +429,7 @@ function RoleLoginViewInner({ roleSlug }: { roleSlug: PortalRoleSlug }) {
                 name="otp"
                 render={({ field }) => (
                   <Stack gap="1.5">
-                    <Text fontSize="0.875rem" fontWeight="600" color="#27364D">
+                    <Text fontSize="0.875rem" fontWeight="600" color="#191D20">
                       {locale === 'hi' ? '6-अंकीय OTP' : '6-Digit OTP'}
                     </Text>
                     <OTPInput value={field.value} onChange={field.onChange} />
@@ -472,17 +471,17 @@ function RoleLoginViewInner({ roleSlug }: { roleSlug: PortalRoleSlug }) {
         ) : null}
 
         {!environment.isProduction ? (
-          <Box bg="#F1F5FF" borderWidth="1px" borderColor="#CBD8EF" borderRadius="12px" p="3.5">
+          <Box bg="#E4F3FF" borderWidth="1px" borderColor="#D7E1EB" borderRadius="14px" p="3.5">
             <Stack gap="2.5">
               <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                <Text fontSize="0.8125rem" fontWeight="700" color="#2855AB">
+                <Text fontSize="0.8125rem" fontWeight="700" color="#075A95">
                   {locale === 'hi' ? 'डेवलपमेंट परीक्षण त्वरित प्रवेश' : 'Development Quick Access'}
                 </Text>
-                <Badge bg="#FFFFFF" color="#3768C9" borderWidth="1px" borderColor="#CBD8EF">
+                <Badge bg="#FFFFFF" color="#075A95" borderWidth="1px" borderColor="#D7E1EB">
                   DEV ONLY
                 </Badge>
               </HStack>
-              <Text fontSize="0.75rem" color="#475569">
+              <Text fontSize="0.75rem" color="#344553">
                 {meta.demoInvitationCode ? `${meta.demoInvitationCode} • ` : ''}
                 {meta.demoMobile ? `${meta.demoMobile} • ` : ''}
                 {meta.demoAdminId ? `${meta.demoAdminId} • ` : ''}
@@ -582,7 +581,7 @@ export function RolePendingVerificationView({ roleSlug }: { roleSlug: PortalRole
       }
     >
       <Stack gap="4">
-        <HStack gap="2" color="#9A3412">
+        <HStack gap="2" color="#C2410C">
           <Clock size={20} strokeWidth={ICON_STROKE_WIDTH} />
           <Text fontWeight="700">{locale === 'hi' ? 'समीक्षा जारी है' : 'Verification In Progress'}</Text>
         </HStack>
@@ -620,7 +619,7 @@ export function RoleAccessDeniedView({ roleSlug }: { roleSlug: PortalRoleSlug })
       }
     >
       <Stack gap="4">
-        <HStack gap="2" color="#B91C1C">
+        <HStack gap="2" color="#AE1633">
           <ShieldAlert size={20} strokeWidth={ICON_STROKE_WIDTH} />
           <Text fontWeight="700">{locale === 'hi' ? 'पहुंच अस्वीकृत' : 'Access Denied'}</Text>
         </HStack>
@@ -656,13 +655,13 @@ export function RoleSelectRoleView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
       subtitle={locale === 'hi' ? 'आगे बढ़ने के लिए अपनी सत्यापित भूमिका की पुष्टि करें।' : 'Confirm your verified role assignment.'}
     >
       <Stack gap="3">
-        <Box p="4" borderWidth="1px" borderColor="#3768C9" bg="#EFF6FF" borderRadius="12px">
+        <Box p="4" borderWidth="1px" borderColor="#075A95" bg="#DFE8FF" borderRadius="14px">
           <HStack justifyContent="space-between">
             <Stack gap="0.5">
-              <Text fontWeight="700" color="#27364D">{meta.title[locale]}</Text>
-              <Text fontSize="0.8125rem" color="#475569">{APP_CONFIG.activeVillage.name[locale]}</Text>
+              <Text fontWeight="700" color="#191D20">{meta.title[locale]}</Text>
+              <Text fontSize="0.8125rem" color="#344553">{APP_CONFIG.activeVillage.name[locale]}</Text>
             </Stack>
-            <CheckCircle2 size={20} color="#3768C9" />
+            <CheckCircle2 size={20} color="#075A95" />
           </HStack>
         </Box>
         <AppButton

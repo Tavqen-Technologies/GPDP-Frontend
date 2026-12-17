@@ -13,7 +13,7 @@ import { environment } from '@/config/environment';
 import { ROUTES } from '@/config/routes.config';
 import { MOCK_ROLE_ACCOUNTS } from '@/mocks/data/mock-db';
 import { useAuthStore } from '@/store';
-import { ICON_STROKE_WIDTH } from '@/theme';
+import { AUTH_HEADER_GRADIENT_STYLE, ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 import type { AppLocale } from '@/types';
 import { ALL_DEMO_ROLE_SUMMARIES } from '../role-metadata';
 import { PortalAlertStrip } from './PortalPrimitives';
@@ -27,12 +27,12 @@ export function DemoPortalView() {
 
   if (environment.isProduction) {
     return (
-      <Flex minH="100vh" alignItems="center" justifyContent="center" bg="#F8FAFF" p="6">
-        <Box maxW="440px" w="full" bg="#FFFFFF" p="6" borderRadius="16px" borderWidth="1px" borderColor="#E4EAF5">
+      <Flex minH="100vh" alignItems="center" justifyContent="center" bg="#F6FAFD" p="6">
+        <Box maxW="440px" w="full" bg="#FFFFFF" p="6" borderRadius="18px" borderWidth="1px" borderColor="#E6EDF4" boxShadow={JIVNARA_SHADOWS.cardAndKpi}>
           <Stack gap="4">
-            <HStack gap="2" color="#B91C1C">
+            <HStack gap="2" color="#AE1633">
               <Lock size={20} />
-              <Text fontWeight="700">
+              <Text fontWeight="700" color="#191D20">
                 {locale === 'hi' ? 'प्रोडक्शन मोड में डेमो पोर्टल बंद है' : 'Demo Switcher Disabled in Production'}
               </Text>
             </HStack>
@@ -48,15 +48,13 @@ export function DemoPortalView() {
   return (
     <Box
       minH="100vh"
+      bg="#FFFFFF"
       data-portal="sarpanch"
-      style={{
-        background:
-          'radial-gradient(ellipse at 10% 10%, #CDEFFF 0%, transparent 55%), radial-gradient(ellipse at 90% 12%, #EDE0FF 0%, transparent 55%), linear-gradient(120deg, #E2F2FF, #ECF0FF, #F6EFFF)',
-      }}
+      style={AUTH_HEADER_GRADIENT_STYLE}
     >
       <SkipToContent targetId="main-content" />
 
-      <Box as="header" bg="#FFFFFF" borderBottomWidth="1px" borderColor="#E4EAF5">
+      <Box as="header" bg="#FFFFFF" borderBottomWidth="1px" borderColor="#E6EDF4">
         <ResponsiveContainer py={0}>
           <Flex minH="68px" alignItems="center" justifyContent="space-between" gap="3" flexWrap="wrap">
             <BrandMark
@@ -89,12 +87,12 @@ export function DemoPortalView() {
             <Flex justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="3">
               <Stack gap="1">
                 <HStack gap="2">
-                  <Users size={22} color="#2855AB" />
-                  <Text as="h1" fontSize={{ base: '1.35rem', md: '1.75rem' }} fontWeight="700" color="#27364D">
+                  <Users size={22} color="#075A95" />
+                  <Text as="h1" fontSize={{ base: '1.35rem', md: '1.75rem' }} fontWeight="700" color="#191D20">
                     {locale === 'hi' ? 'GPDP 11-भूमिका डिजिटल कार्यक्षेत्र चयन' : 'GPDP 11-Role Portal Hub (/demo)'}
                   </Text>
                 </HStack>
-                <Text fontSize="0.9375rem" color="#475569">
+                <Text fontSize="0.9375rem" color="#344553">
                   {locale === 'hi'
                     ? 'प्रत्येक भूमिका का अलग लॉगिन पृष्ठ खोलें या परीक्षण सत्र से सीधा डैशबोर्ड पर प्रवेश करें।'
                     : 'Open any role login route or quick-switch into its authenticated dashboard session.'}
@@ -111,10 +109,10 @@ export function DemoPortalView() {
                   key={item.role}
                   bg="#FFFFFF"
                   borderWidth="1px"
-                  borderColor="#E4EAF5"
-                  borderRadius="14px"
+                  borderColor="#E6EDF4"
+                  borderRadius="18px"
                   p="5"
-                  boxShadow="0 2px 8px rgba(71, 102, 158, 0.05)"
+                  boxShadow={JIVNARA_SHADOWS.cardAndKpi}
                   display="flex"
                   flexDirection="column"
                   justifyContent="space-between"
@@ -122,18 +120,18 @@ export function DemoPortalView() {
                 >
                   <Stack gap="2">
                     <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                      <Badge bg="#E3EDFF" color="#2855AB" borderRadius="full" px="2.5" py="0.5" fontWeight="700">
+                      <Badge bg="#DFE8FF" color="#174D88" borderRadius="full" px="2.5" py="0.5" fontWeight="700">
                         {item.role}
                       </Badge>
-                      <ShieldCheck size={17} color="#3768C9" />
+                      <ShieldCheck size={17} color="#075A95" />
                     </HStack>
-                    <Text fontSize="1.125rem" fontWeight="700" color="#27364D">
+                    <Text fontSize="1.125rem" fontWeight="700" color="#191D20">
                       {locale === 'hi' ? item.titleHi : item.titleEn}
                     </Text>
-                    <Text fontSize="0.875rem" color="#475569" lineHeight="1.5">
+                    <Text fontSize="0.875rem" color="#344553" lineHeight="1.5">
                       {locale === 'hi' ? item.subtitleHi : item.subtitleEn}
                     </Text>
-                    <Text fontSize="0.75rem" color="#2855AB" fontWeight="600" bg="#F1F5FF" p="2" borderRadius="8px">
+                    <Text fontSize="0.75rem" color="#075A95" fontWeight="600" bg="#E4F3FF" p="2" borderRadius="10px">
                       {locale === 'hi' ? item.credentialHintHi : item.credentialHintEn}
                     </Text>
                   </Stack>
@@ -158,9 +156,9 @@ export function DemoPortalView() {
                       href={item.loginRoute}
                       style={{
                         padding: '6px 12px',
-                        borderRadius: '8px',
-                        border: '1px solid #CBD8EF',
-                        color: '#2855AB',
+                        borderRadius: '10px',
+                        border: '1px solid #D7E1EB',
+                        color: '#075A95',
                         fontSize: '0.8125rem',
                         fontWeight: 600,
                         textDecoration: 'none',

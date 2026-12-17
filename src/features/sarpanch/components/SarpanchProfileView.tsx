@@ -15,6 +15,7 @@ import { SwitchField } from '@/components/forms/switch-field';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
 import { QUERY_KEYS } from '@/lib/query-keys';
+import { useMocksReady } from '@/mocks/MockProvider';
 import { useAuthStore } from '@/store';
 import { ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale } from '@/types';
@@ -31,6 +32,7 @@ const DEFAULT_NOTIFICATION_PREFS: SarpanchProfileState['notifications'] = {
 
 export function SarpanchProfileView() {
   const locale = useLocale() as AppLocale;
+  const mocksReady = useMocksReady();
   const router = useRouter();
   const queryClient = useQueryClient();
   const logout = useAuthStore((state) => state.logout);
@@ -38,6 +40,7 @@ export function SarpanchProfileView() {
   const query = useQuery({
     queryKey: QUERY_KEYS.userScoped.sarpanchProfile,
     queryFn: () => sarpanchService.getProfile(),
+    enabled: mocksReady,
   });
 
   const [draftPrefs, setDraftPrefs] = useState<SarpanchProfileState['notifications'] | null>(null);
@@ -65,18 +68,18 @@ export function SarpanchProfileView() {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="flex-end" gap="4" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#2855AB">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
             GPDP / {locale === 'hi' ? 'प्रोफ़ाइल और प्राथमिकताएँ' : 'Profile & Preferences'}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#27364D"
+            color="#191D20"
           >
             {locale === 'hi' ? 'प्रोफ़ाइल और प्राथमिकताएँ' : 'Profile & Preferences'}
           </Text>
-          <Text fontSize="0.9375rem" color="#475569">
+          <Text fontSize="0.9375rem" color="#344553">
             {locale === 'hi'
               ? 'अधिकारी पहचान, भाषा, फ़ॉन्ट आकार और सूचना प्राथमिकताएँ प्रबंधित करें।'
               : 'Manage official profile details, portal language, text scale, and alerts.'}
@@ -87,7 +90,7 @@ export function SarpanchProfileView() {
         </AppLinkButton>
       </Flex>
 
-      {query.isLoading ? <CardSkeleton count={3} /> : null}
+      {!mocksReady || query.isLoading ? <CardSkeleton count={3} /> : null}
       {query.isError ? (
         <ErrorState
           title={locale === 'hi' ? 'प्रोफ़ाइल लोड नहीं हो सकी' : 'Could not load profile'}
@@ -96,17 +99,17 @@ export function SarpanchProfileView() {
         />
       ) : null}
 
-      {profile ? (
+      {mocksReady && profile ? (
         <Grid templateColumns={{ base: '1fr', lg: '2fr 3fr' }} gap="5">
           {/* Left: Official Profile Card */}
-          <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+          <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
             <Stack gap="4">
               <HStack gap="3.5" alignItems="center">
-                <Avatar.Root size="lg" bg="#3768C9" color="#FFFFFF">
+                <Avatar.Root size="lg" bg="#075A95" color="#FFFFFF">
                   <Avatar.Fallback name={profile.fullName} />
                 </Avatar.Root>
                 <Stack gap="0.5">
-                  <Text fontSize="1.125rem" fontWeight="700" color="#27364D">
+                  <Text fontSize="1.125rem" fontWeight="700" color="#191D20">
                     {profile.fullName}
                   </Text>
                   <SarpanchStatusBadge tone="approved" label={profile.designation[locale]} />
@@ -116,48 +119,48 @@ export function SarpanchProfileView() {
               <Stack
                 gap="2.5"
                 p="3.5"
-                borderRadius="12px"
-                bg="#F8FAFF"
+                borderRadius="14px"
+                bg="#F6FAFD"
                 borderWidth="1px"
-                borderColor="#E4EAF5"
+                borderColor="#E6EDF4"
               >
                 <Flex justifyContent="space-between" gap="2">
-                  <Text fontSize="0.8125rem" color="#58677D">
+                  <Text fontSize="0.8125rem" color="#566779">
                     {locale === 'hi' ? 'पंचायत' : 'Panchayat'}
                   </Text>
-                  <Text fontSize="0.875rem" fontWeight="600" color="#27364D">
+                  <Text fontSize="0.875rem" fontWeight="600" color="#191D20">
                     {profile.villageName[locale]}
                   </Text>
                 </Flex>
                 <Flex justifyContent="space-between" gap="2">
-                  <Text fontSize="0.8125rem" color="#58677D">
+                  <Text fontSize="0.8125rem" color="#566779">
                     {locale === 'hi' ? 'जिला / राज्य' : 'District / State'}
                   </Text>
-                  <Text fontSize="0.875rem" fontWeight="600" color="#27364D">
+                  <Text fontSize="0.875rem" fontWeight="600" color="#191D20">
                     {profile.districtState[locale]}
                   </Text>
                 </Flex>
                 <Flex justifyContent="space-between" gap="2">
-                  <Text fontSize="0.8125rem" color="#58677D">
+                  <Text fontSize="0.8125rem" color="#566779">
                     {locale === 'hi' ? 'मोबाइल' : 'Mobile'}
                   </Text>
-                  <Text fontSize="0.875rem" fontWeight="600" color="#27364D">
+                  <Text fontSize="0.875rem" fontWeight="600" color="#191D20">
                     {profile.maskedMobile}
                   </Text>
                 </Flex>
                 <Flex justifyContent="space-between" gap="2">
-                  <Text fontSize="0.8125rem" color="#58677D">
+                  <Text fontSize="0.8125rem" color="#566779">
                     {locale === 'hi' ? 'अधिकारी कोड' : 'Officer Code'}
                   </Text>
-                  <Text fontSize="0.875rem" fontWeight="600" color="#27364D">
+                  <Text fontSize="0.875rem" fontWeight="600" color="#191D20">
                     {profile.officerCode}
                   </Text>
                 </Flex>
                 <Flex justifyContent="space-between" gap="2">
-                  <Text fontSize="0.8125rem" color="#58677D">
+                  <Text fontSize="0.8125rem" color="#566779">
                     {locale === 'hi' ? 'आमंत्रण क्रमांक' : 'Invitation'}
                   </Text>
-                  <Text fontSize="0.875rem" fontWeight="600" color="#2855AB">
+                  <Text fontSize="0.875rem" fontWeight="600" color="#075A95">
                     {profile.invitationCode}
                   </Text>
                 </Flex>
@@ -176,18 +179,18 @@ export function SarpanchProfileView() {
 
           {/* Right: Language, Font Size & Notification Toggles */}
           <Stack gap="5">
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="3.5">
-                <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                   {locale === 'hi' ? 'भाषा और पाठ आकार' : 'Language & Display Size'}
                 </Text>
 
                 <Flex justifyContent="space-between" alignItems="center" gap="3" flexWrap="wrap">
                   <Stack gap="0.5">
-                    <Text fontSize="0.9375rem" fontWeight="600" color="#27364D">
+                    <Text fontSize="0.9375rem" fontWeight="600" color="#191D20">
                       {locale === 'hi' ? 'पोर्टल भाषा' : 'Portal Language'}
                     </Text>
-                    <Text fontSize="0.8125rem" color="#58677D">
+                    <Text fontSize="0.8125rem" color="#566779">
                       {locale === 'hi'
                         ? 'हिंदी और अंग्रेज़ी में बदलें।'
                         : 'Switch between Hindi and English.'}
@@ -196,13 +199,13 @@ export function SarpanchProfileView() {
                   <LanguageSwitcher size="sm" shortLabels={false} />
                 </Flex>
 
-                <Box borderTopWidth="1px" borderColor="#E4EAF5" pt="3">
+                <Box borderTopWidth="1px" borderColor="#E6EDF4" pt="3">
                   <Flex justifyContent="space-between" alignItems="center" gap="3" flexWrap="wrap">
                     <Stack gap="0.5">
-                      <Text fontSize="0.9375rem" fontWeight="600" color="#27364D">
+                      <Text fontSize="0.9375rem" fontWeight="600" color="#191D20">
                         {locale === 'hi' ? 'फ़ॉन्ट आकार' : 'Text Size'}
                       </Text>
-                      <Text fontSize="0.8125rem" color="#58677D">
+                      <Text fontSize="0.8125rem" color="#566779">
                         {locale === 'hi' ? 'अ− / अ / अ+ से आकार समायोजित करें।' : 'Adjust text scale.'}
                       </Text>
                     </Stack>
@@ -212,9 +215,9 @@ export function SarpanchProfileView() {
               </Stack>
             </BaseCard>
 
-            <BaseCard bg="#FFFFFF" borderColor="#E4EAF5">
+            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
               <Stack gap="3.5">
-                <Text fontSize="1.0625rem" fontWeight="700" color="#27364D">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                   {locale === 'hi' ? 'सूचना प्राथमिकताएँ' : 'Notification Preferences'}
                 </Text>
 

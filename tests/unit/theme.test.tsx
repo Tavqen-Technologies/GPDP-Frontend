@@ -27,13 +27,13 @@ describe('GPDP Design System & Theme', () => {
       '2xl': '1536px',
     });
 
-    expect(system.token('colors.primary.600')).toBe('#176B4D');
-    expect(system.token('colors.secondary.600')).toBe('#E69520');
+    expect(system.token('colors.primary.600')).toBe('#075A95');
+    expect(system.token('colors.primary.900')).toBe('#1E1E69');
     expect(system.token('colors.status.success')).toBe('var(--chakra-colors-status-success)');
-    expect(system.token('radii.md')).toBe('8px');
-    expect(system.token('sizes.touchTarget')).toBe('2.75rem');
+    expect(system.token('radii.lg')).toBe('12px');
+    expect(system.token('sizes.touchTarget')).toBe('2.875rem');
 
-    expect(ICON_SIZES.service).toBe(40);
+    expect(ICON_SIZES.service).toBe(26);
     expect(Object.keys(COMPLAINT_STATUS_STYLES)).toHaveLength(8);
     expect(Object.keys(PROJECT_STATUS_STYLES)).toHaveLength(5);
     expect(Object.keys(VERIFICATION_STATUS_STYLES)).toHaveLength(4);

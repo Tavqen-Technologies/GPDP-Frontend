@@ -1,5 +1,14 @@
 export { breakpoints } from './breakpoints';
 export { globalCss } from './global-css';
+export {
+  AUTH_HEADER_GRADIENT_STYLE,
+  HEADER_GRADIENT_STYLE,
+  JIVNARA_COLORS,
+  JIVNARA_SHADOWS,
+  KPI_CARD_STYLES,
+  TRANSLUCENT_SURFACES,
+  type KpiTone,
+} from './gradients';
 export { ICON_SIZES, ICON_STROKE_WIDTH, type IconSizeToken } from './icons';
 export { layerStyles } from './layer-styles';
 export { alertSlotRecipe } from './recipes/alert.recipe';

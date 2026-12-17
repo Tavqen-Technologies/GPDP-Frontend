@@ -7,39 +7,39 @@ export const tableSlotRecipe = defineSlotRecipe({
       width: '100%',
       borderCollapse: 'collapse',
       textAlign: 'start',
-      bg: 'bg.surface',
+      bg: '#FFFFFF',
     },
     header: {
-      bg: 'bg.subtle',
+      bg: '#E4F3FF',
     },
     columnHeader: {
       fontFamily: 'heading',
-      fontWeight: 'semibold',
-      color: 'fg.default',
+      fontWeight: '700',
+      color: '#23374B',
       borderBottomWidth: '1px',
-      borderColor: 'border.default',
+      borderColor: '#D7E1EB',
       whiteSpace: 'nowrap',
       textAlign: 'start',
     },
     row: {
       borderBottomWidth: '1px',
-      borderColor: 'border.default',
+      borderColor: '#E6EDF4',
       transitionProperty: 'background-color',
       transitionDuration: 'fast',
       _selected: {
-        bg: 'action.primary.subtle',
+        bg: '#DFE8FF',
       },
     },
     cell: {
-      color: 'fg.default',
+      color: '#344553',
       verticalAlign: 'middle',
-      lineHeight: '1.5',
+      lineHeight: '1.55',
     },
     footer: {
-      bg: 'bg.muted',
+      bg: '#F6FAFD',
       borderTopWidth: '1px',
-      borderColor: 'border.default',
-      fontWeight: 'medium',
+      borderColor: '#D7E1EB',
+      fontWeight: '600',
     },
   },
   variants: {
@@ -47,7 +47,7 @@ export const tableSlotRecipe = defineSlotRecipe({
       true: {
         body: {
           '& tr:hover': {
-            bg: 'bg.subtle',
+            bg: '#F6FAFD',
           },
         },
       },
@@ -56,7 +56,7 @@ export const tableSlotRecipe = defineSlotRecipe({
       true: {
         body: {
           '& tr:nth-of-type(even)': {
-            bg: 'bg.muted',
+            bg: '#F6FAFD',
           },
         },
       },
@@ -70,8 +70,8 @@ export const tableSlotRecipe = defineSlotRecipe({
       outline: {
         root: {
           borderWidth: '1px',
-          borderColor: 'border.default',
-          borderRadius: 'md',
+          borderColor: '#E6EDF4',
+          borderRadius: 'xl',
         },
       },
     },
