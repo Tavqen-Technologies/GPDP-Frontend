@@ -9,7 +9,8 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
+import { TrackingTimelineIllustration } from '@/components/common/ModuleIllustrations';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { KeyValueList } from '@/components/data-display/key-value-list';
 import { StatusBadge } from '@/components/data-display/status-badge';
@@ -150,8 +151,13 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
+          compact
           title={complaint.title}
+          subtitle={`${tCmp('trackingId')}: ${complaint.ticketNumber}`}
+          iconKey="trackComplaints"
+          gradient="linear-gradient(120deg, #DBEAFE, #EDE9FE, #F5F3FF)"
+          illustration={<TrackingTimelineIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tCmp('title'), href: ROUTES.CITIZEN.COMPLAINTS },
@@ -159,7 +165,7 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
           ]}
           backButton={{ label: tCommon('back'), fallbackHref: ROUTES.CITIZEN.COMPLAINTS }}
           actions={
-            <HStack gap="2">
+            <HStack gap="2" flexWrap="wrap">
               <StatusBadge variant={statusInfo.semantic} label={statusInfo.label[locale]} showDot />
               <AppLinkButton
                 href={ROUTES.CITIZEN.COMPLAINT_RECEIPT(complaint.id)}

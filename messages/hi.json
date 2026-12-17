@@ -186,11 +186,18 @@
     "portalTitle": "नागरिक सेवा पोर्टल",
     "welcomeGreeting": "नमस्ते {name} जी",
     "welcomeSubtitle": "{village} में आपका स्वागत है",
+    "heroHeadline": "{village} में आपका स्वागत है",
+    "heroTagline": "आपका गाँव। आपकी सेवाएं। एक मंच।",
+    "heroDescription": "गाँव की महत्वपूर्ण सूचनाएं, सरकारी योजनाएं, ग्राम सभा और नागरिक सेवाएं एक ही स्थान पर।",
     "wardBadge": "वार्ड क्रमांक: {ward}",
-    "globalSearchLabel": "ग्राम सेवाएं, सूचनाएं, योजनाएं या अपनी शिकायत खोजें",
-    "globalSearchPlaceholder": "सूचना, योजना, ग्राम सभा, विकास कार्य या शिकायत ID खोजें...",
+    "globalSearchLabel": "सूचनाएं, योजनाएं, शिकायतें और सेवाएं खोजें",
+    "globalSearchPlaceholder": "सूचनाएं, योजनाएं, शिकायतें और सेवाएं खोजें...",
     "globalSearchEmpty": "आपकी खोज से मेल खाने वाला कोई परिणाम नहीं मिला।",
-    "importantAnnouncement": "महत्वपूर्ण घोषणा",
+    "importantAnnouncement": "महत्वपूर्ण सूचना",
+    "announcementPrev": "पिछली सूचना",
+    "announcementNext": "अगली सूचना",
+    "announcementPause": "रोकें",
+    "announcementPlay": "शुरू करें",
     "quickServicesTitle": "त्वरित नागरिक सेवाएं",
     "upcomingGramSabha": "आगामी ग्राम सभा बैठक",
     "fullAgenda": "पूरा एजेंडा देखें",
@@ -300,12 +307,6 @@
     "publicAddress": "पता",
     "verificationLabel": "सत्यापन स्थिति",
     "noServices": "कोई स्थानीय सेवा प्रदाता नहीं मिला।"
-  },
-  "members": {
-    "title": "पंचायत सदस्य"
-  },
-  "localServices": {
-    "title": "स्थानीय सेवाएं"
   },
   "notifications": {
     "title": "सूचना केंद्र",

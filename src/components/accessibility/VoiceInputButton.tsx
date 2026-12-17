@@ -53,6 +53,7 @@ export interface VoiceInputButtonProps {
   size?: 'sm' | 'md';
   showDisclaimer?: boolean;
   disabled?: boolean;
+  compact?: boolean;
 }
 
 const subscribeNoop = () => () => {};
@@ -69,6 +70,7 @@ export function VoiceInputButton({
   size = 'sm',
   showDisclaimer = false,
   disabled = false,
+  compact = false,
 }: VoiceInputButtonProps) {
   const t = useTranslations('accessibility');
   const intlLocale = useLocale() as AppLocale;
@@ -154,6 +156,50 @@ export function VoiceInputButton({
       setStatusMessage(t('voiceUnsupported'));
     }
   };
+
+  if (compact) {
+    return (
+      <Box
+        asChild
+        display="inline-flex"
+        alignItems="center"
+        justifyContent="center"
+        w="40px"
+        h="40px"
+        borderRadius="12px"
+        bg={isListening ? '#FFE8EE' : '#F6FAFD'}
+        borderWidth="1px"
+        borderColor={isListening ? '#AE1633' : '#D7E1EB'}
+        color={isListening ? '#AE1633' : '#075A95'}
+        flexShrink={0}
+        cursor="pointer"
+        transition="all 150ms ease"
+        _hover={{ bg: isListening ? '#FFE8EE' : '#DFE8FF', borderColor: '#075A95' }}
+        _focusVisible={{ outline: '3px solid #1263AC', outlineOffset: '3px' }}
+      >
+        <button
+          type="button"
+          aria-label={isListening ? t('voiceStop') : t('voiceStart')}
+          title={
+            isClient && !isSupported
+              ? t('voiceUnsupported')
+              : isListening
+                ? t('voiceListening')
+                : t('voiceStart')
+          }
+          aria-pressed={isListening}
+          disabled={disabled}
+          onClick={isListening ? handleStopRecording : handleStartRecording}
+        >
+          {isListening ? (
+            <MicOff size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          ) : (
+            <Mic size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          )}
+        </button>
+      </Box>
+    );
+  }
 
   return (
     <Stack gap="1.5">

@@ -200,14 +200,26 @@ test.describe('All 11 Portals E2E, /demo Switcher, & Responsive Matrix', () => {
 
     await page.setViewportSize({ width: 1440, height: 900 });
 
-    // Capture Citizen Homepage desktop & mobile screenshots
+    // Verify Citizen Homepage hero, announcement ticker, & Hindi <-> English switching
     await page.goto('/');
     await expect(page.locator('#main-content')).toBeVisible();
-    await page.waitForTimeout(600);
+    await expect(page.getByText('आपका गाँव। आपकी सेवाएं। एक मंच।')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'रोकें' }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'रोकें' }).first().click();
+    await expect(page.getByRole('button', { name: 'शुरू करें' }).first()).toBeVisible();
+
+    await page.waitForTimeout(400);
     await page.screenshot({
       path: path.join(ARTIFACT_DIR, 'citizen-home-desktop-1440.png'),
       fullPage: false,
     });
+
+    // Switch to English and verify dynamic bilingual hero + announcement label
+    await page.getByRole('button', { name: 'English' }).first().click();
+    await expect(page.getByText('Your Village. Your Services. One Platform.')).toBeVisible();
+    await expect(page.getByText('Important Announcement').first()).toBeVisible();
+    await page.getByRole('button', { name: 'हिंदी' }).first().click();
+    await expect(page.getByText('आपका गाँव। आपकी सेवाएं। एक मंच।')).toBeVisible();
 
     for (const portal of OFFICIAL_PORTALS_MATRIX) {
       await page.goto('/demo');
@@ -215,7 +227,6 @@ test.describe('All 11 Portals E2E, /demo Switcher, & Responsive Matrix', () => {
       await page.waitForURL(`**${portal.dashboardUrl}`);
 
       // Wait until real dashboard content renders (skeleton disappears and main has headings/numbers)
-      await page.waitForLoadState('networkidle');
       await expect(page.locator('#main-content h1, #main-content [role="heading"]').first()).toBeVisible({
         timeout: 15_000,
       });
@@ -232,11 +243,15 @@ test.describe('All 11 Portals E2E, /demo Switcher, & Responsive Matrix', () => {
         });
       }
 
-      // Check every internal module for this role
+      // Click every sidebar module link (preserves in-memory Zustand session across SPA routes)
       for (const route of portal.moduleRoutes) {
-        await page.goto(route);
-        await expect(page.locator('#main-content')).toBeVisible({ timeout: 15_000 });
-        await page.waitForLoadState('networkidle');
+        const navLink = page.locator(`a[href="${route}"]`).first();
+        await expect(navLink).toBeVisible({ timeout: 10_000 });
+        await navLink.click();
+        await page.waitForURL(`**${route}`);
+        await expect(page.locator('#main-content h1, #main-content [role="heading"]').first()).toBeVisible({
+          timeout: 15_000,
+        });
       }
     }
 
@@ -269,7 +284,9 @@ test.describe('All 11 Portals E2E, /demo Switcher, & Responsive Matrix', () => {
     await page.goto('/demo');
     await page.getByRole('button', { name: /त्वरित प्रवेश|Quick Login/i }).nth(2).click();
     await page.waitForURL('**/sachiv/dashboard');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#main-content h1, #main-content [role="heading"]').first()).toBeVisible({
+      timeout: 15_000,
+    });
     const sachivOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );

@@ -7,7 +7,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ReadAloudButton } from '@/components/accessibility';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
+import { SchemesBenefitsIllustration } from '@/components/common/ModuleIllustrations';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { AppAlert } from '@/components/feedback/alert';
 import { ErrorState } from '@/components/feedback/error-state';
@@ -66,9 +67,13 @@ export function SchemeDetailView({ schemeId }: { schemeId: string }) {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
+          compact
           title={scheme.title[locale]}
-          description={scheme.summary[locale]}
+          subtitle={scheme.summary[locale]}
+          iconKey="schemes"
+          gradient="linear-gradient(120deg, #DDF3FF, #E0E7FF, #EDF6FF)"
+          illustration={<SchemesBenefitsIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tSchemes('title'), href: ROUTES.CITIZEN.SCHEMES },
@@ -76,7 +81,7 @@ export function SchemeDetailView({ schemeId }: { schemeId: string }) {
           ]}
           backButton={{ label: tCommon('back'), fallbackHref: ROUTES.CITIZEN.SCHEMES }}
           actions={
-            <HStack gap="2">
+            <HStack gap="2" flexWrap="wrap">
               <ReadAloudButton targetId="scheme-readable-content" locale={locale} size="sm" />
               <AppButton
                 size="sm"

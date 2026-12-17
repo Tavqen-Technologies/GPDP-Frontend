@@ -5,8 +5,8 @@ export const DEFAULT_VILLAGE: VillageContext = {
   id: 'gp-demo-001',
   code: 'GP-001',
   name: {
-    hi: 'ग्राम पंचायत किरनापुर',
-    en: 'Kirnapur Gram Panchayat',
+    hi: 'उमरवाड़ा',
+    en: 'Umarwada',
   },
   district: {
     hi: 'बालाघाट',
@@ -55,8 +55,8 @@ export interface PanchayatOfficeInfo {
 
 export const DEMO_OFFICE_INFO: PanchayatOfficeInfo = {
   address: {
-    hi: 'ग्राम पंचायत भवन, मुख्य बाजार मार्ग, किरनापुर, बालाघाट (म.प्र.)',
-    en: 'Gram Panchayat Bhavan, Main Market Road, Kirnapur, Balaghat (MP)',
+    hi: 'ग्राम पंचायत भवन, मुख्य बाजार मार्ग, उमरवाड़ा, बालाघाट (म.प्र.)',
+    en: 'Gram Panchayat Bhavan, Main Market Road, Umarwada, Balaghat (MP)',
   },
   publicPhone: '+91-0000-000100',
   email: 'helpdesk@grampanchayat.example',

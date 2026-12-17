@@ -24,7 +24,8 @@ import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { VoiceInputButton } from '@/components/accessibility';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
+import { ComplaintDocIllustration } from '@/components/common/ModuleIllustrations';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { AppAlert } from '@/components/feedback/alert';
 import { notify } from '@/components/feedback/toast';
@@ -80,10 +81,11 @@ const CATEGORIES_ORDER: readonly ComplaintCategory[] = [
   'CONSTRUCTION_OTHER',
 ];
 
-const WARD_OPTIONS = Array.from({ length: 15 }, (_, index) => {
-  const num = String(index + 1).padStart(2, '0');
-  return { value: num, label: `वार्ड ${num} / Ward ${num}` };
-});
+const buildWardOptions = (locale: AppLocale) =>
+  Array.from({ length: 15 }, (_, index) => {
+    const num = String(index + 1).padStart(2, '0');
+    return { value: num, label: `${locale === 'hi' ? 'वार्ड' : 'Ward'} ${num}` };
+  });
 
 export function ComplaintRegistrationView() {
   const router = useRouter();
@@ -192,18 +194,21 @@ export function ComplaintRegistrationView() {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
           title={tCmp('newComplaint')}
-          description={
+          subtitle={
             locale === 'hi'
-              ? 'अपनी समस्या बताएं। स्थान तथा ज़रूरी प्रमाण जोड़ने से कार्रवाई में सहायता मिलती है।'
-              : 'Describe the issue with ward, landmark, and photos for faster follow-up.'
+              ? 'अपनी समस्या दर्ज करें और उसकी स्थिति आसानी से ट्रैक करें। स्थान तथा ज़रूरी प्रमाण जोड़ने से कार्रवाई में सहायता मिलती है।'
+              : 'Describe the issue with ward, landmark, and photos and track its resolution easily.'
           }
+          iconKey="complaints"
+          gradient="linear-gradient(120deg, #FFF1E6, #FFE3D2, #FFF8F1)"
+          illustration={<ComplaintDocIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tCmp('newComplaint') },
           ]}
-          actions={
+          primaryAction={
             <AppLinkButton href={ROUTES.CITIZEN.COMPLAINTS} size="sm" variant="outline">
               {tCmp('title')}
             </AppLinkButton>
@@ -336,7 +341,7 @@ export function ComplaintRegistrationView() {
                       <SelectField
                         name={field.name}
                         label={tCommon('ward')}
-                        options={WARD_OPTIONS}
+                        options={buildWardOptions(locale)}
                         value={field.value}
                         onChange={field.onChange}
                         required

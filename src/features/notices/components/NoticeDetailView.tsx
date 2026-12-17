@@ -7,7 +7,8 @@ import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { ReadAloudButton } from '@/components/accessibility';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
+import { NoticeBoardIllustration } from '@/components/common/ModuleIllustrations';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { ErrorState } from '@/components/feedback/error-state';
 import { PageLoader } from '@/components/feedback/page-loader';
@@ -109,13 +110,17 @@ export function NoticeDetailView({ noticeId }: { noticeId: string }) {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
+          compact
           title={notice.title[locale]}
-          description={
+          subtitle={
             locale === 'hi'
               ? 'पंचायत की प्रकाशित सूचना और दस्तावेज़।'
               : 'Published official Panchayat circular and attached document.'
           }
+          iconKey="notices"
+          gradient="linear-gradient(120deg, #FFF7DE, #FFE9CE, #FFF5E8)"
+          illustration={<NoticeBoardIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tNotices('title'), href: ROUTES.CITIZEN.NOTICES },

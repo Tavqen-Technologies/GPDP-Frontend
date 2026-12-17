@@ -13,7 +13,7 @@ export const buttonRecipe = defineRecipe({
     lineHeight: '1.35',
     cursor: 'pointer',
     userSelect: 'none',
-    transitionProperty: 'common',
+    transitionProperty: 'transform, background-color, box-shadow, border-color, color',
     transitionDuration: 'fast',
     _focusVisible: {
       outline: '3px solid #1263AC',
@@ -22,13 +22,15 @@ export const buttonRecipe = defineRecipe({
     _disabled: {
       bg: '#EDF1F5',
       color: '#596575',
+      backgroundImage: 'none',
+      boxShadow: 'none',
       borderColor: 'transparent',
       opacity: 1,
       cursor: 'not-allowed',
       pointerEvents: 'none',
     },
     _loading: {
-      opacity: 0.8,
+      opacity: 0.85,
       cursor: 'wait',
     },
   },
@@ -36,15 +38,21 @@ export const buttonRecipe = defineRecipe({
     variant: {
       primary: {
         bg: '#075A95',
+        backgroundImage: 'linear-gradient(135deg, #1769C2, #075A95)',
         color: '#FFFFFF',
         borderWidth: '1px',
         borderColor: 'transparent',
-        boxShadow: 'xs',
+        boxShadow: '0 4px 12px rgba(7, 90, 149, 0.18)',
         _hover: {
           bg: '#064979',
+          backgroundImage: 'linear-gradient(135deg, #075A95, #064979)',
+          transform: 'translateY(-1px)',
+          boxShadow: '0 6px 16px rgba(7, 90, 149, 0.24)',
         },
         _active: {
           bg: '#07355A',
+          backgroundImage: 'none',
+          transform: 'translateY(0)',
         },
       },
       secondary: {
@@ -55,24 +63,28 @@ export const buttonRecipe = defineRecipe({
         _hover: {
           bg: '#DFE8FF',
           color: '#174D88',
+          transform: 'translateY(-1px)',
         },
         _active: {
           bg: '#CFE2FF',
+          transform: 'translateY(0)',
         },
       },
       outline: {
         bg: '#FFFFFF',
-        color: '#344553',
+        color: '#195FC1',
         borderWidth: '1px',
-        borderColor: '#D7E1EB',
+        borderColor: '#5288E8',
         _hover: {
           bg: '#F6FAFD',
           color: '#075A95',
           borderColor: '#075A95',
+          transform: 'translateY(-1px)',
         },
         _active: {
           bg: '#DFE8FF',
           color: '#174D88',
+          transform: 'translateY(0)',
         },
       },
       ghost: {

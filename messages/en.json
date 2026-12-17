@@ -186,11 +186,18 @@
     "portalTitle": "Citizen Service Portal",
     "welcomeGreeting": "Namaste {name}",
     "welcomeSubtitle": "Welcome to {village}",
+    "heroHeadline": "Welcome to {village}",
+    "heroTagline": "Your Village. Your Services. One Platform.",
+    "heroDescription": "Access village updates, government schemes, Gram Sabha meetings and public services in one place.",
     "wardBadge": "Ward No: {ward}",
-    "globalSearchLabel": "Search notices, schemes, meetings, or your complaints",
-    "globalSearchPlaceholder": "Search notices, schemes, Gram Sabha, projects, or complaint ID...",
+    "globalSearchLabel": "Search notices, schemes, complaints and services",
+    "globalSearchPlaceholder": "Search notices, schemes, complaints and services...",
     "globalSearchEmpty": "No matching records found for your query.",
     "importantAnnouncement": "Important Announcement",
+    "announcementPrev": "Previous announcement",
+    "announcementNext": "Next announcement",
+    "announcementPause": "Pause announcements",
+    "announcementPlay": "Play announcements",
     "quickServicesTitle": "Quick Citizen Services",
     "upcomingGramSabha": "Upcoming Gram Sabha Meeting",
     "fullAgenda": "Full Agenda",
@@ -300,12 +307,6 @@
     "publicAddress": "Address",
     "verificationLabel": "Verification Status",
     "noServices": "No local service providers found."
-  },
-  "members": {
-    "title": "Panchayat Members"
-  },
-  "localServices": {
-    "title": "Local Services"
   },
   "notifications": {
     "title": "Notification Center",

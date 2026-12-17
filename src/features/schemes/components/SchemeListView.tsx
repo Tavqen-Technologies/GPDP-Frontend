@@ -2,12 +2,23 @@
 
 import { Badge, Box, chakra, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, CheckCircle2, Info } from 'lucide-react';
+import {
+  ArrowRight,
+  Briefcase,
+  GraduationCap,
+  HeartHandshake,
+  Home,
+  Info,
+  Sparkles,
+  Sprout,
+  Wallet,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
+import { SchemesBenefitsIllustration } from '@/components/common/ModuleIllustrations';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { Pagination } from '@/components/data-display/pagination';
 import { SearchBar } from '@/components/data-display/search-bar';
@@ -38,6 +49,16 @@ const SCHEME_TONE: Record<SchemeCategory, CitizenPastelTone> = {
   STUDENT: 'purple',
   WOMEN: 'orange',
   EMPLOYMENT: 'blue',
+};
+
+const SCHEME_CATEGORY_ICONS: Record<SchemeCategory, typeof Sprout> = {
+  FARMER: Sprout,
+  HOUSING: Home,
+  PENSION: Wallet,
+  SENIOR_CITIZEN: HeartHandshake,
+  STUDENT: GraduationCap,
+  WOMEN: Sparkles,
+  EMPLOYMENT: Briefcase,
 };
 
 export function SchemeListView() {
@@ -75,13 +96,16 @@ export function SchemeListView() {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
           title={tSchemes('title')}
-          description={
+          subtitle={
             locale === 'hi'
-              ? 'अपनी श्रेणी के अनुसार योजना खोजें और केवल आधिकारिक स्रोत पर विवरण जांचें।'
-              : 'Browse welfare schemes by category and review official source details.'
+              ? 'किसान, महिला, छात्र, आवास, पेंशन और रोजगार से जुड़ी सरकारी योजनाओं की जानकारी देखें।'
+              : 'Browse welfare schemes for farmers, women, students, housing, pension, and employment.'
           }
+          iconKey="schemes"
+          gradient="linear-gradient(120deg, #DDF3FF, #E0E7FF, #EDF6FF)"
+          illustration={<SchemesBenefitsIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tSchemes('title') },
@@ -134,13 +158,17 @@ export function SchemeListView() {
                 px="3"
                 py="1.5"
                 minH="9"
-                borderRadius="md"
+                borderRadius="12px"
                 borderWidth="1px"
-                borderColor={selectedCategory === '' ? 'action.primary' : 'border.default'}
-                bg={selectedCategory === '' ? 'action.primary' : 'bg.surface'}
-                color={selectedCategory === '' ? 'white' : 'fg.default'}
+                borderColor={selectedCategory === '' ? '#5288E8' : '#D7E1EB'}
+                bg={selectedCategory === '' ? '#DFE8FF' : '#FFFFFF'}
+                color={selectedCategory === '' ? '#174D88' : '#344553'}
                 fontSize="sm"
                 fontWeight="semibold"
+                _hover={{
+                  bg: selectedCategory === '' ? '#DFE8FF' : '#F6FAFD',
+                  color: selectedCategory === '' ? '#174D88' : '#075A95',
+                }}
               >
                 {tCommon('all')}
               </chakra.button>
@@ -159,13 +187,17 @@ export function SchemeListView() {
                     px="3"
                     py="1.5"
                     minH="9"
-                    borderRadius="md"
+                    borderRadius="12px"
                     borderWidth="1px"
-                    borderColor={active ? 'action.primary' : 'border.default'}
-                    bg={active ? 'action.primary' : 'bg.surface'}
-                    color={active ? 'white' : 'fg.default'}
+                    borderColor={active ? '#5288E8' : '#D7E1EB'}
+                    bg={active ? '#DFE8FF' : '#FFFFFF'}
+                    color={active ? '#174D88' : '#344553'}
                     fontSize="sm"
                     fontWeight="medium"
+                    _hover={{
+                      bg: active ? '#DFE8FF' : '#F6FAFD',
+                      color: active ? '#174D88' : '#075A95',
+                    }}
                   >
                     {SCHEME_CATEGORY_LABELS[key][locale]}
                   </chakra.button>
@@ -191,6 +223,7 @@ export function SchemeListView() {
             <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
               {items.map((scheme) => {
                 const pillStyle = CITIZEN_PASTEL_BADGES[SCHEME_TONE[scheme.category]];
+                const CategoryIcon = SCHEME_CATEGORY_ICONS[scheme.category];
                 return (
                   <BaseCard key={scheme.id}>
                     <Stack gap="3" h="full" justifyContent="space-between">
@@ -198,16 +231,16 @@ export function SchemeListView() {
                         <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
                           <HStack gap="2" alignItems="center">
                             <Flex
-                              w="7"
-                              h="7"
-                              borderRadius="full"
+                              w="8"
+                              h="8"
+                              borderRadius="10px"
                               bg={pillStyle.bg}
                               color={pillStyle.color}
                               alignItems="center"
                               justifyContent="center"
                               aria-hidden="true"
                             >
-                              <CheckCircle2 size={15} strokeWidth={ICON_STROKE_WIDTH} />
+                              <CategoryIcon size={16} strokeWidth={ICON_STROKE_WIDTH} />
                             </Flex>
                             <Badge
                               bg={pillStyle.bg}

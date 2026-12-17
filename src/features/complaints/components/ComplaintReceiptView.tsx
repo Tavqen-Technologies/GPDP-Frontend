@@ -2,15 +2,17 @@
 
 import { Box, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle2, Printer } from 'lucide-react';
+import { useState } from 'react';
+import { Check, CheckCircle2, Copy, Printer } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { KeyValueList } from '@/components/data-display/key-value-list';
 import { StatusBadge } from '@/components/data-display/status-badge';
 import { ErrorState } from '@/components/feedback/error-state';
 import { PageLoader } from '@/components/feedback/page-loader';
+import { notify } from '@/components/feedback/toast';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { COMPLAINT_CATEGORY_LABELS, COMPLAINT_STATUS_LABELS } from '@/constants/citizen.constants';
 import { ROUTES } from '@/config/routes.config';
@@ -31,6 +33,7 @@ export function ComplaintReceiptView({ complaintId }: { complaintId: string }) {
 
   const user = useAuthStore((state) => state.user);
   const mocksReady = useMocksReady();
+  const [copiedId, setCopiedId] = useState(false);
 
   const detailQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.complaintDetail(user?.id ?? 'anon', complaintId),
@@ -58,12 +61,29 @@ export function ComplaintReceiptView({ complaintId }: { complaintId: string }) {
   const complaint = detailQuery.data.data;
   const statusInfo = COMPLAINT_STATUS_LABELS[complaint.status];
 
+  const handleCopyTicketId = async () => {
+    try {
+      await navigator.clipboard.writeText(complaint.ticketNumber);
+      setCopiedId(true);
+      notify.success({ title: tCommon('linkCopied'), description: complaint.ticketNumber });
+      setTimeout(() => setCopiedId(false), 2000);
+    } catch {
+      notify.info({ title: complaint.ticketNumber });
+    }
+  };
+
   return (
     <ResponsiveContainer>
       <Stack gap="5">
         <Box className="no-print">
-          <PageHeader
+          <PageHero
+            compact
             title={tCmp('receiptTitle')}
+            subtitle={complaint.ticketNumber}
+            iconKey="complaints"
+            iconBg="#E4F6EB"
+            iconColor="#19663D"
+            gradient="linear-gradient(140deg, #E4F6EB, #DCFCE7, #FFFFFF)"
             breadcrumb={[
               { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
               { label: tCmp('newComplaint'), href: ROUTES.CITIZEN.COMPLAINT_NEW },
@@ -79,7 +99,7 @@ export function ComplaintReceiptView({ complaintId }: { complaintId: string }) {
               bg="citizen.surfaceGreen"
               borderWidth="1px"
               borderColor="citizen.borderGreen"
-              borderRadius="lg"
+              borderRadius="18px"
               py="6"
               px="4"
               direction="column"
@@ -87,13 +107,25 @@ export function ComplaintReceiptView({ complaintId }: { complaintId: string }) {
               justifyContent="center"
               gap="2"
               textAlign="center"
+              className="gpdp-hero-fade-up"
             >
-              <CheckCircle2
-                size={36}
-                strokeWidth={ICON_STROKE_WIDTH}
-                color="var(--chakra-colors-action-primary)"
-                aria-hidden="true"
-              />
+              <Flex
+                w="64px"
+                h="64px"
+                borderRadius="full"
+                bg="#DCFCE7"
+                color="#19663D"
+                align="center"
+                justify="center"
+                borderWidth="2px"
+                borderColor="#86EFAC"
+              >
+                <CheckCircle2
+                  size={36}
+                  strokeWidth={ICON_STROKE_WIDTH}
+                  aria-hidden="true"
+                />
+              </Flex>
             </Flex>
 
             <Stack gap="1.5">
@@ -170,6 +202,20 @@ export function ComplaintReceiptView({ complaintId }: { complaintId: string }) {
             />
 
             <HStack gap="3" flexWrap="wrap" className="no-print" pt="1">
+              <AppButton
+                variant="secondary"
+                startIcon={
+                  copiedId ? (
+                    <Check size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
+                  ) : (
+                    <Copy size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
+                  )
+                }
+                onClick={() => void handleCopyTicketId()}
+              >
+                {locale === 'hi' ? 'ट्रैकिंग ID कॉपी करें' : 'Copy Tracking ID'}
+              </AppButton>
+
               <AppLinkButton href={ROUTES.CITIZEN.COMPLAINT_DETAIL(complaint.id)} variant="primary">
                 {tCmp('trackComplaint')}
               </AppLinkButton>

@@ -41,7 +41,8 @@ export function GradientIcon({
       justifyContent="center"
       flexShrink={0}
       color="#FFFFFF"
-      transition="transform 160ms ease, box-shadow 160ms ease"
+      transition="transform 180ms ease, filter 180ms ease"
+      _hover={{ transform: 'scale(1.06)' }}
       style={{
         backgroundImage: palette.circularGradient,
         filter: JIVNARA_SHADOWS.circularIconFilter,

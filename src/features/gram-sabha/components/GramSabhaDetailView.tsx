@@ -6,7 +6,8 @@ import { MessageSquarePlus } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
+import { GramSabhaMeetingIllustration } from '@/components/common/ModuleIllustrations';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { ErrorState } from '@/components/feedback/error-state';
 import { PageLoader } from '@/components/feedback/page-loader';
@@ -62,15 +63,20 @@ export function GramSabhaDetailView({ meetingId }: { meetingId: string }) {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
+          compact
           title={meeting.title[locale]}
+          subtitle={meeting.venue[locale]}
+          iconKey="gramSabha"
+          gradient="linear-gradient(120deg, #EDE9FE, #FCE7F3, #F5F3FF)"
+          illustration={<GramSabhaMeetingIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tGram('title'), href: ROUTES.CITIZEN.GRAM_SABHA },
             { label: meeting.title[locale] },
           ]}
           backButton={{ label: tCommon('back'), fallbackHref: ROUTES.CITIZEN.GRAM_SABHA }}
-          actions={
+          primaryAction={
             <AppLinkButton
               href={ROUTES.CITIZEN.GRAM_SABHA_SUGGESTION(meeting.id)}
               variant="primary"

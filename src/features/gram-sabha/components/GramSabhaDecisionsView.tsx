@@ -7,7 +7,8 @@ import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
+import { GramSabhaMeetingIllustration } from '@/components/common/ModuleIllustrations';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { ErrorState } from '@/components/feedback/error-state';
@@ -58,13 +59,16 @@ export function GramSabhaDecisionsView() {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
           title={tGram('decisionsTitle')}
-          description={
+          subtitle={
             locale === 'hi'
-              ? 'पारित प्रस्ताव, जिम्मेदार समिति और कार्य प्रगति देखें।'
+              ? 'पारित प्रस्ताव, जिम्मेदार समिति और कार्य प्रगति का विवरण देखें।'
               : 'Passed resolutions, assigned committees, and work progress transparency.'
           }
+          iconKey="gramSabha"
+          gradient="linear-gradient(120deg, #EDE9FE, #FCE7F3, #F5F3FF)"
+          illustration={<GramSabhaMeetingIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tGram('title'), href: ROUTES.CITIZEN.GRAM_SABHA },

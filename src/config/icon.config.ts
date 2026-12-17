@@ -10,26 +10,26 @@ import {
   ClipboardCheck,
   ClipboardList,
   Clock,
+  Construction,
+  ContactRound,
   Droplets,
   Eye,
   FileCheck,
   FileEdit,
+  FilePenLine,
   FilePlus2,
   FileText,
   GraduationCap,
-  Hammer,
   HeartPulse,
   Home,
   KeyRound,
   Landmark,
-  Layers,
   LayoutDashboard,
   LifeBuoy,
   type LucideIcon,
   Map,
   MapPin,
   Megaphone,
-  MessageSquareWarning,
   Power,
   RefreshCw,
   Route,
@@ -43,7 +43,9 @@ import {
   User,
   UserCheck,
   Users,
+  UsersRound,
   Wallet,
+  Wrench,
   Zap,
 } from 'lucide-react';
 
@@ -55,6 +57,7 @@ export type ServiceDomainKey =
   | 'education'
   | 'emergency'
   | 'documents'
+  | 'trackComplaints'
   | 'waterSupply'
   | 'electricity'
   | 'complaints'
@@ -84,7 +87,7 @@ export const SERVICE_ICON_PALETTES: Record<ServiceDomainKey, ServiceIconPalette>
   schemes: {
     iconColor: '#924400',
     tileBg: '#FFF1DE',
-    circularGradient: 'linear-gradient(160deg, #429FFF, #1769C2)',
+    circularGradient: 'linear-gradient(160deg, #52B7FF, #075A95)',
   },
   agriculture: {
     iconColor: '#19663D',
@@ -111,6 +114,11 @@ export const SERVICE_ICON_PALETTES: Record<ServiceDomainKey, ServiceIconPalette>
     tileBg: '#DBEAFE',
     circularGradient: 'linear-gradient(160deg, #247BBA, #075A95)',
   },
+  trackComplaints: {
+    iconColor: '#1D4ED8',
+    tileBg: '#DBEAFE',
+    circularGradient: 'linear-gradient(160deg, #4DA3FF, #2563EB)',
+  },
   waterSupply: {
     iconColor: '#036985',
     tileBg: '#CFFAFE',
@@ -124,12 +132,12 @@ export const SERVICE_ICON_PALETTES: Record<ServiceDomainKey, ServiceIconPalette>
   complaints: {
     iconColor: '#C2410C',
     tileBg: '#FFEDD5',
-    circularGradient: 'linear-gradient(160deg, #F66A55, #C2410C)',
+    circularGradient: 'linear-gradient(160deg, #FF914D, #EA580C)',
   },
   localBusinesses: {
     iconColor: '#0F766E',
     tileBg: '#CCFBF1',
-    circularGradient: 'linear-gradient(160deg, #25B7CC, #036985)',
+    circularGradient: 'linear-gradient(160deg, #54BFEF, #0369A1)',
   },
   transport: {
     iconColor: '#6D28D9',
@@ -144,22 +152,22 @@ export const SERVICE_ICON_PALETTES: Record<ServiceDomainKey, ServiceIconPalette>
   notices: {
     iconColor: '#924400',
     tileBg: '#FFF1DE',
-    circularGradient: 'linear-gradient(160deg, #F58819, #D96D0A)',
+    circularGradient: 'linear-gradient(160deg, #FFB347, #E87912)',
   },
   gramSabha: {
     iconColor: '#6838A2',
     tileBg: '#F1E8FF',
-    circularGradient: 'linear-gradient(160deg, #A477EA, #6838A2)',
+    circularGradient: 'linear-gradient(160deg, #B58AF7, #7C3AED)',
   },
   projects: {
     iconColor: '#924400',
     tileBg: '#FFF1DE',
-    circularGradient: 'linear-gradient(160deg, #FFB13D, #D97706)',
+    circularGradient: 'linear-gradient(160deg, #FFAB63, #D97706)',
   },
   members: {
     iconColor: '#1D4ED8',
     tileBg: '#DBEAFE',
-    circularGradient: 'linear-gradient(160deg, #648AFF, #3654C7)',
+    circularGradient: 'linear-gradient(160deg, #879CFF, #4F46E5)',
   },
 };
 
@@ -172,6 +180,7 @@ export type GpdpIconKey =
   | 'gramSabha'
   | 'meetings'
   | 'complaints'
+  | 'trackComplaints'
   | 'schemes'
   | 'projects'
   | 'localServices'
@@ -240,19 +249,20 @@ export const GPDP_ICON_MAP: Record<GpdpIconKey, { icon: LucideIcon; domain: Serv
   panchayat: { icon: Landmark, domain: 'panchayat' },
   notices: { icon: Megaphone, domain: 'notices' },
   announcements: { icon: Megaphone, domain: 'notices' },
-  gramSabha: { icon: Users, domain: 'gramSabha' },
-  meetings: { icon: Users, domain: 'gramSabha' },
-  complaints: { icon: MessageSquareWarning, domain: 'complaints' },
-  schemes: { icon: Layers, domain: 'schemes' },
-  projects: { icon: Hammer, domain: 'projects' },
-  localServices: { icon: Store, domain: 'localBusinesses' },
+  gramSabha: { icon: UsersRound, domain: 'gramSabha' },
+  meetings: { icon: UsersRound, domain: 'gramSabha' },
+  complaints: { icon: FilePenLine, domain: 'complaints' },
+  trackComplaints: { icon: ClipboardList, domain: 'trackComplaints' },
+  schemes: { icon: Landmark, domain: 'schemes' },
+  projects: { icon: Construction, domain: 'projects' },
+  localServices: { icon: Wrench, domain: 'localBusinesses' },
   services: { icon: Store, domain: 'localBusinesses' },
   listings: { icon: Store, domain: 'localBusinesses' },
   register: { icon: Store, domain: 'localBusinesses' },
-  members: { icon: UserCheck, domain: 'members' },
+  members: { icon: ContactRound, domain: 'members' },
   citizens: { icon: UserCheck, domain: 'members' },
   workers: { icon: UserCheck, domain: 'members' },
-  villageProfile: { icon: Landmark, domain: 'panchayat' },
+  villageProfile: { icon: Building2, domain: 'panchayat' },
   villages: { icon: Building2, domain: 'panchayat' },
   notifications: { icon: Bell, domain: 'notifications' },
   profile: { icon: User, domain: 'panchayat' },

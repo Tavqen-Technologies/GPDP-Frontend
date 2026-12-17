@@ -6,7 +6,7 @@ import { CheckCircle2, Clock, Info, Phone } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { FilterBar, type FilterValues } from '@/components/data-display/filter-bar';
 import { Pagination } from '@/components/data-display/pagination';
@@ -26,11 +26,6 @@ import { useAuthStore } from '@/store';
 import { CITIZEN_PASTEL_BADGES, ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import { type AppLocale, USER_ROLES, type Village, type Ward } from '@/types';
 import { membersService } from '../services/members.service';
-
-const WARD_OPTIONS = Array.from({ length: 15 }, (_, index) => {
-  const num = String(index + 1).padStart(2, '0');
-  return { value: num, label: `वार्ड ${num}` };
-});
 
 const ROLE_FILTER_LIST = [
   USER_ROLES.SARPANCH,
@@ -90,7 +85,10 @@ export function MembersDirectoryView() {
       id: 'ward',
       label: tCommon('ward'),
       placeholder: tCommon('all'),
-      options: WARD_OPTIONS,
+      options: Array.from({ length: 15 }, (_, index) => {
+        const num = String(index + 1).padStart(2, '0');
+        return { value: num, label: `${tCommon('ward')} ${num}` };
+      }),
     },
   ];
 
@@ -114,18 +112,20 @@ export function MembersDirectoryView() {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
           title={tMembers('title')}
-          description={
+          subtitle={
             locale === 'hi'
-              ? 'गाँव के जनप्रतिनिधि, शासकीय कर्मचारी और सहायता सेवाओं से जुड़ें।'
+              ? 'गाँव के जनप्रतिनिधि, वार्ड पंच, शासकीय कर्मचारी और सहायता सेवाओं से जुड़ें।'
               : 'Connect with Panchayat officeholders, ward representatives, and village staff.'
           }
+          iconKey="members"
+          gradient="linear-gradient(120deg, #E0E7FF, #DBEAFE, #F0F5FF)"
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tMembers('title') },
           ]}
-          actions={
+          primaryAction={
             <AppLinkButton href={ROUTES.CITIZEN.VILLAGE_PROFILE} size="sm" variant="outline">
               {locale === 'hi' ? 'पंचायत कार्यालय संपर्क' : 'Panchayat Office Contact'}
             </AppLinkButton>
