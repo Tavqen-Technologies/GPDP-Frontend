@@ -85,7 +85,7 @@ export const authHandlers = [
         const existingBizNew = db.users[newBizId];
         const newUser = existingBizNew ?? {
           id: newBizId,
-          fullName: 'नया व्यवसाय (डेमो)',
+          fullName: 'नया व्यवसाय',
           role: USER_ROLES.BUSINESS_OWNER,
           villageId: db.village.id,
           wardNumber: '01',

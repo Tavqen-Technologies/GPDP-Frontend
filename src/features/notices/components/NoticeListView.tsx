@@ -1,14 +1,14 @@
 'use client';
 
-import { Badge, Box, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
+import { Badge, Box, chakra, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bookmark, Paperclip, Share2 } from 'lucide-react';
+import { ArrowRight, Bookmark, Paperclip, Share2 } from 'lucide-react';
+import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHeader } from '@/components/common/page-header';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
-import { FilterBar, type FilterValues } from '@/components/data-display/filter-bar';
 import { Pagination } from '@/components/data-display/pagination';
 import { SearchBar } from '@/components/data-display/search-bar';
 import { EmptyState } from '@/components/feedback/empty-state';
@@ -17,7 +17,7 @@ import { CardSkeleton } from '@/components/feedback/skeletons';
 import { notify } from '@/components/feedback/toast';
 import { DateField } from '@/components/forms/date-field';
 import { AppTabs } from '@/components/navigation/tabs';
-import { AppButton, AppLinkButton } from '@/components/ui/button';
+import { AppButton } from '@/components/ui/button';
 import { NOTICE_CATEGORY_LABELS } from '@/constants/citizen.constants';
 import { ROUTES } from '@/config/routes.config';
 import { shareOrCopyLink } from '@/features/citizen-shared';
@@ -25,10 +25,20 @@ import { useDebounce } from '@/hooks';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { useMocksReady } from '@/mocks/MockProvider';
 import { useAuthStore } from '@/store';
-import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
+import { CITIZEN_PASTEL_BADGES, type CitizenPastelTone, ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale, Notice, NoticeCategory } from '@/types';
 import { formatDate } from '@/utils/format-date';
 import { noticeService } from '../services/notice.service';
+
+const NOTICE_TONE: Record<NoticeCategory, CitizenPastelTone> = {
+  ANNOUNCEMENT: 'red',
+  GRAM_SABHA: 'orange',
+  AGRICULTURE: 'orange',
+  WATER_SUPPLY: 'blue',
+  EDUCATION: 'purple',
+  SCHEME: 'green',
+  GENERAL: 'neutral',
+};
 
 export function NoticeListView() {
   const queryClient = useQueryClient();
@@ -44,7 +54,7 @@ export function NoticeListView() {
   const [tab, setTab] = useState<'latest' | 'saved'>('latest');
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search.trim(), 300);
-  const [filters, setFilters] = useState<FilterValues>({ category: '' });
+  const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [fromDate, setFromDate] = useState('');
   const [page, setPage] = useState(1);
 
@@ -52,7 +62,7 @@ export function NoticeListView() {
     page,
     limit: 6,
     search: debouncedSearch || undefined,
-    category: filters.category || undefined,
+    category: selectedCategory || undefined,
     savedOnly: tab === 'saved' ? true : undefined,
     fromDate: fromDate || undefined,
   };
@@ -76,20 +86,9 @@ export function NoticeListView() {
     }
   };
 
-  const filterDefs = [
-    {
-      id: 'category',
-      label: tCommon('category'),
-      placeholder: tCommon('all'),
-      options: (Object.keys(NOTICE_CATEGORY_LABELS) as NoticeCategory[]).map((key) => ({
-        value: key,
-        label: NOTICE_CATEGORY_LABELS[key][locale],
-      })),
-    },
-  ];
-
   const items = noticesQuery.data?.data.items ?? [];
   const pagination = noticesQuery.data?.data.pagination;
+  const categoryKeys = Object.keys(NOTICE_CATEGORY_LABELS) as NoticeCategory[];
 
   const listBody =
     !mocksReady || noticesQuery.isLoading ? (
@@ -105,104 +104,114 @@ export function NoticeListView() {
       <EmptyState title={tNotices('noNotices')} />
     ) : (
       <Stack gap="4">
-        {items.map((notice) => (
-          <BaseCard key={notice.id}>
-            <Stack gap="3">
-              <Flex
-                direction={{ base: 'column', sm: 'row' }}
-                justifyContent="space-between"
-                alignItems={{ base: 'flex-start', sm: 'center' }}
-                gap="2"
-              >
-                <HStack gap="2" flexWrap="wrap">
-                  {notice.isPinned ? (
-                    <Badge bg="status.warning.subtle" color="status.warning.fg" size="sm">
-                      {tNotices('importantAuthority' in notice ? 'latestTab' : 'latestTab') &&
-                        (locale === 'hi' ? 'महत्वपूर्ण' : 'Important')}
-                    </Badge>
-                  ) : null}
-                  <Badge
-                    bg="action.primary.subtle"
-                    color="action.primary"
-                    variant="subtle"
-                    size="sm"
-                  >
-                    {NOTICE_CATEGORY_LABELS[notice.category][locale]}
-                  </Badge>
-                  {notice.attachmentType !== 'NONE' ? (
-                    <Badge variant="outline" size="sm">
-                      <HStack gap="1">
-                        <Paperclip
-                          size={ICON_SIZES.sm}
-                          strokeWidth={ICON_STROKE_WIDTH}
-                          aria-hidden="true"
-                        />
-                        <span>{notice.attachmentType}</span>
+        <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
+          {items.map((notice) => {
+            const pillStyle = CITIZEN_PASTEL_BADGES[NOTICE_TONE[notice.category]];
+            return (
+              <BaseCard key={notice.id}>
+                <Stack gap="3" h="full" justifyContent="space-between">
+                  <Stack gap="2">
+                    <Flex
+                      justifyContent="space-between"
+                      alignItems="center"
+                      flexWrap="wrap"
+                      gap="2"
+                    >
+                      <HStack gap="2" flexWrap="wrap">
+                        <Badge
+                          bg={pillStyle.bg}
+                          color={pillStyle.color}
+                          size="sm"
+                          borderRadius="full"
+                          px="2.5"
+                        >
+                          {NOTICE_CATEGORY_LABELS[notice.category][locale]}
+                        </Badge>
+                        {notice.attachmentType !== 'NONE' ? (
+                          <Badge variant="outline" size="sm">
+                            <HStack gap="1">
+                              <Paperclip
+                                size={12}
+                                strokeWidth={ICON_STROKE_WIDTH}
+                                aria-hidden="true"
+                              />
+                              <span>{notice.attachmentType}</span>
+                            </HStack>
+                          </Badge>
+                        ) : null}
                       </HStack>
-                    </Badge>
-                  ) : null}
-                </HStack>
-                <Text textStyle="caption" color="fg.muted">
-                  {formatDate(notice.publishedAt, { locale })}
-                </Text>
-              </Flex>
+                      <Text textStyle="caption" color="fg.muted">
+                        {formatDate(notice.publishedAt, { locale })}
+                      </Text>
+                    </Flex>
 
-              <Stack gap="1">
-                <Text as="h3" textStyle="heading4">
-                  {notice.title[locale]}
-                </Text>
-                <Text textStyle="bodySmall" color="fg.muted">
-                  {notice.summary[locale]}
-                </Text>
-                <Text textStyle="caption" color="fg.subtle">
-                  {tNotices('issuingAuthority')}: {notice.issuedBy[locale]}
-                </Text>
-              </Stack>
+                    <Text as="h3" textStyle="heading4">
+                      {notice.title[locale]}
+                    </Text>
+                    <Text textStyle="bodySmall" color="fg.muted">
+                      {notice.summary[locale]}
+                    </Text>
+                    <Text textStyle="caption" color="fg.subtle">
+                      {tNotices('issuingAuthority')}: {notice.issuedBy[locale]}
+                    </Text>
+                  </Stack>
 
-              <HStack
-                gap="2"
-                flexWrap="wrap"
-                justifyContent="space-between"
-                pt="2"
-                borderTopWidth="1px"
-                borderColor="border.default"
-              >
-                <HStack gap="2" flexWrap="wrap">
-                  <AppButton
-                    size="sm"
-                    variant={notice.isSavedByCitizen ? 'secondary' : 'outline'}
-                    startIcon={<Bookmark size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
-                    onClick={() => handleToggleSave(notice)}
+                  <Flex
+                    gap="2"
+                    flexWrap="wrap"
+                    justifyContent="space-between"
+                    alignItems="center"
+                    pt="2.5"
+                    borderTopWidth="1px"
+                    borderColor="border.default"
                   >
-                    {notice.isSavedByCitizen ? tNotices('savedNotice') : tNotices('saveNotice')}
-                  </AppButton>
-                  <AppButton
-                    size="sm"
-                    variant="ghost"
-                    startIcon={<Share2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
-                    onClick={() =>
-                      void shareOrCopyLink({
-                        title: notice.title[locale],
-                        path: ROUTES.CITIZEN.NOTICE_DETAIL(notice.id),
-                        copiedMessage: tCommon('linkCopied'),
-                      })
-                    }
-                  >
-                    {tCommon('share')}
-                  </AppButton>
-                </HStack>
+                    <HStack gap="1.5">
+                      <AppButton
+                        size="sm"
+                        variant={notice.isSavedByCitizen ? 'secondary' : 'outline'}
+                        startIcon={<Bookmark size={14} strokeWidth={ICON_STROKE_WIDTH} />}
+                        onClick={() => handleToggleSave(notice)}
+                      >
+                        {notice.isSavedByCitizen ? tNotices('savedNotice') : tNotices('saveNotice')}
+                      </AppButton>
+                      <AppButton
+                        size="sm"
+                        variant="ghost"
+                        startIcon={<Share2 size={14} strokeWidth={ICON_STROKE_WIDTH} />}
+                        onClick={() =>
+                          void shareOrCopyLink({
+                            title: notice.title[locale],
+                            path: ROUTES.CITIZEN.NOTICE_DETAIL(notice.id),
+                            copiedMessage: tCommon('linkCopied'),
+                          })
+                        }
+                      >
+                        {tCommon('share')}
+                      </AppButton>
+                    </HStack>
 
-                <AppLinkButton
-                  href={ROUTES.CITIZEN.NOTICE_DETAIL(notice.id)}
-                  size="sm"
-                  variant="primary"
-                >
-                  {tCommon('readMore')}
-                </AppLinkButton>
-              </HStack>
-            </Stack>
-          </BaseCard>
-        ))}
+                    <Box
+                      asChild
+                      display="inline-flex"
+                      alignItems="center"
+                      gap="1"
+                      fontSize="sm"
+                      fontWeight="semibold"
+                      color="action.primary"
+                      textDecoration="none"
+                      _hover={{ textDecoration: 'underline' }}
+                    >
+                      <Link href={ROUTES.CITIZEN.NOTICE_DETAIL(notice.id)}>
+                        <span>{tCommon('readMore')}</span>
+                        <ArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                      </Link>
+                    </Box>
+                  </Flex>
+                </Stack>
+              </BaseCard>
+            );
+          })}
+        </SimpleGrid>
 
         {pagination ? (
           <Pagination
@@ -220,19 +229,44 @@ export function NoticeListView() {
       <Stack gap="5">
         <PageHeader
           title={tNotices('title')}
+          description={
+            locale === 'hi'
+              ? 'डिजिटल कोटवार — सभी आधिकारिक आदेश, घोषणाएं और मुनादी।'
+              : 'Official orders, Gram Sabha circulars, and public announcements.'
+          }
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tNotices('title') },
           ]}
+          actions={
+            pagination ? (
+              <Badge
+                bg="citizen.infoBg"
+                color="citizen.infoFg"
+                size="md"
+                borderRadius="full"
+                px="3"
+                py="1"
+              >
+                {locale === 'hi'
+                  ? `सक्रिय सूचनाएं (${pagination.totalItems})`
+                  : `Active Notices (${pagination.totalItems})`}
+              </Badge>
+            ) : undefined
+          }
         />
 
         <BaseCard>
-          <Stack gap="4">
+          <Stack gap="3.5">
             <SimpleGrid columns={{ base: 1, md: 3 }} gap="3" alignItems="end">
               <Box gridColumn={{ md: 'span 2' }}>
                 <SearchBar
                   label={tCommon('search')}
-                  placeholder={tCommon('search')}
+                  placeholder={
+                    locale === 'hi'
+                      ? 'सूचना का विषय या तारीख खोजें...'
+                      : 'Search notice subject or summary...'
+                  }
                   value={search}
                   onChange={(next) => {
                     setSearch(next);
@@ -251,20 +285,56 @@ export function NoticeListView() {
               />
             </SimpleGrid>
 
-            <FilterBar
-              filters={filterDefs}
-              values={filters}
-              onChange={(id, val) => {
-                setFilters((prev) => ({ ...prev, [id]: val }));
-                setPage(1);
-              }}
-              onClearAll={() => {
-                setFilters({ category: '' });
-                setFromDate('');
-                setSearch('');
-                setPage(1);
-              }}
-            />
+            {/* Horizontal Pastel/Green Category Filter Chips (PDF Pages 05 & 18) */}
+            <HStack gap="2" flexWrap="wrap">
+              <chakra.button
+                type="button"
+                aria-pressed={selectedCategory === ''}
+                onClick={() => {
+                  setSelectedCategory('');
+                  setPage(1);
+                }}
+                px="3"
+                py="1.5"
+                minH="9"
+                borderRadius="md"
+                borderWidth="1px"
+                borderColor={selectedCategory === '' ? 'action.primary' : 'border.default'}
+                bg={selectedCategory === '' ? 'action.primary' : 'bg.surface'}
+                color={selectedCategory === '' ? 'white' : 'fg.default'}
+                fontSize="sm"
+                fontWeight="semibold"
+              >
+                {tCommon('all')}
+              </chakra.button>
+
+              {categoryKeys.map((key) => {
+                const active = selectedCategory === key;
+                return (
+                  <chakra.button
+                    key={key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => {
+                      setSelectedCategory(key);
+                      setPage(1);
+                    }}
+                    px="3"
+                    py="1.5"
+                    minH="9"
+                    borderRadius="md"
+                    borderWidth="1px"
+                    borderColor={active ? 'action.primary' : 'border.default'}
+                    bg={active ? 'action.primary' : 'bg.surface'}
+                    color={active ? 'white' : 'fg.default'}
+                    fontSize="sm"
+                    fontWeight="medium"
+                  >
+                    {NOTICE_CATEGORY_LABELS[key][locale]}
+                  </chakra.button>
+                );
+              })}
+            </HStack>
           </Stack>
         </BaseCard>
 

@@ -338,14 +338,12 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
                         borderColor="border.default"
                       >
                         <HStack justifyContent="space-between" mb="1" flexWrap="wrap">
-                          <HStack justifyContent="space-between" mb="1" flexWrap="wrap">
-                            <Text textStyle="label" fontWeight="semibold">
-                              {reply.authorName}
-                            </Text>
-                            <Text textStyle="caption" color="fg.muted">
-                              {formatDate(reply.createdAt, { locale })}
-                            </Text>
-                          </HStack>
+                          <Text textStyle="label" fontWeight="semibold">
+                            {reply.authorName}
+                          </Text>
+                          <Text textStyle="caption" color="fg.muted">
+                            {formatDate(reply.createdAt, { locale })}
+                          </Text>
                         </HStack>
                         <Text textStyle="bodySmall">{reply.message}</Text>
                       </Box>

@@ -1,18 +1,13 @@
 'use client';
 
-import { Box, chakra, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
+import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { Award, FileWarning, Home, Megaphone, Menu as MenuIcon, Phone } from 'lucide-react';
+import { Bell, FileWarning, Home, Megaphone, Menu as MenuIcon, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
-import {
-  FontSizeControl,
-  LanguageSwitcher,
-  ReadAloudButton,
-  SkipToContent,
-} from '@/components/accessibility';
+import { FontSizeControl, LanguageSwitcher, SkipToContent } from '@/components/accessibility';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
 import { AppDrawer } from '@/components/feedback/drawer';
@@ -29,6 +24,7 @@ import { useAuthStore, useUiStore } from '@/store';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import { type AppLocale, type Notification, USER_ROLES } from '@/types';
 import { getAllowedNavigation } from '@/utils/permissions';
+import { CitizenFooter } from '../CitizenFooter';
 import {
   BrandMark,
   NavItemRow,
@@ -95,62 +91,56 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
   };
 
   return (
-    <Flex minH="100vh" direction="column" bg="bg.page" pb={{ base: '68px', lg: '0' }}>
+    <Flex
+      minH="100vh"
+      direction="column"
+      bg="bg.page"
+      data-portal="citizen"
+      pb={{ base: '76px', lg: '0' }}
+    >
       <SkipToContent targetId="main-content" />
 
-      {/* Section 01: Top Accessibility Header (Stitch Green Utility Bar) */}
-      <Box
-        display={{ base: 'none', md: 'block' }}
-        bg="action.primary"
-        color="action.primary.fg"
-        borderBottomWidth="1px"
-        borderColor="border.default"
-      >
-        <ResponsiveContainer>
-          <Flex minH="44px" alignItems="center" justifyContent="space-between" gap="3" py="1.5">
-            <HStack gap="2" flexWrap="wrap">
-              <Text textStyle="caption" fontWeight="semibold" color="action.primary.fg">
-                {village.name[locale]}
-              </Text>
-              <Text textStyle="caption" color="primary.100" aria-hidden="true">
-                •
-              </Text>
-              <Text textStyle="caption" color="primary.100">
-                {village.district[locale]}, {village.state[locale]}
-              </Text>
-            </HStack>
-
-            <HStack gap="2" flexWrap="wrap">
-              <FontSizeControl size="sm" />
-              <ReadAloudButton targetId="main-content" size="sm" />
-              <LanguageSwitcher size="sm" />
-            </HStack>
-          </Flex>
-        </ResponsiveContainer>
-      </Box>
-
-      {/* Section 02: Main Navigation */}
+      {/* Single Clean Sticky Navigation Bar (No extra top accessibility bar) */}
       <Box
         as="header"
-        bg="bg.surface"
+        bg="#FFFFFF"
         borderBottomWidth="1px"
-        borderColor="border.default"
+        borderColor="#E4EAF5"
+        boxShadow="0 2px 10px rgba(71, 102, 158, 0.06)"
         position="sticky"
         top="0"
         zIndex="sticky"
       >
-        <ResponsiveContainer>
+        <ResponsiveContainer py={0}>
+          {/* Desktop Navbar (Single-line even under accessibility font scaling) */}
           <Flex
             display={{ base: 'none', lg: 'flex' }}
             minH="72px"
             alignItems="center"
             justifyContent="space-between"
-            gap="4"
+            gap={{ lg: '2', xl: '4' }}
             py="2"
+            flexWrap="nowrap"
           >
-            <BrandMark title={tApp('name')} subtitle={tApp('tagline')} href={ROUTES.CITIZEN.ROOT} />
+            {/* Left: Logo + Portal Title & Subtitle */}
+            <Box flexShrink={0} minW="0" maxW={{ lg: '215px', xl: '295px', '2xl': 'none' }}>
+              <BrandMark
+                title={tApp('name')}
+                subtitle={tApp('tagline')}
+                href={ROUTES.CITIZEN.ROOT}
+              />
+            </Box>
 
-            <HStack as="nav" aria-label={tNav('menu')} gap="1.5" flexWrap="wrap">
+            {/* Center: Horizontal 5 Primary Navigation Links */}
+            <HStack
+              as="nav"
+              aria-label={tNav('menu')}
+              gap={{ lg: '1', xl: '2', '2xl': '4' }}
+              flexWrap="nowrap"
+              flexShrink={1}
+              minW="0"
+              overflow="hidden"
+            >
               {primaryNav.map((item) => {
                 const label = t(item.labelKey);
                 const active = isNavItemActive(pathname, item.href);
@@ -161,19 +151,23 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
                     asChild
                     display="inline-flex"
                     alignItems="center"
-                    minH="10"
-                    px="3"
+                    minH="36px"
+                    px={{ lg: '2', xl: '2.5', '2xl': '3' }}
                     py="1.5"
                     borderRadius="md"
-                    borderWidth="1px"
-                    borderColor={active ? 'primary.200' : 'transparent'}
                     textDecoration="none"
-                    fontSize="0.9375rem"
+                    whiteSpace="nowrap"
+                    flexShrink={0}
+                    fontSize={{
+                      lg: 'clamp(12.5px, 0.82rem, 13.75px)',
+                      xl: 'clamp(13.5px, 0.88rem, 15px)',
+                      '2xl': 'clamp(14px, 0.92rem, 15.5px)',
+                    }}
                     fontWeight={active ? 'semibold' : 'medium'}
-                    bg={active ? 'primary.50' : 'transparent'}
-                    color={active ? 'action.primary' : 'fg.default'}
+                    bg={active ? '#E3EDFF' : 'transparent'}
+                    color={active ? '#2855AB' : '#334155'}
                     transition="all 150ms ease"
-                    _hover={{ bg: active ? 'primary.50' : 'bg.subtle', color: 'action.primary' }}
+                    _hover={{ bg: '#EFF6FF', color: '#2855AB' }}
                     aria-current={active ? 'page' : undefined}
                   >
                     <Link href={item.href}>{label}</Link>
@@ -182,7 +176,10 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
               })}
             </HStack>
 
-            <HStack gap="2" flexShrink={0}>
+            {/* Right: Compact Font Size + Language Switcher + Notifications + Profile/Login */}
+            <HStack gap={{ lg: '1.5', xl: '2.5' }} flexShrink={0} flexWrap="nowrap">
+              <FontSizeControl size="sm" />
+              <LanguageSwitcher size="sm" showIcon={false} shortLabels />
               {user ? (
                 <NotificationBellButton
                   unreadCount={resolvedUnreadCount}
@@ -200,16 +197,16 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
             </HStack>
           </Flex>
 
-          {/* Mobile & Tablet Header */}
+          {/* Mobile & Tablet Navbar */}
           <Flex
             display={{ base: 'flex', lg: 'none' }}
-            minH="60px"
+            minH={{ base: '60px', md: '68px' }}
             alignItems="center"
             justifyContent="space-between"
             gap="2"
             py="2"
           >
-            <HStack gap="2" minW="0">
+            <HStack gap="2.5" minW="0">
               <AppIconButton
                 aria-label={tNav('openMenu')}
                 variant="outline"
@@ -217,13 +214,11 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
                 onClick={() => setMobileNavOpen(true)}
                 icon={<MenuIcon size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
               />
-              <BrandMark title={village.name[locale]} href={ROUTES.CITIZEN.ROOT} compact />
+              <BrandMark title={tApp('name')} href={ROUTES.CITIZEN.ROOT} compact />
             </HStack>
 
-            <HStack gap="1.5" flexShrink={0}>
-              <Box display={{ base: 'block', md: 'none' }}>
-                <LanguageSwitcher size="sm" showIcon={false} />
-              </Box>
+            <HStack gap="2" flexShrink={0}>
+              <LanguageSwitcher size="sm" showIcon={false} shortLabels />
               {user ? (
                 <NotificationBellButton
                   unreadCount={resolvedUnreadCount}
@@ -242,114 +237,15 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
         </ResponsiveContainer>
       </Box>
 
-      {/* Main Content */}
-      <Box as="main" id="main-content" tabIndex={-1} flex="1" py={{ base: 4, md: 6 }}>
+      {/* Main Content (Single consistent fluid container padding) */}
+      <Box as="main" id="main-content" tabIndex={-1} flex="1" py={{ base: 4, md: 6, lg: 7 }}>
         {children}
       </Box>
 
-      {/* Footer */}
-      <Box
-        as="footer"
-        bg="bg.surface"
-        borderTopWidth="1px"
-        borderColor="border.default"
-        py={{ base: 6, md: 8 }}
-        className="no-print"
-      >
-        <ResponsiveContainer py={{ base: 2, md: 3 }}>
-          <Stack gap="6">
-            <SimpleGrid columns={{ base: 1, sm: 2, lg: 4 }} gap="6">
-              <Stack gap="2">
-                <Text textStyle="heading4">{village.name[locale]}</Text>
-                <Text textStyle="bodySmall" color="fg.muted">
-                  {village.district[locale]}, {village.state[locale]}
-                </Text>
-                <Text textStyle="caption" color="fg.subtle">
-                  {APP_CONFIG.description[locale]}
-                </Text>
-              </Stack>
+      {/* Shared 4-Column Responsive Footer */}
+      <CitizenFooter />
 
-              <Stack gap="2">
-                <Text textStyle="label" fontWeight="semibold">
-                  {tNav('importantLinks')}
-                </Text>
-                <Stack gap="1.5">
-                  <Box asChild textStyle="bodySmall">
-                    <Link href={ROUTES.CITIZEN.ROOT}>{tNav('home')}</Link>
-                  </Box>
-                  <Box asChild textStyle="bodySmall">
-                    <Link href={ROUTES.CITIZEN.NOTICES}>{tNav('notices')}</Link>
-                  </Box>
-                  <Box asChild textStyle="bodySmall">
-                    <Link href={ROUTES.CITIZEN.GRAM_SABHA}>{tNav('gramSabha')}</Link>
-                  </Box>
-                  <Box asChild textStyle="bodySmall">
-                    <Link href={ROUTES.CITIZEN.SCHEMES}>{tNav('schemes')}</Link>
-                  </Box>
-                </Stack>
-              </Stack>
-
-              <Stack gap="2">
-                <Text textStyle="label" fontWeight="semibold">
-                  {tNav('otherServices')}
-                </Text>
-                <Stack gap="1.5">
-                  <Box asChild textStyle="bodySmall">
-                    <Link href={ROUTES.CITIZEN.COMPLAINTS}>{tNav('complaints')}</Link>
-                  </Box>
-                  <Box asChild textStyle="bodySmall">
-                    <Link href={ROUTES.CITIZEN.PROJECTS}>{tNav('projects')}</Link>
-                  </Box>
-                  <Box asChild textStyle="bodySmall">
-                    <Link href={ROUTES.CITIZEN.LOCAL_SERVICES}>{tNav('localServices')}</Link>
-                  </Box>
-                  <Box asChild textStyle="bodySmall">
-                    <Link href={ROUTES.CITIZEN.VILLAGE_PROFILE}>{tNav('villageProfile')}</Link>
-                  </Box>
-                </Stack>
-              </Stack>
-
-              <Stack
-                gap="2.5"
-                p="4"
-                borderRadius="lg"
-                bg="bg.subtle"
-                borderWidth="1px"
-                borderColor="border.default"
-              >
-                <Text textStyle="label" fontWeight="semibold">
-                  {tNav('emergencyHelplines')}
-                </Text>
-                <Stack gap="2">
-                  {APP_CONFIG.emergencyContacts.map((contact) => (
-                    <HStack key={contact.id} gap="2" justifyContent="space-between">
-                      <HStack gap="1.5" color="fg.muted">
-                        <Phone
-                          size={ICON_SIZES.sm}
-                          strokeWidth={ICON_STROKE_WIDTH}
-                          aria-hidden="true"
-                        />
-                        <Text textStyle="bodySmall">{contact.label[locale]}</Text>
-                      </HStack>
-                      <Text textStyle="label" fontWeight="bold" color="action.primary">
-                        {contact.number}
-                      </Text>
-                    </HStack>
-                  ))}
-                </Stack>
-              </Stack>
-            </SimpleGrid>
-
-            <Box pt="4" borderTopWidth="1px" borderColor="border.default">
-              <Text textStyle="caption" color="fg.subtle">
-                {tNav('footerDisclaimer')}
-              </Text>
-            </Box>
-          </Stack>
-        </ResponsiveContainer>
-      </Box>
-
-      {/* Mobile Bottom Navigation */}
+      {/* 5-Item Mobile Bottom Navigation */}
       <Flex
         as="nav"
         aria-label={tNav('menu')}
@@ -358,12 +254,13 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
         bottom="0"
         insetInline="0"
         minH="64px"
-        bg="bg.surface"
+        bg="#FFFFFF"
         borderTopWidth="1px"
-        borderColor="border.default"
-        boxShadow="sm"
-        px="1"
-        py="1"
+        borderColor="#E4EAF5"
+        boxShadow="0 -2px 12px rgba(71, 102, 158, 0.07)"
+        px="1.5"
+        pt="1.5"
+        pb="max(6px, env(safe-area-inset-bottom))"
         alignItems="center"
         justifyContent="space-around"
         zIndex="sticky"
@@ -377,11 +274,13 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
           justifyContent="center"
           gap="0.5"
           minH="12"
+          minW="14"
           px="2"
           py="1"
-          borderRadius="md"
+          borderRadius="xl"
           textDecoration="none"
-          color={isNavItemActive(pathname, ROUTES.CITIZEN.ROOT) ? 'action.primary' : 'fg.default'}
+          bg={isNavItemActive(pathname, ROUTES.CITIZEN.ROOT) ? '#E3EDFF' : 'transparent'}
+          color={isNavItemActive(pathname, ROUTES.CITIZEN.ROOT) ? '#2855AB' : '#64748B'}
         >
           <Link href={ROUTES.CITIZEN.ROOT}>
             <Home size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
@@ -398,13 +297,13 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
           justifyContent="center"
           gap="0.5"
           minH="12"
+          minW="14"
           px="2"
           py="1"
-          borderRadius="md"
+          borderRadius="xl"
           textDecoration="none"
-          color={
-            isNavItemActive(pathname, ROUTES.CITIZEN.COMPLAINTS) ? 'action.primary' : 'fg.default'
-          }
+          bg={isNavItemActive(pathname, ROUTES.CITIZEN.COMPLAINTS) ? '#E3EDFF' : 'transparent'}
+          color={isNavItemActive(pathname, ROUTES.CITIZEN.COMPLAINTS) ? '#2855AB' : '#64748B'}
         >
           <Link href={ROUTES.CITIZEN.COMPLAINTS}>
             <FileWarning size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
@@ -421,13 +320,13 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
           justifyContent="center"
           gap="0.5"
           minH="12"
+          minW="14"
           px="2"
           py="1"
-          borderRadius="md"
+          borderRadius="xl"
           textDecoration="none"
-          color={
-            isNavItemActive(pathname, ROUTES.CITIZEN.NOTICES) ? 'action.primary' : 'fg.default'
-          }
+          bg={isNavItemActive(pathname, ROUTES.CITIZEN.NOTICES) ? '#E3EDFF' : 'transparent'}
+          color={isNavItemActive(pathname, ROUTES.CITIZEN.NOTICES) ? '#2855AB' : '#64748B'}
         >
           <Link href={ROUTES.CITIZEN.NOTICES}>
             <Megaphone size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
@@ -444,57 +343,95 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
           justifyContent="center"
           gap="0.5"
           minH="12"
+          minW="14"
           px="2"
           py="1"
-          borderRadius="md"
+          borderRadius="xl"
           textDecoration="none"
-          color={
-            isNavItemActive(pathname, ROUTES.CITIZEN.SCHEMES) ? 'action.primary' : 'fg.default'
-          }
+          bg={isNavItemActive(pathname, ROUTES.CITIZEN.GRAM_SABHA) ? '#E3EDFF' : 'transparent'}
+          color={isNavItemActive(pathname, ROUTES.CITIZEN.GRAM_SABHA) ? '#2855AB' : '#64748B'}
         >
-          <Link href={ROUTES.CITIZEN.SCHEMES}>
-            <Award size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          <Link href={ROUTES.CITIZEN.GRAM_SABHA}>
+            <Users size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
             <Text fontSize="xs" fontWeight="medium">
-              {tNav('schemes')}
+              {tNav('gramSabha')}
             </Text>
           </Link>
         </Box>
-        <chakra.button
-          type="button"
-          onClick={() => setMobileNavOpen(true)}
+        <Box
+          asChild
+          position="relative"
           display="flex"
           flexDirection="column"
           alignItems="center"
           justifyContent="center"
           gap="0.5"
           minH="12"
+          minW="14"
           px="2"
           py="1"
-          borderRadius="md"
-          color="action.primary"
+          borderRadius="xl"
+          textDecoration="none"
+          bg={isNavItemActive(pathname, ROUTES.CITIZEN.NOTIFICATIONS) ? '#E3EDFF' : 'transparent'}
+          color={isNavItemActive(pathname, ROUTES.CITIZEN.NOTIFICATIONS) ? '#2855AB' : '#64748B'}
         >
-          <MenuIcon size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
-          <Text fontSize="xs" fontWeight="semibold">
-            {tNav('menu')}
-          </Text>
-        </chakra.button>
+          <Link href={ROUTES.CITIZEN.NOTIFICATIONS}>
+            <Bell size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+            <Text fontSize="xs" fontWeight="medium">
+              {tNav('alertsShort')}
+            </Text>
+            {user && resolvedUnreadCount > 0 ? (
+              <Box
+                as="span"
+                position="absolute"
+                top="2px"
+                right="8px"
+                minW="16px"
+                h="16px"
+                px="1"
+                display="inline-flex"
+                alignItems="center"
+                justifyContent="center"
+                bg="#E94E64"
+                color="#FFFFFF"
+                borderWidth="1.5px"
+                borderColor="#FFFFFF"
+                borderRadius="full"
+                fontSize="10px"
+                fontWeight="700"
+                lineHeight="1"
+              >
+                {resolvedUnreadCount > 99 ? '99+' : resolvedUnreadCount}
+              </Box>
+            ) : null}
+          </Link>
+        </Box>
       </Flex>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile Navigation Drawer (Font controls + Village info + Secondary links) */}
       <AppDrawer
         open={isMobileNavOpen}
         onOpenChange={setMobileNavOpen}
         placement="start"
         size="xs"
         title={village.name[locale]}
-        description={tApp('tagline')}
+        description={`${village.district[locale]}, ${village.state[locale]}`}
         closeLabel={tCommon('close')}
       >
         <Stack gap="4">
-          <Stack gap="2" pb="3" borderBottomWidth="1px" borderColor="border.default">
+          <HStack
+            justifyContent="space-between"
+            alignItems="center"
+            pb="3"
+            borderBottomWidth="1px"
+            borderColor="border.default"
+            gap="2"
+            flexWrap="wrap"
+          >
             <FontSizeControl size="sm" />
-            <ReadAloudButton targetId="main-content" size="sm" />
-          </Stack>
+            <LanguageSwitcher size="sm" showIcon={false} shortLabels />
+          </HStack>
+
           <Stack as="nav" aria-label={tNav('menu')} gap="1">
             {allCitizenNav.map((item) => (
               <NavItemRow

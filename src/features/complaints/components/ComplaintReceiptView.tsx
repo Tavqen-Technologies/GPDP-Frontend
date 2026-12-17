@@ -1,15 +1,14 @@
 'use client';
 
-import { Box, HStack, Stack, Text } from '@chakra-ui/react';
+import { Box, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { Printer } from 'lucide-react';
+import { CheckCircle2, Printer } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHeader } from '@/components/common/page-header';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { KeyValueList } from '@/components/data-display/key-value-list';
 import { StatusBadge } from '@/components/data-display/status-badge';
-import { AppAlert } from '@/components/feedback/alert';
 import { ErrorState } from '@/components/feedback/error-state';
 import { PageLoader } from '@/components/feedback/page-loader';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
@@ -61,77 +60,134 @@ export function ComplaintReceiptView({ complaintId }: { complaintId: string }) {
 
   return (
     <ResponsiveContainer>
-      <Stack gap="5" maxW="760px" mx="auto">
+      <Stack gap="5">
         <Box className="no-print">
           <PageHeader
             title={tCmp('receiptTitle')}
             breadcrumb={[
               { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
-              { label: tNav('complaints'), href: ROUTES.CITIZEN.COMPLAINTS },
+              { label: tCmp('newComplaint'), href: ROUTES.CITIZEN.COMPLAINT_NEW },
               { label: complaint.ticketNumber },
             ]}
           />
         </Box>
 
-        <AppAlert
-          status="success"
-          title={tCmp('receiptSuccessBanner')}
-          description={tCmp('receiptDemoNotice')}
-        />
-
         <BaseCard>
-          <Stack gap="4">
-            <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-              <Stack gap="0.5">
-                <Text textStyle="caption" color="fg.muted">
-                  {tCmp('trackingId')}
+          <Stack gap="5">
+            {/* Soft Green Confirmation Banner (PDF Pages 03 & 16) */}
+            <Flex
+              bg="citizen.surfaceGreen"
+              borderWidth="1px"
+              borderColor="citizen.borderGreen"
+              borderRadius="lg"
+              py="6"
+              px="4"
+              direction="column"
+              alignItems="center"
+              justifyContent="center"
+              gap="2"
+              textAlign="center"
+            >
+              <CheckCircle2
+                size={36}
+                strokeWidth={ICON_STROKE_WIDTH}
+                color="var(--chakra-colors-action-primary)"
+                aria-hidden="true"
+              />
+            </Flex>
+
+            <Stack gap="1.5">
+              <Flex alignItems="center" justifyContent="space-between" gap="2" flexWrap="wrap">
+                <Text as="h2" textStyle="heading2" color="fg.default">
+                  {tCmp('receiptSuccessBanner')}
                 </Text>
-                <Text textStyle="heading3" color="action.primary">
+                <StatusBadge
+                  variant={statusInfo.semantic}
+                  label={statusInfo.label[locale]}
+                  showDot
+                />
+              </Flex>
+              <Text textStyle="bodySmall" color="fg.muted">
+                {tCmp('receiptDemoNotice')}
+              </Text>
+            </Stack>
+
+            {/* 3 Highlight Tiles: Reference ID | Department | Ward */}
+            <SimpleGrid columns={{ base: 1, sm: 3 }} gap="3">
+              <Box layerStyle="citizenGreenTile" textAlign="center">
+                <Text
+                  fontSize={{ base: '1.125rem', md: '1.375rem' }}
+                  fontWeight="bold"
+                  color="fg.default"
+                  wordBreak="break-word"
+                >
                   {complaint.ticketNumber}
                 </Text>
-              </Stack>
-              <StatusBadge variant={statusInfo.semantic} label={statusInfo.label[locale]} showDot />
-            </HStack>
+                <Text textStyle="caption" color="fg.muted" mt="1">
+                  {tCmp('trackingId')}
+                </Text>
+              </Box>
+
+              <Box layerStyle="citizenGreenTile" textAlign="center">
+                <Text
+                  fontSize={{ base: '1rem', md: '1.125rem' }}
+                  fontWeight="bold"
+                  color="fg.default"
+                >
+                  {complaint.assignedDepartment?.[locale] ?? '-'}
+                </Text>
+                <Text textStyle="caption" color="fg.muted" mt="1">
+                  {tCmp('assignedDepartment')}
+                </Text>
+              </Box>
+
+              <Box layerStyle="citizenGreenTile" textAlign="center">
+                <Text
+                  fontSize={{ base: '1.125rem', md: '1.375rem' }}
+                  fontWeight="bold"
+                  color="fg.default"
+                >
+                  {tCommon('ward')} {complaint.wardNumber}
+                </Text>
+                <Text textStyle="caption" color="fg.muted" mt="1">
+                  {tCommon('category')}: {COMPLAINT_CATEGORY_LABELS[complaint.category][locale]}
+                </Text>
+              </Box>
+            </SimpleGrid>
 
             <KeyValueList
               items={[
-                { label: tCmp('trackingId'), value: complaint.ticketNumber },
-                {
-                  label: tCommon('date'),
-                  value: `${formatDate(complaint.createdAt, { locale })} ${formatTime(complaint.createdAt, { locale })}`,
-                },
                 {
                   label: tCommon('category'),
                   value: COMPLAINT_CATEGORY_LABELS[complaint.category][locale],
                 },
-                { label: tCommon('ward'), value: `${tCommon('ward')} ${complaint.wardNumber}` },
                 {
-                  label: tCmp('assignedDepartment'),
-                  value: complaint.assignedDepartment?.[locale] ?? '-',
+                  label: tCommon('date'),
+                  value: `${formatDate(complaint.createdAt, { locale })} ${formatTime(complaint.createdAt, { locale })}`,
                 },
                 { label: tCommon('status'), value: statusInfo.label[locale] },
               ]}
             />
+
+            <HStack gap="3" flexWrap="wrap" className="no-print" pt="1">
+              <AppLinkButton href={ROUTES.CITIZEN.COMPLAINT_DETAIL(complaint.id)} variant="primary">
+                {tCmp('trackComplaint')}
+              </AppLinkButton>
+
+              <AppButton
+                variant="outline"
+                startIcon={<Printer size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                onClick={() => window.print()}
+              >
+                {tCmp('printSavePdf')}
+              </AppButton>
+
+              <AppLinkButton href={ROUTES.CITIZEN.ROOT} variant="outline">
+                {tCommon('goHome')}
+              </AppLinkButton>
+            </HStack>
           </Stack>
         </BaseCard>
-
-        <HStack gap="3" flexWrap="wrap" className="no-print">
-          <AppLinkButton href={ROUTES.CITIZEN.COMPLAINT_DETAIL(complaint.id)} variant="primary">
-            {tCmp('trackComplaint')}
-          </AppLinkButton>
-
-          <AppButton
-            variant="outline"
-            startIcon={<Printer size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
-            onClick={() => window.print()}
-          >
-            {tCmp('printSavePdf')}
-          </AppButton>
-
-          <AppLinkButton href={ROUTES.CITIZEN.ROOT} variant="ghost">
-            {tCommon('goHome')}
-          </AppLinkButton>
-        </HStack>
       </Stack>
     </ResponsiveContainer>
   );

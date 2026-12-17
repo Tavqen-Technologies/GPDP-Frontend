@@ -36,7 +36,14 @@ export function PageHeader({
         gap={4}
       >
         <Stack gap={1} minW={0}>
-          <Heading as="h1" textStyle="heading1">
+          <Heading
+            as="h1"
+            fontSize={{ base: '1.625rem', md: '1.875rem' }}
+            fontWeight="bold"
+            lineHeight="1.45"
+            pt="2px"
+            color="fg.default"
+          >
             {title}
           </Heading>
           {description ? (

@@ -53,7 +53,7 @@ export function MemberDetailView({ memberId }: { memberId: string }) {
 
   return (
     <ResponsiveContainer>
-      <Stack gap="5" maxW="760px" mx="auto">
+      <Stack gap="5">
         <PageHeader
           title={member.fullName}
           breadcrumb={[
@@ -71,8 +71,8 @@ export function MemberDetailView({ memberId }: { memberId: string }) {
                 w="16"
                 h="16"
                 borderRadius="full"
-                bg="primary.100"
-                color="action.primary"
+                bg="citizen.pastelIndigoBg"
+                color="citizen.pastelIndigoFg"
                 fontSize="xl"
                 fontWeight="bold"
                 alignItems="center"

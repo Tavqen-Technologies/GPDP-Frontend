@@ -26,11 +26,11 @@ describe('Module 07 — Full MSW Mock API Architecture', () => {
     resetMockDb();
   });
 
-  it('serves Demo Gram Panchayat (Balaghat, MP) data across village, members, notices, schemes, meetings, projects, and services', async () => {
+  it('serves Kirnapur Gram Panchayat (Balaghat, MP) data across village, members, notices, schemes, meetings, projects, and services', async () => {
     const villageRes = await apiGet<{ village: Village; wards: Ward[] }>(
       API_ENDPOINTS.CITIZEN.VILLAGE,
     );
-    expect(villageRes.data.village.name.en).toBe('Demo Gram Panchayat');
+    expect(villageRes.data.village.name.en).toBe('Kirnapur Gram Panchayat');
     expect(villageRes.data.village.district.en).toBe('Balaghat');
     expect(villageRes.data.village.totalWards).toBe(15);
     expect(villageRes.data.village.population).toBe(4250);

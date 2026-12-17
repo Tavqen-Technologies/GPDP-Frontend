@@ -2,7 +2,7 @@
 
 import { Badge, Box, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { Clock, Phone } from 'lucide-react';
+import { CheckCircle2, Clock, Info, Phone } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
@@ -20,8 +20,11 @@ import { ROUTES } from '@/config/routes.config';
 import { useDebounce } from '@/hooks';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { useMocksReady } from '@/mocks/MockProvider';
-import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
-import { type AppLocale, USER_ROLES } from '@/types';
+import { API_ENDPOINTS } from '@/services/api/endpoints';
+import { apiGet } from '@/services/api/request';
+import { useAuthStore } from '@/store';
+import { CITIZEN_PASTEL_BADGES, ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
+import { type AppLocale, USER_ROLES, type Village, type Ward } from '@/types';
 import { membersService } from '../services/members.service';
 
 const WARD_OPTIONS = Array.from({ length: 15 }, (_, index) => {
@@ -46,6 +49,7 @@ export function MembersDirectoryView() {
   const tMembers = useTranslations('members');
   const tErrors = useTranslations('errors');
 
+  const user = useAuthStore((state) => state.user);
   const mocksReady = useMocksReady();
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search.trim(), 300);
@@ -63,6 +67,12 @@ export function MembersDirectoryView() {
   const membersQuery = useQuery({
     queryKey: QUERY_KEYS.public.members(queryParams),
     queryFn: () => membersService.list(queryParams),
+    enabled: mocksReady,
+  });
+
+  const villageQuery = useQuery({
+    queryKey: QUERY_KEYS.public.village,
+    queryFn: () => apiGet<{ village: Village; wards: Ward[] }>(API_ENDPOINTS.CITIZEN.VILLAGE),
     enabled: mocksReady,
   });
 
@@ -86,24 +96,50 @@ export function MembersDirectoryView() {
 
   const items = membersQuery.data?.data.items ?? [];
   const pagination = membersQuery.data?.data.pagination;
+  const wards = villageQuery.data?.data.wards ?? [];
+
+  const filteredWards = wards.filter((w) => {
+    if (filters.ward && w.wardNumber !== filters.ward) return false;
+    if (debouncedSearch) {
+      const q = debouncedSearch.toLowerCase();
+      return (
+        w.panchName.toLowerCase().includes(q) ||
+        w.wardNumber.includes(q) ||
+        w.name[locale].toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
 
   return (
     <ResponsiveContainer>
       <Stack gap="5">
         <PageHeader
           title={tMembers('title')}
+          description={
+            locale === 'hi'
+              ? 'गाँव के जनप्रतिनिधि, शासकीय कर्मचारी और सहायता सेवाओं से जुड़ें।'
+              : 'Connect with Panchayat officeholders, ward representatives, and village staff.'
+          }
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tMembers('title') },
           ]}
+          actions={
+            <AppLinkButton href={ROUTES.CITIZEN.VILLAGE_PROFILE} size="sm" variant="outline">
+              {locale === 'hi' ? 'पंचायत कार्यालय संपर्क' : 'Panchayat Office Contact'}
+            </AppLinkButton>
+          }
         />
 
         <BaseCard>
-          <Stack gap="4">
+          <Stack gap="3.5">
             <SearchBar
               label={tCommon('search')}
               placeholder={
-                locale === 'hi' ? 'नाम या पद से खोजें...' : 'Search by representative name or role...'
+                locale === 'hi'
+                  ? 'नाम, वार्ड या पद से खोजें...'
+                  : 'Search by representative name, ward, or role...'
               }
               value={search}
               onChange={(next) => {
@@ -128,111 +164,212 @@ export function MembersDirectoryView() {
           </Stack>
         </BaseCard>
 
-        {!mocksReady || membersQuery.isLoading ? (
-          <CardSkeleton count={3} />
-        ) : membersQuery.isError ? (
-          <ErrorState
-            title={tErrors('genericTitle')}
-            description={tErrors('genericDescription')}
-            retryLabel={tCommon('retry')}
-            onRetry={() => void membersQuery.refetch()}
-          />
-        ) : items.length === 0 ? (
-          <EmptyState title={tMembers('noMembers')} />
-        ) : (
-          <Stack gap="4">
-            <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap="4">
-              {items.map((member) => (
-                <BaseCard key={member.id}>
-                  <Stack gap="3" h="full" justifyContent="space-between">
-                    <Stack gap="2.5">
-                      <HStack gap="3">
-                        <Flex
-                          w="12"
-                          h="12"
-                          borderRadius="full"
-                          bg="primary.100"
-                          color="action.primary"
-                          fontWeight="bold"
-                          alignItems="center"
-                          justifyContent="center"
-                          flexShrink={0}
-                        >
-                          {member.avatarInitials}
-                        </Flex>
-                        <Stack gap="0.5" minW="0">
-                          <Text as="h3" textStyle="heading4" truncate>
-                            {member.fullName}
-                          </Text>
-                          <HStack gap="1.5" flexWrap="wrap">
-                            <Badge
-                              bg="action.primary.subtle"
-                              color="action.primary"
-                              variant="subtle"
-                              size="sm"
-                            >
-                              {member.designation[locale]}
-                            </Badge>
-                            {member.wardNumber ? (
-                              <Badge variant="outline" size="sm">
-                                {tCommon('ward')} {member.wardNumber}
-                              </Badge>
-                            ) : null}
-                          </HStack>
-                        </Stack>
-                      </HStack>
+        {/* Key Panchayat Officeholders (2-Col Desktop / 1-Col Mobile — PDF Pages 12 & 25) */}
+        <Stack gap="3">
+          <Text as="h2" textStyle="heading3">
+            {locale === 'hi' ? 'मुख्य पंचायत पदाधिकारी व स्टाफ' : 'Panchayat Officeholders & Staff'}
+          </Text>
 
-                      <Text textStyle="bodySmall" color="fg.muted">
-                        {member.bio[locale]}
-                      </Text>
-
-                      {member.officeHours ? (
-                        <HStack gap="1.5" color="fg.muted">
-                          <Clock
-                            size={ICON_SIZES.sm}
-                            strokeWidth={ICON_STROKE_WIDTH}
+          {!mocksReady || membersQuery.isLoading ? (
+            <CardSkeleton count={3} />
+          ) : membersQuery.isError ? (
+            <ErrorState
+              title={tErrors('genericTitle')}
+              description={tErrors('genericDescription')}
+              retryLabel={tCommon('retry')}
+              onRetry={() => void membersQuery.refetch()}
+            />
+          ) : items.length === 0 ? (
+            <EmptyState title={tMembers('noMembers')} />
+          ) : (
+            <Stack gap="4">
+              <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
+                {items.map((member) => (
+                  <BaseCard key={member.id}>
+                    <Stack gap="3" h="full" justifyContent="space-between">
+                      <Stack gap="2.5">
+                        <HStack gap="3" alignItems="flex-start">
+                          <Flex
+                            w="10"
+                            h="10"
+                            borderRadius="full"
+                            bg="citizen.pastelIndigoBg"
+                            color="citizen.pastelIndigoFg"
+                            alignItems="center"
+                            justifyContent="center"
+                            flexShrink={0}
                             aria-hidden="true"
-                          />
-                          <Text textStyle="caption">{member.officeHours}</Text>
+                          >
+                            <CheckCircle2 size={20} strokeWidth={ICON_STROKE_WIDTH} />
+                          </Flex>
+                          <Stack gap="0.5" minW="0" flex="1">
+                            <HStack gap="2" flexWrap="wrap">
+                              <Badge
+                                bg={CITIZEN_PASTEL_BADGES.indigo.bg}
+                                color={CITIZEN_PASTEL_BADGES.indigo.color}
+                                size="sm"
+                                borderRadius="full"
+                                px="2.5"
+                              >
+                                {member.designation[locale]}
+                              </Badge>
+                              {member.wardNumber ? (
+                                <Badge
+                                  bg={CITIZEN_PASTEL_BADGES.blue.bg}
+                                  color={CITIZEN_PASTEL_BADGES.blue.color}
+                                  size="sm"
+                                  borderRadius="full"
+                                  px="2"
+                                >
+                                  {tCommon('ward')} {member.wardNumber}
+                                </Badge>
+                              ) : null}
+                            </HStack>
+                            <Text as="h3" textStyle="heading4" pt="0.5">
+                              {member.fullName}
+                            </Text>
+                          </Stack>
                         </HStack>
-                      ) : null}
 
-                      <HStack gap="1.5" color="fg.default">
-                        <Phone
-                          size={ICON_SIZES.sm}
-                          strokeWidth={ICON_STROKE_WIDTH}
-                          aria-hidden="true"
-                        />
-                        <Text textStyle="bodySmall" fontWeight="medium">
-                          {member.publicDeskContact}
+                        <Text textStyle="bodySmall" color="fg.muted">
+                          {member.bio[locale]}
                         </Text>
-                      </HStack>
-                    </Stack>
 
-                    <Box alignSelf="flex-start">
-                      <AppLinkButton
-                        href={ROUTES.CITIZEN.MEMBER_DETAIL(member.id)}
-                        size="sm"
-                        variant="outline"
+                        {member.officeHours ? (
+                          <HStack gap="1.5" color="fg.muted">
+                            <Clock size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                            <Text textStyle="caption">{member.officeHours}</Text>
+                          </HStack>
+                        ) : null}
+                      </Stack>
+
+                      <Flex
+                        justifyContent="space-between"
+                        alignItems="center"
+                        flexWrap="wrap"
+                        gap="2"
                       >
-                        {tCommon('readMore')}
-                      </AppLinkButton>
-                    </Box>
-                  </Stack>
-                </BaseCard>
-              ))}
-            </SimpleGrid>
+                        <HStack
+                          gap="1.5"
+                          px="2.5"
+                          py="1"
+                          borderRadius="md"
+                          bg="bg.subtle"
+                          color="fg.default"
+                        >
+                          <Phone size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                          <Text fontSize="xs" fontWeight="semibold">
+                            {member.publicDeskContact}
+                          </Text>
+                        </HStack>
 
-            {pagination ? (
-              <Pagination
-                page={pagination.page}
-                totalItems={pagination.totalItems}
-                pageSize={pagination.limit}
-                onPageChange={setPage}
-              />
-            ) : null}
+                        <AppLinkButton
+                          href={ROUTES.CITIZEN.MEMBER_DETAIL(member.id)}
+                          size="sm"
+                          variant="outline"
+                        >
+                          {tCommon('readMore')}
+                        </AppLinkButton>
+                      </Flex>
+                    </Stack>
+                  </BaseCard>
+                ))}
+              </SimpleGrid>
+
+              {pagination ? (
+                <Pagination
+                  page={pagination.page}
+                  totalItems={pagination.totalItems}
+                  pageSize={pagination.limit}
+                  onPageChange={setPage}
+                />
+              ) : null}
+            </Stack>
+          )}
+        </Stack>
+
+        {/* Ward Panch Directory (3-Col Desktop / 1-Col Mobile — PDF Pages 12 & 25) */}
+        {filteredWards.length > 0 && !filters.role ? (
+          <Stack gap="3">
+            <Text as="h2" textStyle="heading3">
+              {locale === 'hi' ? 'वार्ड पंच सूची' : 'Ward Panch Directory'}
+            </Text>
+            <SimpleGrid columns={{ base: 1, sm: 2, lg: 3 }} gap="3.5">
+              {filteredWards.map((ward) => {
+                const isOwnWard = Boolean(user?.wardNumber && user.wardNumber === ward.wardNumber);
+                return (
+                  <Box
+                    key={ward.id}
+                    p="4"
+                    borderRadius="lg"
+                    borderWidth="1px"
+                    borderColor={isOwnWard ? 'citizen.borderGreen' : 'border.default'}
+                    bg={isOwnWard ? 'citizen.surfaceGreen' : 'bg.surface'}
+                  >
+                    <Stack gap="2">
+                      <HStack gap="2" flexWrap="wrap">
+                        <Badge
+                          bg={
+                            isOwnWard
+                              ? CITIZEN_PASTEL_BADGES.orange.bg
+                              : CITIZEN_PASTEL_BADGES.blue.bg
+                          }
+                          color={
+                            isOwnWard
+                              ? CITIZEN_PASTEL_BADGES.orange.color
+                              : CITIZEN_PASTEL_BADGES.blue.color
+                          }
+                          size="sm"
+                          borderRadius="full"
+                          px="2.5"
+                        >
+                          {ward.name[locale]}
+                        </Badge>
+                        {isOwnWard ? (
+                          <Badge
+                            bg={CITIZEN_PASTEL_BADGES.green.bg}
+                            color={CITIZEN_PASTEL_BADGES.green.color}
+                            size="sm"
+                            borderRadius="full"
+                            px="2"
+                          >
+                            {locale === 'hi' ? 'आपका वार्ड' : 'Your Ward'}
+                          </Badge>
+                        ) : null}
+                      </HStack>
+
+                      <Text textStyle="label" fontWeight="bold" color="fg.default">
+                        {ward.panchName}
+                      </Text>
+                      <Text textStyle="caption" color="fg.muted">
+                        {locale === 'hi' ? 'क्षेत्र' : 'Area'}: {ward.name[locale]}
+                      </Text>
+                    </Stack>
+                  </Box>
+                );
+              })}
+            </SimpleGrid>
           </Stack>
-        )}
+        ) : null}
+
+        {/* Bottom Privacy Notice (PDF Pages 12 & 25) */}
+        <HStack
+          bg="citizen.infoBg"
+          color="citizen.infoFg"
+          borderWidth="1px"
+          borderColor="citizen.infoBorder"
+          borderRadius="lg"
+          px="4"
+          py="3"
+          gap="2.5"
+        >
+          <Info size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          <Text fontSize="xs" fontWeight="medium">
+            {locale === 'hi'
+              ? 'गोपनीयता के लिए केवल अधिकृत ग्राम पंचायत सार्वजनिक कार्यालय संपर्क प्रदर्शित किए गए हैं।'
+              : 'Only authorized Gram Panchayat public desk contacts are shown for citizen privacy.'}
+          </Text>
+        </HStack>
       </Stack>
     </ResponsiveContainer>
   );

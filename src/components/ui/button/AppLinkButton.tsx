@@ -2,7 +2,7 @@
 
 import { Box, chakra, useRecipe } from '@chakra-ui/react';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { buttonRecipe } from '@/theme';
 import type { AppButtonSize, AppButtonVariant } from './AppButton.types';
 
@@ -13,8 +13,10 @@ export interface AppLinkButtonProps {
   startIcon?: ReactNode;
   endIcon?: ReactNode;
   fullWidth?: boolean;
+  external?: boolean;
   children: ReactNode;
   ariaLabel?: string;
+  style?: CSSProperties;
 }
 
 /**
@@ -28,11 +30,13 @@ export function AppLinkButton({
   startIcon,
   endIcon,
   fullWidth = false,
+  external = false,
   children,
   ariaLabel,
+  style,
 }: AppLinkButtonProps) {
   const getButtonStyles = useRecipe({ recipe: buttonRecipe });
-  const isInternal = href.startsWith('/');
+  const isInternal = href.startsWith('/') && !external;
 
   const content = (
     <>
@@ -57,6 +61,7 @@ export function AppLinkButton({
         textDecoration="none"
         width={fullWidth ? 'full' : undefined}
         css={getButtonStyles({ variant, size })}
+        style={style}
       >
         <Link href={href} aria-label={ariaLabel}>
           {content}
@@ -68,10 +73,13 @@ export function AppLinkButton({
   return (
     <chakra.a
       href={href}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
       aria-label={ariaLabel}
       textDecoration="none"
       width={fullWidth ? 'full' : undefined}
       css={getButtonStyles({ variant, size })}
+      style={style}
     >
       {content}
     </chakra.a>

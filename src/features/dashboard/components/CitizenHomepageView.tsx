@@ -3,9 +3,11 @@
 import { Badge, Box, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import {
+  ArrowRight,
   Award,
   Building2,
   Calendar,
+  CheckCircle2,
   FileText,
   FileWarning,
   Hammer,
@@ -13,6 +15,7 @@ import {
   MapPin,
   Megaphone,
   Paperclip,
+  Phone,
   Search,
   Store,
   UserCheck,
@@ -23,11 +26,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { ServiceCard } from '@/components/cards/service-card';
-import { StatCard } from '@/components/cards/stat-card';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { SectionHeader } from '@/components/common/section-header';
 import { SearchBar } from '@/components/data-display/search-bar';
-import { AppAlert } from '@/components/feedback/alert';
 import { ErrorState } from '@/components/feedback/error-state';
 import { CardSkeleton } from '@/components/feedback/skeletons';
 import { AppLinkButton } from '@/components/ui/button';
@@ -37,11 +38,36 @@ import { useDebounce } from '@/hooks';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { useMocksReady } from '@/mocks/MockProvider';
 import { useAuthStore } from '@/store';
-import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
-import type { AppLocale } from '@/types';
+import {
+  CITIZEN_PASTEL_BADGES,
+  type CitizenPastelTone,
+  ICON_SIZES,
+  ICON_STROKE_WIDTH,
+} from '@/theme';
+import type { AppLocale, Notice, Scheme } from '@/types';
 import { formatDate, formatTime } from '@/utils/format-date';
 import { formatNumber } from '@/utils/format-number';
 import { dashboardService } from '../services/dashboard.service';
+
+const NOTICE_CATEGORY_TONE: Record<Notice['category'], CitizenPastelTone> = {
+  ANNOUNCEMENT: 'red',
+  GRAM_SABHA: 'orange',
+  AGRICULTURE: 'orange',
+  WATER_SUPPLY: 'blue',
+  EDUCATION: 'purple',
+  SCHEME: 'green',
+  GENERAL: 'neutral',
+};
+
+const SCHEME_CATEGORY_TONE: Record<Scheme['category'], CitizenPastelTone> = {
+  FARMER: 'green',
+  HOUSING: 'green',
+  PENSION: 'blue',
+  SENIOR_CITIZEN: 'blue',
+  STUDENT: 'purple',
+  WOMEN: 'orange',
+  EMPLOYMENT: 'blue',
+};
 
 export function CitizenHomepageView() {
   const locale = useLocale() as AppLocale;
@@ -109,138 +135,263 @@ export function CitizenHomepageView() {
   const quickServices = [
     {
       id: 'qs-complaint-new',
-      icon: <FileWarning size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />,
+      icon: <FileWarning size={25} strokeWidth={ICON_STROKE_WIDTH} />,
+      iconBg: 'citizen.pastelOrangeBg',
+      iconColor: 'citizen.pastelOrangeFg',
       title: locale === 'hi' ? 'शिकायत दर्ज करें' : 'Register Complaint',
       description:
         locale === 'hi'
-          ? 'पेयजल, सड़क, बिजली या स्वच्छता समस्या दर्ज करें'
-          : 'Report water, road, light, or sanitation issues',
-      actionLabel: locale === 'hi' ? 'दर्ज करें' : 'File Now',
+          ? 'पानी, सड़क, नाली या स्ट्रीट लाइट की समस्या फोटो सहित भेजें।'
+          : 'Report water, road, drainage, or street light issues with photos.',
+      actionLabel: locale === 'hi' ? 'अभी शिकायत करें' : 'File Now',
       href: ROUTES.CITIZEN.COMPLAINT_NEW,
     },
     {
       id: 'qs-complaints-track',
-      icon: <FileText size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />,
+      icon: <FileText size={25} strokeWidth={ICON_STROKE_WIDTH} />,
+      iconBg: 'citizen.pastelBlueBg',
+      iconColor: 'citizen.pastelBlueFg',
       title: locale === 'hi' ? 'मेरी शिकायतें / स्थिति' : 'My Complaints / Track',
       description: isAuthenticated
         ? locale === 'hi'
-          ? `दर्ज शिकायतों की प्रगति देखें (${data.summary.openComplaintsCount} सक्रिय)`
-          : `Track status and replies (${data.summary.openComplaintsCount} active)`
+          ? `अपनी शिकायत की स्थिति और कार्रवाई देखें (${data.summary.openComplaintsCount} सक्रिय)।`
+          : `Track status and action updates (${data.summary.openComplaintsCount} active).`
         : locale === 'hi'
-          ? 'लॉगिन करके अपनी शिकायतों की स्थिति देखें'
-          : 'Sign in to track your complaint status and replies',
-      actionLabel: locale === 'hi' ? 'स्थिति देखें' : 'Track',
+          ? 'लॉगिन करके अपनी शिकायत की स्थिति और कार्रवाई देखें।'
+          : 'Sign in to check your complaint status and replies.',
+      actionLabel: locale === 'hi' ? 'स्थिति जांचें' : 'Track Status',
       href: ROUTES.CITIZEN.COMPLAINTS,
     },
     {
       id: 'qs-notices',
-      icon: <Megaphone size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />,
+      icon: <Megaphone size={25} strokeWidth={ICON_STROKE_WIDTH} />,
+      iconBg: 'citizen.pastelPurpleBg',
+      iconColor: 'citizen.pastelPurpleFg',
       title: locale === 'hi' ? 'ताज़ा सूचनाएं' : 'Latest Notices',
       description:
         locale === 'hi'
-          ? 'पंचायत के आधिकारिक आदेश एवं घोषणाएं पढ़ें'
-          : 'Official notices, schedules, and documents',
-      actionLabel: tCommon('viewAll'),
+          ? 'पंचायत आदेश, नोटिस और मुनादी पढ़ें।'
+          : 'Official Panchayat orders, notices, and announcements.',
+      actionLabel: locale === 'hi' ? 'सभी सूचनाएं' : 'All Notices',
       href: ROUTES.CITIZEN.NOTICES,
     },
     {
       id: 'qs-gram-sabha',
-      icon: <Users size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />,
+      icon: <Users size={25} strokeWidth={ICON_STROKE_WIDTH} />,
+      iconBg: 'citizen.pastelPinkBg',
+      iconColor: 'citizen.pastelPinkFg',
       title: locale === 'hi' ? 'ग्राम सभा बैठक' : 'Gram Sabha Meetings',
       description:
         locale === 'hi'
-          ? 'आगामी बैठक, एजेंडा, सुझाव व पिछले निर्णय'
-          : 'Schedule, agenda, suggestions, and decisions',
-      actionLabel: locale === 'hi' ? 'विवरण देखें' : 'Open',
+          ? 'आगामी बैठक, एजेंडा और पिछले निर्णय देखें।'
+          : 'Upcoming meetings, agenda items, suggestions, and decisions.',
+      actionLabel: locale === 'hi' ? 'विवरण देखें' : 'Open Details',
       href: ROUTES.CITIZEN.GRAM_SABHA,
     },
     {
       id: 'qs-schemes',
-      icon: <Award size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />,
+      icon: <Award size={25} strokeWidth={ICON_STROKE_WIDTH} />,
+      iconBg: 'citizen.pastelAmberBg',
+      iconColor: 'citizen.pastelAmberFg',
       title: locale === 'hi' ? 'सरकारी योजनाएं' : 'Government Schemes',
       description:
         locale === 'hi'
-          ? 'किसान, आवास, छात्र एवं पेंशन योजनाओं की जानकारी'
-          : 'Explore farmer, housing, student & pension schemes',
-      actionLabel: locale === 'hi' ? 'योजनाएं देखें' : 'Browse',
+          ? 'किसान, आवास, पेंशन और छात्रवृत्ति की जानकारी।'
+          : 'Information on farmer, housing, pension, and student schemes.',
+      actionLabel: locale === 'hi' ? 'योजनाएं खोजें' : 'Explore Schemes',
       href: ROUTES.CITIZEN.SCHEMES,
     },
     {
       id: 'qs-members',
-      icon: <UserCheck size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />,
+      icon: <UserCheck size={25} strokeWidth={ICON_STROKE_WIDTH} />,
+      iconBg: 'citizen.pastelIndigoBg',
+      iconColor: 'citizen.pastelIndigoFg',
       title: locale === 'hi' ? 'पंचायत सदस्य व संपर्क' : 'Panchayat Members',
       description:
         locale === 'hi'
-          ? 'सरपंच, सचिव, पंच व अधिकारियों से संपर्क जानकारी'
-          : 'Representatives, roles, and public desk hours',
-      actionLabel: locale === 'hi' ? 'संपर्क देखें' : 'Directory',
+          ? 'अपने वार्ड के प्रतिनिधि और पंचायत कार्यालय से संपर्क करें।'
+          : 'Connect with your ward representative and Panchayat office.',
+      actionLabel: locale === 'hi' ? 'संपर्क देखें' : 'View Directory',
       href: ROUTES.CITIZEN.MEMBERS,
+    },
+  ];
+
+  const villageStats = [
+    {
+      id: 'population',
+      value: formatNumber(village.population),
+      label: locale === 'hi' ? 'आबादी' : 'Population',
+      bg: '#E0F2FE',
+      color: '#0369A1',
+      borderColor: '#BAE6FD',
+    },
+    {
+      id: 'families',
+      value: formatNumber(village.families),
+      label: locale === 'hi' ? 'परिवार' : 'Families',
+      bg: '#EDE9FE',
+      color: '#6D28D9',
+      borderColor: '#DDD6FE',
+    },
+    {
+      id: 'wards',
+      value: formatNumber(village.totalWards),
+      label: locale === 'hi' ? 'वार्ड' : 'Wards',
+      bg: '#FFEDD5',
+      color: '#C2410C',
+      borderColor: '#FED7AA',
+    },
+    {
+      id: 'schools',
+      value: formatNumber(village.schoolsCount),
+      label: locale === 'hi' ? 'स्कूल' : 'Schools',
+      bg: '#FCE7F3',
+      color: '#BE185D',
+      borderColor: '#FBCFE8',
+    },
+    {
+      id: 'anganwadi',
+      value: formatNumber(village.anganwadiCount),
+      label: locale === 'hi' ? 'आंगनवाड़ी' : 'Anganwadi',
+      bg: '#FEF3C7',
+      color: '#B45309',
+      borderColor: '#FDE68A',
     },
   ];
 
   return (
     <ResponsiveContainer>
-      <Stack gap={{ base: 6, md: 8 }}>
-        {/* Section 03: Welcome Banner */}
-        <BaseCard>
-          <Flex
-            direction={{ base: 'column', md: 'row' }}
-            justifyContent="space-between"
-            alignItems={{ base: 'flex-start', md: 'center' }}
-            gap="3"
-          >
-            <Stack gap="1">
-              <Text as="h1" textStyle="heading2" color="fg.default">
+      <Stack gap={{ base: 5, md: 6 }}>
+        {/* Section A: Light Sky Blue & Lavender Hero Mesh Banner + White Search Bar */}
+        <Box
+          position="relative"
+          overflow="hidden"
+          borderRadius="16px"
+          borderWidth="1px"
+          borderColor="#DFE8F7"
+          p={{ base: 4, md: 6, lg: 7 }}
+          boxShadow="0 2px 10px rgba(71, 102, 158, 0.06)"
+          style={{
+            background:
+              'radial-gradient(ellipse at 10% 15%, #CDEFFF 0%, transparent 55%), radial-gradient(ellipse at 90% 15%, #E5D8FF 0%, transparent 55%), radial-gradient(ellipse at 55% 95%, #FFE6D6 0%, transparent 50%), linear-gradient(120deg, #DDF3FF, #E8EAFF, #F1E8FF)',
+          }}
+        >
+          {/* Subtle decorative wave accent */}
+          <Box
+            position="absolute"
+            insetInlineEnd="-24px"
+            top="-24px"
+            w="220px"
+            h="220px"
+            borderRadius="full"
+            opacity={0.35}
+            pointerEvents="none"
+            aria-hidden="true"
+            style={{
+              background: 'radial-gradient(circle, rgba(255,255,255,0.85) 0%, transparent 70%)',
+            }}
+          />
+
+          <Stack gap="4" position="relative">
+            <Flex
+              direction={{ base: 'column', sm: 'row' }}
+              justifyContent="space-between"
+              alignItems={{ base: 'flex-start', sm: 'center' }}
+              gap="2"
+            >
+              <Text
+                fontSize="0.8125rem"
+                fontWeight="600"
+                color="#2855AB"
+                px="3"
+                py="1"
+                borderRadius="full"
+                bg="rgba(255,255,255,0.75)"
+                borderWidth="1px"
+                borderColor="#CBD8EF"
+              >
+                {locale === 'hi'
+                  ? 'आपकी पंचायत, आपके साथ'
+                  : `Your Panchayat, With You • ${village.name[locale]}`}
+              </Text>
+
+              <HStack gap="2" flexWrap="wrap">
+                {isAuthenticated && user ? (
+                  <Badge
+                    bg="#FFFFFF"
+                    color="#2855AB"
+                    borderWidth="1px"
+                    borderColor="#CBD8EF"
+                    size="sm"
+                    borderRadius="full"
+                    px="3"
+                  >
+                    {tCitizen('wardBadge', { ward: user.wardNumber ?? '01' })}
+                  </Badge>
+                ) : (
+                  <AppLinkButton href={ROUTES.AUTH.LOGIN} size="sm" variant="primary">
+                    {tNav('signIn')}
+                  </AppLinkButton>
+                )}
+              </HStack>
+            </Flex>
+
+            <Stack gap="1.5">
+              <Text
+                as="h1"
+                fontSize={{ base: '1.625rem', md: '2.25rem' }}
+                fontWeight="bold"
+                color="#27364D"
+                lineHeight="1.42"
+                pt="2px"
+              >
                 {isAuthenticated && user?.fullName
                   ? tCitizen('welcomeGreeting', { name: user.fullName })
-                  : village.name[locale]}
+                  : locale === 'hi'
+                    ? 'नमस्ते, नागरिक जी!'
+                    : `Welcome to ${village.name[locale]}`}
               </Text>
-              <Text textStyle="bodyMedium" color="fg.muted">
+              <Text fontSize={{ base: 'sm', md: 'md' }} color="#475569" lineHeight="1.55">
                 {tCitizen('welcomeSubtitle', { village: village.name[locale] })}
               </Text>
             </Stack>
 
-            <HStack gap="2" flexWrap="wrap">
-              {isAuthenticated && user ? (
-                <Badge colorPalette="green" size="md">
-                  {tCitizen('wardBadge', { ward: user.wardNumber ?? '01' })}
-                </Badge>
-              ) : (
-                <AppLinkButton href={ROUTES.AUTH.LOGIN} size="sm" variant="primary">
-                  {tNav('signIn')}
-                </AppLinkButton>
-              )}
-              <Badge colorPalette="green" variant="subtle" size="md">
-                {village.district[locale]}, {village.state[locale]}
-              </Badge>
-            </HStack>
-          </Flex>
-        </BaseCard>
-
-        {/* Section 04: Debounced Global Search */}
-        <BaseCard>
-          <Stack gap="3">
-            <HStack gap="2">
-              <Search size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
-              <Text textStyle="label" fontWeight="semibold">
-                {tCitizen('globalSearchLabel')}
-              </Text>
-            </HStack>
-
-            <SearchBar
-              label={tCitizen('globalSearchLabel')}
-              value={searchInput}
-              onChange={setSearchInput}
-              placeholder={tCitizen('globalSearchPlaceholder')}
-              loading={searchQuery.isFetching}
-            />
+            <Box
+              bg="#FFFFFF"
+              color="#27364D"
+              borderRadius="14px"
+              borderWidth="1px"
+              borderColor="#DFE8F7"
+              p="2"
+              boxShadow="0 4px 18px rgba(75, 112, 180, 0.10)"
+            >
+              <SearchBar
+                label={tCitizen('globalSearchLabel')}
+                value={searchInput}
+                onChange={setSearchInput}
+                placeholder={tCitizen('globalSearchPlaceholder')}
+                loading={searchQuery.isFetching}
+              />
+            </Box>
 
             {debouncedQuery.length >= 2 && searchResults ? (
-              <Box pt="2" borderTopWidth="1px" borderColor="border.default">
+              <Box
+                bg="bg.surface"
+                color="fg.default"
+                borderRadius="lg"
+                p="4"
+                borderWidth="1px"
+                borderColor="border.default"
+              >
                 {!hasAnySearchResults ? (
-                  <Text textStyle="bodySmall" color="fg.muted">
-                    {tCitizen('globalSearchEmpty')}
-                  </Text>
+                  <HStack gap="2" color="fg.muted">
+                    <Search
+                      size={ICON_SIZES.sm}
+                      strokeWidth={ICON_STROKE_WIDTH}
+                      aria-hidden="true"
+                    />
+                    <Text textStyle="bodySmall">{tCitizen('globalSearchEmpty')}</Text>
+                  </HStack>
                 ) : (
                   <Stack gap="3">
                     {searchResults.notices.length > 0 ? (
@@ -308,38 +459,72 @@ export function CitizenHomepageView() {
               </Box>
             ) : null}
           </Stack>
-        </BaseCard>
+        </Box>
 
-        {/* Section 05: Highlighted Important Announcement */}
+        {/* Section B: Compact Soft Orange Announcement Bar (PDF Pages 01 & 14) */}
         {data.importantAnnouncement ? (
-          <AppAlert
-            status="warning"
-            title={`${tCitizen('importantAnnouncement')}: ${data.importantAnnouncement.title[locale]}`}
-            description={`${data.importantAnnouncement.summary[locale]} (${formatDate(
-              data.importantAnnouncement.publishedAt,
-              { locale },
-            )})`}
-            action={
-              <AppLinkButton
-                href={ROUTES.CITIZEN.NOTICE_DETAIL(data.importantAnnouncement.id)}
-                size="sm"
-                variant="primary"
+          <Flex
+            bg="citizen.announcementBg"
+            color="citizen.announcementFg"
+            borderWidth="1px"
+            borderColor="citizen.announcementBorder"
+            borderRadius="lg"
+            px="4"
+            py="3"
+            alignItems={{ base: 'flex-start', sm: 'center' }}
+            justifyContent="space-between"
+            direction={{ base: 'column', sm: 'row' }}
+            gap="2.5"
+          >
+            <HStack gap="2.5" alignItems="flex-start" minW="0">
+              <Flex
+                w="34px"
+                h="34px"
+                borderRadius="full"
+                bg="citizen.announcementBg"
+                color="citizen.announcementIcon"
+                alignItems="center"
+                justifyContent="center"
+                flexShrink={0}
               >
-                {tCommon('readMore')}
-              </AppLinkButton>
-            }
-          />
+                <Megaphone size={17} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+              </Flex>
+              <Text fontSize="sm" fontWeight="medium" lineHeight="1.5">
+                <strong>{tCitizen('importantAnnouncement')}:</strong>{' '}
+                {data.importantAnnouncement.title[locale]} (
+                {formatDate(data.importantAnnouncement.publishedAt, { locale })})
+              </Text>
+            </HStack>
+
+            <Box
+              asChild
+              display="inline-flex"
+              alignItems="center"
+              gap="1"
+              fontSize="sm"
+              fontWeight="semibold"
+              color="action.primary"
+              flexShrink={0}
+              textDecoration="none"
+              _hover={{ textDecoration: 'underline' }}
+            >
+              <Link href={ROUTES.CITIZEN.NOTICE_DETAIL(data.importantAnnouncement.id)}>
+                <span>{tCommon('readMore')}</span>
+                <ArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+              </Link>
+            </Box>
+          </Flex>
         ) : null}
 
-        {/* Section 06: Exactly 6 Quick Services (3-col Desktop, 2-col Mobile, 1-col <350px) */}
-        <Stack gap="4" as="section">
+        {/* Section C: Quick Services (6 Cards — 3-col Desktop, 2-col Mobile, 1-col <340px) */}
+        <Stack gap="3.5" as="section">
           <SectionHeader
             title={tCitizen('quickServicesTitle')}
             icon={<Landmark size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
           />
           <SimpleGrid
             gridTemplateColumns={{
-              base: 'repeat(auto-fit, minmax(154px, 1fr))',
+              base: 'repeat(auto-fit, minmax(150px, 1fr))',
               md: 'repeat(2, minmax(0, 1fr))',
               lg: 'repeat(3, minmax(0, 1fr))',
             }}
@@ -349,6 +534,8 @@ export function CitizenHomepageView() {
               <ServiceCard
                 key={card.id}
                 icon={card.icon}
+                iconBg={card.iconBg}
+                iconColor={card.iconColor}
                 title={card.title}
                 description={card.description}
                 actionLabel={card.actionLabel}
@@ -358,265 +545,445 @@ export function CitizenHomepageView() {
           </SimpleGrid>
         </Stack>
 
-        {/* Section 07 & 08: Upcoming Gram Sabha & Latest Notices */}
+        {/* Section D: Upcoming Gram Sabha & Latest Notices (2-Col Desktop Split) */}
         <SimpleGrid columns={{ base: 1, lg: 2 }} gap="5">
-          {/* Upcoming Gram Sabha */}
-          <Stack gap="3">
-            <SectionHeader
-              title={tCitizen('upcomingGramSabha')}
-              icon={<Calendar size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
-            />
-            {data.upcomingMeeting ? (
-              <BaseCard>
-                <Stack gap="3">
-                  <Text textStyle="heading4">{data.upcomingMeeting.title[locale]}</Text>
-                  <HStack gap="3" flexWrap="wrap" color="fg.muted">
-                    <Text textStyle="bodySmall">
-                      {formatDate(data.upcomingMeeting.scheduledAt, { locale })} •{' '}
-                      {formatTime(data.upcomingMeeting.scheduledAt, { locale })}
-                    </Text>
-                    <Text textStyle="bodySmall">{data.upcomingMeeting.venue[locale]}</Text>
-                  </HStack>
-                  <Text textStyle="bodySmall" color="fg.muted">
-                    {data.upcomingMeeting.agenda[locale]}
-                  </Text>
-                  <HStack gap="2" flexWrap="wrap">
-                    <AppLinkButton
-                      href={ROUTES.CITIZEN.GRAM_SABHA_DETAIL(data.upcomingMeeting.id)}
-                      size="sm"
-                      variant="primary"
-                    >
-                      {tCitizen('fullAgenda')}
-                    </AppLinkButton>
-                    <AppLinkButton
-                      href={ROUTES.CITIZEN.GRAM_SABHA_SUGGESTION(data.upcomingMeeting.id)}
-                      size="sm"
-                      variant="secondary"
-                    >
-                      {tCitizen('sendSuggestion')}
-                    </AppLinkButton>
-                    <AppLinkButton
-                      href={ROUTES.CITIZEN.GRAM_SABHA_DECISIONS}
-                      size="sm"
-                      variant="ghost"
-                    >
-                      {tCitizen('previousDecisions')}
-                    </AppLinkButton>
-                  </HStack>
-                </Stack>
-              </BaseCard>
-            ) : null}
-          </Stack>
-
-          {/* Latest Notices */}
-          <Stack gap="3">
-            <SectionHeader
-              title={tCitizen('latestNotices')}
-              icon={<Megaphone size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
-              action={
-                <AppLinkButton href={ROUTES.CITIZEN.NOTICES} size="sm" variant="ghost">
-                  {tCommon('viewAll')}
-                </AppLinkButton>
-              }
-            />
-            <Stack gap="3">
-              {data.latestNotices.map((notice) => (
-                <BaseCard key={notice.id}>
-                  <Stack gap="2">
-                    <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                      <Badge
-                        bg="action.primary.subtle"
-                        color="action.primary"
-                        variant="subtle"
-                        size="sm"
-                      >
-                        {NOTICE_CATEGORY_LABELS[notice.category][locale]}
-                      </Badge>
-                      <HStack gap="2" color="fg.muted">
-                        {notice.attachmentType !== 'NONE' ? (
-                          <Paperclip
-                            size={ICON_SIZES.sm}
-                            strokeWidth={ICON_STROKE_WIDTH}
-                            aria-hidden="true"
-                          />
-                        ) : null}
-                        <Text textStyle="caption">
-                          {formatDate(notice.publishedAt, { locale })}
-                        </Text>
-                      </HStack>
-                    </HStack>
-                    <Text textStyle="label" fontWeight="semibold">
-                      {notice.title[locale]}
-                    </Text>
-                    <HStack
-                      justifyContent="space-between"
+          {/* Upcoming Gram Sabha Card */}
+          <BaseCard>
+            <Stack gap="3.5" h="full" justifyContent="space-between">
+              <Stack gap="3">
+                <Flex alignItems="center" justifyContent="space-between" gap="2" flexWrap="wrap">
+                  <HStack gap="2.5">
+                    <Flex
+                      w="36px"
+                      h="36px"
+                      borderRadius="full"
+                      bg="citizen.pastelPinkBg"
+                      color="citizen.pastelPinkFg"
                       alignItems="center"
-                      flexWrap="wrap"
-                      gap="2"
+                      justifyContent="center"
+                      flexShrink={0}
+                      aria-hidden="true"
                     >
-                      <Text textStyle="caption" color="fg.muted">
-                        {notice.issuedBy[locale]}
+                      <Calendar size={18} strokeWidth={ICON_STROKE_WIDTH} />
+                    </Flex>
+                    <Text as="h2" textStyle="heading3">
+                      {tCitizen('upcomingGramSabha')}
+                    </Text>
+                  </HStack>
+                  <Badge
+                    bg="citizen.pastelPinkBg"
+                    color="citizen.pastelPinkFg"
+                    borderWidth="1px"
+                    borderColor="#FBCFE8"
+                    size="sm"
+                    borderRadius="full"
+                    px="2.5"
+                  >
+                    {locale === 'hi' ? 'आगामी' : 'Upcoming'}
+                  </Badge>
+                </Flex>
+
+                {data.upcomingMeeting ? (
+                  <Stack gap="2.5">
+                    <Box
+                      px="3"
+                      py="2"
+                      borderRadius="md"
+                      bg="#FDF2F8"
+                      borderWidth="1px"
+                      borderColor="#FBCFE8"
+                      w="fit-content"
+                    >
+                      <Text fontWeight="bold" fontSize="1rem" color="#9D174D">
+                        {formatDate(data.upcomingMeeting.scheduledAt, { locale })} •{' '}
+                        {formatTime(data.upcomingMeeting.scheduledAt, { locale })}
                       </Text>
-                      <AppLinkButton
-                        href={ROUTES.CITIZEN.NOTICE_DETAIL(notice.id)}
-                        size="sm"
-                        variant="outline"
-                      >
-                        {tCommon('readMore')}
-                      </AppLinkButton>
-                    </HStack>
+                    </Box>
+                    <Text textStyle="bodySmall" color="fg.muted">
+                      {data.upcomingMeeting.venue[locale]}
+                    </Text>
+
+                    <Box
+                      bg="bg.page"
+                      borderRadius="md"
+                      borderWidth="1px"
+                      borderColor="border.default"
+                      p="3"
+                    >
+                      <Text textStyle="caption" fontWeight="bold" color="fg.default" mb="1">
+                        {locale === 'hi' ? 'चर्चा के मुख्य विषय' : 'Key Agenda Topics'}
+                      </Text>
+                      <Text textStyle="bodySmall" color="fg.muted" lineHeight="1.5">
+                        {data.upcomingMeeting.agenda[locale]}
+                      </Text>
+                    </Box>
                   </Stack>
-                </BaseCard>
-              ))}
+                ) : null}
+              </Stack>
+
+              {data.upcomingMeeting ? (
+                <HStack gap="2.5" flexWrap="wrap" pt="1">
+                  <AppLinkButton
+                    href={ROUTES.CITIZEN.GRAM_SABHA_DETAIL(data.upcomingMeeting.id)}
+                    size="sm"
+                    variant="outline"
+                  >
+                    {tCitizen('fullAgenda')}
+                  </AppLinkButton>
+                  <AppLinkButton
+                    href={ROUTES.CITIZEN.GRAM_SABHA_SUGGESTION(data.upcomingMeeting.id)}
+                    size="sm"
+                    variant="primary"
+                  >
+                    {tCitizen('sendSuggestion')}
+                  </AppLinkButton>
+                  <AppLinkButton
+                    href={ROUTES.CITIZEN.GRAM_SABHA_DECISIONS}
+                    size="sm"
+                    variant="ghost"
+                  >
+                    {tCitizen('previousDecisions')}
+                  </AppLinkButton>
+                </HStack>
+              ) : null}
             </Stack>
-          </Stack>
+          </BaseCard>
+
+          {/* Latest Notices Card */}
+          <BaseCard>
+            <Stack gap="3">
+              <Flex alignItems="center" justifyContent="space-between" gap="2">
+                <HStack gap="2.5">
+                  <Flex
+                    w="36px"
+                    h="36px"
+                    borderRadius="full"
+                    bg="citizen.pastelPurpleBg"
+                    color="citizen.pastelPurpleFg"
+                    alignItems="center"
+                    justifyContent="center"
+                    flexShrink={0}
+                    aria-hidden="true"
+                  >
+                    <Megaphone size={18} strokeWidth={ICON_STROKE_WIDTH} />
+                  </Flex>
+                  <Text as="h2" textStyle="heading3">
+                    {tCitizen('latestNotices')}
+                  </Text>
+                </HStack>
+                <Box
+                  asChild
+                  fontSize="sm"
+                  fontWeight="semibold"
+                  color="action.primary"
+                  textDecoration="none"
+                  _hover={{ textDecoration: 'underline' }}
+                >
+                  <Link href={ROUTES.CITIZEN.NOTICES}>{tCommon('viewAll')} →</Link>
+                </Box>
+              </Flex>
+
+              <Stack gap="2.5">
+                {data.latestNotices.map((notice) => {
+                  const tone = NOTICE_CATEGORY_TONE[notice.category];
+                  const pillStyle = CITIZEN_PASTEL_BADGES[tone];
+
+                  return (
+                    <Box
+                      key={notice.id}
+                      p="3"
+                      borderRadius="md"
+                      borderWidth="1px"
+                      borderColor="border.default"
+                      bg="bg.surface"
+                      _hover={{ borderColor: 'citizen.borderHover', bg: 'bg.page' }}
+                    >
+                      <Stack gap="1.5">
+                        <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
+                          <Badge
+                            bg={pillStyle.bg}
+                            color={pillStyle.color}
+                            size="sm"
+                            borderRadius="full"
+                            px="2"
+                          >
+                            {NOTICE_CATEGORY_LABELS[notice.category][locale]}
+                          </Badge>
+                          <HStack gap="1.5" color="fg.muted">
+                            {notice.attachmentType !== 'NONE' ? (
+                              <Paperclip
+                                size={13}
+                                strokeWidth={ICON_STROKE_WIDTH}
+                                aria-hidden="true"
+                              />
+                            ) : null}
+                            <Text textStyle="caption">
+                              {formatDate(notice.publishedAt, { locale })}
+                            </Text>
+                          </HStack>
+                        </HStack>
+
+                        <Box
+                          asChild
+                          fontWeight="semibold"
+                          fontSize="0.9375rem"
+                          color="fg.default"
+                          textDecoration="none"
+                          _hover={{ color: 'action.primary', textDecoration: 'underline' }}
+                        >
+                          <Link href={ROUTES.CITIZEN.NOTICE_DETAIL(notice.id)}>
+                            {notice.title[locale]}
+                          </Link>
+                        </Box>
+
+                        <Text textStyle="caption" color="fg.muted">
+                          {notice.issuedBy[locale]}
+                        </Text>
+                      </Stack>
+                    </Box>
+                  );
+                })}
+              </Stack>
+            </Stack>
+          </BaseCard>
         </SimpleGrid>
 
-        {/* Section 09: Government Schemes Highlights */}
+        {/* Section E: Government Schemes (2-col Desktop / 1-col Mobile — PDF Pages 01 & 14) */}
         <Stack gap="3">
           <SectionHeader
             title={tCitizen('schemesHighlightTitle')}
             icon={<Award size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
             action={
-              <AppLinkButton href={ROUTES.CITIZEN.SCHEMES} size="sm" variant="ghost">
-                {tCommon('viewAll')}
-              </AppLinkButton>
+              <Box
+                asChild
+                fontSize="sm"
+                fontWeight="semibold"
+                color="action.primary"
+                textDecoration="none"
+                _hover={{ textDecoration: 'underline' }}
+              >
+                <Link href={ROUTES.CITIZEN.SCHEMES}>{tCommon('viewAll')} →</Link>
+              </Box>
             }
           />
-          <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap="4">
-            {data.featuredSchemes.slice(0, 3).map((scheme) => (
-              <BaseCard key={scheme.id}>
-                <Stack gap="2.5" h="full" justifyContent="space-between">
-                  <Stack gap="1.5">
-                    <Badge
-                      bg="action.primary.subtle"
-                      color="action.primary"
-                      variant="subtle"
-                      size="sm"
-                      alignSelf="flex-start"
-                    >
-                      {SCHEME_CATEGORY_LABELS[scheme.category][locale]}
-                    </Badge>
-                    <Text textStyle="heading4">{scheme.title[locale]}</Text>
-                    <Text textStyle="bodySmall" color="fg.muted">
-                      {scheme.summary[locale]}
-                    </Text>
-                  </Stack>
-                  <HStack
-                    justifyContent="space-between"
-                    alignItems="center"
-                    flexWrap="wrap"
-                    gap="2"
-                    pt="2"
-                  >
-                    <Text
-                      textStyle="caption"
+          <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
+            {data.featuredSchemes.slice(0, 2).map((scheme) => {
+              const pillStyle = CITIZEN_PASTEL_BADGES[SCHEME_CATEGORY_TONE[scheme.category]];
+
+              return (
+                <BaseCard key={scheme.id}>
+                  <Stack gap="2.5" h="full" justifyContent="space-between">
+                    <Stack gap="2">
+                      <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
+                        <Badge
+                          bg={pillStyle.bg}
+                          color={pillStyle.color}
+                          size="sm"
+                          borderRadius="full"
+                          px="2.5"
+                        >
+                          {SCHEME_CATEGORY_LABELS[scheme.category][locale]}
+                        </Badge>
+                        <Text
+                          textStyle="caption"
+                          fontWeight="semibold"
+                          color="citizen.pastelAmberFg"
+                          bg="#FFF7E6"
+                          borderWidth="1px"
+                          borderColor="#FDE68A"
+                          px="2.5"
+                          py="0.5"
+                          borderRadius="full"
+                        >
+                          {scheme.benefitSummary[locale]}
+                        </Text>
+                      </HStack>
+                      <Text as="h3" textStyle="heading4">
+                        {scheme.title[locale]}
+                      </Text>
+                      <Text textStyle="bodySmall" color="fg.muted">
+                        {scheme.summary[locale]}
+                      </Text>
+                    </Stack>
+
+                    <Box
+                      asChild
+                      display="inline-flex"
+                      alignItems="center"
+                      gap="1.5"
+                      fontSize="sm"
                       fontWeight="semibold"
-                      color="status.warning.fg"
-                      bg="status.warning.subtle"
-                      px="2.5"
-                      py="0.5"
-                      borderRadius="sm"
+                      color="action.primary"
+                      textDecoration="none"
+                      pt="1"
+                      _hover={{ textDecoration: 'underline' }}
                     >
-                      {scheme.benefitSummary[locale]}
-                    </Text>
-                    <AppLinkButton
-                      href={ROUTES.CITIZEN.SCHEME_DETAIL(scheme.id)}
-                      size="sm"
-                      variant="outline"
-                    >
-                      {tCitizen('checkEligibility')}
-                    </AppLinkButton>
-                  </HStack>
-                </Stack>
-              </BaseCard>
-            ))}
+                      <Link href={ROUTES.CITIZEN.SCHEME_DETAIL(scheme.id)}>
+                        <span>{tCitizen('checkEligibility')}</span>
+                        <ArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                      </Link>
+                    </Box>
+                  </Stack>
+                </BaseCard>
+              );
+            })}
           </SimpleGrid>
         </Stack>
 
-        {/* Section 10: Village Statistics */}
+        {/* Section F: Village Statistics (Soft Mint Boxes: 5-col Desktop / 3-col Mobile — PDF Pages 01 & 14) */}
         <Stack gap="3">
           <SectionHeader
             title={tCitizen('villageStatsTitle')}
             icon={<Building2 size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
             action={
-              <AppLinkButton href={ROUTES.CITIZEN.VILLAGE_PROFILE} size="sm" variant="ghost">
-                {tNav('villageProfile')}
-              </AppLinkButton>
+              <Box
+                asChild
+                fontSize="sm"
+                fontWeight="semibold"
+                color="action.primary"
+                textDecoration="none"
+                _hover={{ textDecoration: 'underline' }}
+              >
+                <Link href={ROUTES.CITIZEN.VILLAGE_PROFILE}>{tNav('villageProfile')} →</Link>
+              </Box>
             }
           />
-          <SimpleGrid columns={{ base: 2, md: 3, lg: 5 }} gap="3">
-            <StatCard
-              title={locale === 'hi' ? 'जनसंख्या' : 'Population'}
-              value={formatNumber(village.population)}
-            />
-            <StatCard
-              title={locale === 'hi' ? 'परिवार' : 'Families'}
-              value={formatNumber(village.families)}
-            />
-            <StatCard
-              title={locale === 'hi' ? 'कुल वार्ड' : 'Wards'}
-              value={formatNumber(village.totalWards)}
-            />
-            <StatCard
-              title={locale === 'hi' ? 'विद्यालय' : 'Schools'}
-              value={formatNumber(village.schoolsCount)}
-            />
-            <StatCard
-              title={locale === 'hi' ? 'आंगनवाड़ी' : 'Anganwadi'}
-              value={formatNumber(village.anganwadiCount)}
-            />
-          </SimpleGrid>
+          <BaseCard>
+            <SimpleGrid columns={{ base: 3, md: 5 }} gap={{ base: 2.5, md: 3.5 }}>
+              {villageStats.map((stat) => (
+                <Box
+                  key={stat.id}
+                  bg={stat.bg}
+                  borderWidth="1px"
+                  borderColor={stat.borderColor}
+                  borderRadius="12px"
+                  p={{ base: '3.5', md: '4' }}
+                  textAlign="center"
+                >
+                  <Text
+                    fontSize={{ base: '1.25rem', md: '1.5rem' }}
+                    fontWeight="bold"
+                    color={stat.color}
+                    lineHeight="1.4"
+                  >
+                    {stat.value}
+                  </Text>
+                  <Text textStyle="caption" color="#334155" fontWeight="semibold" mt="1">
+                    {stat.label}
+                  </Text>
+                </Box>
+              ))}
+            </SimpleGrid>
+          </BaseCard>
         </Stack>
 
-        {/* Section 11: Panchayat Representatives */}
+        {/* Section G: Panchayat Representatives (3-col Desktop / 1-col Mobile — PDF Pages 01 & 14) */}
         <Stack gap="3">
           <SectionHeader
             title={tCitizen('panchayatRepsTitle')}
             icon={<UserCheck size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
             action={
-              <AppLinkButton href={ROUTES.CITIZEN.MEMBERS} size="sm" variant="ghost">
-                {tCommon('viewAll')}
-              </AppLinkButton>
+              <Box
+                asChild
+                fontSize="sm"
+                fontWeight="semibold"
+                color="action.primary"
+                textDecoration="none"
+                _hover={{ textDecoration: 'underline' }}
+              >
+                <Link href={ROUTES.CITIZEN.MEMBERS}>{tCommon('viewAll')} →</Link>
+              </Box>
             }
           />
           <SimpleGrid columns={{ base: 1, md: 3 }} gap="4">
             {data.keyRepresentatives.map((member) => (
               <BaseCard key={member.id}>
-                <Stack gap="2">
-                  <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                    <Badge
-                      bg="action.primary.subtle"
-                      color="action.primary"
-                      variant="subtle"
-                      size="sm"
+                <Stack gap="2.5">
+                  <HStack gap="2.5" alignItems="center">
+                    <Flex
+                      w="40px"
+                      h="40px"
+                      borderRadius="full"
+                      bg="citizen.pastelIndigoBg"
+                      color="citizen.pastelIndigoFg"
+                      alignItems="center"
+                      justifyContent="center"
+                      flexShrink={0}
+                      aria-hidden="true"
                     >
-                      {member.designation[locale]}
-                    </Badge>
-                    <Text textStyle="caption" color="fg.muted">
-                      {member.publicDeskContact}
-                    </Text>
+                      <CheckCircle2 size={18} strokeWidth={ICON_STROKE_WIDTH} />
+                    </Flex>
+                    <Stack gap="0.5" minW="0">
+                      <Text
+                        as="h3"
+                        textStyle="label"
+                        fontWeight="bold"
+                        lineHeight="1.5"
+                        pt="2px"
+                        truncate
+                      >
+                        {member.designation[locale]}
+                      </Text>
+                      <Text
+                        textStyle="bodySmall"
+                        color="fg.default"
+                        lineHeight="1.5"
+                        pt="1px"
+                        truncate
+                      >
+                        {member.fullName}
+                      </Text>
+                    </Stack>
                   </HStack>
-                  <Text textStyle="heading4">{member.fullName}</Text>
-                  <Text textStyle="caption" color="fg.muted">
-                    {member.officeHours}
-                  </Text>
-                  <Box alignSelf="flex-start">
-                    <AppLinkButton
-                      href={ROUTES.CITIZEN.MEMBER_DETAIL(member.id)}
-                      size="sm"
-                      variant="outline"
+
+                  {member.officeHours ? (
+                    <Text textStyle="caption" color="fg.muted">
+                      {member.officeHours}
+                    </Text>
+                  ) : null}
+
+                  <HStack
+                    justifyContent="space-between"
+                    alignItems="center"
+                    flexWrap="wrap"
+                    gap="2"
+                  >
+                    <HStack
+                      gap="1.5"
+                      px="2.5"
+                      py="1"
+                      borderRadius="full"
+                      bg="citizen.surfaceSoft"
+                      borderWidth="1px"
+                      borderColor="border.strong"
+                      color="citizen.link"
                     >
-                      {tCommon('readMore')}
-                    </AppLinkButton>
-                  </Box>
+                      <Phone size={12} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                      <Text fontSize="xs" fontWeight="semibold">
+                        {member.publicDeskContact ?? '+91-0000-000000'}
+                      </Text>
+                    </HStack>
+
+                    <Box
+                      asChild
+                      fontSize="xs"
+                      fontWeight="semibold"
+                      color="action.primary"
+                      textDecoration="none"
+                      _hover={{ textDecoration: 'underline' }}
+                    >
+                      <Link href={ROUTES.CITIZEN.MEMBER_DETAIL(member.id)}>
+                        {tCommon('readMore')} →
+                      </Link>
+                    </Box>
+                  </HStack>
                 </Stack>
               </BaseCard>
             ))}
           </SimpleGrid>
         </Stack>
 
-        {/* Section 12: Other Services */}
+        {/* Section H: Additional Existing Citizen Services */}
         <Stack gap="3">
           <SectionHeader
             title={tCitizen('otherServicesTitle')}
@@ -624,7 +991,9 @@ export function CitizenHomepageView() {
           />
           <SimpleGrid columns={{ base: 1, md: 3 }} gap="4">
             <ServiceCard
-              icon={<Hammer size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<Hammer size={25} strokeWidth={ICON_STROKE_WIDTH} />}
+              iconBg="citizen.pastelCoralBg"
+              iconColor="citizen.pastelCoralFg"
               title={tNav('projects')}
               description={
                 locale === 'hi'
@@ -635,7 +1004,9 @@ export function CitizenHomepageView() {
               href={ROUTES.CITIZEN.PROJECTS}
             />
             <ServiceCard
-              icon={<Store size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<Store size={25} strokeWidth={ICON_STROKE_WIDTH} />}
+              iconBg="citizen.pastelSkyBg"
+              iconColor="citizen.pastelSkyFg"
               title={tNav('localServices')}
               description={
                 locale === 'hi'
@@ -646,7 +1017,9 @@ export function CitizenHomepageView() {
               href={ROUTES.CITIZEN.LOCAL_SERVICES}
             />
             <ServiceCard
-              icon={<MapPin size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<MapPin size={25} strokeWidth={ICON_STROKE_WIDTH} />}
+              iconBg="citizen.pastelVioletBg"
+              iconColor="citizen.pastelVioletFg"
               title={tNav('villageProfile')}
               description={
                 locale === 'hi'
@@ -683,12 +1056,12 @@ function SearchResultGroup({
             px="2.5"
             py="1.5"
             borderRadius="md"
-            bg="bg.muted"
+            bg="citizen.surfaceSoft"
             borderWidth="1px"
-            borderColor="border.default"
+            borderColor="citizen.borderHover"
             textDecoration="none"
             color="action.primary"
-            _hover={{ bg: 'primary.50' }}
+            _hover={{ bg: 'citizen.surfaceActiveNav' }}
           >
             <Link href={item.href}>
               <Text textStyle="bodySmall">{item.label}</Text>

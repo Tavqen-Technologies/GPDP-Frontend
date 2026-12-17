@@ -91,7 +91,7 @@ export function SearchBar({
           transform="translateY(-50%)"
           zIndex={1}
           display="inline-flex"
-          color="fg.subtle"
+          color="action.primary"
           pointerEvents="none"
           aria-hidden="true"
         >
@@ -105,6 +105,11 @@ export function SearchBar({
           placeholder={placeholder}
           value={currentValue}
           disabled={disabled}
+          bg="bg.surface"
+          borderColor="#DFE8F7"
+          color="fg.default"
+          borderRadius="lg"
+          _placeholder={{ color: '#64748B', opacity: 1 }}
           ps={10}
           pe={currentValue || loading ? 12 : 3.5}
           onChange={(e) => setSearchValue(e.target.value)}

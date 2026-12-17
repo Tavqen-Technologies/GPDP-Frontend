@@ -1,12 +1,14 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { chakra, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
+import { Box, chakra, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
+  AlertTriangle,
   Construction,
   Droplets,
   Hammer,
+  Info,
   Lightbulb,
   MapPin,
   ShoppingBasket,
@@ -54,6 +56,17 @@ const CATEGORY_ICONS: Record<ComplaintCategory, typeof Droplets> = {
   ELECTRICITY: Zap,
   RATION: ShoppingBasket,
   CONSTRUCTION_OTHER: Hammer,
+};
+
+const CATEGORY_COLORS: Record<ComplaintCategory, { bg: string; fg: string }> = {
+  WATER: { bg: 'citizen.pastelSkyBg', fg: 'citizen.pastelSkyFg' },
+  ROADS: { bg: 'citizen.pastelOrangeBg', fg: 'citizen.pastelOrangeFg' },
+  DRAINAGE: { bg: 'citizen.pastelBlueBg', fg: 'citizen.pastelBlueFg' },
+  STREET_LIGHT: { bg: 'citizen.pastelAmberBg', fg: 'citizen.pastelAmberFg' },
+  SANITATION: { bg: 'citizen.pastelVioletBg', fg: 'citizen.pastelVioletFg' },
+  ELECTRICITY: { bg: 'citizen.pastelCoralBg', fg: 'citizen.pastelCoralFg' },
+  RATION: { bg: 'citizen.pastelPinkBg', fg: 'citizen.pastelPinkFg' },
+  CONSTRUCTION_OTHER: { bg: 'citizen.pastelIndigoBg', fg: 'citizen.pastelIndigoFg' },
 };
 
 const CATEGORIES_ORDER: readonly ComplaintCategory[] = [
@@ -178,34 +191,62 @@ export function ComplaintRegistrationView() {
 
   return (
     <ResponsiveContainer>
-      <Stack gap="6" maxW="880px" mx="auto">
+      <Stack gap="5">
         <PageHeader
           title={tCmp('newComplaint')}
+          description={
+            locale === 'hi'
+              ? 'अपनी समस्या बताएं। स्थान तथा ज़रूरी प्रमाण जोड़ने से कार्रवाई में सहायता मिलती है।'
+              : 'Describe the issue with ward, landmark, and photos for faster follow-up.'
+          }
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
-            { label: tNav('complaints'), href: ROUTES.CITIZEN.COMPLAINTS },
             { label: tCmp('newComplaint') },
           ]}
-          backButton={{ label: tCommon('back'), fallbackHref: ROUTES.CITIZEN.COMPLAINTS }}
+          actions={
+            <AppLinkButton href={ROUTES.CITIZEN.COMPLAINTS} size="sm" variant="outline">
+              {tCmp('title')}
+            </AppLinkButton>
+          }
         />
+
+        {/* Emergency Notice Banner (PDF Pages 02 & 15) */}
+        <HStack
+          bg="citizen.emergencyBg"
+          color="citizen.emergencyFg"
+          borderWidth="1px"
+          borderColor="citizen.emergencyBorder"
+          borderRadius="lg"
+          px="4"
+          py="3"
+          gap="2.5"
+          alignItems="flex-start"
+        >
+          <AlertTriangle
+            size={ICON_SIZES.sm}
+            strokeWidth={ICON_STROKE_WIDTH}
+            style={{ flexShrink: 0, marginTop: '2px' }}
+            aria-hidden="true"
+          />
+          <Text fontSize="sm" fontWeight="medium">
+            {locale === 'hi'
+              ? 'आपात स्थिति में पोर्टल के बजाय संबंधित आपातकालीन सेवा से संपर्क करें।'
+              : 'In medical, fire, or law-enforcement emergencies, contact helpline 112 directly instead of waiting for portal action.'}
+          </Text>
+        </HStack>
 
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <Stack gap="5">
-            {/* Step 01: Complaint Category */}
+            {/* Section 1: Problem Category */}
             <BaseCard>
-              <Stack gap="3">
+              <Stack gap="3.5">
                 <Text as="h2" textStyle="heading4">
-                  {tCmp('stepCategory')}
+                  {tCmp('stepCategory')} *
                 </Text>
-                <SimpleGrid
-                  gridTemplateColumns={{
-                    base: 'repeat(auto-fit, minmax(140px, 1fr))',
-                    md: 'repeat(4, minmax(0, 1fr))',
-                  }}
-                  gap="3"
-                >
+                <SimpleGrid columns={{ base: 2, md: 4 }} gap="2.5">
                   {CATEGORIES_ORDER.map((categoryCode) => {
                     const IconComp = CATEGORY_ICONS[categoryCode];
+                    const catColor = CATEGORY_COLORS[categoryCode];
                     const isSelected = selectedCategory === categoryCode;
                     return (
                       <chakra.button
@@ -213,40 +254,78 @@ export function ComplaintRegistrationView() {
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => setValue('category', categoryCode, { shouldValidate: true })}
-                        p="3"
-                        minH="64px"
-                        borderRadius="lg"
-                        borderWidth="2px"
-                        borderColor={isSelected ? 'action.primary' : 'border.default'}
-                        bg={isSelected ? 'primary.50' : 'bg.surface'}
-                        color={isSelected ? 'action.primary' : 'fg.default'}
+                        px="3"
+                        py="2.5"
+                        minH="52px"
+                        borderRadius="12px"
+                        borderWidth="1.5px"
+                        borderColor={isSelected ? 'citizen.borderSelected' : 'border.default'}
+                        bg={isSelected ? 'citizen.surfaceSoft' : 'bg.surface'}
+                        color={isSelected ? 'citizen.link' : 'fg.default'}
                         display="flex"
-                        flexDirection="column"
                         alignItems="center"
-                        justifyContent="center"
-                        gap="1.5"
-                        textAlign="center"
+                        justifyContent="flex-start"
+                        gap="2.5"
+                        textAlign="start"
+                        fontWeight="semibold"
+                        fontSize="sm"
+                        transition="all 150ms ease"
+                        _hover={{
+                          borderColor: 'citizen.borderSelected',
+                          bg: 'citizen.surfaceSoft',
+                        }}
                       >
-                        <IconComp
-                          size={ICON_SIZES.md}
-                          strokeWidth={ICON_STROKE_WIDTH}
+                        <Box
+                          as="span"
+                          display="inline-flex"
+                          alignItems="center"
+                          justifyContent="center"
+                          w="34px"
+                          h="34px"
+                          borderRadius="full"
+                          bg={catColor.bg}
+                          color={catColor.fg}
+                          flexShrink={0}
                           aria-hidden="true"
-                        />
-                        <Text textStyle="bodySmall" fontWeight="semibold">
-                          {COMPLAINT_CATEGORY_LABELS[categoryCode][locale]}
-                        </Text>
+                        >
+                          <IconComp size={17} strokeWidth={ICON_STROKE_WIDTH} />
+                        </Box>
+                        <span>{COMPLAINT_CATEGORY_LABELS[categoryCode][locale]}</span>
                       </chakra.button>
                     );
                   })}
                 </SimpleGrid>
+
+                <HStack
+                  bg="citizen.infoBg"
+                  color="citizen.infoFg"
+                  borderWidth="1px"
+                  borderColor="citizen.infoBorder"
+                  borderRadius="md"
+                  px="3.5"
+                  py="2.5"
+                  gap="2"
+                >
+                  <Info
+                    size={ICON_SIZES.sm}
+                    strokeWidth={ICON_STROKE_WIDTH}
+                    style={{ flexShrink: 0 }}
+                    aria-hidden="true"
+                  />
+                  <Text fontSize="xs" fontWeight="medium">
+                    {locale === 'hi'
+                      ? 'बिजली और राशन संबंधी मामले संबंधित विभाग को संदर्भित किए जा सकते हैं।'
+                      : 'Electricity and ration issues may be routed to the respective line department.'}
+                  </Text>
+                </HStack>
               </Stack>
             </BaseCard>
 
-            {/* Step 02: Location */}
+            {/* Section 2: Location & Description */}
             <BaseCard>
               <Stack gap="4">
                 <Text as="h2" textStyle="heading4">
-                  {tCmp('stepLocation')}
+                  {locale === 'hi' ? '2. स्थान और विवरण *' : '2. Location & Description *'}
                 </Text>
 
                 <SimpleGrid columns={{ base: 1, md: 3 }} gap="4">
@@ -274,42 +353,46 @@ export function ComplaintRegistrationView() {
                   />
                   <TextField
                     label={tCmp('landmarkLabel')}
-                    placeholder={locale === 'hi' ? 'उदा. स्कूल के पास' : 'e.g. Near Primary School'}
+                    placeholder={locale === 'hi' ? 'उदा. प्राथमिक स्कूल के पास' : 'e.g. Near School'}
                     {...register('landmark')}
                   />
                 </SimpleGrid>
 
-                <HStack gap="3" flexWrap="wrap" alignItems="center">
-                  <AppButton
-                    size="sm"
-                    variant="outline"
-                    loading={gpsLoading}
-                    startIcon={<MapPin size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
-                    onClick={handleCaptureGps}
+                <Box
+                  bg="citizen.infoBg"
+                  color="citizen.infoFg"
+                  borderWidth="1px"
+                  borderColor="citizen.infoBorder"
+                  borderRadius="md"
+                  p="3"
+                >
+                  <HStack
+                    gap="3"
+                    flexWrap="wrap"
+                    alignItems="center"
+                    justifyContent="space-between"
                   >
-                    {tCmp('getLocationBtn')}
-                  </AppButton>
-                  {gpsCoordinates ? (
-                    <Text textStyle="caption" color="status.success">
-                      GPS: {gpsCoordinates.lat}, {gpsCoordinates.lng}
+                    <AppButton
+                      size="sm"
+                      variant="outline"
+                      loading={gpsLoading}
+                      startIcon={<MapPin size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                      onClick={handleCaptureGps}
+                    >
+                      {tCmp('getLocationBtn')}
+                    </AppButton>
+                    {gpsCoordinates ? (
+                      <Text fontSize="xs" fontWeight="semibold" color="action.primary">
+                        GPS: {gpsCoordinates.lat}, {gpsCoordinates.lng}
+                      </Text>
+                    ) : null}
+                  </HStack>
+                  {gpsFeedback ? (
+                    <Text role="status" aria-live="polite" fontSize="xs" mt="1.5">
+                      {gpsFeedback}
                     </Text>
                   ) : null}
-                </HStack>
-
-                {gpsFeedback ? (
-                  <Text role="status" aria-live="polite" textStyle="caption" color="fg.muted">
-                    {gpsFeedback}
-                  </Text>
-                ) : null}
-              </Stack>
-            </BaseCard>
-
-            {/* Step 03: Description + Voice Input */}
-            <BaseCard>
-              <Stack gap="4">
-                <Text as="h2" textStyle="heading4">
-                  {tCmp('stepDescription')}
-                </Text>
+                </Box>
 
                 <TextField
                   label={locale === 'hi' ? 'समस्या का शीर्षक' : 'Complaint Subject'}
@@ -324,19 +407,21 @@ export function ComplaintRegistrationView() {
                 />
 
                 <Stack gap="2">
-                  <VoiceInputButton
-                    showDisclaimer
-                    onTranscript={(transcript) =>
-                      setValue(
-                        'description',
-                        `${descriptionValue ? `${descriptionValue} ` : ''}${transcript}`.slice(
-                          0,
-                          1000,
-                        ),
-                        { shouldValidate: true },
-                      )
-                    }
-                  />
+                  <HStack justifyContent="flex-end">
+                    <VoiceInputButton
+                      showDisclaimer
+                      onTranscript={(transcript) =>
+                        setValue(
+                          'description',
+                          `${descriptionValue ? `${descriptionValue} ` : ''}${transcript}`.slice(
+                            0,
+                            1000,
+                          ),
+                          { shouldValidate: true },
+                        )
+                      }
+                    />
+                  </HStack>
                   <Controller
                     control={control}
                     name="description"
@@ -361,41 +446,61 @@ export function ComplaintRegistrationView() {
               </Stack>
             </BaseCard>
 
-            {/* Step 04: Photo Upload (Max 3) */}
-            <BaseCard>
-              <Stack gap="3">
-                <Text as="h2" textStyle="heading4">
-                  {tCmp('stepPhotos')}
-                </Text>
-                <ImageUpload
-                  label={tCmp('stepPhotos')}
-                  maxFiles={3}
-                  allowCamera
-                  value={selectedImages}
-                  onChange={setSelectedImages}
-                />
-              </Stack>
-            </BaseCard>
-
-            {/* Step 05: Additional Options */}
+            {/* Section 3: Photos & Additional Options */}
             <BaseCard>
               <Stack gap="4">
                 <Text as="h2" textStyle="heading4">
-                  {tCmp('stepOptions')}
+                  {locale === 'hi' ? '3. फोटो और अतिरिक्त विकल्प' : '3. Photos & Additional Options'}
                 </Text>
 
-                <Controller
-                  control={control}
-                  name="onBehalf"
-                  render={({ field }) => (
-                    <CheckboxField
-                      name={field.name}
-                      label={tCmp('onBehalfToggle')}
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
+                <Box
+                  bg="citizen.surfaceGreen"
+                  borderWidth="1px"
+                  borderColor="citizen.borderGreen"
+                  borderRadius="lg"
+                  p="4"
+                >
+                  <ImageUpload
+                    label={tCmp('stepPhotos')}
+                    maxFiles={3}
+                    allowCamera
+                    value={selectedImages}
+                    onChange={setSelectedImages}
+                  />
+                </Box>
+
+                <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
+                  <Box p="3" borderWidth="1px" borderColor="border.default" borderRadius="md">
+                    <Controller
+                      control={control}
+                      name="onBehalf"
+                      render={({ field }) => (
+                        <CheckboxField
+                          name={field.name}
+                          label={tCmp('onBehalfToggle')}
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      )}
                     />
-                  )}
-                />
+                  </Box>
+
+                  <Box p="3" borderWidth="1px" borderColor="border.default" borderRadius="md">
+                    <Controller
+                      control={control}
+                      name="isConfidential"
+                      render={({ field }) => (
+                        <CheckboxField
+                          name={field.name}
+                          label={tCmp('confidentialToggle')}
+                          helperText={tCmp('confidentialNote')}
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      )}
+                    />
+                  </Box>
+                </SimpleGrid>
 
                 {onBehalf ? (
                   <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
@@ -419,20 +524,6 @@ export function ComplaintRegistrationView() {
                     />
                   </SimpleGrid>
                 ) : null}
-
-                <Controller
-                  control={control}
-                  name="isConfidential"
-                  render={({ field }) => (
-                    <CheckboxField
-                      name={field.name}
-                      label={tCmp('confidentialToggle')}
-                      helperText={tCmp('confidentialNote')}
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  )}
-                />
               </Stack>
             </BaseCard>
 
@@ -449,25 +540,22 @@ export function ComplaintRegistrationView() {
               />
             ) : null}
 
-            {/* Step 06: Submit / Cancel */}
-            <BaseCard>
-              <Stack gap="3">
-                <HStack justifyContent="space-between" flexWrap="wrap" gap="3">
-                  <AppLinkButton href={ROUTES.CITIZEN.COMPLAINTS} variant="outline" size="lg">
-                    {tCommon('cancel')}
-                  </AppLinkButton>
+            <Stack gap="2">
+              <HStack gap="3" flexWrap="wrap">
+                <AppLinkButton href={ROUTES.CITIZEN.COMPLAINTS} variant="outline" size="md">
+                  {tCommon('cancel')}
+                </AppLinkButton>
 
-                  <AppButton type="submit" variant="primary" size="lg" loading={isSubmitting}>
-                    {tCmp('submitComplaint')}
-                  </AppButton>
-                </HStack>
+                <AppButton type="submit" variant="primary" size="md" loading={isSubmitting}>
+                  {tCmp('submitComplaint')}
+                </AppButton>
+              </HStack>
 
-                <Text textStyle="caption" color="fg.muted">
-                  {tCmp('checkExistingBeforeRetry')}{' '}
-                  <Link href={ROUTES.CITIZEN.COMPLAINTS}>{tCmp('title')}</Link>
-                </Text>
-              </Stack>
-            </BaseCard>
+              <Text textStyle="caption" color="fg.muted">
+                {tCmp('checkExistingBeforeRetry')}{' '}
+                <Link href={ROUTES.CITIZEN.COMPLAINTS}>{tCmp('title')}</Link>
+              </Text>
+            </Stack>
           </Stack>
         </form>
       </Stack>

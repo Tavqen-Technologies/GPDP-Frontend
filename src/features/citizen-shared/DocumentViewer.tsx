@@ -4,7 +4,7 @@ import { Box, HStack, Stack, Text } from '@chakra-ui/react';
 import { Download, ExternalLink, FileText } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { BaseCard } from '@/components/cards/base-card';
-import { AppButton } from '@/components/ui/button';
+import { AppLinkButton } from '@/components/ui/button';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 
 export interface DocumentViewerProps {
@@ -29,24 +29,24 @@ export function DocumentViewer({ url, title, type, fileName }: DocumentViewerPro
           </HStack>
 
           <HStack gap="2">
-            <a href={url} download={fileName ?? true}>
-              <AppButton
-                size="sm"
-                variant="outline"
-                startIcon={<Download size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
-              >
-                {tCommon('download')}
-              </AppButton>
-            </a>
-            <a href={url} target="_blank" rel="noopener noreferrer">
-              <AppButton
-                size="sm"
-                variant="ghost"
-                startIcon={<ExternalLink size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
-              >
-                PDF / New Tab
-              </AppButton>
-            </a>
+            <AppLinkButton
+              href={url}
+              external
+              size="sm"
+              variant="outline"
+              startIcon={<Download size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+            >
+              {tCommon('download')}
+            </AppLinkButton>
+            <AppLinkButton
+              href={url}
+              external
+              size="sm"
+              variant="ghost"
+              startIcon={<ExternalLink size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+            >
+              PDF / New Tab
+            </AppLinkButton>
           </HStack>
         </HStack>
 

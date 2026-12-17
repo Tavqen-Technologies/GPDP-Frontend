@@ -105,7 +105,7 @@ describe('Citizen Portal UI Verification (Modules 05-20)', () => {
     useAuthStore.getState().mockLogin({
       user: {
         id: 'usr-demo-citizen-001',
-        fullName: 'श्याम प्रसाद (डेमो)',
+        fullName: 'श्याम प्रसाद',
         role: USER_ROLES.CITIZEN,
         villageId: 'gp-demo-001',
         wardNumber: '04',
@@ -118,7 +118,7 @@ describe('Citizen Portal UI Verification (Modules 05-20)', () => {
     renderPortalUi(<CitizenHomepageView />);
 
     await waitFor(() => {
-      expect(screen.getByText(/नमस्ते श्याम प्रसाद \(डेमो\) जी/)).toBeInTheDocument();
+      expect(screen.getByText(/नमस्ते श्याम प्रसाद जी/)).toBeInTheDocument();
     });
 
     // Verify all 6 quick service cards appear
@@ -157,7 +157,7 @@ describe('Citizen Portal UI Verification (Modules 05-20)', () => {
     useAuthStore.getState().mockLogin({
       user: {
         id: 'usr-demo-citizen-001',
-        fullName: 'श्याम प्रसाद (डेमो)',
+        fullName: 'श्याम प्रसाद',
         role: USER_ROLES.CITIZEN,
         villageId: 'gp-demo-001',
         wardNumber: '04',

@@ -85,7 +85,7 @@ export function CitizenEditProfileView() {
 
   return (
     <ResponsiveContainer>
-      <Stack gap="5" maxW="640px" mx="auto">
+      <Stack gap="5">
         <PageHeader
           title={tProfile('editProfile')}
           breadcrumb={[

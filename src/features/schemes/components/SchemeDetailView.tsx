@@ -1,8 +1,8 @@
 'use client';
 
-import { Badge, Box, HStack, Stack, Text } from '@chakra-ui/react';
+import { Badge, Box, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle2, ExternalLink, Share2 } from 'lucide-react';
+import { CheckCircle2, ExternalLink, Info, Share2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ReadAloudButton } from '@/components/accessibility';
@@ -13,13 +13,13 @@ import { AppAlert } from '@/components/feedback/alert';
 import { ErrorState } from '@/components/feedback/error-state';
 import { PageLoader } from '@/components/feedback/page-loader';
 import { CheckboxField } from '@/components/forms/checkbox-field';
-import { AppButton } from '@/components/ui/button';
+import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { SCHEME_CATEGORY_LABELS } from '@/constants/citizen.constants';
 import { ROUTES } from '@/config/routes.config';
 import { shareOrCopyLink } from '@/features/citizen-shared';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { useMocksReady } from '@/mocks/MockProvider';
-import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
+import { CITIZEN_PASTEL_BADGES, ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale } from '@/types';
 import { formatDate } from '@/utils/format-date';
 import { isSafeExternalUrl } from '@/utils/routes';
@@ -68,135 +68,198 @@ export function SchemeDetailView({ schemeId }: { schemeId: string }) {
       <Stack gap="5">
         <PageHeader
           title={scheme.title[locale]}
+          description={scheme.summary[locale]}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tSchemes('title'), href: ROUTES.CITIZEN.SCHEMES },
             { label: scheme.title[locale] },
           ]}
           backButton={{ label: tCommon('back'), fallbackHref: ROUTES.CITIZEN.SCHEMES }}
+          actions={
+            <HStack gap="2">
+              <ReadAloudButton targetId="scheme-readable-content" locale={locale} size="sm" />
+              <AppButton
+                size="sm"
+                variant="outline"
+                startIcon={<Share2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                onClick={() =>
+                  void shareOrCopyLink({
+                    title: scheme.title[locale],
+                    copiedMessage: tCommon('linkCopied'),
+                  })
+                }
+              >
+                {tCommon('share')}
+              </AppButton>
+            </HStack>
+          }
         />
 
-        <AppAlert
-          status="warning"
-          title={tCommon('demoBadge')}
-          description={tSchemes('demoWarning')}
-        />
-
+        {/* Hero Summary White Card with 3 Soft Green Tiles (PDF Pages 08 & 21) */}
         <BaseCard>
           <Stack gap="4" id="scheme-readable-content">
-            <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-              <HStack gap="2" flexWrap="wrap">
-                <Badge bg="action.primary.subtle" color="action.primary" variant="subtle">
-                  {SCHEME_CATEGORY_LABELS[scheme.category][locale]}
-                </Badge>
-                <Badge variant="outline">{scheme.department[locale]}</Badge>
-                {scheme.deadline ? (
-                  <Badge bg="status.warning.subtle" color="status.warning.fg">
-                    {tSchemes('deadlineLabel')}: {formatDate(scheme.deadline, { locale })}
-                  </Badge>
-                ) : null}
-              </HStack>
-
-              <HStack gap="2">
-                <ReadAloudButton targetId="scheme-readable-content" locale={locale} size="sm" />
-                <AppButton
-                  size="sm"
-                  variant="outline"
-                  startIcon={<Share2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
-                  onClick={() =>
-                    void shareOrCopyLink({
-                      title: scheme.title[locale],
-                      copiedMessage: tCommon('linkCopied'),
-                    })
-                  }
-                >
-                  {tCommon('share')}
-                </AppButton>
-              </HStack>
+            <HStack gap="2" flexWrap="wrap">
+              <Badge
+                bg={CITIZEN_PASTEL_BADGES.green.bg}
+                color={CITIZEN_PASTEL_BADGES.green.color}
+                size="sm"
+                borderRadius="full"
+                px="2.5"
+              >
+                {SCHEME_CATEGORY_LABELS[scheme.category][locale]}
+              </Badge>
+              <Badge
+                bg={CITIZEN_PASTEL_BADGES.blue.bg}
+                color={CITIZEN_PASTEL_BADGES.blue.color}
+                size="sm"
+                borderRadius="full"
+                px="2.5"
+              >
+                {scheme.department[locale]}
+              </Badge>
             </HStack>
 
-            <Text textStyle="bodyMedium">{scheme.summary[locale]}</Text>
-            <Text textStyle="bodySmall" color="fg.muted">
-              {scheme.sourceLabel[locale]}
-            </Text>
-
-            <Stack gap="2">
-              <Text as="h2" textStyle="heading4">
-                {tSchemes('benefitsTitle')}
-              </Text>
-              {scheme.benefits.map((item, idx) => (
-                <HStack key={idx} gap="2" alignItems="flex-start">
-                  <CheckCircle2
-                    size={ICON_SIZES.sm}
-                    strokeWidth={ICON_STROKE_WIDTH}
-                    aria-hidden="true"
-                  />
-                  <Text textStyle="bodySmall">{item[locale]}</Text>
-                </HStack>
-              ))}
-            </Stack>
-
-            <Stack gap="2">
-              <Text as="h2" textStyle="heading4">
-                {tSchemes('eligibilityTitle')}
-              </Text>
-              {scheme.eligibilityConditions.map((item, idx) => (
-                <Text key={idx} textStyle="bodySmall">
-                  • {item[locale]}
+            <SimpleGrid columns={{ base: 1, sm: 3 }} gap="3">
+              <Box layerStyle="citizenGreenTile" textAlign="center">
+                <Text fontSize={{ base: 'md', md: 'lg' }} fontWeight="bold" color="action.primary">
+                  {scheme.benefitSummary[locale]}
                 </Text>
-              ))}
-            </Stack>
-
-            <Stack gap="2">
-              <Text as="h2" textStyle="heading4">
-                {tSchemes('documentsTitle')}
-              </Text>
-              {scheme.requiredDocuments.map((item, idx) => (
-                <Text key={idx} textStyle="bodySmall">
-                  • {item[locale]}
+                <Text textStyle="caption" color="fg.muted" mt="1">
+                  {tSchemes('benefitsTitle')}
                 </Text>
-              ))}
-            </Stack>
-
-            <Stack gap="2">
-              <Text as="h2" textStyle="heading4">
-                {tSchemes('processTitle')}
-              </Text>
-              {scheme.applicationProcess.map((item, idx) => (
-                <Text key={idx} textStyle="bodySmall">
-                  {idx + 1}. {item[locale]}
-                </Text>
-              ))}
-            </Stack>
-
-            {safeUrl ? (
-              <Box pt="2">
-                <a href={safeUrl} target="_blank" rel="noopener noreferrer">
-                  <AppButton
-                    variant="primary"
-                    startIcon={
-                      <ExternalLink size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
-                    }
-                  >
-                    {tSchemes('officialPortalBtn')}
-                  </AppButton>
-                </a>
               </Box>
+
+              <Box layerStyle="citizenGreenTile" textAlign="center">
+                <Text fontSize={{ base: 'md', md: 'lg' }} fontWeight="bold" color="action.primary">
+                  {scheme.deadline
+                    ? formatDate(scheme.deadline, { locale })
+                    : locale === 'hi'
+                      ? 'ऑनलाइन / पंचायत'
+                      : 'Online / Desk'}
+                </Text>
+                <Text textStyle="caption" color="fg.muted" mt="1">
+                  {tSchemes('deadlineLabel')}
+                </Text>
+              </Box>
+
+              <Box layerStyle="citizenGreenTile" textAlign="center">
+                <Text fontSize={{ base: 'md', md: 'lg' }} fontWeight="bold" color="action.primary">
+                  {locale === 'hi' ? 'आधिकारिक स्रोत' : 'Official Source'}
+                </Text>
+                <Text textStyle="caption" color="fg.muted" mt="1">
+                  {scheme.sourceLabel[locale]}
+                </Text>
+              </Box>
+            </SimpleGrid>
+
+            {scheme.benefits.length > 0 ? (
+              <Stack gap="1.5">
+                {scheme.benefits.map((item, idx) => (
+                  <HStack key={idx} gap="2" alignItems="flex-start">
+                    <CheckCircle2
+                      size={16}
+                      strokeWidth={ICON_STROKE_WIDTH}
+                      color="var(--chakra-colors-action-primary)"
+                      style={{ flexShrink: 0, marginTop: '2px' }}
+                      aria-hidden="true"
+                    />
+                    <Text textStyle="bodySmall">{item[locale]}</Text>
+                  </HStack>
+                ))}
+              </Stack>
             ) : null}
           </Stack>
         </BaseCard>
 
-        {/* Optional Mock Demonstration Eligibility Checker (No PII / No Aadhaar) */}
+        {/* 2-Column Eligibility Checklist & Required Documents (PDF Pages 08 & 21) */}
+        <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
+          <BaseCard>
+            <Stack gap="3">
+              <Text as="h2" textStyle="heading4">
+                {tSchemes('eligibilityTitle')}
+              </Text>
+              <Stack gap="2.5">
+                {scheme.eligibilityConditions.map((item, idx) => (
+                  <Box
+                    key={idx}
+                    p="3"
+                    borderRadius="md"
+                    borderWidth="1px"
+                    borderColor="border.default"
+                    bg="bg.surface"
+                  >
+                    <Text textStyle="bodySmall" fontWeight="medium">
+                      {item[locale]}
+                    </Text>
+                  </Box>
+                ))}
+              </Stack>
+            </Stack>
+          </BaseCard>
+
+          <BaseCard>
+            <Stack gap="3">
+              <Text as="h2" textStyle="heading4">
+                {tSchemes('documentsTitle')}
+              </Text>
+              <Stack gap="2.5">
+                {scheme.requiredDocuments.map((item, idx) => (
+                  <Box
+                    key={idx}
+                    p="3"
+                    borderRadius="md"
+                    borderWidth="1px"
+                    borderColor="border.default"
+                    bg="bg.surface"
+                  >
+                    <Text textStyle="bodySmall" fontWeight="medium">
+                      {item[locale]}
+                    </Text>
+                  </Box>
+                ))}
+              </Stack>
+            </Stack>
+          </BaseCard>
+        </SimpleGrid>
+
+        {/* 3-Column Application Steps (PDF Pages 08 & 21) */}
+        <Stack gap="3">
+          <Text as="h2" textStyle="heading4">
+            {tSchemes('processTitle')}
+          </Text>
+          <SimpleGrid columns={{ base: 1, md: 3 }} gap="4">
+            {scheme.applicationProcess.map((item, idx) => (
+              <BaseCard key={idx}>
+                <Stack gap="1.5">
+                  <Text textStyle="label" fontWeight="bold" color="action.primary">
+                    {idx + 1}.
+                  </Text>
+                  <Text textStyle="bodySmall">{item[locale]}</Text>
+                </Stack>
+              </BaseCard>
+            ))}
+          </SimpleGrid>
+        </Stack>
+
+        {safeUrl ? (
+          <HStack gap="3" flexWrap="wrap">
+            <AppLinkButton
+              href={safeUrl}
+              external
+              variant="primary"
+              startIcon={<ExternalLink size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+            >
+              {tSchemes('officialPortalBtn')}
+            </AppLinkButton>
+          </HStack>
+        ) : null}
+
+        {/* Demo Eligibility Self-Check */}
         <BaseCard>
           <Stack gap="4">
             <Text as="h2" textStyle="heading4">
               {tSchemes('eligibilityCheckerTitle')}
             </Text>
-            <AppAlert
-              status="info"
-              title={tCommon('demoBadge')}
-              description={tSchemes('eligibilityDisclaimer')}
-            />
 
             <CheckboxField
               name="demoResidentCheck"
@@ -221,7 +284,7 @@ export function SchemeDetailView({ schemeId }: { schemeId: string }) {
 
             <Box alignSelf="flex-start">
               <AppButton
-                variant="secondary"
+                variant="outline"
                 onClick={() =>
                   setCheckedResult(isResident && hasCategoryDoc ? 'ELIGIBLE' : 'CHECK_DESK')
                 }
@@ -235,8 +298,8 @@ export function SchemeDetailView({ schemeId }: { schemeId: string }) {
                 status="success"
                 title={
                   locale === 'hi'
-                    ? 'प्रारंभिक डेमो संकेत: संभावित पात्र'
-                    : 'Demo Guidance: Potentially Eligible'
+                    ? 'प्रारंभिक संकेत: संभावित पात्र'
+                    : 'Preliminary Guidance: Potentially Eligible'
                 }
                 description={tSchemes('eligibilityDisclaimer')}
               />
@@ -255,6 +318,22 @@ export function SchemeDetailView({ schemeId }: { schemeId: string }) {
             ) : null}
           </Stack>
         </BaseCard>
+
+        <HStack
+          bg="citizen.infoBg"
+          color="citizen.infoFg"
+          borderWidth="1px"
+          borderColor="citizen.infoBorder"
+          borderRadius="lg"
+          px="4"
+          py="3"
+          gap="2.5"
+        >
+          <Info size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          <Text fontSize="xs" fontWeight="medium">
+            {tSchemes('demoWarning')}
+          </Text>
+        </HStack>
       </Stack>
     </ResponsiveContainer>
   );

@@ -166,7 +166,7 @@ export function VoiceInputButton({
             isListening ? (
               <MicOff size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
             ) : (
-              <Mic size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
+              <Mic size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} color="#E87932" />
             )
           }
           aria-pressed={isListening}

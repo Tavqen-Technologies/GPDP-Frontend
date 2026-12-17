@@ -94,6 +94,15 @@ test.describe('Phase 02 Citizen Portal — Clean Root Routes & Responsive Verifi
 
     // Complaint registration -> Receipt -> Tracking
     await page.goto('/complaints/new');
+    await expect(page.getByText('2. स्थान और विवरण *')).toBeVisible();
+    const complaintNewOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(complaintNewOverflow).toBe(false);
+    await page.screenshot({
+      path: path.join(ARTIFACT_DIR, 'complaint-new-desktop-1440.png'),
+      fullPage: true,
+    });
     await page.getByPlaceholder(/उदा. वार्ड 04 हैंडपंप/i).fill('वार्ड 04 लाइट समस्या');
     await page.getByPlaceholder(/समस्या, स्थान/i).fill('बाजार मार्ग के पास लाइट बंद है, कृपया जांच करें।');
     await page.getByRole('button', { name: 'शिकायत जमा करें' }).click();
@@ -156,10 +165,46 @@ test.describe('Phase 02 Citizen Portal — Clean Root Routes & Responsive Verifi
       await page.goto('/');
       await expect(page.getByText('4,250')).toBeVisible();
 
+      const footer = page.getByTestId('citizen-footer');
+      await expect(footer).toBeVisible();
+      await expect(footer.getByRole('link', { name: 'TAVQEN Technologies' })).toHaveAttribute(
+        'href',
+        'https://tavqentechnologies.com/',
+      );
+      await expect(footer.getByTestId('footer-scroll-top')).toBeVisible();
+
       const hasOverflow = await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
       );
       expect(hasOverflow).toBe(false);
+
+      if (vp.width >= 1024) {
+        // Scale font size up to maximum (अ+) and confirm desktop menu & controls stay single-line
+        const increaseBtn = page.getByRole('button', { name: /फ़ॉन्ट बड़ा करें|Increase font/i });
+        if (await increaseBtn.isEnabled()) {
+          await increaseBtn.click();
+        }
+        if (await increaseBtn.isEnabled()) {
+          await increaseBtn.click();
+        }
+
+        const headerSingleRow = await page.evaluate(() => {
+          const navLinks = Array.from(document.querySelectorAll('header nav a'));
+          if (navLinks.length === 0) return false;
+          const firstTop = Math.round(navLinks[0]!.getBoundingClientRect().top);
+          const allSameRow = navLinks.every(
+            (el) =>
+              Math.abs(Math.round(el.getBoundingClientRect().top) - firstTop) <= 4 &&
+              el.getBoundingClientRect().height <= 48,
+          );
+          const headerEl = document.querySelector('header');
+          const headerHeightOk = headerEl ? headerEl.getBoundingClientRect().height <= 88 : false;
+          const noOverflow =
+            document.documentElement.scrollWidth <= document.documentElement.clientWidth;
+          return allSameRow && headerHeightOk && noOverflow;
+        });
+        expect(headerSingleRow).toBe(true);
+      }
 
       if (vp.width === 375 || vp.width === 768 || vp.width === 1366) {
         await page.screenshot({

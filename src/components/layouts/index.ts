@@ -1,4 +1,5 @@
 export { AuthLayout, type AuthLayoutProps } from './auth-layout/AuthLayout';
+export { CitizenFooter } from './CitizenFooter';
 export { CitizenLayout, type CitizenLayoutProps } from './citizen-layout/CitizenLayout';
 export {
   OfficialDashboardLayout,

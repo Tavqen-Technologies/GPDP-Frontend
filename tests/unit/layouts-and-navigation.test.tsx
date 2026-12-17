@@ -17,7 +17,7 @@ import { USER_ROLES } from '@/types';
 import hiMessages from '../../messages/hi.json';
 
 const mockPush = vi.fn();
-let mockPathname = ROUTES.CITIZEN.ROOT;
+let mockPathname: string = ROUTES.CITIZEN.ROOT;
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({
@@ -94,8 +94,8 @@ describe('Module 06 — Layout and Navigation', () => {
 
     expect(screen.getByText('Citizen Main Content')).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: `${hiMessages.navigation.notifications} (4)` }),
-    ).toBeInTheDocument();
+      screen.getAllByRole('link', { name: `${hiMessages.navigation.notifications} (4)` }).length,
+    ).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('112')).toBeInTheDocument();
 
     const menuTrigger = screen.getByRole('button', {

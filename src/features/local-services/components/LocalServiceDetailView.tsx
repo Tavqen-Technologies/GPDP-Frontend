@@ -55,7 +55,7 @@ export function LocalServiceDetailView({ serviceId }: { serviceId: string }) {
 
   return (
     <ResponsiveContainer>
-      <Stack gap="5" maxW="760px" mx="auto">
+      <Stack gap="5">
         <PageHeader
           title={service.businessName}
           breadcrumb={[

@@ -6,7 +6,7 @@ export const textStyles = defineTextStyles({
       fontFamily: 'heading',
       fontSize: { base: '1.75rem', md: '2.25rem' }, // 28px mobile, 36px desktop
       fontWeight: '700',
-      lineHeight: '1.25',
+      lineHeight: '1.42',
       letterSpacing: '-0.01em',
     },
   },
@@ -15,7 +15,7 @@ export const textStyles = defineTextStyles({
       fontFamily: 'heading',
       fontSize: { base: '1.5rem', md: '1.875rem' }, // 24px mobile, 30px desktop
       fontWeight: '700',
-      lineHeight: '1.3',
+      lineHeight: '1.45',
     },
   },
   heading2: {
@@ -23,7 +23,7 @@ export const textStyles = defineTextStyles({
       fontFamily: 'heading',
       fontSize: { base: '1.25rem', md: '1.5rem' }, // 20px mobile, 24px desktop
       fontWeight: '600',
-      lineHeight: '1.35',
+      lineHeight: '1.45',
     },
   },
   heading3: {
@@ -31,7 +31,7 @@ export const textStyles = defineTextStyles({
       fontFamily: 'heading',
       fontSize: { base: '1.1875rem', md: '1.375rem' }, // 19px mobile, 22px desktop
       fontWeight: '600',
-      lineHeight: '1.4',
+      lineHeight: '1.48',
     },
   },
   heading4: {
@@ -39,7 +39,7 @@ export const textStyles = defineTextStyles({
       fontFamily: 'heading',
       fontSize: { base: '1rem', md: '1.125rem' }, // 16px mobile, 18px desktop
       fontWeight: '600',
-      lineHeight: '1.45',
+      lineHeight: '1.5',
     },
   },
   bodyLarge: {

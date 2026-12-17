@@ -37,7 +37,7 @@ export function CitizenPreferencesView() {
 
   return (
     <ResponsiveContainer>
-      <Stack gap="5" maxW="720px" mx="auto">
+      <Stack gap="5">
         <PageHeader
           title={tProfile('preferencesTitle')}
           breadcrumb={[
@@ -108,7 +108,7 @@ export function CitizenPreferencesView() {
           <Stack gap="3">
             <Text textStyle="bodySmall" color="fg.muted">
               {locale === 'hi'
-                ? 'वर्तमान डेमो सत्र से सुरक्षित रूप से बाहर निकलें।'
+                ? 'वर्तमान सत्र से सुरक्षित रूप से बाहर निकलें।'
                 : 'Safely sign out of your current session.'}
             </Text>
             <AppButton variant="danger" onClick={() => setLogoutOpen(true)}>

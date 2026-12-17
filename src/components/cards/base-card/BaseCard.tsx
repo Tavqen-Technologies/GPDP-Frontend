@@ -11,6 +11,8 @@ export function BaseCard({
   bordered = true,
   shadow,
   size = 'md',
+  bg,
+  borderColor,
 }: BaseCardProps) {
   return (
     <Card.Root
@@ -18,6 +20,8 @@ export function BaseCard({
       size={size}
       borderWidth={bordered ? '1px' : '0px'}
       boxShadow={shadow}
+      bg={bg}
+      borderColor={borderColor}
       width="full"
     >
       {header ? <Card.Header>{header}</Card.Header> : null}

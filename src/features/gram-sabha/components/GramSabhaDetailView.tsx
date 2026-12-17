@@ -1,8 +1,8 @@
 'use client';
 
-import { Badge, Box, HStack, Stack, Text } from '@chakra-ui/react';
+import { Badge, Box, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, CheckCircle2, MapPin, MessageSquarePlus } from 'lucide-react';
+import { MessageSquarePlus } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { BaseCard } from '@/components/cards/base-card';
@@ -15,10 +15,11 @@ import { AppLinkButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { useMocksReady } from '@/mocks/MockProvider';
-import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
+import { CITIZEN_PASTEL_BADGES, ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale } from '@/types';
 import { formatDate, formatTime } from '@/utils/format-date';
 import { gramSabhaService } from '../services/gram-sabha.service';
+import { GramSabhaSubNav } from './GramSabhaSubNav';
 
 const LazyDocumentViewer = dynamic(
   () => import('@/features/citizen-shared/DocumentViewer').then((mod) => mod.DocumentViewer),
@@ -73,6 +74,7 @@ export function GramSabhaDetailView({ meetingId }: { meetingId: string }) {
             <AppLinkButton
               href={ROUTES.CITIZEN.GRAM_SABHA_SUGGESTION(meeting.id)}
               variant="primary"
+              size="sm"
               startIcon={<MessageSquarePlus size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             >
               {locale === 'hi' ? 'सुझाव भेजें' : 'Send Suggestion'}
@@ -80,34 +82,70 @@ export function GramSabhaDetailView({ meetingId }: { meetingId: string }) {
           }
         />
 
+        <GramSabhaSubNav activeTab="upcoming" meetingId={meeting.id} />
+
         <BaseCard>
-          <Stack gap="3">
-            <HStack gap="4" flexWrap="wrap" color="fg.muted">
-              <HStack gap="1.5">
-                <Calendar size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
-                <Text textStyle="bodySmall">
-                  {formatDate(meeting.scheduledAt, { locale })} •{' '}
+          <Stack gap="4">
+            <SimpleGrid columns={{ base: 3, md: 3 }} gap={{ base: 2.5, md: 3.5 }}>
+              <Box layerStyle="citizenGreenTile" textAlign="center">
+                <Text fontSize={{ base: 'sm', md: 'lg' }} fontWeight="bold" color="action.primary">
+                  {formatDate(meeting.scheduledAt, { locale })}
+                </Text>
+                <Text textStyle="caption" color="fg.muted" mt="1">
+                  {tCommon('date')}
+                </Text>
+              </Box>
+              <Box layerStyle="citizenGreenTile" textAlign="center">
+                <Text fontSize={{ base: 'sm', md: 'lg' }} fontWeight="bold" color="action.primary">
                   {formatTime(meeting.scheduledAt, { locale })}
                 </Text>
-              </HStack>
-              <HStack gap="1.5">
-                <MapPin size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
-                <Text textStyle="bodySmall">{meeting.venue[locale]}</Text>
-              </HStack>
-            </HStack>
+                <Text textStyle="caption" color="fg.muted" mt="1">
+                  {locale === 'hi' ? 'समय' : 'Time'}
+                </Text>
+              </Box>
+              <Box layerStyle="citizenGreenTile" textAlign="center">
+                <Text fontSize={{ base: 'xs', md: 'md' }} fontWeight="bold" color="action.primary">
+                  {meeting.venue[locale]}
+                </Text>
+                <Text textStyle="caption" color="fg.muted" mt="1">
+                  {tGram('venue')}
+                </Text>
+              </Box>
+            </SimpleGrid>
 
-            <Text textStyle="heading4">{tGram('agendaTitle')}</Text>
+            <Text as="h2" textStyle="heading4">
+              {tGram('agendaTitle')}
+            </Text>
             <Text textStyle="bodyMedium">{meeting.agenda[locale]}</Text>
 
-            <Stack gap="2" pt="2">
+            <Stack gap="2.5">
               {meeting.agendaItems.map((item, idx) => (
-                <HStack key={idx} gap="2" alignItems="flex-start">
-                  <CheckCircle2
-                    size={ICON_SIZES.sm}
-                    strokeWidth={ICON_STROKE_WIDTH}
-                    aria-hidden="true"
-                  />
-                  <Text textStyle="bodySmall">{item[locale]}</Text>
+                <HStack
+                  key={idx}
+                  p="3"
+                  borderRadius="md"
+                  borderWidth="1px"
+                  borderColor="border.default"
+                  gap="3"
+                  alignItems="flex-start"
+                >
+                  <Flex
+                    w="8"
+                    h="8"
+                    borderRadius="md"
+                    bg={CITIZEN_PASTEL_BADGES.blue.bg}
+                    color={CITIZEN_PASTEL_BADGES.blue.color}
+                    fontSize="xs"
+                    fontWeight="bold"
+                    alignItems="center"
+                    justifyContent="center"
+                    flexShrink={0}
+                  >
+                    {String(idx + 1).padStart(2, '0')}
+                  </Flex>
+                  <Text textStyle="bodySmall" fontWeight="medium" pt="1">
+                    {item[locale]}
+                  </Text>
                 </HStack>
               ))}
             </Stack>
@@ -131,7 +169,7 @@ export function GramSabhaDetailView({ meetingId }: { meetingId: string }) {
               <Text as="h2" textStyle="heading4">
                 {locale === 'hi' ? 'नागरिकों द्वारा भेजे गए सुझाव' : 'Submitted Citizen Suggestions'}
               </Text>
-              <Badge bg="action.primary.subtle" color="action.primary">
+              <Badge bg="citizen.pastelGreenBg" color="citizen.pastelGreenFg" size="sm">
                 {meeting.suggestions.length}
               </Badge>
             </HStack>
@@ -142,7 +180,14 @@ export function GramSabhaDetailView({ meetingId }: { meetingId: string }) {
             ) : (
               <Stack gap="2.5">
                 {meeting.suggestions.map((sug) => (
-                  <Box key={sug.id} p="3" borderRadius="md" bg="bg.muted">
+                  <Box
+                    key={sug.id}
+                    p="3"
+                    borderRadius="md"
+                    bg="bg.surface"
+                    borderWidth="1px"
+                    borderColor="border.default"
+                  >
                     <HStack justifyContent="space-between" mb="1" flexWrap="wrap">
                       <Text textStyle="label" fontWeight="semibold">
                         {sug.topic} ({tCommon('ward')} {sug.wardNumber})
@@ -151,7 +196,9 @@ export function GramSabhaDetailView({ meetingId }: { meetingId: string }) {
                         {sug.referenceId}
                       </Badge>
                     </HStack>
-                    <Text textStyle="bodySmall">{sug.suggestion}</Text>
+                    <Text textStyle="bodySmall" color="fg.muted">
+                      {sug.suggestion}
+                    </Text>
                   </Box>
                 ))}
               </Stack>

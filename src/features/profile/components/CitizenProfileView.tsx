@@ -28,7 +28,7 @@ export function CitizenProfileView() {
 
   return (
     <ResponsiveContainer>
-      <Stack gap="5" maxW="760px" mx="auto">
+      <Stack gap="5">
         <PageHeader
           title={tProfile('title')}
           breadcrumb={[
@@ -64,8 +64,8 @@ export function CitizenProfileView() {
                 w="16"
                 h="16"
                 borderRadius="full"
-                bg="primary.100"
-                color="action.primary"
+                bg="citizen.pastelGreenBg"
+                color="citizen.pastelGreenFg"
                 fontSize="xl"
                 fontWeight="bold"
                 alignItems="center"

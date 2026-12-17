@@ -63,7 +63,7 @@ test.describe('Modules 05-08 — Accessibility, Layouts, Mock API & Auth E2E', (
     // Switch language to English and verify label change
     await page.getByRole('button', { name: 'English' }).click();
     await expect(page.getByText('Citizen Login')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Send OTP' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Request OTP' })).toBeVisible();
 
     // Switch back to Hindi
     await page.getByRole('button', { name: 'हिंदी' }).click();
@@ -103,7 +103,7 @@ test.describe('Modules 05-08 — Accessibility, Layouts, Mock API & Auth E2E', (
 
     await page.getByRole('button', { name: 'डैशबोर्ड पर जाएं' }).click();
     await page.waitForURL('**/sarpanch');
-    await expect(page.getByText(/सरपंच — डेमो ग्राम पंचायत/i)).toBeVisible();
+    await expect(page.getByText(/सरपंच — ग्राम पंचायत किरनापुर/i)).toBeVisible();
 
     // Verify Admin login
     await page.goto('/admin-login');

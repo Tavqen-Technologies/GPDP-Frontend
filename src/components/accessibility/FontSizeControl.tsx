@@ -1,8 +1,7 @@
 'use client';
 
-import { HStack } from '@chakra-ui/react';
+import { chakra, HStack } from '@chakra-ui/react';
 import { useTranslations } from 'next-intl';
-import { AppButton } from '@/components/ui/button';
 import { type FontSizePreference, usePreferenceStore } from '@/store';
 
 const FONT_SCALE_ORDER: readonly FontSizePreference[] = ['sm', 'md', 'lg', 'xl'];
@@ -41,13 +40,14 @@ export function FontSizeControl({ size = 'sm' }: FontSizeControlProps) {
     if (nextScale) applyFontSize(nextScale);
   };
 
-  const minHeight = size === 'sm' ? '32px' : '40px';
+  const minH = size === 'sm' ? '30px' : '38px';
+  const minW = size === 'sm' ? '26px' : '38px';
 
   return (
     <HStack
       role="group"
       aria-label={t('fontSizeGroupLabel')}
-      gap="1"
+      gap="0.5"
       bg="bg.surface"
       p="0.5"
       borderRadius="md"
@@ -55,39 +55,72 @@ export function FontSizeControl({ size = 'sm' }: FontSizeControlProps) {
       borderColor="border.default"
       flexShrink={0}
     >
-      <AppButton
-        size={size}
-        variant="ghost"
+      <chakra.button
+        type="button"
         aria-label={t('decreaseFont')}
         title={t('decreaseFont')}
         disabled={!canDecrease}
-        style={{ paddingInline: '10px', minHeight }}
         onClick={handleDecrease}
+        minH={minH}
+        minW={minW}
+        px="6px"
+        borderRadius="sm"
+        fontSize="clamp(11.5px, 0.75rem, 13px)"
+        whiteSpace="nowrap"
+        fontWeight="semibold"
+        bg={fontSize === 'sm' ? 'action.primary' : 'transparent'}
+        color={fontSize === 'sm' ? 'white' : 'fg.default'}
+        cursor="pointer"
+        _disabled={{ opacity: 0.45, cursor: 'not-allowed' }}
+        _hover={{ bg: fontSize === 'sm' ? 'action.primary.hover' : 'bg.subtle' }}
       >
         अ-
-      </AppButton>
-      <AppButton
-        size={size}
-        variant={fontSize === 'md' ? 'secondary' : 'ghost'}
+      </chakra.button>
+
+      <chakra.button
+        type="button"
         aria-label={t('defaultFont')}
         title={t('defaultFont')}
         aria-pressed={fontSize === 'md'}
-        style={{ paddingInline: '10px', minHeight }}
         onClick={handleReset}
+        minH={minH}
+        minW={minW}
+        px="6px"
+        borderRadius="sm"
+        fontSize="clamp(11.5px, 0.75rem, 13px)"
+        whiteSpace="nowrap"
+        fontWeight="bold"
+        bg={fontSize === 'md' ? 'action.primary' : 'transparent'}
+        color={fontSize === 'md' ? 'white' : 'fg.default'}
+        cursor="pointer"
+        _hover={{ bg: fontSize === 'md' ? 'action.primary.hover' : 'bg.subtle' }}
       >
         अ
-      </AppButton>
-      <AppButton
-        size={size}
-        variant="ghost"
+      </chakra.button>
+
+      <chakra.button
+        type="button"
         aria-label={t('increaseFont')}
         title={t('increaseFont')}
         disabled={!canIncrease}
-        style={{ paddingInline: '10px', minHeight }}
         onClick={handleIncrease}
+        minH={minH}
+        minW={minW}
+        px="6px"
+        borderRadius="sm"
+        fontSize="clamp(11.5px, 0.75rem, 13px)"
+        whiteSpace="nowrap"
+        fontWeight="semibold"
+        bg={fontSize === 'lg' || fontSize === 'xl' ? 'action.primary' : 'transparent'}
+        color={fontSize === 'lg' || fontSize === 'xl' ? 'white' : 'fg.default'}
+        cursor="pointer"
+        _disabled={{ opacity: 0.45, cursor: 'not-allowed' }}
+        _hover={{
+          bg: fontSize === 'lg' || fontSize === 'xl' ? 'action.primary.hover' : 'bg.subtle',
+        }}
       >
         अ+
-      </AppButton>
+      </chakra.button>
     </HStack>
   );
 }

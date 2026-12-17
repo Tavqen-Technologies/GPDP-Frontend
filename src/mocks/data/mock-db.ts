@@ -39,7 +39,7 @@ export interface MockInvitationRecord {
 export const MOCK_ROLE_ACCOUNTS: Record<UserRole, MockUser> = {
   [USER_ROLES.CITIZEN]: {
     id: 'usr-demo-citizen-001',
-    fullName: 'श्याम प्रसाद (डेमो)',
+    fullName: 'श्याम प्रसाद',
     role: USER_ROLES.CITIZEN,
     villageId: DEFAULT_VILLAGE.id,
     wardNumber: '04',
@@ -49,7 +49,7 @@ export const MOCK_ROLE_ACCOUNTS: Record<UserRole, MockUser> = {
   },
   [USER_ROLES.SARPANCH]: {
     id: 'usr-demo-sarpanch-001',
-    fullName: 'कमला देवी उइके (डेमो सरपंच)',
+    fullName: 'कमला देवी उइके',
     role: USER_ROLES.SARPANCH,
     villageId: DEFAULT_VILLAGE.id,
     wardNumber: '01',
@@ -59,7 +59,7 @@ export const MOCK_ROLE_ACCOUNTS: Record<UserRole, MockUser> = {
   },
   [USER_ROLES.UP_SARPANCH]: {
     id: 'usr-demo-up-sarpanch-001',
-    fullName: 'महेश वर्मा (डेमो उप-सरपंच)',
+    fullName: 'महेश वर्मा',
     role: USER_ROLES.UP_SARPANCH,
     villageId: DEFAULT_VILLAGE.id,
     wardNumber: '05',
@@ -69,7 +69,7 @@ export const MOCK_ROLE_ACCOUNTS: Record<UserRole, MockUser> = {
   },
   [USER_ROLES.SACHIV]: {
     id: 'usr-demo-sachiv-001',
-    fullName: 'राजेश शर्मा (डेमो सचिव)',
+    fullName: 'राजेश शर्मा',
     role: USER_ROLES.SACHIV,
     villageId: DEFAULT_VILLAGE.id,
     preferredLocale: 'hi',
@@ -78,7 +78,7 @@ export const MOCK_ROLE_ACCOUNTS: Record<UserRole, MockUser> = {
   },
   [USER_ROLES.SAHAYAK_SACHIV]: {
     id: 'usr-demo-sahayak-001',
-    fullName: 'सुनीता बघेल (डेमो सहायक सचिव)',
+    fullName: 'सुनीता बघेल',
     role: USER_ROLES.SAHAYAK_SACHIV,
     villageId: DEFAULT_VILLAGE.id,
     preferredLocale: 'hi',
@@ -87,7 +87,7 @@ export const MOCK_ROLE_ACCOUNTS: Record<UserRole, MockUser> = {
   },
   [USER_ROLES.PANCH]: {
     id: 'usr-demo-panch-001',
-    fullName: 'दिलीप बिसेन (डेमो पंच)',
+    fullName: 'दिलीप बिसेन',
     role: USER_ROLES.PANCH,
     villageId: DEFAULT_VILLAGE.id,
     wardNumber: '07',
@@ -97,7 +97,7 @@ export const MOCK_ROLE_ACCOUNTS: Record<UserRole, MockUser> = {
   },
   [USER_ROLES.KOTWAR]: {
     id: 'usr-demo-kotwar-001',
-    fullName: 'श्यामलाल (डेमो कोटवार)',
+    fullName: 'श्यामलाल',
     role: USER_ROLES.KOTWAR,
     villageId: DEFAULT_VILLAGE.id,
     preferredLocale: 'hi',
@@ -106,7 +106,7 @@ export const MOCK_ROLE_ACCOUNTS: Record<UserRole, MockUser> = {
   },
   [USER_ROLES.MATE]: {
     id: 'usr-demo-mate-001',
-    fullName: 'अनीता मरकाम (डेमो मेट)',
+    fullName: 'अनीता मरकाम',
     role: USER_ROLES.MATE,
     villageId: DEFAULT_VILLAGE.id,
     wardNumber: '09',
@@ -116,7 +116,7 @@ export const MOCK_ROLE_ACCOUNTS: Record<UserRole, MockUser> = {
   },
   [USER_ROLES.GRS]: {
     id: 'usr-demo-grs-001',
-    fullName: 'विनोद राहंगडाले (डेमो जीआरएस)',
+    fullName: 'विनोद राहंगडाले',
     role: USER_ROLES.GRS,
     villageId: DEFAULT_VILLAGE.id,
     preferredLocale: 'hi',
@@ -125,7 +125,7 @@ export const MOCK_ROLE_ACCOUNTS: Record<UserRole, MockUser> = {
   },
   [USER_ROLES.BUSINESS_OWNER]: {
     id: 'usr-demo-business-001',
-    fullName: 'संजय कृषि केंद्र (डेमो)',
+    fullName: 'संजय कृषि केंद्र',
     role: USER_ROLES.BUSINESS_OWNER,
     villageId: DEFAULT_VILLAGE.id,
     wardNumber: '03',
@@ -135,7 +135,7 @@ export const MOCK_ROLE_ACCOUNTS: Record<UserRole, MockUser> = {
   },
   [USER_ROLES.TAVQEN_ADMIN]: {
     id: 'usr-demo-admin-001',
-    fullName: 'TAVQEN Platform Admin (Demo)',
+    fullName: 'TAVQEN Platform Admin',
     role: USER_ROLES.TAVQEN_ADMIN,
     villageId: DEFAULT_VILLAGE.id,
     preferredLocale: 'en',
@@ -149,15 +149,15 @@ export const MOCK_INVITATIONS: readonly MockInvitationRecord[] = [
     code: 'INV-SARPANCH-2026',
     role: USER_ROLES.SARPANCH,
     userId: 'usr-demo-sarpanch-001',
-    fullName: 'कमला देवी उइके (डेमो सरपंच)',
-    designation: 'सरपंच — डेमो ग्राम पंचायत',
+    fullName: 'कमला देवी उइके',
+    designation: 'सरपंच — ग्राम पंचायत किरनापुर',
     status: 'APPROVED',
   },
   {
     code: 'INV-SACHIV-2026',
     role: USER_ROLES.SACHIV,
     userId: 'usr-demo-sachiv-001',
-    fullName: 'राजेश शर्मा (डेमो सचिव)',
+    fullName: 'राजेश शर्मा',
     designation: 'ग्राम पंचायत सचिव',
     status: 'APPROVED',
   },
@@ -165,7 +165,7 @@ export const MOCK_INVITATIONS: readonly MockInvitationRecord[] = [
     code: 'INV-PENDING-2026',
     role: USER_ROLES.PANCH,
     userId: 'usr-demo-panch-pending',
-    fullName: 'गीता ठाकरे (डेमो)',
+    fullName: 'गीता ठाकरे',
     designation: 'वार्ड पंच (सत्यापन लंबित)',
     status: 'PENDING',
   },
@@ -173,7 +173,7 @@ export const MOCK_INVITATIONS: readonly MockInvitationRecord[] = [
     code: 'INV-EXPIRED-2026',
     role: USER_ROLES.SAHAYAK_SACHIV,
     userId: 'usr-demo-sahayak-exp',
-    fullName: 'रवि पटले (डेमो)',
+    fullName: 'रवि पटले',
     designation: 'सहायक सचिव',
     status: 'EXPIRED',
   },
@@ -181,7 +181,7 @@ export const MOCK_INVITATIONS: readonly MockInvitationRecord[] = [
     code: 'INV-DENIED-2026',
     role: USER_ROLES.GRS,
     userId: 'usr-demo-grs-denied',
-    fullName: 'अनिल कुमार (डेमो)',
+    fullName: 'अनिल कुमार',
     designation: 'ग्राम रोजगार सहायक',
     status: 'DENIED',
   },
@@ -214,7 +214,7 @@ function createInitialMockState(): MockDatabaseState {
   }
   users['usr-demo-citizen-002'] = {
     id: 'usr-demo-citizen-002',
-    fullName: 'सीता बाई (डेमो)',
+    fullName: 'सीता बाई',
     role: USER_ROLES.CITIZEN,
     villageId: DEFAULT_VILLAGE.id,
     wardNumber: '08',
@@ -231,7 +231,7 @@ function createInitialMockState(): MockDatabaseState {
       name: { hi: `वार्ड ${num}`, en: `Ward ${num}` },
       households: 56,
       population: index === 14 ? 250 : 285,
-      panchName: `पंच सदस्य ${num} (डेमो)`,
+      panchName: `पंच सदस्य ${num}`,
     };
   });
 
@@ -247,7 +247,7 @@ function createInitialMockState(): MockDatabaseState {
       id: DEFAULT_VILLAGE.id,
       code: DEFAULT_VILLAGE.code,
       lgdCode: 'LGD-234501',
-      name: { hi: 'डेमो ग्राम पंचायत', en: 'Demo Gram Panchayat' },
+      name: { hi: 'ग्राम पंचायत किरनापुर', en: 'Kirnapur Gram Panchayat' },
       block: { hi: 'किरनापुर', en: 'Kirnapur' },
       district: { hi: 'बालाघाट', en: 'Balaghat' },
       state: { hi: 'मध्य प्रदेश', en: 'Madhya Pradesh' },
@@ -271,8 +271,8 @@ function createInitialMockState(): MockDatabaseState {
       ],
       officeHours: '10:30 AM - 05:30 PM (Mon - Sat)',
       officeAddress: {
-        hi: 'मुख्य बाजार मार्ग, डेमो ग्राम पंचायत, किरनापुर, बालाघाट (म.प्र.)',
-        en: 'Main Market Road, Demo Gram Panchayat, Kirnapur, Balaghat (MP)',
+        hi: 'मुख्य बाजार मार्ग, ग्राम पंचायत किरनापुर, बालाघाट (म.प्र.)',
+        en: 'Main Market Road, Kirnapur Gram Panchayat, Balaghat (MP)',
       },
       helplineNumber: '+91-0000-000100',
     },
@@ -280,7 +280,7 @@ function createInitialMockState(): MockDatabaseState {
     members: [
       {
         id: 'mem-1',
-        fullName: 'कमला देवी उइके (डेमो)',
+        fullName: 'कमला देवी उइके',
         role: USER_ROLES.SARPANCH,
         designation: { hi: 'सरपंच', en: 'Sarpanch' },
         officeHours: '10:30 AM - 02:00 PM',
@@ -303,7 +303,7 @@ function createInitialMockState(): MockDatabaseState {
       },
       {
         id: 'mem-2',
-        fullName: 'महेश वर्मा (डेमो)',
+        fullName: 'महेश वर्मा',
         role: USER_ROLES.UP_SARPANCH,
         designation: { hi: 'उप-सरपंच', en: 'Up-Sarpanch' },
         wardNumber: '05',
@@ -323,7 +323,7 @@ function createInitialMockState(): MockDatabaseState {
       },
       {
         id: 'mem-3',
-        fullName: 'राजेश शर्मा (डेमो)',
+        fullName: 'राजेश शर्मा',
         role: USER_ROLES.SACHIV,
         designation: { hi: 'ग्राम पंचायत सचिव', en: 'Gram Panchayat Sachiv' },
         officeHours: '10:30 AM - 05:00 PM',
@@ -346,7 +346,7 @@ function createInitialMockState(): MockDatabaseState {
       },
       {
         id: 'mem-4',
-        fullName: 'सुनीता बघेल (डेमो)',
+        fullName: 'सुनीता बघेल',
         role: USER_ROLES.SAHAYAK_SACHIV,
         designation: { hi: 'सहायक सचिव', en: 'Sahayak Sachiv' },
         officeHours: '10:30 AM - 05:00 PM',
@@ -365,7 +365,7 @@ function createInitialMockState(): MockDatabaseState {
       },
       {
         id: 'mem-5',
-        fullName: 'दिलीप बिसेन (डेमो)',
+        fullName: 'दिलीप बिसेन',
         role: USER_ROLES.PANCH,
         designation: { hi: 'वार्ड पंच', en: 'Ward Panch' },
         wardNumber: '04',
@@ -385,7 +385,7 @@ function createInitialMockState(): MockDatabaseState {
       },
       {
         id: 'mem-6',
-        fullName: 'विनोद राहंगडाले (डेमो)',
+        fullName: 'विनोद राहंगडाले',
         role: USER_ROLES.GRS,
         designation: { hi: 'ग्राम रोजगार सहायक (GRS)', en: 'Gram Rojgar Sahayak (GRS)' },
         officeHours: '10:30 AM - 04:30 PM',
@@ -404,7 +404,7 @@ function createInitialMockState(): MockDatabaseState {
       },
       {
         id: 'mem-7',
-        fullName: 'श्यामलाल (डेमो)',
+        fullName: 'श्यामलाल',
         role: USER_ROLES.KOTWAR,
         designation: { hi: 'कोटवार', en: 'Kotwar' },
         officeHours: '09:00 AM - 05:00 PM',
@@ -427,7 +427,7 @@ function createInitialMockState(): MockDatabaseState {
         id: 'cmp-101',
         ticketNumber: 'CMP-2026-00101',
         citizenId: 'usr-demo-citizen-001',
-        citizenName: 'श्याम प्रसाद (डेमो)',
+        citizenName: 'श्याम प्रसाद',
         title: 'हैंडपंप एवं पेयजल पाइपलाइन रिसाव मरम्मत',
         description: 'मुख्य गली, वार्ड 04 के पास पेयजल पाइपलाइन में रिसाव के कारण पानी व्यर्थ बह रहा है।',
         category: 'WATER',
@@ -444,7 +444,7 @@ function createInitialMockState(): MockDatabaseState {
             id: 'rep-1',
             complaintId: 'cmp-101',
             authorId: 'usr-demo-sachiv-001',
-            authorName: 'राजेश शर्मा (डेमो सचिव)',
+            authorName: 'राजेश शर्मा',
             authorRole: USER_ROLES.SACHIV,
             message: 'तकनीकी मरम्मत दल को निरीक्षण हेतु भेजा गया है।',
             createdAt: '2026-04-04T11:15:00.000Z',
@@ -477,7 +477,7 @@ function createInitialMockState(): MockDatabaseState {
         id: 'cmp-102',
         ticketNumber: 'CMP-2026-00102',
         citizenId: 'usr-demo-citizen-001',
-        citizenName: 'श्याम प्रसाद (डेमो)',
+        citizenName: 'श्याम प्रसाद',
         title: 'बाजार चौक के पास स्ट्रीट लाइट मरम्मत',
         description: 'बाजार चौक में दो एलईडी स्ट्रीट लाइट पिछले सप्ताह से बंद थीं।',
         category: 'STREET_LIGHT',
@@ -495,7 +495,7 @@ function createInitialMockState(): MockDatabaseState {
             id: 'rep-2',
             complaintId: 'cmp-102',
             authorId: 'usr-demo-sahayak-001',
-            authorName: 'सुनीता बघेल (डेमो सहायक सचिव)',
+            authorName: 'सुनीता बघेल',
             authorRole: USER_ROLES.SAHAYAK_SACHIV,
             message: 'लाइट बदलकर चालू कर दी गई है। कृपया पुष्टि करें।',
             createdAt: '2026-03-24T16:00:00.000Z',
@@ -516,7 +516,7 @@ function createInitialMockState(): MockDatabaseState {
         id: 'cmp-103',
         ticketNumber: 'CMP-2026-00103',
         citizenId: 'usr-demo-citizen-002',
-        citizenName: 'सीता बाई (डेमो)',
+        citizenName: 'सीता बाई',
         title: 'वार्ड 08 जल निकासी नाली सफाई',
         description: 'स्कूल मार्ग की नाली में कचरा जमा होने से पानी भर रहा है।',
         category: 'DRAINAGE',
@@ -545,8 +545,8 @@ function createInitialMockState(): MockDatabaseState {
           en: 'Special Gram Sabha on 20 April at 11 AM at Panchayat Bhavan for water conservation & sanitation planning.',
         },
         body: {
-          hi: 'समस्त ग्रामवासियों को सूचित किया जाता है कि डेमो ग्राम पंचायत भवन प्रांगण में 20 अप्रैल 2026 को सुबह 11:00 बजे विशेष ग्राम सभा आयोजित की गई है। इसमें ग्रीष्मकालीन पेयजल व्यवस्था, नाली सफाई तथा वार्षिक विकास कार्यों के प्रस्तावों पर चर्चा होगी। सभी नागरिक एवं वार्ड प्रतिनिधि समय पर उपस्थित हों।',
-          en: 'All residents are informed that a Special Gram Sabha will be held on 20 April 2026 at 11:00 AM in Demo Gram Panchayat Bhavan Courtyard to discuss summer drinking water, drainage cleaning, and annual development proposals.',
+          hi: 'समस्त ग्रामवासियों को सूचित किया जाता है कि ग्राम पंचायत किरनापुर भवन प्रांगण में 20 अप्रैल 2026 को सुबह 11:00 बजे विशेष ग्राम सभा आयोजित की गई है। इसमें ग्रीष्मकालीन पेयजल व्यवस्था, नाली सफाई तथा वार्षिक विकास कार्यों के प्रस्तावों पर चर्चा होगी। सभी नागरिक एवं वार्ड प्रतिनिधि समय पर उपस्थित हों।',
+          en: 'All residents are informed that a Special Gram Sabha will be held on 20 April 2026 at 11:00 AM in Kirnapur Gram Panchayat Bhavan Courtyard to discuss summer drinking water, drainage cleaning, and annual development proposals.',
         },
         category: 'GRAM_SABHA',
         publishedAt: '2026-04-06T08:30:00.000Z',
@@ -625,8 +625,8 @@ function createInitialMockState(): MockDatabaseState {
       {
         id: 'sch-301',
         title: {
-          hi: 'किसान सम्मान कृषि आदान सहायता (डेमो)',
-          en: 'Farmer Input Assistance Scheme (Demo)',
+          hi: 'किसान सम्मान कृषि आदान सहायता',
+          en: 'Farmer Input Assistance Scheme',
         },
         summary: {
           hi: 'छोटे एवं सीमांत किसानों को बीज व खाद क्रय हेतु वार्षिक सहायता जानकारी।',
@@ -635,13 +635,13 @@ function createInitialMockState(): MockDatabaseState {
         department: { hi: 'कृषि एवं किसान कल्याण विभाग', en: 'Agriculture & Farmers Welfare Dept' },
         category: 'FARMER',
         benefitSummary: {
-          hi: '₹6,000 वार्षिक तीन किश्तों में (डेमो संदर्भ)',
-          en: 'INR 6,000/year in 3 installments (Demo Ref)',
+          hi: '₹6,000 वार्षिक तीन किश्तों में',
+          en: 'INR 6,000/year in 3 installments',
         },
         benefits: [
           {
-            hi: 'कृषि आदान सामग्री खरीदने के लिए सीधी सहायता (डेमो विवरण)',
-            en: 'Direct support towards seeds and inputs (Demo summary)',
+            hi: 'कृषि आदान सामग्री खरीदने के लिए सीधी सहायता',
+            en: 'Direct support towards seeds and inputs',
           },
           { hi: 'मृदा परीक्षण एवं कृषि सलाह प्राथमिकता', en: 'Priority access to soil testing camps' },
         ],
@@ -672,15 +672,15 @@ function createInitialMockState(): MockDatabaseState {
         ],
         deadline: '2026-06-30',
         officialUrl: 'https://www.india.gov.in',
-        sourceLabel: { hi: 'आधिकारिक पोर्टल संदर्भ (डेमो)', en: 'Official Portal Reference (Demo)' },
+        sourceLabel: { hi: 'आधिकारिक पोर्टल संदर्भ', en: 'Official Portal Reference' },
         isDemoEntry: true,
         status: 'ACTIVE',
       },
       {
         id: 'sch-302',
         title: {
-          hi: 'ग्रामीण पक्का आवास सहायता योजना (डेमो)',
-          en: 'Rural Housing Assistance Scheme (Demo)',
+          hi: 'ग्रामीण पक्का आवास सहायता योजना',
+          en: 'Rural Housing Assistance Scheme',
         },
         summary: {
           hi: 'पात्र ग्रामीण परिवारों को सुरक्षित एवं पक्के आवास निर्माण हेतु चरणबद्ध सहायता।',
@@ -689,8 +689,8 @@ function createInitialMockState(): MockDatabaseState {
         department: { hi: 'ग्रामीण विकास विभाग', en: 'Rural Development Department' },
         category: 'HOUSING',
         benefitSummary: {
-          hi: '₹1,20,000 तक निर्माण सहायता (डेमो)',
-          en: 'Up to INR 1,20,000 housing grant (Demo)',
+          hi: '₹1,20,000 तक निर्माण सहायता',
+          en: 'Up to INR 1,20,000 housing grant',
         },
         benefits: [
           {
@@ -719,15 +719,15 @@ function createInitialMockState(): MockDatabaseState {
         ],
         deadline: '2026-07-15',
         officialUrl: 'https://www.india.gov.in',
-        sourceLabel: { hi: 'ग्रामीण विकास संदर्भ (डेमो)', en: 'Rural Development Ref (Demo)' },
+        sourceLabel: { hi: 'ग्रामीण विकास संदर्भ', en: 'Rural Development Reference' },
         isDemoEntry: true,
         status: 'ACTIVE',
       },
       {
         id: 'sch-303',
         title: {
-          hi: 'सामाजिक सुरक्षा वृद्धावस्था पेंशन (डेमो)',
-          en: 'Social Security Old-Age Pension (Demo)',
+          hi: 'सामाजिक सुरक्षा वृद्धावस्था पेंशन',
+          en: 'Social Security Old-Age Pension',
         },
         summary: {
           hi: '60 वर्ष से अधिक आयु के वरिष्ठ नागरिकों को मासिक आर्थिक सहायता।',
@@ -736,8 +736,8 @@ function createInitialMockState(): MockDatabaseState {
         department: { hi: 'सामाजिक न्याय एवं अधिकारिता विभाग', en: 'Social Justice Department' },
         category: 'PENSION',
         benefitSummary: {
-          hi: '₹600 प्रतिमाह पेंशन (डेमो संदर्भ)',
-          en: 'INR 600/month pension (Demo Ref)',
+          hi: '₹600 प्रतिमाह पेंशन',
+          en: 'INR 600/month pension',
         },
         benefits: [{ hi: 'मासिक नियमित पेंशन भुगतान', en: 'Monthly regular pension support' }],
         eligibility: {
@@ -757,15 +757,15 @@ function createInitialMockState(): MockDatabaseState {
           },
         ],
         officialUrl: 'https://www.india.gov.in',
-        sourceLabel: { hi: 'सामाजिक न्याय संदर्भ (डेमो)', en: 'Social Justice Ref (Demo)' },
+        sourceLabel: { hi: 'सामाजिक न्याय संदर्भ', en: 'Social Justice Reference' },
         isDemoEntry: true,
         status: 'ACTIVE',
       },
       {
         id: 'sch-304',
         title: {
-          hi: 'ग्रामीण छात्रा छात्रवृत्ति प्रोत्साहन (डेमो)',
-          en: 'Rural Student Scholarship Support (Demo)',
+          hi: 'ग्रामीण छात्रा छात्रवृत्ति प्रोत्साहन',
+          en: 'Rural Student Scholarship Support',
         },
         summary: {
           hi: 'माध्यमिक एवं उच्च शिक्षा अध्ययनरत विद्यार्थियों के लिए पुस्तक एवं शिक्षण सहायता।',
@@ -774,8 +774,8 @@ function createInitialMockState(): MockDatabaseState {
         department: { hi: 'स्कूल शिक्षा विभाग', en: 'School Education Department' },
         category: 'STUDENT',
         benefitSummary: {
-          hi: '₹2,500 वार्षिक शैक्षणिक सहायता (डेमो)',
-          en: 'INR 2,500 annual study support (Demo)',
+          hi: '₹2,500 वार्षिक शैक्षणिक सहायता',
+          en: 'INR 2,500 annual study support',
         },
         benefits: [
           { hi: 'पाठ्यपुस्तक एवं परीक्षा शुल्क सहायता', en: 'Textbooks & examination fee support' },
@@ -798,15 +798,15 @@ function createInitialMockState(): MockDatabaseState {
         ],
         deadline: '2026-08-31',
         officialUrl: 'https://www.india.gov.in',
-        sourceLabel: { hi: 'शिक्षा विभाग संदर्भ (डेमो)', en: 'Education Dept Ref (Demo)' },
+        sourceLabel: { hi: 'शिक्षा विभाग संदर्भ', en: 'Education Dept Reference' },
         isDemoEntry: true,
         status: 'ACTIVE',
       },
       {
         id: 'sch-305',
         title: {
-          hi: 'महिला स्व-सहायता समूह आजीविका सहायता (डेमो)',
-          en: 'Women Self-Help Group Livelihood Grant (Demo)',
+          hi: 'महिला स्व-सहायता समूह आजीविका सहायता',
+          en: 'Women Self-Help Group Livelihood Grant',
         },
         summary: {
           hi: 'ग्रामीण महिलाओं के स्व-सहायता समूहों को सूक्ष्म उद्यम प्रारंभ करने हेतु सहायता।',
@@ -815,8 +815,8 @@ function createInitialMockState(): MockDatabaseState {
         department: { hi: 'महिला एवं बाल विकास / आजीविका मिशन', en: 'Women & Livelihood Mission' },
         category: 'WOMEN',
         benefitSummary: {
-          hi: '₹15,000 तक समूह परिक्रमण निधि (डेमो)',
-          en: 'Up to INR 15,000 revolving fund (Demo)',
+          hi: '₹15,000 तक समूह परिक्रमण निधि',
+          en: 'Up to INR 15,000 revolving fund',
         },
         benefits: [
           {
@@ -844,7 +844,7 @@ function createInitialMockState(): MockDatabaseState {
           },
         ],
         officialUrl: 'https://www.india.gov.in',
-        sourceLabel: { hi: 'आजीविका संदर्भ (डेमो)', en: 'Livelihood Ref (Demo)' },
+        sourceLabel: { hi: 'आजीविका संदर्भ', en: 'Livelihood Reference' },
         isDemoEntry: true,
         status: 'ACTIVE',
       },
@@ -890,7 +890,7 @@ function createInitialMockState(): MockDatabaseState {
             referenceId: 'GS-SUG-2026-001',
             meetingId: 'mtg-401',
             authorId: 'usr-demo-citizen-001',
-            authorName: 'श्याम प्रसाद (डेमो)',
+            authorName: 'श्याम प्रसाद',
             topic: 'सौर ऊर्जा स्ट्रीट लाइट',
             wardNumber: '04',
             suggestion: 'प्राथमिक विद्यालय के बाहर सौर ऊर्जा प्रकाश व्यवस्था लगाई जाए।',
@@ -1096,8 +1096,8 @@ function createInitialMockState(): MockDatabaseState {
     services: [
       {
         id: 'srv-601',
-        businessName: 'रवि इलेक्ट्रिकल एवं मोटर रिपेयर (डेमो)',
-        ownerName: 'रवि बंसोड़ (डेमो)',
+        businessName: 'रवि इलेक्ट्रिकल एवं मोटर रिपेयर',
+        ownerName: 'रवि बंसोड़',
         ownerUserId: 'usr-demo-biz-001',
         category: 'ELECTRICIAN',
         wardNumber: '04',
@@ -1105,8 +1105,8 @@ function createInitialMockState(): MockDatabaseState {
         businessHours: '09:00 AM - 07:00 PM',
         isAvailable: true,
         publicAddress: {
-          hi: 'दुकान क्र. 04, पंचायत रोड, डेमो ग्राम',
-          en: 'Shop 04, Panchayat Road, Demo Village',
+          hi: 'दुकान क्र. 04, पंचायत रोड, किरनापुर',
+          en: 'Shop 04, Panchayat Road, Kirnapur',
         },
         publicContact: '07632-000201',
         maskedPhone: '******0201',
@@ -1118,8 +1118,8 @@ function createInitialMockState(): MockDatabaseState {
       },
       {
         id: 'srv-602',
-        businessName: 'नर्मदा प्लंबिंग एवं नल फिटिंग सेवा (डेमो)',
-        ownerName: 'गोपाल ठाकुर (डेमो)',
+        businessName: 'नर्मदा प्लंबिंग एवं नल फिटिंग सेवा',
+        ownerName: 'गोपाल ठाकुर',
         ownerUserId: 'usr-demo-biz-002',
         category: 'PLUMBER',
         wardNumber: '02',
@@ -1137,8 +1137,8 @@ function createInitialMockState(): MockDatabaseState {
       },
       {
         id: 'srv-603',
-        businessName: 'संजय कृषि एवं बीज केंद्र (डेमो)',
-        ownerName: 'संजय पटले (डेमो)',
+        businessName: 'संजय कृषि एवं बीज केंद्र',
+        ownerName: 'संजय पटले',
         ownerUserId: 'usr-demo-biz-003',
         category: 'AGRI_SERVICES',
         wardNumber: '03',
@@ -1156,8 +1156,8 @@ function createInitialMockState(): MockDatabaseState {
       },
       {
         id: 'srv-604',
-        businessName: 'जन-हित मेडिकल स्टोर (डेमो)',
-        ownerName: 'अनीता देशमुख (डेमो)',
+        businessName: 'जन-हित मेडिकल स्टोर',
+        ownerName: 'अनीता देशमुख',
         ownerUserId: 'usr-demo-biz-004',
         category: 'MEDICAL',
         wardNumber: '01',
@@ -1178,8 +1178,8 @@ function createInitialMockState(): MockDatabaseState {
       },
       {
         id: 'srv-605',
-        businessName: 'किसान ट्रैक्टर एवं थ्रेशर सेवा (डेमो)',
-        ownerName: 'हेमंत चौधरी (डेमो)',
+        businessName: 'किसान ट्रैक्टर एवं थ्रेशर सेवा',
+        ownerName: 'हेमंत चौधरी',
         ownerUserId: 'usr-demo-biz-005',
         category: 'TRACTOR',
         wardNumber: '07',

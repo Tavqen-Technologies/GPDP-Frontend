@@ -100,7 +100,7 @@ export const complaintHandlers = [
       citizenId: actor.id,
       citizenName: body.isConfidential
         ? 'गोपनीय नागरिक / Confidential'
-        : actor.fullName || 'नागरिक (डेमो)',
+        : actor.fullName || 'नागरिक',
       title,
       description,
       category: body.category ?? 'CONSTRUCTION_OTHER',

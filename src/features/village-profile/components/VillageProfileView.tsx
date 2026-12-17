@@ -1,11 +1,10 @@
 'use client';
 
-import { HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
+import { Box, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import { Building2, CheckCircle2, Phone } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { BaseCard } from '@/components/cards/base-card';
-import { StatCard } from '@/components/cards/stat-card';
 import { PageHeader } from '@/components/common/page-header';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { KeyValueList } from '@/components/data-display/key-value-list';
@@ -66,14 +65,27 @@ export function VillageProfileView() {
           ]}
         />
 
-        <SimpleGrid columns={{ base: 2, md: 3, lg: 6 }} gap="3">
-          <StatCard title={tVillage('population')} value={formatNumber(village.population)} />
-          <StatCard title={tVillage('families')} value={formatNumber(village.families)} />
-          <StatCard title={tVillage('wards')} value={formatNumber(village.totalWards)} />
-          <StatCard title={tVillage('literacyRate')} value={`${village.literacyRatePercent}%`} />
-          <StatCard title={tVillage('schools')} value={formatNumber(village.schoolsCount)} />
-          <StatCard title={tVillage('anganwadi')} value={formatNumber(village.anganwadiCount)} />
-        </SimpleGrid>
+        <BaseCard>
+          <SimpleGrid columns={{ base: 2, md: 3, lg: 6 }} gap="3">
+            {[
+              { label: tVillage('population'), value: formatNumber(village.population) },
+              { label: tVillage('families'), value: formatNumber(village.families) },
+              { label: tVillage('wards'), value: formatNumber(village.totalWards) },
+              { label: tVillage('literacyRate'), value: `${village.literacyRatePercent}%` },
+              { label: tVillage('schools'), value: formatNumber(village.schoolsCount) },
+              { label: tVillage('anganwadi'), value: formatNumber(village.anganwadiCount) },
+            ].map((stat) => (
+              <Box key={stat.label} layerStyle="citizenGreenTile" textAlign="center">
+                <Text fontSize={{ base: 'lg', md: 'xl' }} fontWeight="bold" color="action.primary">
+                  {stat.value}
+                </Text>
+                <Text textStyle="caption" color="fg.muted" mt="1">
+                  {stat.label}
+                </Text>
+              </Box>
+            ))}
+          </SimpleGrid>
+        </BaseCard>
 
         <SimpleGrid columns={{ base: 1, lg: 2 }} gap="5">
           <BaseCard>
@@ -114,7 +126,7 @@ export function VillageProfileView() {
                   { label: 'LGD Code', value: village.lgdCode },
                   { label: 'Address', value: village.officeAddress[locale] },
                   { label: 'Office Hours', value: village.officeHours },
-                  { label: 'Demo Helpline', value: village.helplineNumber },
+                  { label: 'Helpline', value: village.helplineNumber },
                   ...APP_CONFIG.emergencyContacts.map((c) => ({
                     label: c.label[locale],
                     value: c.number,

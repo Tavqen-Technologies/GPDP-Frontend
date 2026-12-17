@@ -20,10 +20,25 @@ import { shareOrCopyLink } from '@/features/citizen-shared';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { useMocksReady } from '@/mocks/MockProvider';
 import { useAuthStore } from '@/store';
-import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
-import type { AppLocale } from '@/types';
+import {
+  CITIZEN_PASTEL_BADGES,
+  type CitizenPastelTone,
+  ICON_SIZES,
+  ICON_STROKE_WIDTH,
+} from '@/theme';
+import type { AppLocale, NoticeCategory } from '@/types';
 import { formatDate } from '@/utils/format-date';
 import { noticeService } from '../services/notice.service';
+
+const NOTICE_TONE: Record<NoticeCategory, CitizenPastelTone> = {
+  ANNOUNCEMENT: 'red',
+  GRAM_SABHA: 'orange',
+  AGRICULTURE: 'orange',
+  WATER_SUPPLY: 'blue',
+  EDUCATION: 'purple',
+  SCHEME: 'green',
+  GENERAL: 'neutral',
+};
 
 const LazyDocumentViewer = dynamic(
   () => import('@/features/citizen-shared/DocumentViewer').then((mod) => mod.DocumentViewer),
@@ -74,6 +89,7 @@ export function NoticeDetailView({ noticeId }: { noticeId: string }) {
   }
 
   const notice = detailQuery.data.data;
+  const pillStyle = CITIZEN_PASTEL_BADGES[NOTICE_TONE[notice.category]];
   const relatedNotices = (relatedQuery.data?.data.items ?? []).filter(
     (item) => item.id !== notice.id,
   );
@@ -95,77 +111,127 @@ export function NoticeDetailView({ noticeId }: { noticeId: string }) {
       <Stack gap="5">
         <PageHeader
           title={notice.title[locale]}
+          description={
+            locale === 'hi'
+              ? 'पंचायत की प्रकाशित सूचना और दस्तावेज़।'
+              : 'Published official Panchayat circular and attached document.'
+          }
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tNotices('title'), href: ROUTES.CITIZEN.NOTICES },
             { label: notice.title[locale] },
           ]}
           backButton={{ label: tCommon('back'), fallbackHref: ROUTES.CITIZEN.NOTICES }}
+          actions={<ReadAloudButton targetId="notice-readable-content" locale={locale} size="sm" />}
         />
 
         <BaseCard>
           <Stack gap="4" id="notice-readable-content">
-            <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-              <HStack gap="2" flexWrap="wrap">
-                <Badge bg="action.primary.subtle" color="action.primary" variant="subtle">
-                  {NOTICE_CATEGORY_LABELS[notice.category][locale]}
-                </Badge>
-                <Text textStyle="caption" color="fg.muted">
-                  {formatDate(notice.publishedAt, { locale })}
-                </Text>
-                <Text textStyle="caption" color="fg.muted">
-                  • {tNotices('issuingAuthority')}: {notice.issuedBy[locale]}
-                </Text>
-              </HStack>
-
-              <HStack gap="2" flexWrap="wrap">
-                <ReadAloudButton targetId="notice-readable-content" locale={locale} size="sm" />
-                <AppButton
-                  size="sm"
-                  variant={notice.isSavedByCitizen ? 'secondary' : 'outline'}
-                  startIcon={<Bookmark size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
-                  onClick={handleToggleSave}
-                >
-                  {notice.isSavedByCitizen ? tNotices('savedNotice') : tNotices('saveNotice')}
-                </AppButton>
-                <AppButton
-                  size="sm"
-                  variant="outline"
-                  startIcon={<Share2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
-                  onClick={() =>
-                    void shareOrCopyLink({
-                      title: notice.title[locale],
-                      copiedMessage: tCommon('linkCopied'),
-                    })
-                  }
-                >
-                  {tCommon('share')}
-                </AppButton>
-              </HStack>
+            <HStack gap="2" flexWrap="wrap" alignItems="center">
+              <Badge
+                bg={pillStyle.bg}
+                color={pillStyle.color}
+                size="sm"
+                borderRadius="full"
+                px="2.5"
+              >
+                {NOTICE_CATEGORY_LABELS[notice.category][locale]}
+              </Badge>
+              <Badge
+                bg="citizen.pastelGreenBg"
+                color="citizen.pastelGreenFg"
+                size="sm"
+                borderRadius="full"
+                px="2.5"
+              >
+                {locale === 'hi' ? 'प्रकाशित' : 'Published'}
+              </Badge>
+              <Text textStyle="caption" color="fg.muted">
+                {formatDate(notice.publishedAt, { locale })}
+              </Text>
+              <Text textStyle="caption" color="fg.muted">
+                • {tNotices('issuingAuthority')}: {notice.issuedBy[locale]}
+              </Text>
             </HStack>
 
-            <Text textStyle="bodyLarge" fontWeight="medium">
-              {notice.summary[locale]}
-            </Text>
-            <Text textStyle="bodyMedium" whiteSpace="pre-line">
-              {notice.body[locale]}
-            </Text>
+            <Box
+              bg="citizen.infoBg"
+              color="citizen.infoFg"
+              borderWidth="1px"
+              borderColor="citizen.infoBorder"
+              borderRadius="md"
+              p="3.5"
+            >
+              <Text fontSize="sm" fontWeight="medium">
+                {notice.summary[locale]}
+              </Text>
+            </Box>
+
+            <Stack gap="1.5">
+              <Text as="h2" textStyle="heading4">
+                {locale === 'hi' ? 'सूचना का विवरण' : 'Notice Details'}
+              </Text>
+              <Text textStyle="bodyMedium" whiteSpace="pre-line" lineHeight="1.7">
+                {notice.body[locale]}
+              </Text>
+            </Stack>
+
+            {notice.attachmentType !== 'NONE' && notice.attachmentUrl ? (
+              <Stack gap="2.5" pt="2">
+                <Text as="h2" textStyle="heading4">
+                  {tNotices('attachmentViewer')}
+                </Text>
+                <Box
+                  bg="citizen.surfaceGreen"
+                  borderWidth="1px"
+                  borderColor="citizen.borderGreen"
+                  borderRadius="lg"
+                  p={{ base: 2.5, md: 4 }}
+                >
+                  <LazyDocumentViewer
+                    url={notice.attachmentUrl}
+                    title={notice.title[locale]}
+                    type={notice.attachmentType}
+                    fileName={notice.attachmentName}
+                  />
+                </Box>
+              </Stack>
+            ) : null}
+
+            <HStack
+              gap="2.5"
+              flexWrap="wrap"
+              pt="2"
+              borderTopWidth="1px"
+              borderColor="border.default"
+            >
+              <AppButton
+                size="sm"
+                variant={notice.isSavedByCitizen ? 'secondary' : 'outline'}
+                startIcon={<Bookmark size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                onClick={handleToggleSave}
+              >
+                {notice.isSavedByCitizen ? tNotices('savedNotice') : tNotices('saveNotice')}
+              </AppButton>
+              <AppButton
+                size="sm"
+                variant="outline"
+                startIcon={<Share2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                onClick={() =>
+                  void shareOrCopyLink({
+                    title: notice.title[locale],
+                    copiedMessage: tCommon('linkCopied'),
+                  })
+                }
+              >
+                {tCommon('share')}
+              </AppButton>
+              <AppLinkButton href={ROUTES.CITIZEN.NOTICES} size="sm" variant="primary">
+                {tNotices('title')}
+              </AppLinkButton>
+            </HStack>
           </Stack>
         </BaseCard>
-
-        {notice.attachmentType !== 'NONE' && notice.attachmentUrl ? (
-          <Stack gap="2">
-            <Text as="h2" textStyle="heading4">
-              {tNotices('attachmentViewer')}
-            </Text>
-            <LazyDocumentViewer
-              url={notice.attachmentUrl}
-              title={notice.title[locale]}
-              type={notice.attachmentType}
-              fileName={notice.attachmentName}
-            />
-          </Stack>
-        ) : null}
 
         {relatedNotices.length > 0 ? (
           <Stack gap="3">

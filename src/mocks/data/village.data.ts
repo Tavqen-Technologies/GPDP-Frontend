@@ -13,7 +13,7 @@ export const SYNTHETIC_VILLAGE_PROFILE = {
 
 export const SYNTHETIC_MOCK_CITIZEN: MockUser = {
   id: 'usr-demo-citizen-001',
-  fullName: 'श्याम प्रसाद (डेमो)',
+  fullName: 'श्याम प्रसाद',
   role: USER_ROLES.CITIZEN,
   villageId: DEFAULT_VILLAGE.id,
   wardNumber: '04',

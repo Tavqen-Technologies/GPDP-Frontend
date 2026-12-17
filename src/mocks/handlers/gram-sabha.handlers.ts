@@ -83,7 +83,7 @@ export const gramSabhaHandlers = [
       referenceId: `GS-SUG-2026-${String(seq).padStart(3, '0')}`,
       meetingId: meeting.id,
       authorId: actor.id,
-      authorName: actor.fullName || 'नागरिक (डेमो)',
+      authorName: actor.fullName || 'नागरिक',
       topic,
       wardNumber: body.wardNumber ?? actor.wardNumber ?? '01',
       suggestion: suggestionText,
