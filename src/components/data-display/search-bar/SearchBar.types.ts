@@ -12,4 +12,5 @@ export interface SearchBarProps {
   submitLabel?: string;
   clearLabel?: string;
   disabled?: boolean;
+  embedded?: boolean;
 }

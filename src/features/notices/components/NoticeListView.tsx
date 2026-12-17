@@ -7,7 +7,9 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
+import { NoticeBoardIllustration } from '@/components/common/ModuleIllustrations';
+import { AnnouncementTickerBar } from '@/features/dashboard/components/AnnouncementTickerBar';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { Pagination } from '@/components/data-display/pagination';
 import { SearchBar } from '@/components/data-display/search-bar';
@@ -227,13 +229,16 @@ export function NoticeListView() {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
           title={tNotices('title')}
-          description={
+          subtitle={
             locale === 'hi'
-              ? 'डिजिटल कोटवार — सभी आधिकारिक आदेश, घोषणाएं और मुनादी।'
-              : 'Official orders, Gram Sabha circulars, and public announcements.'
+              ? 'डिजिटल सूचना पटल — सभी आधिकारिक आदेश, घोषणाएं और मुनादी।'
+              : 'Digital Notice Board — official orders, Gram Sabha circulars, and public announcements.'
           }
+          iconKey="notices"
+          gradient="linear-gradient(120deg, #FFF7DE, #FFE9CE, #FFF5E8)"
+          illustration={<NoticeBoardIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tNotices('title') },
@@ -255,6 +260,14 @@ export function NoticeListView() {
             ) : undefined
           }
         />
+
+        {items.length > 0 ? (
+          <AnnouncementTickerBar
+            notices={items}
+            importantAnnouncement={items.find((n) => n.isPinned) ?? items[0] ?? null}
+            locale={locale}
+          />
+        ) : null}
 
         <BaseCard>
           <Stack gap="3.5">
@@ -297,13 +310,17 @@ export function NoticeListView() {
                 px="3"
                 py="1.5"
                 minH="9"
-                borderRadius="md"
+                borderRadius="12px"
                 borderWidth="1px"
-                borderColor={selectedCategory === '' ? 'action.primary' : 'border.default'}
-                bg={selectedCategory === '' ? 'action.primary' : 'bg.surface'}
-                color={selectedCategory === '' ? 'white' : 'fg.default'}
+                borderColor={selectedCategory === '' ? '#5288E8' : '#D7E1EB'}
+                bg={selectedCategory === '' ? '#DFE8FF' : '#FFFFFF'}
+                color={selectedCategory === '' ? '#174D88' : '#344553'}
                 fontSize="sm"
                 fontWeight="semibold"
+                _hover={{
+                  bg: selectedCategory === '' ? '#DFE8FF' : '#F6FAFD',
+                  color: selectedCategory === '' ? '#174D88' : '#075A95',
+                }}
               >
                 {tCommon('all')}
               </chakra.button>
@@ -322,13 +339,17 @@ export function NoticeListView() {
                     px="3"
                     py="1.5"
                     minH="9"
-                    borderRadius="md"
+                    borderRadius="12px"
                     borderWidth="1px"
-                    borderColor={active ? 'action.primary' : 'border.default'}
-                    bg={active ? 'action.primary' : 'bg.surface'}
-                    color={active ? 'white' : 'fg.default'}
+                    borderColor={active ? '#5288E8' : '#D7E1EB'}
+                    bg={active ? '#DFE8FF' : '#FFFFFF'}
+                    color={active ? '#174D88' : '#344553'}
                     fontSize="sm"
                     fontWeight="medium"
+                    _hover={{
+                      bg: active ? '#DFE8FF' : '#F6FAFD',
+                      color: active ? '#174D88' : '#075A95',
+                    }}
                   >
                     {NOTICE_CATEGORY_LABELS[key][locale]}
                   </chakra.button>

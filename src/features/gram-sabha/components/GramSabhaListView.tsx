@@ -5,7 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { FileText, History, MessageSquarePlus, Share2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
+import { GramSabhaMeetingIllustration } from '@/components/common/ModuleIllustrations';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { ErrorState } from '@/components/feedback/error-state';
@@ -42,18 +43,21 @@ export function GramSabhaListView() {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
           title={tGram('title')}
-          description={
+          subtitle={
             locale === 'hi'
-              ? 'आगामी बैठक, सुझाव और पिछले निर्णय एक स्थान पर।'
-              : 'Upcoming meetings, citizen suggestions, and published Gram Sabha resolutions.'
+              ? 'आगामी ग्राम सभा बैठकें, नागरिक सुझाव और पिछले निर्णय एक स्थान पर देखें।'
+              : 'Upcoming Gram Sabha meetings, citizen suggestions, and published resolutions.'
           }
+          iconKey="gramSabha"
+          gradient="linear-gradient(120deg, #EDE9FE, #FCE7F3, #F5F3FF)"
+          illustration={<GramSabhaMeetingIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tGram('title') },
           ]}
-          actions={
+          primaryAction={
             <AppLinkButton
               href={ROUTES.CITIZEN.GRAM_SABHA_DECISIONS}
               size="sm"

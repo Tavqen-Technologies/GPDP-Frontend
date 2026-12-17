@@ -5,7 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
+import { ProjectsConstructionIllustration } from '@/components/common/ModuleIllustrations';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { FilterBar, type FilterValues } from '@/components/data-display/filter-bar';
 import { Pagination } from '@/components/data-display/pagination';
@@ -27,10 +28,11 @@ import { formatCurrency } from '@/utils/format-currency';
 import { formatDate } from '@/utils/format-date';
 import { projectService } from '../services/project.service';
 
-const WARD_OPTIONS = Array.from({ length: 15 }, (_, index) => {
-  const num = String(index + 1).padStart(2, '0');
-  return { value: num, label: `वार्ड ${num}` };
-});
+const WARD_OPTIONS = (locale: AppLocale) =>
+  Array.from({ length: 15 }, (_, index) => {
+    const num = String(index + 1).padStart(2, '0');
+    return { value: num, label: `${locale === 'hi' ? 'वार्ड' : 'Ward'} ${num}` };
+  });
 
 export function ProjectListView() {
   const locale = useLocale() as AppLocale;
@@ -89,22 +91,63 @@ export function ProjectListView() {
       id: 'ward',
       label: tCommon('ward'),
       placeholder: tCommon('all'),
-      options: WARD_OPTIONS,
+      options: WARD_OPTIONS(locale),
     },
   ];
 
   const items = projectsQuery.data?.data.items ?? [];
   const pagination = projectsQuery.data?.data.pagination;
 
+  const activeCount = items.filter((p) => p.status === 'ONGOING' || p.status === 'PLANNED').length;
+  const completedCount = items.filter((p) => p.status === 'COMPLETED').length;
+  const totalBudget = items.reduce((sum, p) => sum + p.budgetInr, 0);
+
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
           title={tProjects('title')}
+          subtitle={
+            locale === 'hi'
+              ? 'गाँव में चल रहे एवं पूर्ण विकास कार्यों की प्रगति, बजट और समयसीमा देखें।'
+              : 'Track village development works, approved budgets, expenditure, and milestone progress.'
+          }
+          iconKey="projects"
+          gradient="linear-gradient(120deg, #FFF1DB, #FFE4D5, #FFF8EC)"
+          illustration={<ProjectsConstructionIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tProjects('title') },
           ]}
+          stats={
+            items.length > 0 ? (
+              <SimpleGrid columns={{ base: 2, md: 4 }} gap="3" pt="1">
+                {[
+                  { label: locale === 'hi' ? 'कुल कार्य' : 'Total Works', value: pagination?.totalItems ?? items.length, bg: '#FFFFFFD9', color: '#075A95' },
+                  { label: locale === 'hi' ? 'प्रगति पर' : 'Ongoing', value: activeCount, bg: '#FFF7ED', color: '#C2410C' },
+                  { label: locale === 'hi' ? 'पूर्ण कार्य' : 'Completed', value: completedCount, bg: '#ECFDF5', color: '#19663D' },
+                  { label: locale === 'hi' ? 'कुल स्वीकृत राशि' : 'Total Budget', value: formatCurrency(totalBudget), bg: '#EFF6FF', color: '#1D4ED8' },
+                ].map((stat) => (
+                  <Box
+                    key={stat.label}
+                    bg={stat.bg}
+                    borderWidth="1px"
+                    borderColor="#D7E1EB"
+                    borderRadius="14px"
+                    px="3.5"
+                    py="2.5"
+                  >
+                    <Text fontSize="0.75rem" fontWeight="600" color="#566779">
+                      {stat.label}
+                    </Text>
+                    <Text fontSize="1.25rem" fontWeight="700" color={stat.color}>
+                      {stat.value}
+                    </Text>
+                  </Box>
+                ))}
+              </SimpleGrid>
+            ) : undefined
+          }
         />
 
         <AppAlert

@@ -8,9 +8,9 @@ import {
   Building2,
   CheckCircle2,
   ChevronRight,
+  ClipboardList,
+  FilePenLine,
   Landmark,
-  Megaphone,
-  Mic,
   Paperclip,
   Phone,
   Search,
@@ -20,6 +20,7 @@ import {
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { VoiceInputButton } from '@/components/accessibility';
 import { BaseCard } from '@/components/cards/base-card';
 import { DashboardStatCard } from '@/components/cards/stat-card';
 import { GradientIcon } from '@/components/common/GradientIcon';
@@ -29,7 +30,7 @@ import { SectionHeader } from '@/components/common/section-header';
 import { SearchBar } from '@/components/data-display/search-bar';
 import { ErrorState } from '@/components/feedback/error-state';
 import { CardSkeleton } from '@/components/feedback/skeletons';
-import { AppLinkButton } from '@/components/ui/button';
+import { AppButton, AppLinkButton } from '@/components/ui/button';
 import type { GpdpIconKey } from '@/config/icon.config';
 import { NOTICE_CATEGORY_LABELS, SCHEME_CATEGORY_LABELS } from '@/constants/citizen.constants';
 import { ROUTES } from '@/config/routes.config';
@@ -40,7 +41,6 @@ import { useAuthStore } from '@/store';
 import {
   CITIZEN_PASTEL_BADGES,
   type CitizenPastelTone,
-  HEADER_GRADIENT_STYLE,
   ICON_SIZES,
   ICON_STROKE_WIDTH,
   JIVNARA_SHADOWS,
@@ -50,6 +50,8 @@ import {
 import type { AppLocale, Notice, Scheme } from '@/types';
 import { formatDate, formatTime } from '@/utils/format-date';
 import { formatNumber } from '@/utils/format-number';
+import { AnnouncementTickerBar } from './AnnouncementTickerBar';
+import { RuralVillageHeroIllustration } from './RuralVillageHeroIllustration';
 import { dashboardService } from '../services/dashboard.service';
 
 const NOTICE_CATEGORY_TONE: Record<Notice['category'], CitizenPastelTone> = {
@@ -154,7 +156,7 @@ export function CitizenHomepageView() {
     },
     {
       id: 'qs-complaints-track',
-      iconKey: 'documents',
+      iconKey: 'trackComplaints',
       title: locale === 'hi' ? 'मेरी शिकायतें / स्थिति' : 'My Complaints / Track',
       description: isAuthenticated
         ? locale === 'hi'
@@ -274,120 +276,186 @@ export function CitizenHomepageView() {
   return (
     <ResponsiveContainer>
       <Stack gap={{ base: 6, md: 7 }}>
-        {/* Section A: Jivnara 105deg Header Gradient fading into #FFFFFF + White Search Bar */}
+        {/* Section A: Redesigned Pastel Welcome Hero + Search Bar + Rural Village SVG */}
         <Box
+          as="section"
+          className="gpdp-hero-enter"
           position="relative"
           overflow="hidden"
           borderRadius="18px"
           borderWidth="1px"
-          borderColor="#E6EDF4"
-          p={{ base: 4, md: 6, lg: 7 }}
+          borderColor="#D7E1EB"
+          p={{ base: '18px', sm: '22px', md: '28px', lg: '32px' }}
           boxShadow={JIVNARA_SHADOWS.cardAndKpi}
-          style={HEADER_GRADIENT_STYLE}
+          style={{
+            background: `radial-gradient(ellipse at 10% 20%, #C2E9FF 0%, transparent 55%),
+              radial-gradient(ellipse at 90% 15%, #D8D2FF 0%, transparent 55%),
+              radial-gradient(ellipse at 65% 100%, #FFE7D6 0%, transparent 45%),
+              linear-gradient(105deg, #E0F3FF, #E8ECFF, #F2E9FF)`,
+          }}
         >
-          <Stack gap="4" position="relative">
-            <Flex
-              direction={{ base: 'column', sm: 'row' }}
-              justifyContent="space-between"
-              alignItems={{ base: 'flex-start', sm: 'center' }}
-              gap="2"
-            >
-              <Text
-                fontSize="0.8125rem"
-                fontWeight="700"
-                color="#075A95"
-                px="3"
-                py="1"
-                borderRadius="full"
-                borderWidth="1px"
-                borderColor="#D7E1EB"
-                style={TRANSLUCENT_SURFACES.headerControl}
+          <Flex
+            direction={{ base: 'column', lg: 'row' }}
+            alignItems={{ base: 'stretch', lg: 'center' }}
+            justifyContent="space-between"
+            gap={{ base: '5', lg: '7' }}
+          >
+            <Stack gap={{ base: '3.5', md: '4' }} flex="1" minW="0">
+              {/* Top Context & Logged-In Greeting Badges */}
+              <Flex
+                direction={{ base: 'column', sm: 'row' }}
+                justifyContent="space-between"
+                alignItems={{ base: 'flex-start', sm: 'center' }}
+                gap="2"
+                flexWrap="wrap"
               >
-                {locale === 'hi'
-                  ? `आपकी पंचायत, आपके साथ • ${village.name[locale]}`
-                  : `Your Panchayat, With You • ${village.name[locale]}`}
-              </Text>
-
-              <HStack gap="2" flexWrap="wrap">
-                {isAuthenticated && user ? (
-                  <Badge
-                    bg="#FFFFFFB8"
-                    color="#075A95"
+                <HStack gap="2" flexWrap="wrap">
+                  <Text
+                    fontSize="0.8125rem"
+                    fontWeight="700"
+                    color="#195FC1"
+                    px="3"
+                    py="1"
+                    borderRadius="full"
                     borderWidth="1px"
                     borderColor="#D7E1EB"
-                    size="sm"
-                    borderRadius="full"
-                    px="3"
                     style={TRANSLUCENT_SURFACES.headerControl}
                   >
-                    {tCitizen('wardBadge', { ward: user.wardNumber ?? '01' })}
-                  </Badge>
-                ) : (
+                    {village.name[locale]} • {village.district[locale]}
+                  </Text>
+
+                  {isAuthenticated && user ? (
+                    <Badge
+                      bg="#FFFFFFB8"
+                      color="#172B4D"
+                      borderWidth="1px"
+                      borderColor="#D7E1EB"
+                      size="sm"
+                      borderRadius="full"
+                      px="3"
+                      py="1"
+                      style={TRANSLUCENT_SURFACES.headerControl}
+                    >
+                      {tCitizen('welcomeGreeting', { name: user.fullName })} •{' '}
+                      {tCitizen('wardBadge', { ward: user.wardNumber ?? '01' })}
+                    </Badge>
+                  ) : null}
+                </HStack>
+
+                {!isAuthenticated ? (
                   <AppLinkButton href={ROUTES.AUTH.LOGIN} size="sm" variant="primary">
                     {tNav('signIn')}
                   </AppLinkButton>
-                )}
-              </HStack>
-            </Flex>
+                ) : null}
+              </Flex>
 
-            <Stack gap="1.5">
-              <Text
-                as="h1"
-                fontSize={{ base: '1.625rem', md: '2.125rem' }}
-                fontWeight="700"
+              {/* Hero Display Typography */}
+              <Stack gap="2">
+                <Text
+                  as="h1"
+                  fontSize={{ base: '1.625rem', sm: '1.875rem', lg: '2.5rem' }}
+                  fontWeight="700"
+                  color="#172B4D"
+                  lineHeight="1.3"
+                >
+                  {locale === 'hi' ? (
+                    <>
+                      <Box as="span" color="#195FC1">
+                        {village.name.hi}
+                      </Box>{' '}
+                      में आपका स्वागत है
+                    </>
+                  ) : (
+                    <>
+                      Welcome to{' '}
+                      <Box as="span" color="#195FC1">
+                        {village.name.en}
+                      </Box>
+                    </>
+                  )}
+                </Text>
+
+                <Text
+                  fontSize={{ base: '1rem', md: '1.1875rem' }}
+                  fontWeight="700"
+                  color="#195FC1"
+                  lineHeight="1.4"
+                >
+                  {tCitizen('heroTagline')}
+                </Text>
+
+                <Text
+                  fontSize={{ base: '0.9375rem', md: '1rem' }}
+                  color="#475569"
+                  lineHeight="1.55"
+                  maxW="620px"
+                >
+                  {tCitizen('heroDescription')}
+                </Text>
+              </Stack>
+
+              {/* Refined Composite Search Bar (Search Icon + Input + Voice Mic + Search Action) */}
+              <Flex
+                bg="#FFFFFF"
                 color="#191D20"
-                lineHeight="1.35"
-              >
-                {isAuthenticated && user?.fullName
-                  ? tCitizen('welcomeGreeting', { name: user.fullName })
-                  : locale === 'hi'
-                    ? 'नमस्ते, नागरिक जी!'
-                    : `Welcome to ${village.name[locale]}.`}
-              </Text>
-              <Text fontSize={{ base: '0.9375rem', md: '1rem' }} color="#344553" lineHeight="1.55">
-                {tCitizen('welcomeSubtitle', { village: village.name[locale] })}
-              </Text>
-            </Stack>
-
-            <Flex
-              bg="#FFFFFF"
-              color="#191D20"
-              borderRadius="14px"
-              borderWidth="1px"
-              borderColor="#D7E1EB"
-              p="1.5"
-              alignItems="center"
-              gap="2"
-              boxShadow={JIVNARA_SHADOWS.searchAndButton}
-            >
-              <Box flex="1" minW="0">
-                <SearchBar
-                  label={tCitizen('globalSearchLabel')}
-                  value={searchInput}
-                  onChange={setSearchInput}
-                  placeholder={tCitizen('globalSearchPlaceholder')}
-                  loading={searchQuery.isFetching}
-                />
-              </Box>
-              <Box
-                display={{ base: 'none', sm: 'inline-flex' }}
-                alignItems="center"
-                justifyContent="center"
-                w="42px"
-                h="42px"
-                borderRadius="12px"
-                color="#075A95"
-                bg="#F6FAFD"
+                borderRadius="14px"
                 borderWidth="1px"
-                borderColor="#E6EDF4"
-                flexShrink={0}
-                aria-hidden="true"
+                borderColor="#D7E1EB"
+                minH={{ base: '52px', md: '56px' }}
+                px="2"
+                py="1"
+                alignItems="center"
+                gap="1.5"
+                boxShadow={JIVNARA_SHADOWS.searchAndButton}
               >
-                <Mic size={18} strokeWidth={ICON_STROKE_WIDTH} />
-              </Box>
-            </Flex>
+                <Box flex="1" minW="0">
+                  <SearchBar
+                    embedded
+                    label={tCitizen('globalSearchLabel')}
+                    value={searchInput}
+                    onChange={setSearchInput}
+                    placeholder={tCitizen('globalSearchPlaceholder')}
+                    loading={searchQuery.isFetching}
+                  />
+                </Box>
+                <VoiceInputButton
+                  compact
+                  locale={locale}
+                  onTranscript={(transcript) => setSearchInput(transcript)}
+                />
+                <Box display={{ base: 'none', sm: 'inline-flex' }}>
+                  <AppButton
+                    variant="primary"
+                    size="sm"
+                    startIcon={<Search size={18} strokeWidth={ICON_STROKE_WIDTH} />}
+                    onClick={() => setSearchInput((prev) => prev.trim())}
+                  >
+                    {tCommon('search')}
+                  </AppButton>
+                </Box>
+              </Flex>
 
-            {debouncedQuery.length >= 2 && searchResults ? (
+              {/* Primary Hero Quick Actions */}
+              <HStack gap="2.5" flexWrap="wrap" pt="0.5">
+                <AppLinkButton
+                  href={ROUTES.CITIZEN.COMPLAINT_NEW}
+                  variant="primary"
+                  size="sm"
+                  startIcon={<FilePenLine size={18} strokeWidth={ICON_STROKE_WIDTH} />}
+                >
+                  {tNav('registerComplaint')}
+                </AppLinkButton>
+                <AppLinkButton
+                  href={ROUTES.CITIZEN.COMPLAINTS}
+                  variant="outline"
+                  size="sm"
+                  startIcon={<ClipboardList size={18} strokeWidth={ICON_STROKE_WIDTH} />}
+                >
+                  {tNav('myComplaints')}
+                </AppLinkButton>
+              </HStack>
+
+              {debouncedQuery.length >= 2 && searchResults ? (
               <Box
                 bg="bg.surface"
                 color="fg.default"
@@ -471,63 +539,18 @@ export function CitizenHomepageView() {
                 )}
               </Box>
             ) : null}
-          </Stack>
+            </Stack>
+
+            <RuralVillageHeroIllustration />
+          </Flex>
         </Box>
 
-        {/* Section B: Compact Soft Orange Announcement Bar (PDF Pages 01 & 14) */}
-        {data.importantAnnouncement ? (
-          <Flex
-            bg="citizen.announcementBg"
-            color="citizen.announcementFg"
-            borderWidth="1px"
-            borderColor="citizen.announcementBorder"
-            borderRadius="lg"
-            px="4"
-            py="3"
-            alignItems={{ base: 'flex-start', sm: 'center' }}
-            justifyContent="space-between"
-            direction={{ base: 'column', sm: 'row' }}
-            gap="2.5"
-          >
-            <HStack gap="2.5" alignItems="flex-start" minW="0">
-              <Flex
-                w="34px"
-                h="34px"
-                borderRadius="full"
-                bg="citizen.announcementBg"
-                color="citizen.announcementIcon"
-                alignItems="center"
-                justifyContent="center"
-                flexShrink={0}
-              >
-                <Megaphone size={17} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
-              </Flex>
-              <Text fontSize="sm" fontWeight="medium" lineHeight="1.5">
-                <strong>{tCitizen('importantAnnouncement')}:</strong>{' '}
-                {data.importantAnnouncement.title[locale]} (
-                {formatDate(data.importantAnnouncement.publishedAt, { locale })})
-              </Text>
-            </HStack>
-
-            <Box
-              asChild
-              display="inline-flex"
-              alignItems="center"
-              gap="1"
-              fontSize="sm"
-              fontWeight="semibold"
-              color="action.primary"
-              flexShrink={0}
-              textDecoration="none"
-              _hover={{ textDecoration: 'underline' }}
-            >
-              <Link href={ROUTES.CITIZEN.NOTICE_DETAIL(data.importantAnnouncement.id)}>
-                <span>{tCommon('readMore')}</span>
-                <ArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
-              </Link>
-            </Box>
-          </Flex>
-        ) : null}
+        {/* Section B: Sliding Red Important Announcement Ticker Bar */}
+        <AnnouncementTickerBar
+          notices={data.latestNotices}
+          importantAnnouncement={data.importantAnnouncement}
+          locale={locale}
+        />
 
         {/* Section C: Quick Services — Circular 160deg Gradient Icons (Page 2 UI Guide) */}
         <Box
@@ -574,7 +597,7 @@ export function CitizenHomepageView() {
                     <GradientIcon
                       iconKey={item.iconKey}
                       label={item.title}
-                      size={56}
+                      size={58}
                       iconSize={26}
                     />
                   </Link>

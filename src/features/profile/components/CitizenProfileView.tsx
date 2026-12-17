@@ -5,7 +5,7 @@ import { Edit, Settings } from 'lucide-react';
 import { AppLinkButton } from '@/components/ui/button';
 import { useLocale, useTranslations } from 'next-intl';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { KeyValueList } from '@/components/data-display/key-value-list';
 import { APP_CONFIG } from '@/config/app.config';
@@ -29,8 +29,12 @@ export function CitizenProfileView() {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
+          compact
           title={tProfile('title')}
+          subtitle={`${village.name[locale]} • ${tCommon('ward')} ${user?.wardNumber ?? '01'}`}
+          iconKey="profile"
+          gradient="linear-gradient(120deg, #E4F3FF, #E8ECFF, #F1E8FF)"
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tProfile('title') },

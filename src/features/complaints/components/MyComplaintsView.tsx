@@ -7,7 +7,8 @@ import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
+import { TrackingTimelineIllustration } from '@/components/common/ModuleIllustrations';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { type FilterValues } from '@/components/data-display/filter-bar';
 import { Pagination } from '@/components/data-display/pagination';
@@ -155,28 +156,63 @@ export function MyComplaintsView() {
       })
     : [];
 
+  const totalComplaints = pagination?.totalItems ?? items.length;
+  const pendingCount = items.filter((item) => item.status === 'PENDING' || item.status === 'SUBMITTED').length;
+  const inProgressCount = items.filter((item) => item.status === 'IN_PROGRESS').length;
+  const resolvedCount = items.filter((item) => item.status === 'RESOLVED').length;
+
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
           title={tCmp('title')}
-          description={
+          subtitle={
             locale === 'hi'
-              ? 'अपनी शिकायतों का विवरण, कार्रवाई और समाधान देखें।'
-              : 'Track registered grievances, official updates, and timeline history.'
+              ? 'अपनी शिकायतों का विवरण, कार्रवाई और समाधान स्थिति देखें।'
+              : 'Track registered grievances, official updates, and resolution timeline history.'
           }
+          iconKey="trackComplaints"
+          gradient="linear-gradient(120deg, #DBEAFE, #EDE9FE, #F5F3FF)"
+          illustration={<TrackingTimelineIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tCmp('title') },
           ]}
-          actions={
+          primaryAction={
             <AppLinkButton
               href={ROUTES.CITIZEN.COMPLAINT_NEW}
               variant="primary"
               startIcon={<FilePlus2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             >
-              + {tCmp('newComplaint')}
+              {tCmp('newComplaint')}
             </AppLinkButton>
+          }
+          stats={
+            <SimpleGrid columns={{ base: 2, md: 4 }} gap="3" pt="1">
+              {[
+                { label: locale === 'hi' ? 'कुल शिकायतें' : 'Total Complaints', value: totalComplaints, bg: '#FFFFFFD9', color: '#075A95' },
+                { label: locale === 'hi' ? 'लंबित' : 'Pending', value: pendingCount, bg: '#FFF7ED', color: '#924400' },
+                { label: locale === 'hi' ? 'कार्य प्रगति पर' : 'In Progress', value: inProgressCount, bg: '#EFF6FF', color: '#1D4ED8' },
+                { label: locale === 'hi' ? 'समाधान पूर्ण' : 'Resolved', value: resolvedCount, bg: '#ECFDF5', color: '#19663D' },
+              ].map((stat) => (
+                <Box
+                  key={stat.label}
+                  bg={stat.bg}
+                  borderWidth="1px"
+                  borderColor="#D7E1EB"
+                  borderRadius="14px"
+                  px="3.5"
+                  py="2.5"
+                >
+                  <Text fontSize="0.75rem" fontWeight="600" color="#566779">
+                    {stat.label}
+                  </Text>
+                  <Text fontSize="1.375rem" fontWeight="700" color={stat.color}>
+                    {stat.value}
+                  </Text>
+                </Box>
+              ))}
+            </SimpleGrid>
           }
         />
 
@@ -197,14 +233,18 @@ export function MyComplaintsView() {
                   px="3.5"
                   py="1.5"
                   minH="9"
-                  borderRadius="md"
+                  borderRadius="12px"
                   borderWidth="1px"
-                  borderColor={active ? 'action.primary' : 'border.default'}
-                  bg={active ? 'action.primary' : 'bg.surface'}
-                  color={active ? 'white' : 'fg.default'}
+                  borderColor={active ? '#5288E8' : '#D7E1EB'}
+                  bg={active ? '#DFE8FF' : '#FFFFFF'}
+                  color={active ? '#174D88' : '#344553'}
                   fontSize="sm"
                   fontWeight="semibold"
                   transition="all 150ms ease"
+                  _hover={{
+                    bg: active ? '#DFE8FF' : '#F6FAFD',
+                    color: active ? '#174D88' : '#075A95',
+                  }}
                 >
                   {chip[locale]}
                 </chakra.button>

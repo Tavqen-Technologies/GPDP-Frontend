@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { AppAlert } from '@/components/feedback/alert';
 import { notify } from '@/components/feedback/toast';
@@ -29,10 +29,11 @@ import { profileService } from '../services/profile.service';
 
 type EditProfileValues = z.infer<typeof profileCompletionSchema>;
 
-const WARD_OPTIONS = Array.from({ length: 15 }, (_, index) => {
-  const num = String(index + 1).padStart(2, '0');
-  return { value: num, label: `वार्ड ${num} / Ward ${num}` };
-});
+const buildWardOptions = (locale: AppLocale) =>
+  Array.from({ length: 15 }, (_, index) => {
+    const num = String(index + 1).padStart(2, '0');
+    return { value: num, label: `${locale === 'hi' ? 'वार्ड' : 'Ward'} ${num}` };
+  });
 
 export function CitizenEditProfileView() {
   const router = useRouter();
@@ -86,13 +87,16 @@ export function CitizenEditProfileView() {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
+          compact
           title={tProfile('editProfile')}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tProfile('title'), href: ROUTES.CITIZEN.PROFILE },
             { label: tProfile('editProfile') },
           ]}
+          iconKey="profile"
+          gradient="linear-gradient(120deg, #E4F3FF, #E8ECFF, #F1E8FF)"
           backButton={{ label: tCommon('back'), fallbackHref: ROUTES.CITIZEN.PROFILE }}
         />
 
@@ -117,7 +121,7 @@ export function CitizenEditProfileView() {
                   <SelectField
                     name={field.name}
                     label={tAuth('wardLabel')}
-                    options={WARD_OPTIONS}
+                    options={buildWardOptions(locale)}
                     value={field.value}
                     onChange={field.onChange}
                     required

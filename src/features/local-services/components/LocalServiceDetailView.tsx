@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Phone, Store } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { KeyValueList } from '@/components/data-display/key-value-list';
 import { StatusBadge } from '@/components/data-display/status-badge';
@@ -52,12 +52,24 @@ export function LocalServiceDetailView({ serviceId }: { serviceId: string }) {
   }
 
   const service = detailQuery.data.data;
+  const verificationLabel =
+    service.verificationStatus === 'VERIFIED'
+      ? locale === 'hi'
+        ? 'सत्यापित'
+        : 'Verified'
+      : locale === 'hi'
+        ? 'प्रक्रियाधीन'
+        : 'Pending';
 
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
+          compact
           title={service.businessName}
+          subtitle={`${LOCAL_SERVICE_CATEGORY_LABELS[service.category][locale]} • ${tCommon('ward')} ${service.wardNumber}`}
+          iconKey="localServices"
+          gradient="linear-gradient(120deg, #DDF5FF, #DCEAFF, #F1F8FF)"
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tSrv('title'), href: ROUTES.CITIZEN.LOCAL_SERVICES },
@@ -93,7 +105,7 @@ export function LocalServiceDetailView({ serviceId }: { serviceId: string }) {
                   </Badge>
                   <StatusBadge
                     variant={service.verificationStatus === 'VERIFIED' ? 'success' : 'warning'}
-                    label={service.verificationStatus}
+                    label={verificationLabel}
                   />
                   <StatusBadge
                     variant={service.isAvailable ? 'success' : 'neutral'}
@@ -113,7 +125,7 @@ export function LocalServiceDetailView({ serviceId }: { serviceId: string }) {
                 { label: tCommon('ward'), value: `${tCommon('ward')} ${service.wardNumber}` },
                 { label: tSrv('businessHours'), value: service.businessHours },
                 { label: tSrv('publicAddress'), value: service.publicAddress[locale] },
-                { label: tSrv('verificationLabel'), value: service.verificationStatus },
+                { label: tSrv('verificationLabel'), value: verificationLabel },
               ]}
             />
 

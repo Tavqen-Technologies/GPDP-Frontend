@@ -193,8 +193,11 @@ export function RoleModuleView({
                 nextStatusHi: 'वार्ड पंच को आवंटित',
                 nextStatusEn: 'Assigned to Panch',
                 nextTone: 'inProgress',
-                assignee: 'दिलीप बिसेन (पंच)',
-                note: 'सचिव द्वारा वार्ड निरीक्षण हेतु आवंटित।',
+                assignee: locale === 'hi' ? 'दिलीप बिसेन (पंच)' : 'Dilip Bisen (Panch)',
+                note:
+                  locale === 'hi'
+                    ? 'सचिव द्वारा वार्ड निरीक्षण हेतु आवंटित।'
+                    : 'Assigned by Sachiv for ward inspection.',
               })
             }
           >
@@ -214,7 +217,10 @@ export function RoleModuleView({
                   nextStatusHi: 'निराकृत',
                   nextStatusEn: 'Resolved',
                   nextTone: 'completed',
-                  note: 'सचिव कार्यालय द्वारा साक्ष्य सहित शिकायत निराकृत।',
+                  note:
+                    locale === 'hi'
+                      ? 'सचिव कार्यालय द्वारा साक्ष्य सहित शिकायत निराकृत।'
+                      : 'Complaint resolved by Sachiv office with supporting evidence.',
                 },
               })
             }
@@ -241,7 +247,10 @@ export function RoleModuleView({
                 nextStatusHi: 'प्रकाशित',
                 nextStatusEn: 'Published',
                 nextTone: 'completed',
-                note: 'नागरिक सूचना पटल पर प्रकाशित एवं कोटवार को वितरण हेतु भेजा गया।',
+                note:
+                  locale === 'hi'
+                    ? 'नागरिक सूचना पटल पर प्रकाशित एवं कोटवार को वितरण हेतु भेजा गया।'
+                    : 'Published to Citizen Notice Board and dispatched to Kotwar for delivery.',
               },
             })
           }
@@ -268,7 +277,10 @@ export function RoleModuleView({
                   nextStatusHi: 'सत्यापित व सक्रिय',
                   nextStatusEn: 'Verified & Live',
                   nextTone: 'completed',
-                  note: 'नागरिक स्थानीय सेवा निर्देशिका में प्रकाशन हेतु स्वीकृत।',
+                  note:
+                    locale === 'hi'
+                      ? 'नागरिक स्थानीय सेवा निर्देशिका में प्रकाशन हेतु स्वीकृत।'
+                      : 'Approved for publication in Citizen Local Services directory.',
                 },
               })
             }
@@ -286,7 +298,10 @@ export function RoleModuleView({
                 nextStatusHi: 'संशोधन हेतु वापस',
                 nextStatusEn: 'Returned',
                 nextTone: 'returned',
-                note: 'संपर्क विवरण व दस्तावेज़ पुनः जांच हेतु लौटाया गया।',
+                note:
+                  locale === 'hi'
+                    ? 'संपर्क विवरण व दस्तावेज़ पुनः जांच हेतु लौटाया गया।'
+                    : 'Returned for contact details and document re-verification.',
               })
             }
           >
@@ -309,7 +324,10 @@ export function RoleModuleView({
               nextStatusHi: item.statusKey === 'PAUSED' ? 'सक्रिय उपलब्ध' : 'अस्थायी बंद',
               nextStatusEn: item.statusKey === 'PAUSED' ? 'Available Live' : 'Paused',
               nextTone: item.statusKey === 'PAUSED' ? 'completed' : 'returned',
-              note: 'सार्वजनिक उपलब्धता स्थिति बदली गई।',
+              note:
+                locale === 'hi'
+                  ? 'सार्वजनिक उपलब्धता स्थिति बदली गई।'
+                  : 'Public availability status updated.',
             })
           }
         >
@@ -340,7 +358,10 @@ export function RoleModuleView({
                 nextStatusHi: item.statusKey === 'ACTIVE' ? 'निष्क्रिय' : 'सक्रिय',
                 nextStatusEn: item.statusKey === 'ACTIVE' ? 'Disabled' : 'Active',
                 nextTone: item.statusKey === 'ACTIVE' ? 'rejected' : 'completed',
-                note: 'एडमिन द्वारा खाता स्थिति अद्यतन।',
+                note:
+                  locale === 'hi'
+                    ? 'एडमिन द्वारा खाता स्थिति अद्यतन।'
+                    : 'Account status updated by Super Admin.',
               },
             })
           }
@@ -362,7 +383,10 @@ export function RoleModuleView({
             nextStatusHi: 'अद्यतन पूर्ण',
             nextStatusEn: 'Completed',
             nextTone: 'completed',
-            note: `${meta.title[locale]} द्वारा प्रगति अद्यतन की गई।`,
+            note:
+              locale === 'hi'
+                ? `${meta.title.hi} द्वारा प्रगति अद्यतन की गई।`
+                : `Progress updated by ${meta.title.en}.`,
           })
         }
       >

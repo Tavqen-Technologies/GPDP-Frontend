@@ -26,10 +26,11 @@ import { authService } from '../services/auth.service';
 
 type ProfileFormValues = z.infer<typeof profileCompletionSchema>;
 
-const WARD_OPTIONS = Array.from({ length: 15 }, (_, index) => {
-  const num = String(index + 1).padStart(2, '0');
-  return { value: num, label: `वार्ड ${num} / Ward ${num}` };
-});
+const buildWardOptions = (locale: AppLocale) =>
+  Array.from({ length: 15 }, (_, index) => {
+    const num = String(index + 1).padStart(2, '0');
+    return { value: num, label: `${locale === 'hi' ? 'वार्ड' : 'Ward'} ${num}` };
+  });
 
 export function CompleteProfileForm() {
   const router = useRouter();
@@ -141,7 +142,7 @@ export function CompleteProfileForm() {
               <SelectField
                 name={field.name}
                 label={tAuth('wardLabel')}
-                options={WARD_OPTIONS}
+                options={buildWardOptions(locale)}
                 value={field.value}
                 onChange={field.onChange}
                 onBlur={field.onBlur}

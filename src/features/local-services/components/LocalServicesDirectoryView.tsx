@@ -2,11 +2,26 @@
 
 import { Badge, Box, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { Clock, MapPin, Phone } from 'lucide-react';
+import {
+  Briefcase,
+  Clock,
+  Construction,
+  Hammer,
+  MapPin,
+  Paintbrush,
+  Phone,
+  Pill,
+  Settings,
+  ShoppingBag,
+  Sprout,
+  Tractor,
+  Wrench,
+  Zap,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { FilterBar, type FilterValues } from '@/components/data-display/filter-bar';
 import { Pagination } from '@/components/data-display/pagination';
@@ -26,10 +41,29 @@ import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale, LocalServiceCategory } from '@/types';
 import { localServicesService } from '../services/local-services.service';
 
-const WARD_OPTIONS = Array.from({ length: 15 }, (_, index) => {
-  const num = String(index + 1).padStart(2, '0');
-  return { value: num, label: `वार्ड ${num}` };
-});
+const SERVICE_CAT_META: Record<
+  LocalServiceCategory,
+  { icon: typeof Zap; bg: string; fg: string }
+> = {
+  ELECTRICIAN: { icon: Zap, bg: '#FEF9C3', fg: '#854D0E' },
+  PLUMBER: { icon: Wrench, bg: '#CFFAFE', fg: '#036985' },
+  MECHANIC: { icon: Settings, bg: '#EDE9FE', fg: '#6D28D9' },
+  CARPENTER: { icon: Hammer, bg: '#FFF1DE', fg: '#924400' },
+  PAINTER: { icon: Paintbrush, bg: '#FCE7F3', fg: '#BE185D' },
+  MASON: { icon: Construction, bg: '#FFEDD5', fg: '#C2410C' },
+  GROCERY: { icon: ShoppingBag, bg: '#CCFBF1', fg: '#0F766E' },
+  MEDICAL: { icon: Pill, bg: '#DCFCE7', fg: '#15803D' },
+  AGRI_SERVICES: { icon: Sprout, bg: '#E4F6EB', fg: '#19663D' },
+  TRACTOR: { icon: Tractor, bg: '#E4F3FF', fg: '#075A95' },
+  REPAIR: { icon: Wrench, bg: '#DBEAFE', fg: '#1D4ED8' },
+  OTHER: { icon: Briefcase, bg: '#F1E8FF', fg: '#6838A2' },
+};
+
+const WARD_OPTIONS = (locale: AppLocale) =>
+  Array.from({ length: 15 }, (_, index) => {
+    const num = String(index + 1).padStart(2, '0');
+    return { value: num, label: `${locale === 'hi' ? 'वार्ड' : 'Ward'} ${num}` };
+  });
 
 export function LocalServicesDirectoryView() {
   const locale = useLocale() as AppLocale;
@@ -76,7 +110,7 @@ export function LocalServicesDirectoryView() {
       id: 'ward',
       label: tCommon('ward'),
       placeholder: tCommon('all'),
-      options: WARD_OPTIONS,
+      options: WARD_OPTIONS(locale),
     },
   ];
 
@@ -86,8 +120,15 @@ export function LocalServicesDirectoryView() {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
           title={tSrv('title')}
+          subtitle={
+            locale === 'hi'
+              ? 'गाँव के विश्वसनीय इलेक्ट्रीशियन, प्लंबर, मैकेनिक, कृषि सेवाएं और स्थानीय दुकानें।'
+              : 'Find trusted local electricians, plumbers, mechanics, agricultural & shop services.'
+          }
+          iconKey="localServices"
+          gradient="linear-gradient(120deg, #DDF5FF, #DCEAFF, #F1F8FF)"
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tSrv('title') },
@@ -158,14 +199,32 @@ export function LocalServicesDirectoryView() {
         ) : (
           <Stack gap="4">
             <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} gap="4">
-              {items.map((service) => (
+              {items.map((service) => {
+                const catMeta = SERVICE_CAT_META[service.category];
+                const CatIcon = catMeta.icon;
+                return (
                 <BaseCard key={service.id}>
                   <Stack gap="3" h="full" justifyContent="space-between">
                     <Stack gap="2">
                       <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                        <Badge bg="action.primary.subtle" color="action.primary" variant="subtle">
-                          {LOCAL_SERVICE_CATEGORY_LABELS[service.category][locale]}
-                        </Badge>
+                        <HStack gap="2" alignItems="center">
+                          <Flex
+                            w="8"
+                            h="8"
+                            borderRadius="10px"
+                            bg={catMeta.bg}
+                            color={catMeta.fg}
+                            align="center"
+                            justify="center"
+                            flexShrink={0}
+                            aria-hidden="true"
+                          >
+                            <CatIcon size={16} strokeWidth={ICON_STROKE_WIDTH} />
+                          </Flex>
+                          <Badge bg={catMeta.bg} color={catMeta.fg} variant="subtle" borderRadius="full" px="2.5">
+                            {LOCAL_SERVICE_CATEGORY_LABELS[service.category][locale]}
+                          </Badge>
+                        </HStack>
                         <StatusBadge
                           variant={service.isAvailable ? 'success' : 'neutral'}
                           label={
@@ -227,7 +286,8 @@ export function LocalServicesDirectoryView() {
                     </Box>
                   </Stack>
                 </BaseCard>
-              ))}
+                );
+              })}
             </SimpleGrid>
 
             {pagination ? (

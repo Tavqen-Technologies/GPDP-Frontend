@@ -5,7 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import { Building2, CheckCircle2, Phone } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
+import { VillageLandscapeIllustration } from '@/components/common/ModuleIllustrations';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { KeyValueList } from '@/components/data-display/key-value-list';
 import { ErrorState } from '@/components/feedback/error-state';
@@ -56,36 +57,49 @@ export function VillageProfileView() {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
-          title={`${tVillage('title')} — ${village.name[locale]}`}
-          description={`${village.block[locale]}, ${village.district[locale]}, ${village.state[locale]}`}
+        <PageHero
+          title={
+            locale === 'hi'
+              ? `हमारा गाँव ${APP_CONFIG.activeVillage.name.hi}`
+              : `Our Village ${APP_CONFIG.activeVillage.name.en}`
+          }
+          subtitle={`${village.name[locale]} • ${village.block[locale]}, ${village.district[locale]}, ${village.state[locale]}`}
+          iconKey="villageProfile"
+          gradient="linear-gradient(120deg, #E4F3FF, #EDF2FF, #E4F6EB)"
+          illustration={<VillageLandscapeIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tVillage('title') },
           ]}
         />
 
-        <BaseCard>
-          <SimpleGrid columns={{ base: 2, md: 3, lg: 6 }} gap="3">
-            {[
-              { label: tVillage('population'), value: formatNumber(village.population) },
-              { label: tVillage('families'), value: formatNumber(village.families) },
-              { label: tVillage('wards'), value: formatNumber(village.totalWards) },
-              { label: tVillage('literacyRate'), value: `${village.literacyRatePercent}%` },
-              { label: tVillage('schools'), value: formatNumber(village.schoolsCount) },
-              { label: tVillage('anganwadi'), value: formatNumber(village.anganwadiCount) },
-            ].map((stat) => (
-              <Box key={stat.label} layerStyle="citizenGreenTile" textAlign="center">
-                <Text fontSize={{ base: 'lg', md: 'xl' }} fontWeight="bold" color="action.primary">
-                  {stat.value}
-                </Text>
-                <Text textStyle="caption" color="fg.muted" mt="1">
-                  {stat.label}
-                </Text>
-              </Box>
-            ))}
-          </SimpleGrid>
-        </BaseCard>
+        <SimpleGrid columns={{ base: 2, md: 3, lg: 6 }} gap="3">
+          {[
+            { label: tVillage('population'), value: formatNumber(village.population), bg: '#E4F3FF', color: '#075A95' },
+            { label: tVillage('families'), value: formatNumber(village.families), bg: '#E4F6EB', color: '#19663D' },
+            { label: tVillage('wards'), value: formatNumber(village.totalWards), bg: '#F1E8FF', color: '#6838A2' },
+            { label: tVillage('literacyRate'), value: `${village.literacyRatePercent}%`, bg: '#FFF1DE', color: '#924400' },
+            { label: tVillage('schools'), value: formatNumber(village.schoolsCount), bg: '#DBEAFE', color: '#1D4ED8' },
+            { label: tVillage('anganwadi'), value: formatNumber(village.anganwadiCount), bg: '#FCE7F3', color: '#BE185D' },
+          ].map((stat) => (
+            <Box
+              key={stat.label}
+              bg={stat.bg}
+              borderWidth="1px"
+              borderColor="#E6EDF4"
+              borderRadius="16px"
+              p="4"
+              textAlign="center"
+            >
+              <Text fontSize={{ base: 'lg', md: 'xl' }} fontWeight="700" color={stat.color}>
+                {stat.value}
+              </Text>
+              <Text textStyle="caption" color="#344553" fontWeight="600" mt="1">
+                {stat.label}
+              </Text>
+            </Box>
+          ))}
+        </SimpleGrid>
 
         <SimpleGrid columns={{ base: 1, lg: 2 }} gap="5">
           <BaseCard>

@@ -10,7 +10,8 @@ import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { VoiceInputButton } from '@/components/accessibility';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
+import { GramSabhaMeetingIllustration } from '@/components/common/ModuleIllustrations';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { AppAlert } from '@/components/feedback/alert';
 import { SuccessState } from '@/components/feedback/success-state';
@@ -36,10 +37,11 @@ const suggestionSchema = z.object({
 
 type SuggestionValues = z.infer<typeof suggestionSchema>;
 
-const WARD_OPTIONS = Array.from({ length: 15 }, (_, index) => {
-  const num = String(index + 1).padStart(2, '0');
-  return { value: num, label: `वार्ड ${num} / Ward ${num}` };
-});
+const buildWardOptions = (locale: AppLocale) =>
+  Array.from({ length: 15 }, (_, index) => {
+    const num = String(index + 1).padStart(2, '0');
+    return { value: num, label: `${locale === 'hi' ? 'वार्ड' : 'Ward'} ${num}` };
+  });
 
 const PRESET_TOPICS = [
   { hi: 'पेयजल / नाली', en: 'Drinking Water / Drain' },
@@ -104,9 +106,13 @@ export function GramSabhaSuggestionView({ meetingId }: { meetingId: string }) {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
+          compact
           title={tGram('submitSuggestionTitle')}
-          description={meetingQuery.data?.data.title[locale]}
+          subtitle={meetingQuery.data?.data.title[locale]}
+          iconKey="gramSabha"
+          gradient="linear-gradient(120deg, #EDE9FE, #FCE7F3, #F5F3FF)"
+          illustration={<GramSabhaMeetingIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tGram('title'), href: ROUTES.CITIZEN.GRAM_SABHA },
@@ -167,13 +173,17 @@ export function GramSabhaSuggestionView({ meetingId }: { meetingId: string }) {
                               onClick={() => setValue('topic', label, { shouldValidate: true })}
                               px="3"
                               py="2"
-                              borderRadius="md"
+                              borderRadius="12px"
                               borderWidth="1.5px"
-                              borderColor={active ? 'action.primary' : 'border.default'}
-                              bg={active ? 'citizen.surfaceGreen' : 'bg.surface'}
-                              color={active ? 'action.primary' : 'fg.default'}
+                              borderColor={active ? '#5288E8' : '#D7E1EB'}
+                              bg={active ? '#DFE8FF' : '#FFFFFF'}
+                              color={active ? '#174D88' : '#344553'}
                               fontSize="sm"
                               fontWeight="semibold"
+                              _hover={{
+                                bg: active ? '#DFE8FF' : '#F6FAFD',
+                                color: active ? '#174D88' : '#075A95',
+                              }}
                             >
                               {label}
                             </chakra.button>
@@ -197,7 +207,7 @@ export function GramSabhaSuggestionView({ meetingId }: { meetingId: string }) {
                           <SelectField
                             name={field.name}
                             label={tCommon('ward')}
-                            options={WARD_OPTIONS}
+                            options={buildWardOptions(locale)}
                             value={field.value}
                             onChange={field.onChange}
                             required

@@ -6,7 +6,8 @@ import dynamic from 'next/dynamic';
 import { useLocale, useTranslations } from 'next-intl';
 import { BaseCard } from '@/components/cards/base-card';
 import { StatCard } from '@/components/cards/stat-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
+import { ProjectsConstructionIllustration } from '@/components/common/ModuleIllustrations';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { KeyValueList } from '@/components/data-display/key-value-list';
 import { ProgressBar } from '@/components/data-display/progress-bar';
@@ -68,8 +69,13 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
+          compact
           title={project.title[locale]}
+          subtitle={`${tCommon('ward')} ${project.wardNumber} • ${formatCurrency(project.budgetInr)}`}
+          iconKey="projects"
+          gradient="linear-gradient(120deg, #FFF1DB, #FFE4D5, #FFF8EC)"
+          illustration={<ProjectsConstructionIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tProjects('title'), href: ROUTES.CITIZEN.PROJECTS },

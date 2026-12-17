@@ -26,6 +26,7 @@ export function SearchBar({
   submitLabel = 'Search',
   clearLabel = 'Clear search',
   disabled = false,
+  embedded = false,
 }: SearchBarProps) {
   const generatedId = useId();
   const inputId = id ?? generatedId;
@@ -105,11 +106,13 @@ export function SearchBar({
           placeholder={placeholder}
           value={currentValue}
           disabled={disabled}
-          bg="#FFFFFF"
-          borderColor="#D7E1EB"
+          bg={embedded ? 'transparent' : '#FFFFFF'}
+          borderWidth={embedded ? '0px' : '1px'}
+          borderColor={embedded ? 'transparent' : '#D7E1EB'}
           color="#191D20"
-          borderRadius="14px"
-          boxShadow={JIVNARA_SHADOWS.searchAndButton}
+          borderRadius={embedded ? '10px' : '14px'}
+          boxShadow={embedded ? 'none' : JIVNARA_SHADOWS.searchAndButton}
+          _focusVisible={embedded ? { outline: 'none' } : undefined}
           _placeholder={{ color: '#566779', opacity: 1 }}
           ps={10}
           pe={currentValue || loading ? 12 : 3.5}

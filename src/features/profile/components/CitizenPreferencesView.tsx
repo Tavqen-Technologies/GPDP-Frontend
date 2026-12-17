@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { FontSizeControl, LanguageSwitcher } from '@/components/accessibility';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
 import { SwitchField } from '@/components/forms/switch-field';
@@ -38,8 +38,11 @@ export function CitizenPreferencesView() {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
+          compact
           title={tProfile('preferencesTitle')}
+          iconKey="settings"
+          gradient="linear-gradient(120deg, #E4F3FF, #E8ECFF, #F1E8FF)"
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tProfile('title'), href: ROUTES.CITIZEN.PROFILE },

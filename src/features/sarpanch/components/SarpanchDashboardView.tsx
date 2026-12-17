@@ -173,8 +173,8 @@ export function SarpanchDashboardView() {
                 style={TRANSLUCENT_SURFACES.headerControl}
               >
                 {locale === 'hi'
-                  ? 'सरपंच पोर्टल • ग्राम पंचायत किरनापुर'
-                  : 'Sarpanch Portal • Kirnapur GP'}
+                  ? 'सरपंच पोर्टल • ग्राम पंचायत उमरवाड़ा'
+                  : 'Sarpanch Portal • Umarwada GP'}
               </Box>
               <Box
                 display="inline-flex"
@@ -556,7 +556,7 @@ export function SarpanchDashboardView() {
                 eyebrow={locale === 'hi' ? 'ग्राम सभा पोर्टल' : 'Gram Sabha Portal'}
                 title={locale === 'hi' ? 'ग्राम सभा बैठक एवं कार्यवृत्त' : 'Gram Sabha'}
                 dateTimeText={todayLabel}
-                locationText={locale === 'hi' ? 'पंचायत भवन, किरनापुर' : 'Panchayat Bhavan, Kirnapur'}
+                locationText={locale === 'hi' ? 'पंचायत भवन, उमरवाड़ा' : 'Panchayat Bhavan, Umarwada'}
                 ctaLabel={locale === 'hi' ? 'सभी बैठकें' : 'View details'}
                 ctaHref={ROUTES.SARPANCH.GRAM_SABHA}
               />

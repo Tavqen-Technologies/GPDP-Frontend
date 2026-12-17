@@ -739,8 +739,8 @@ function createInitialSarpanchDb(): SarpanchMockDatabase {
         dateLabel: { hi: '18 दिसंबर 2026', en: '18 Dec 2026' },
         timeLabel: { hi: 'सुबह 11 बजे', en: '11:00 AM' },
         venue: {
-          hi: 'पंचायत भवन प्रांगण · ग्राम पंचायत किरनापुर',
-          en: 'Panchayat Bhavan Courtyard · Kirnapur',
+          hi: 'पंचायत भवन प्रांगण · ग्राम पंचायत उमरवाड़ा',
+          en: 'Panchayat Bhavan Courtyard · Umarwada',
         },
         status: 'UPCOMING',
         decisionsCount: 3,
@@ -783,8 +783,8 @@ function createInitialSarpanchDb(): SarpanchMockDatabase {
         dateLabel: { hi: '02 दिसंबर 2026', en: '02 Dec 2026' },
         timeLabel: { hi: 'सुबह 11 बजे', en: '11:00 AM' },
         venue: {
-          hi: 'पंचायत भवन प्रांगण · ग्राम पंचायत किरनापुर',
-          en: 'Panchayat Bhavan Courtyard · Kirnapur',
+          hi: 'पंचायत भवन प्रांगण · ग्राम पंचायत उमरवाड़ा',
+          en: 'Panchayat Bhavan Courtyard · Umarwada',
         },
         status: 'PAST',
         decisionsCount: 5,
@@ -978,7 +978,7 @@ function createInitialSarpanchDb(): SarpanchMockDatabase {
     profile: {
       fullName: 'कमला देवी उइके',
       designation: { hi: 'सरपंच', en: 'Sarpanch' },
-      villageName: { hi: 'ग्राम पंचायत किरनापुर', en: 'Kirnapur Gram Panchayat' },
+      villageName: { hi: 'ग्राम पंचायत उमरवाड़ा', en: 'Umarwada Gram Panchayat' },
       districtState: { hi: 'बालाघाट, मध्य प्रदेश', en: 'Balaghat, Madhya Pradesh' },
       stateCode: 'MP',
       maskedMobile: '•••••• 2201',

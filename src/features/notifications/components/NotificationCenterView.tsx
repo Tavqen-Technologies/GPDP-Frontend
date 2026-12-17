@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { Pagination } from '@/components/data-display/pagination';
 import { EmptyState } from '@/components/feedback/empty-state';
@@ -93,13 +93,15 @@ export function NotificationCenterView() {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
           title={`${tNotif('title')} (${unreadCount})`}
-          description={
+          subtitle={
             locale === 'hi'
               ? 'शिकायतों, ग्राम सभा और ज़रूरी सूचनाओं के व्यक्तिगत अलर्ट।'
               : 'Personal updates for complaints, Gram Sabha suggestions, and official notices.'
           }
+          iconKey="notifications"
+          gradient="linear-gradient(120deg, #FCE7F3, #EDE9FE, #F5F3FF)"
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tNotif('title') },
@@ -117,7 +119,7 @@ export function NotificationCenterView() {
           }
         />
 
-        {/* Pill Filters matching PDF Pages 13 & 26 */}
+        {/* Pill Filters matching Jivnara Design */}
         <HStack gap="2" flexWrap="wrap">
           <chakra.button
             type="button"
@@ -130,13 +132,11 @@ export function NotificationCenterView() {
             px="3.5"
             py="1.5"
             minH="9"
-            borderRadius="md"
+            borderRadius="12px"
             borderWidth="1px"
-            borderColor={
-              !unreadOnly && selectedCategory === '' ? 'action.primary' : 'border.default'
-            }
-            bg={!unreadOnly && selectedCategory === '' ? 'action.primary' : 'bg.surface'}
-            color={!unreadOnly && selectedCategory === '' ? 'white' : 'fg.default'}
+            borderColor={!unreadOnly && selectedCategory === '' ? '#5288E8' : '#D7E1EB'}
+            bg={!unreadOnly && selectedCategory === '' ? '#DFE8FF' : '#FFFFFF'}
+            color={!unreadOnly && selectedCategory === '' ? '#174D88' : '#344553'}
             fontSize="sm"
             fontWeight="semibold"
           >
@@ -154,11 +154,11 @@ export function NotificationCenterView() {
             px="3.5"
             py="1.5"
             minH="9"
-            borderRadius="md"
+            borderRadius="12px"
             borderWidth="1px"
-            borderColor={unreadOnly ? 'action.primary' : 'border.default'}
-            bg={unreadOnly ? 'action.primary' : 'bg.surface'}
-            color={unreadOnly ? 'white' : 'fg.default'}
+            borderColor={unreadOnly ? '#5288E8' : '#D7E1EB'}
+            bg={unreadOnly ? '#DFE8FF' : '#FFFFFF'}
+            color={unreadOnly ? '#174D88' : '#344553'}
             fontSize="sm"
             fontWeight="medium"
           >
@@ -180,11 +180,11 @@ export function NotificationCenterView() {
                 px="3"
                 py="1.5"
                 minH="9"
-                borderRadius="md"
+                borderRadius="12px"
                 borderWidth="1px"
-                borderColor={active ? 'action.primary' : 'border.default'}
-                bg={active ? 'action.primary' : 'bg.surface'}
-                color={active ? 'white' : 'fg.default'}
+                borderColor={active ? '#5288E8' : '#D7E1EB'}
+                bg={active ? '#DFE8FF' : '#FFFFFF'}
+                color={active ? '#174D88' : '#344553'}
                 fontSize="sm"
                 fontWeight="medium"
               >

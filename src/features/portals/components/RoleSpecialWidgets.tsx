@@ -169,7 +169,11 @@ export function AttendanceMatrixWidget({
                             attendanceId: row.id,
                             flaggedMissing: false,
                             nextStatusKey: 'SUBMITTED',
-                            note: remarkById[row.id] || 'मेट द्वारा सुधार कर पुनः भेजा गया',
+                            note:
+                              remarkById[row.id] ||
+                              (locale === 'hi'
+                                ? 'मेट द्वारा सुधार कर पुनः भेजा गया'
+                                : 'Corrected and resubmitted by Mate'),
                           })
                         }
                       >
@@ -185,7 +189,9 @@ export function AttendanceMatrixWidget({
                               actionType: 'UPDATE_ATTENDANCE',
                               attendanceId: row.id,
                               nextStatusKey: 'VERIFIED',
-                              note: remarkById[row.id] || 'GRS द्वारा सत्यापित',
+                              note:
+                                remarkById[row.id] ||
+                                (locale === 'hi' ? 'GRS द्वारा सत्यापित' : 'Verified by GRS'),
                             })
                           }
                         >
@@ -199,7 +205,9 @@ export function AttendanceMatrixWidget({
                               actionType: 'UPDATE_ATTENDANCE',
                               attendanceId: row.id,
                               nextStatusKey: 'RETURNED',
-                              note: remarkById[row.id] || 'सुधार हेतु वापस',
+                              note:
+                                remarkById[row.id] ||
+                                (locale === 'hi' ? 'सुधार हेतु वापस' : 'Returned for correction'),
                             })
                           }
                         >

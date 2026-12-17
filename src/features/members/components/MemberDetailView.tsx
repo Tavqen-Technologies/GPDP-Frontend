@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, Phone } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { BaseCard } from '@/components/cards/base-card';
-import { PageHeader } from '@/components/common/page-header';
+import { PageHero } from '@/components/common/PageHero';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { KeyValueList } from '@/components/data-display/key-value-list';
 import { ErrorState } from '@/components/feedback/error-state';
@@ -54,8 +54,12 @@ export function MemberDetailView({ memberId }: { memberId: string }) {
   return (
     <ResponsiveContainer>
       <Stack gap="5">
-        <PageHeader
+        <PageHero
+          compact
           title={member.fullName}
+          subtitle={member.designation[locale]}
+          iconKey="members"
+          gradient="linear-gradient(120deg, #E0E7FF, #DBEAFE, #F0F5FF)"
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tMembers('title'), href: ROUTES.CITIZEN.MEMBERS },

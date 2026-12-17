@@ -17,7 +17,7 @@ const VIEWPORTS = [
 ] as const;
 
 const ARTIFACT_DIR =
-  'C:\\Users\\shubham uprade\\.gemini\\antigravity\\brain\\68c24b93-6cd1-4439-a4a7-b9c38b61284c';
+  'C:\\Users\\shubham uprade\\.gemini\\antigravity\\brain\\920d480d-4bcc-44c2-97f3-72878233bccc';
 
 test.describe('Phase 02 Citizen Portal — Clean Root Routes & Responsive Verification', () => {
   test('renders Citizen Homepage directly at / when logged out, supports protected redirect return-to, and legacy /citizen/* redirects', async ({
