@@ -3,9 +3,12 @@
 **Organization:** TAVQEN Technologies  
 **UI Engine:** Chakra UI v3 (`@chakra-ui/react`) + Lucide React
 
-## Design Reference Audit (Step 01)
+## Visual Direction
 
-- **Local Reference Directories (`docs/wireframes/`, `docs/user-flows/`, `docs/stitch-designs/`):** Placeholder `.gitkeep` files initially; Stitch HTML template exports were supplied directly for Public Landing, Panchayat Profile, Notice Board, Gram Sabha, Complaint Submission, and Complaint Tracking, and their palette (`#176B4D`, `#E69520`, `#FFF9EF`, `#17352C`, `#BEC9C1`) and status containers are integrated into `src/theme/`.
+- Use pure-white page and card surfaces, subtle cool-grey borders, flat saffron-brown primary actions, and navy for official identity and navigation.
+- Keep gradients, glass effects, oversized shadows, and decorative cartoon illustrations out of shared portal UI.
+- Prefer accessible Lucide line icons and locally stored, license-verified documentary photography. Clearly identify illustrative photos that do not depict the configured village; use placeholders only when an image is unavailable. Never fabricate official marks.
+- Maintain the Inter and Noto Sans Devanagari font pairing and readable body line-height.
 
 ## Theme Architecture (`src/theme/`)
 

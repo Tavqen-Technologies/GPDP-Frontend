@@ -164,6 +164,11 @@ test.describe('Phase 02 Citizen Portal — Clean Root Routes & Responsive Verifi
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/');
       await expect(page.getByText('4,250')).toBeVisible();
+      const heroImage = page.getByRole('img', { name: /छन्नाराम ग्राम पंचायत कार्यालय/ });
+      await expect(heroImage).toBeVisible();
+      await expect
+        .poll(() => heroImage.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+        .toBeGreaterThan(0);
 
       const footer = page.getByTestId('citizen-footer');
       await expect(footer).toBeVisible();
@@ -198,10 +203,11 @@ test.describe('Phase 02 Citizen Portal — Clean Root Routes & Responsive Verifi
               el.getBoundingClientRect().height <= 48,
           );
           const headerEl = document.querySelector('header');
-          const headerHeightOk = headerEl ? headerEl.getBoundingClientRect().height <= 88 : false;
+          const headerHeightOk = headerEl ? headerEl.getBoundingClientRect().height <= 160 : false;
+          const hasSevenPrimaryLinks = navLinks.length === 7;
           const noOverflow =
             document.documentElement.scrollWidth <= document.documentElement.clientWidth;
-          return allSameRow && headerHeightOk && noOverflow;
+          return allSameRow && headerHeightOk && hasSevenPrimaryLinks && noOverflow;
         });
         expect(headerSingleRow).toBe(true);
       }

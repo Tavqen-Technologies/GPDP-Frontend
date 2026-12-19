@@ -146,7 +146,7 @@ export function NotificationBellButton({
         h="18px"
         px="1"
         borderRadius="full"
-        bg="#AE1633"
+        bg="#C0392B"
         color="#FFFFFF"
         borderWidth="2px"
         borderColor="bg.surface"
@@ -176,16 +176,16 @@ export function NotificationBellButton({
         h={{ base: '36px', md: '38px' }}
         overflow="visible"
         borderRadius="12px"
-        bg="#FFFFFFB8"
+        bg="#FFFFFF"
         borderWidth="1px"
-        borderColor="#D7E1EB"
-        color="#191D20"
+        borderColor="#E5E7EB"
+        color="#1E3A5F"
         transition="all 150ms ease"
         style={TRANSLUCENT_SURFACES.headerControl}
         _hover={{
-          bg: '#F6FAFD',
-          borderColor: '#075A95',
-          color: '#075A95',
+          bg: '#F8FAFC',
+          borderColor: '#9A5B25',
+          color: '#9A5B25',
         }}
       >
         <Link href={href} aria-label={label}>
@@ -288,7 +288,7 @@ export function ProfileMenu({
             data-portal={portalTheme}
             bg="#FFFFFF"
             borderWidth="1px"
-            borderColor="#E6EDF4"
+            borderColor="#E5E7EB"
             borderRadius="14px"
             boxShadow={JIVNARA_SHADOWS.menuAndHover}
             p="1.5"
@@ -391,13 +391,13 @@ export function NavItemRow({
       borderRadius="12px"
       textDecoration="none"
       fontWeight={isActive ? 'bold' : 'medium'}
-      bg={isActive ? '#DFE8FF' : 'transparent'}
-      color={isActive ? '#174D88' : '#344553'}
+      bg={isActive ? '#FFF0DB' : 'transparent'}
+      color={isActive ? '#7C451B' : '#475569'}
       borderWidth={isActive ? '1px' : '0px'}
-      borderColor={isActive ? '#075A95' : 'transparent'}
+      borderColor={isActive ? '#9A5B25' : 'transparent'}
       _hover={{
-        bg: isActive ? '#DFE8FF' : '#F6FAFD',
-        color: isActive ? '#174D88' : '#075A95',
+        bg: isActive ? '#FFF0DB' : '#F8FAFC',
+        color: isActive ? '#7C451B' : '#9A5B25',
       }}
       title={collapsed ? label : undefined}
       aria-current={isActive ? 'page' : undefined}

@@ -8,9 +8,10 @@ const FONT_SCALE_ORDER: readonly FontSizePreference[] = ['sm', 'md', 'lg', 'xl']
 
 export interface FontSizeControlProps {
   size?: 'sm' | 'md';
+  notation?: 'hindi' | 'latin';
 }
 
-export function FontSizeControl({ size = 'sm' }: FontSizeControlProps) {
+export function FontSizeControl({ size = 'sm', notation = 'hindi' }: FontSizeControlProps) {
   const t = useTranslations('accessibility');
   const fontSize = usePreferenceStore((state) => state.fontSize);
   const setFontSize = usePreferenceStore((state) => state.setFontSize);
@@ -48,11 +49,11 @@ export function FontSizeControl({ size = 'sm' }: FontSizeControlProps) {
       role="group"
       aria-label={t('fontSizeGroupLabel')}
       gap="0.5"
-      bg="#EFF4FF"
+      bg="#FAF8F5"
       p="0.5"
       borderRadius="md"
       borderWidth="1px"
-      borderColor="#E4EAF5"
+      borderColor="#E5E0D8"
       flexShrink={0}
     >
       <chakra.button
@@ -73,11 +74,11 @@ export function FontSizeControl({ size = 'sm' }: FontSizeControlProps) {
         cursor="pointer"
         _disabled={{ opacity: 0.45, cursor: 'not-allowed' }}
         _hover={{
-          bg: fontSize === 'sm' ? 'action.primary.hover' : '#E3EDFF',
-          color: fontSize === 'sm' ? '#FFFFFF' : '#2855AB',
+          bg: fontSize === 'sm' ? 'action.primary.hover' : '#F5EFE8',
+          color: fontSize === 'sm' ? '#FFFFFF' : '#7D451B',
         }}
       >
-        अ-
+        {notation === 'latin' ? 'A-' : 'अ-'}
       </chakra.button>
 
       <chakra.button
@@ -97,11 +98,11 @@ export function FontSizeControl({ size = 'sm' }: FontSizeControlProps) {
         color={fontSize === 'md' ? '#FFFFFF' : '#334155'}
         cursor="pointer"
         _hover={{
-          bg: fontSize === 'md' ? 'action.primary.hover' : '#E3EDFF',
-          color: fontSize === 'md' ? '#FFFFFF' : '#2855AB',
+          bg: fontSize === 'md' ? 'action.primary.hover' : '#F5EFE8',
+          color: fontSize === 'md' ? '#FFFFFF' : '#7D451B',
         }}
       >
-        अ
+        {notation === 'latin' ? 'A' : 'अ'}
       </chakra.button>
 
       <chakra.button
@@ -122,11 +123,11 @@ export function FontSizeControl({ size = 'sm' }: FontSizeControlProps) {
         cursor="pointer"
         _disabled={{ opacity: 0.45, cursor: 'not-allowed' }}
         _hover={{
-          bg: fontSize === 'lg' || fontSize === 'xl' ? 'action.primary.hover' : '#E3EDFF',
-          color: fontSize === 'lg' || fontSize === 'xl' ? '#FFFFFF' : '#2855AB',
+          bg: fontSize === 'lg' || fontSize === 'xl' ? 'action.primary.hover' : '#F5EFE8',
+          color: fontSize === 'lg' || fontSize === 'xl' ? '#FFFFFF' : '#7D451B',
         }}
       >
-        अ+
+        {notation === 'latin' ? 'A+' : 'अ+'}
       </chakra.button>
     </HStack>
   );

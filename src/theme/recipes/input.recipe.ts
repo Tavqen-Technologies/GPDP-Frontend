@@ -37,13 +37,13 @@ export const inputRecipe = defineRecipe({
     _disabled: {
       bg: '#EDF1F5',
       color: '#596575',
-      borderColor: '#D7E1EB',
+      borderColor: '#E5E7EB',
       cursor: 'not-allowed',
       opacity: 1,
     },
     _readOnly: {
       bg: '#F6FAFD',
-      borderColor: '#D7E1EB',
+      borderColor: '#E5E7EB',
     },
   },
   variants: {
@@ -51,7 +51,7 @@ export const inputRecipe = defineRecipe({
       outline: {
         bg: '#FFFFFF',
         borderWidth: '1px',
-        borderColor: '#D7E1EB',
+        borderColor: '#E5E7EB',
       },
       subtle: {
         bg: '#F6FAFD',
@@ -61,7 +61,7 @@ export const inputRecipe = defineRecipe({
       flushed: {
         bg: 'transparent',
         borderBottomWidth: '1px',
-        borderBottomColor: '#D7E1EB',
+        borderBottomColor: '#E5E7EB',
         borderRadius: '0',
         px: '0',
       },

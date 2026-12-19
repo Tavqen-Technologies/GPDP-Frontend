@@ -55,6 +55,7 @@ export const ROLE_NAVIGATION_CONFIG: Record<UserRole, readonly RoleNavigationIte
       labelKey: 'navigation.projects',
       href: ROUTES.CITIZEN.PROJECTS,
       icon: 'projects',
+      primaryNav: true,
       requiredPermissions: [PERMISSIONS.PROJECT_VIEW],
     },
     {
@@ -62,6 +63,7 @@ export const ROLE_NAVIGATION_CONFIG: Record<UserRole, readonly RoleNavigationIte
       labelKey: 'navigation.localServices',
       href: ROUTES.CITIZEN.LOCAL_SERVICES,
       icon: 'localServices',
+      primaryNav: true,
       requiredPermissions: [],
     },
     {

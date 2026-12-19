@@ -93,7 +93,11 @@
     "openMenu": "Open navigation menu",
     "signIn": "Sign In",
     "unreadNotifications": "Unread notifications",
-    "alertsShort": "Alerts"
+    "alertsShort": "Alerts",
+    "panchayatRaj": "Panchayati Raj & Gram Panchayat",
+    "digitalIndia": "Digital India",
+    "swachhBharat": "Swachh Bharat",
+    "portalIntro": "About the Portal"
   },
   "accessibility": {
     "skipToContent": "Skip to main content",
@@ -189,6 +193,8 @@
     "heroHeadline": "Welcome to {village}",
     "heroTagline": "Your Village. Your Services. One Platform.",
     "heroDescription": "Access village updates, government schemes, Gram Sabha meetings and public services in one place.",
+    "heroPhotoAlt": "Illustrative photograph of the Chennaram Gram Panchayat office; this is not a photograph of the configured village.",
+    "heroPhotoCaption": "Illustrative photo (not this village)",
     "wardBadge": "Ward No: {ward}",
     "globalSearchLabel": "Search notices, schemes, complaints and services",
     "globalSearchPlaceholder": "Search notices, schemes, complaints and services...",

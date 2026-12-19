@@ -43,7 +43,7 @@ export const fontWeights = defineTokens.fontWeights({
 
 export const lineHeights = defineTokens.lineHeights({
   tight: { value: '1.2' },
-  snug: { value: '1.35' }, // Heading line height from Jivnara UI Guide
-  normal: { value: '1.55' }, // Body line height from Jivnara UI Guide
+  snug: { value: '1.35' },
+  normal: { value: '1.6' },
   relaxed: { value: '1.65' },
 });

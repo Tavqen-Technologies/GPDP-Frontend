@@ -4,7 +4,12 @@ import type { ReactNode } from 'react';
 import { BackButton, type BackButtonProps } from '@/components/navigation/back-button';
 import { Breadcrumb, type BreadcrumbItem } from '@/components/navigation/breadcrumb';
 import { getGpdpIconMeta, type GpdpIconKey } from '@/config/icon.config';
-import { HEADER_GRADIENT_STYLE, ICON_STROKE_WIDTH, JIVNARA_SHADOWS, TRANSLUCENT_SURFACES } from '@/theme';
+import {
+  HEADER_GRADIENT_STYLE,
+  ICON_STROKE_WIDTH,
+  JIVNARA_SHADOWS,
+  TRANSLUCENT_SURFACES,
+} from '@/theme';
 import { Box, Flex, Heading, HStack, Stack, Text } from '@chakra-ui/react';
 
 export interface PageHeroProps {
@@ -37,7 +42,6 @@ export function PageHero({
   icon,
   iconColor,
   iconBg,
-  gradient,
   illustration,
   primaryAction,
   secondaryAction,
@@ -48,12 +52,8 @@ export function PageHero({
 }: PageHeroProps) {
   const iconMeta = iconKey ? getGpdpIconMeta(iconKey) : undefined;
   const IconComp = iconMeta?.icon;
-  const resolvedIconColor = iconColor ?? iconMeta?.palette.iconColor ?? '#075A95';
-  const resolvedIconBg = iconBg ?? iconMeta?.palette.tileBg ?? '#E4F3FF';
-
-  const heroBgStyle = gradient
-    ? { backgroundImage: gradient, backgroundRepeat: 'no-repeat' }
-    : HEADER_GRADIENT_STYLE;
+  const resolvedIconColor = iconColor ?? '#9A5B25';
+  const resolvedIconBg = iconBg ?? '#FFF0DB';
 
   const hasActions = Boolean(primaryAction || secondaryAction || actions);
 
@@ -61,12 +61,12 @@ export function PageHero({
     <Box
       position="relative"
       overflow="hidden"
-      borderRadius={{ base: '16px', md: '20px' }}
+      borderRadius="8px"
       borderWidth="1px"
-      borderColor="#E6EDF4"
+      borderColor="#E5E7EB"
       p={compact ? { base: '4', md: '5' } : { base: '4', md: '6' }}
       boxShadow={JIVNARA_SHADOWS.cardAndKpi}
-      style={heroBgStyle}
+      style={HEADER_GRADIENT_STYLE}
       width="full"
     >
       <Stack gap={compact ? 3 : 4} width="full" position="relative" zIndex={1}>
@@ -93,7 +93,7 @@ export function PageHero({
                 py="1"
                 borderRadius="full"
                 borderWidth="1px"
-                borderColor="#D7E1EB"
+                borderColor="#E5E7EB"
                 fontSize="0.75rem"
                 fontWeight="700"
                 color={resolvedIconColor}
@@ -104,21 +104,24 @@ export function PageHero({
             ) : null}
 
             <HStack gap={{ base: '3', md: '4' }} align="flex-start">
-              {(icon || IconComp) ? (
+              {icon || IconComp ? (
                 <Flex
                   align="center"
                   justify="center"
                   flexShrink={0}
                   w={compact ? { base: '42px', md: '46px' } : { base: '48px', md: '54px' }}
                   h={compact ? { base: '42px', md: '46px' } : { base: '48px', md: '54px' }}
-                  borderRadius="14px"
+                  borderRadius="8px"
                   bg={resolvedIconBg}
                   color={resolvedIconColor}
                   borderWidth="1px"
-                  borderColor="#FFFFFF"
+                  borderColor="#E5E7EB"
                   boxShadow={JIVNARA_SHADOWS.searchAndButton}
                 >
-                  {icon ?? (IconComp ? <IconComp size={compact ? 22 : 26} strokeWidth={ICON_STROKE_WIDTH} /> : null)}
+                  {icon ??
+                    (IconComp ? (
+                      <IconComp size={compact ? 22 : 26} strokeWidth={ICON_STROKE_WIDTH} />
+                    ) : null)}
                 </Flex>
               ) : null}
 
@@ -132,14 +135,14 @@ export function PageHero({
                   }
                   fontWeight="700"
                   lineHeight="1.35"
-                  color="#191D20"
+                  color="#1E3A5F"
                 >
                   {title}
                 </Heading>
                 {subtitle ? (
                   <Text
                     fontSize={compact ? '0.9375rem' : { base: '0.9375rem', md: '1rem' }}
-                    color="#344553"
+                    color="#475569"
                     lineHeight="1.55"
                     maxW="680px"
                   >

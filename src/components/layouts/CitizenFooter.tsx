@@ -11,7 +11,7 @@ import { ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale } from '@/types';
 
 const FOOTER_LINK_FOCUS = {
-  outline: '3px solid #1263AC',
+  outline: '3px solid #1E3A5F',
   outlineOffset: '3px',
   borderRadius: '4px',
 } as const;
@@ -36,7 +36,7 @@ function FooterLinkList({
         as="h2"
         fontSize={{ base: '1.0625rem', md: '1.125rem' }}
         fontWeight="700"
-        color="#191D20"
+        color="#1E3A5F"
         mb="14px"
         lineHeight="1.35"
       >
@@ -48,13 +48,13 @@ function FooterLinkList({
             key={`${item.href}-${item.label}`}
             asChild
             fontSize="0.9375rem"
-            color="#344553"
+            color="#475569"
             fontWeight="500"
             textDecoration="none"
             lineHeight="1.55"
             w="fit-content"
             transition="color 150ms ease"
-            _hover={{ color: '#075A95', textDecoration: 'underline' }}
+            _hover={{ color: '#9A5B25', textDecoration: 'underline' }}
             _focusVisible={FOOTER_LINK_FOCUS}
           >
             <Link href={item.href}>{item.label}</Link>
@@ -66,7 +66,7 @@ function FooterLinkList({
 }
 
 /**
- * Shared 4-column light lavender-blue Citizen Portal footer rendered inside CitizenLayout.
+ * Shared four-column warm-neutral citizen portal footer.
  */
 export function CitizenFooter() {
   const locale = useLocale() as AppLocale;
@@ -110,10 +110,10 @@ export function CitizenFooter() {
   return (
     <Box
       as="footer"
-      bg="#F6FAFD"
-      color="#344553"
+      bg="#F9FAFB"
+      color="#475569"
       borderTopWidth="1px"
-      borderColor="#D7E1EB"
+      borderColor="#E5E7EB"
       pt={{ base: '24px', md: '44px' }}
       pb={{ base: '24px', md: '32px' }}
       mt="auto"
@@ -133,6 +133,15 @@ export function CitizenFooter() {
           >
             {/* Column 01: Brand Information */}
             <Stack gap="14px">
+              <Text
+                as="h2"
+                fontSize={{ base: '1.0625rem', md: '1.125rem' }}
+                fontWeight="700"
+                color="#1E3A5F"
+                lineHeight="1.35"
+              >
+                {tNav('portalIntro')}
+              </Text>
               <HStack gap="3" alignItems="center">
                 <Flex
                   w="42px"
@@ -140,9 +149,9 @@ export function CitizenFooter() {
                   borderRadius="xl"
                   bg="#FFFFFF"
                   borderWidth="1px"
-                  borderColor="#D7E1EB"
-                  color="#075A95"
-                  boxShadow="0 2px 4px #15345617"
+                  borderColor="#E5E7EB"
+                  color="#9A5B25"
+                  boxShadow="0 1px 3px #1E3A5F0A"
                   alignItems="center"
                   justifyContent="center"
                   flexShrink={0}
@@ -153,12 +162,12 @@ export function CitizenFooter() {
                   <Text
                     fontSize={{ base: '1.0625rem', md: '1.125rem' }}
                     fontWeight="700"
-                    color="#27364D"
+                    color="#1E3A5F"
                     lineHeight="1.45"
                   >
                     {tApp('name')}
                   </Text>
-                  <Text fontSize="0.8125rem" color="#2855AB" fontWeight="600" lineHeight="1.45">
+                  <Text fontSize="0.8125rem" color="#9A5B25" fontWeight="600" lineHeight="1.45">
                     {tApp('tagline')}
                   </Text>
                 </Stack>
@@ -178,10 +187,10 @@ export function CitizenFooter() {
                 borderRadius="lg"
                 bg="#FFFFFF"
                 borderWidth="1px"
-                borderColor="#CBD8EF"
+                borderColor="#E5E7EB"
                 w="fit-content"
               >
-                <Text fontSize="0.875rem" color="#2855AB" fontWeight="600" lineHeight="1.45">
+                <Text fontSize="0.875rem" color="#7C451B" fontWeight="600" lineHeight="1.45">
                   {village.name[locale]}, {village.district[locale]}, {village.state[locale]}
                 </Text>
               </Box>
@@ -207,7 +216,7 @@ export function CitizenFooter() {
                 as="h2"
                 fontSize={{ base: '1.0625rem', md: '1.125rem' }}
                 fontWeight="700"
-                color="#27364D"
+                color="#1E3A5F"
                 mb="14px"
                 lineHeight="1.45"
               >
@@ -222,8 +231,8 @@ export function CitizenFooter() {
                     borderRadius="full"
                     bg="#FFFFFF"
                     borderWidth="1px"
-                    borderColor="#CBD8EF"
-                    color="#3768C9"
+                    borderColor="#E5E7EB"
+                    color="#9A5B25"
                     alignItems="center"
                     justifyContent="center"
                     flexShrink={0}
@@ -231,7 +240,7 @@ export function CitizenFooter() {
                   >
                     <MapPin size={15} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                   </Flex>
-                  <Text fontSize="0.9375rem" color="#475569" lineHeight="1.55">
+                  <Text fontSize="0.9375rem" color="#475569" lineHeight="1.6">
                     {office.address[locale]}
                   </Text>
                 </HStack>
@@ -243,8 +252,8 @@ export function CitizenFooter() {
                     borderRadius="full"
                     bg="#FFFFFF"
                     borderWidth="1px"
-                    borderColor="#CBD8EF"
-                    color="#3768C9"
+                    borderColor="#E5E7EB"
+                    color="#9A5B25"
                     alignItems="center"
                     justifyContent="center"
                     flexShrink={0}
@@ -253,7 +262,7 @@ export function CitizenFooter() {
                     <Phone size={15} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                   </Flex>
                   <Stack gap="1.5">
-                    <Text fontSize="0.9375rem" color="#27364D" fontWeight="700" lineHeight="1.45">
+                    <Text fontSize="0.9375rem" color="#1E3A5F" fontWeight="700" lineHeight="1.6">
                       {office.publicPhone}
                     </Text>
                     <HStack gap="2" flexWrap="wrap">
@@ -267,10 +276,10 @@ export function CitizenFooter() {
                           borderRadius="full"
                           bg="#FFFFFF"
                           borderWidth="1px"
-                          borderColor="#CBD8EF"
+                          borderColor="#E5E7EB"
                         >
                           {contact.label[locale]}:{' '}
-                          <Text as="span" color="#2855AB" fontWeight="700">
+                          <Text as="span" color="#9A5B25" fontWeight="700">
                             {contact.number}
                           </Text>
                         </Text>
@@ -286,8 +295,8 @@ export function CitizenFooter() {
                     borderRadius="full"
                     bg="#FFFFFF"
                     borderWidth="1px"
-                    borderColor="#CBD8EF"
-                    color="#3768C9"
+                    borderColor="#E5E7EB"
+                    color="#9A5B25"
                     alignItems="center"
                     justifyContent="center"
                     flexShrink={0}
@@ -301,7 +310,7 @@ export function CitizenFooter() {
                     fontWeight="500"
                     textDecoration="none"
                     wordBreak="break-word"
-                    _hover={{ color: '#2855AB', textDecoration: 'underline' }}
+                    _hover={{ color: '#9A5B25', textDecoration: 'underline' }}
                     _focusVisible={FOOTER_LINK_FOCUS}
                   >
                     <a href={`mailto:${office.email}`}>{office.email}</a>
@@ -315,8 +324,8 @@ export function CitizenFooter() {
                     borderRadius="full"
                     bg="#FFFFFF"
                     borderWidth="1px"
-                    borderColor="#CBD8EF"
-                    color="#3768C9"
+                    borderColor="#E5E7EB"
+                    color="#9A5B25"
                     alignItems="center"
                     justifyContent="center"
                     flexShrink={0}
@@ -324,7 +333,7 @@ export function CitizenFooter() {
                   >
                     <Clock size={15} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                   </Flex>
-                  <Text fontSize="0.9375rem" color="#475569" lineHeight="1.5">
+                  <Text fontSize="0.9375rem" color="#475569" lineHeight="1.6">
                     {office.hours[locale]}
                   </Text>
                 </HStack>
@@ -336,9 +345,9 @@ export function CitizenFooter() {
                     alignItems="center"
                     fontSize="0.875rem"
                     fontWeight="600"
-                    color="#2855AB"
+                    color="#9A5B25"
                     textDecoration="none"
-                    _hover={{ color: '#1E428A', textDecoration: 'underline' }}
+                    _hover={{ color: '#7C451B', textDecoration: 'underline' }}
                     _focusVisible={FOOTER_LINK_FOCUS}
                   >
                     <Link href={ROUTES.CITIZEN.MEMBERS}>{tNav('helpAndSupport')} →</Link>
@@ -353,7 +362,7 @@ export function CitizenFooter() {
             mt={{ base: '24px', md: '32px' }}
             pt={{ base: '20px', md: '24px' }}
             borderTopWidth="1px"
-            borderColor="#CBD8EF"
+            borderColor="#E5E7EB"
           >
             <Flex
               direction={{ base: 'column', lg: 'row' }}
@@ -363,7 +372,7 @@ export function CitizenFooter() {
               flexWrap="wrap"
             >
               {/* Left: Dynamic Copyright */}
-              <Text fontSize="0.875rem" color="#475569" lineHeight="1.5">
+              <Text fontSize="0.875rem" color="#475569" lineHeight="1.6">
                 {tNav('allRightsReserved', { year: currentYear })}
               </Text>
 
@@ -377,7 +386,7 @@ export function CitizenFooter() {
                     color="#475569"
                     fontWeight="500"
                     textDecoration="none"
-                    _hover={{ color: '#2855AB', textDecoration: 'underline' }}
+                    _hover={{ color: '#9A5B25', textDecoration: 'underline' }}
                     _focusVisible={FOOTER_LINK_FOCUS}
                   >
                     <Link href={item.href}>{item.label}</Link>
@@ -387,14 +396,14 @@ export function CitizenFooter() {
 
               {/* Right: TAVQEN Link + Scroll To Top */}
               <HStack gap="12px" flexWrap="wrap" alignItems="center">
-                <Text fontSize="0.875rem" color="#475569" lineHeight="1.5">
+                <Text fontSize="0.875rem" color="#475569" lineHeight="1.6">
                   {tNav('designedBy')}{' '}
                   <Box
                     asChild
-                    color="#2855AB"
+                    color="#9A5B25"
                     fontWeight="700"
                     textDecoration="none"
-                    _hover={{ color: '#1E428A', textDecoration: 'underline' }}
+                    _hover={{ color: '#7C451B', textDecoration: 'underline' }}
                     _focusVisible={FOOTER_LINK_FOCUS}
                   >
                     <a href={APP_CONFIG.vendorUrl} target="_blank" rel="noopener noreferrer">
@@ -414,17 +423,17 @@ export function CitizenFooter() {
                   borderRadius="lg"
                   bg="#FFFFFF"
                   borderWidth="1px"
-                  borderColor="#CBD8EF"
-                  color="#2855AB"
+                  borderColor="#E5E7EB"
+                  color="#9A5B25"
                   fontSize="0.8125rem"
                   fontWeight="600"
                   cursor="pointer"
                   boxShadow="0 2px 6px rgba(71, 102, 158, 0.06)"
                   transition="background 150ms ease, border-color 150ms ease"
                   _hover={{
-                    bg: '#E3EDFF',
-                    borderColor: '#5288E8',
-                    color: '#2855AB',
+                    bg: '#FFF0DB',
+                    borderColor: '#C79769',
+                    color: '#7C451B',
                   }}
                   _focusVisible={FOOTER_LINK_FOCUS}
                 >
@@ -441,7 +450,7 @@ export function CitizenFooter() {
               </HStack>
             </Flex>
 
-            <Text fontSize="0.75rem" color="#58677D" mt="14px" lineHeight="1.5">
+            <Text fontSize="0.75rem" color="#64748B" mt="14px" lineHeight="1.6">
               {tNav('footerDisclaimer')}
             </Text>
           </Box>

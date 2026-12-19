@@ -1,11 +1,11 @@
 import { defineTokens } from '@chakra-ui/react';
 
 export const shadows = defineTokens.shadows({
-  xs: { value: '0 2px 4px #15345617' },
-  sm: { value: '0 2px 4px #1534560A, 0 6px 18px #1534560F' },
-  md: { value: '0 4px 8px #1534560F, 0 12px 28px #1534561A' },
-  lg: { value: '0 4px 8px #1534560F, 0 12px 28px #1534561A' },
-  overlay: { value: '0 20px 64px #10294B33' },
-  bottomNav: { value: '0 -4px 18px #15345612' },
-  focus: { value: '0 0 0 3px #1263AC' },
+  xs: { value: '0 1px 3px #1E3A5F0A' },
+  sm: { value: '0 1px 3px #1E3A5F0A' },
+  md: { value: '0 2px 6px #1E3A5F12' },
+  lg: { value: '0 4px 12px #1E3A5F1A' },
+  overlay: { value: '0 12px 32px #1E3A5F1F' },
+  bottomNav: { value: '0 -1px 4px #1E3A5F0A' },
+  focus: { value: '0 0 0 3px #1E3A5F' },
 });

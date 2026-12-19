@@ -1,13 +1,8 @@
 'use client';
 
 import { Flex, Stack, Text } from '@chakra-ui/react';
-import {
-  getGpdpIconMeta,
-  type GpdpIconKey,
-  SERVICE_ICON_PALETTES,
-  type ServiceDomainKey,
-} from '@/config/icon.config';
-import { ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
+import { getGpdpIconMeta, type GpdpIconKey, type ServiceDomainKey } from '@/config/icon.config';
+import { ICON_STROKE_WIDTH } from '@/theme';
 
 export interface GradientIconProps {
   iconKey?: GpdpIconKey;
@@ -18,38 +13,34 @@ export interface GradientIconProps {
 }
 
 /**
- * Variant A — Circular colored 160deg gradient icon with white 26px symbol and drop shadow.
- * Matches Citizen Quick Services & Official Dashboard Quick Services in Jivnara_UI_Guide.docx.
+ * Minimal line icon used for citizen and official quick-service links.
  */
 export function GradientIcon({
   iconKey = 'panchayat',
-  domain,
   label,
   size = 56,
   iconSize = 26,
 }: GradientIconProps) {
   const meta = getGpdpIconMeta(iconKey);
   const IconComp = meta.icon;
-  const palette = domain ? SERVICE_ICON_PALETTES[domain] : meta.palette;
 
   const circle = (
     <Flex
       w={`${size}px`}
       h={`${size}px`}
-      borderRadius="full"
+      borderRadius="8px"
+      borderWidth="1px"
+      borderColor="#E5E7EB"
       alignItems="center"
       justifyContent="center"
       flexShrink={0}
-      color="#FFFFFF"
-      transition="transform 180ms ease, filter 180ms ease"
-      _hover={{ transform: 'scale(1.06)' }}
-      style={{
-        backgroundImage: palette.circularGradient,
-        filter: JIVNARA_SHADOWS.circularIconFilter,
-      }}
+      bg="#FFF0DB"
+      color="#9A5B25"
+      transition="border-color 150ms ease, background-color 150ms ease"
+      _hover={{ borderColor: '#9A5B25', bg: '#FFE5C1' }}
       aria-hidden="true"
     >
-      <IconComp size={iconSize} strokeWidth={ICON_STROKE_WIDTH} color="#FFFFFF" />
+      <IconComp size={iconSize} strokeWidth={ICON_STROKE_WIDTH} color="#9A5B25" />
     </Flex>
   );
 
@@ -63,8 +54,8 @@ export function GradientIcon({
       <Text
         fontSize="0.875rem"
         fontWeight="600"
-        color="#23374B"
-        lineHeight="1.35"
+        color="#1E3A5F"
+        lineHeight="1.6"
         textAlign="center"
       >
         {label}

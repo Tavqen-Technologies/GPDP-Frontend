@@ -17,13 +17,13 @@ export const tableSlotRecipe = defineSlotRecipe({
       fontWeight: '700',
       color: '#23374B',
       borderBottomWidth: '1px',
-      borderColor: '#D7E1EB',
+      borderColor: '#E5E7EB',
       whiteSpace: 'nowrap',
       textAlign: 'start',
     },
     row: {
       borderBottomWidth: '1px',
-      borderColor: '#E6EDF4',
+      borderColor: '#E5E7EB',
       transitionProperty: 'background-color',
       transitionDuration: 'fast',
       _selected: {
@@ -38,7 +38,7 @@ export const tableSlotRecipe = defineSlotRecipe({
     footer: {
       bg: '#F6FAFD',
       borderTopWidth: '1px',
-      borderColor: '#D7E1EB',
+      borderColor: '#E5E7EB',
       fontWeight: '600',
     },
   },
@@ -70,7 +70,7 @@ export const tableSlotRecipe = defineSlotRecipe({
       outline: {
         root: {
           borderWidth: '1px',
-          borderColor: '#E6EDF4',
+          borderColor: '#E5E7EB',
           borderRadius: 'xl',
         },
       },

@@ -1,12 +1,7 @@
 'use client';
 
 import { Flex } from '@chakra-ui/react';
-import {
-  getGpdpIconMeta,
-  type GpdpIconKey,
-  SERVICE_ICON_PALETTES,
-  type ServiceDomainKey,
-} from '@/config/icon.config';
+import { getGpdpIconMeta, type GpdpIconKey, type ServiceDomainKey } from '@/config/icon.config';
 import { ICON_STROKE_WIDTH } from '@/theme';
 
 export interface KPIIconProps {
@@ -17,32 +12,27 @@ export interface KPIIconProps {
 }
 
 /**
- * Variant B — Administrative Dashboard Icon: dark colored icon (22-26px) inside
- * soft pastel rounded square tile (44-52px) per Jivnara_UI_Guide.docx.
+ * Administrative dashboard icon using the shared flat portal treatment.
  */
-export function KPIIcon({
-  iconKey = 'panchayat',
-  domain,
-  size = 48,
-  iconSize = 24,
-}: KPIIconProps) {
+export function KPIIcon({ iconKey = 'panchayat', size = 48, iconSize = 24 }: KPIIconProps) {
   const meta = getGpdpIconMeta(iconKey);
   const IconComp = meta.icon;
-  const palette = domain ? SERVICE_ICON_PALETTES[domain] : meta.palette;
 
   return (
     <Flex
       w={`${size}px`}
       h={`${size}px`}
-      borderRadius="14px"
-      bg={palette.tileBg}
-      color={palette.iconColor}
+      borderRadius="8px"
+      borderWidth="1px"
+      borderColor="#E5E7EB"
+      bg="#FFF0DB"
+      color="#9A5B25"
       alignItems="center"
       justifyContent="center"
       flexShrink={0}
       aria-hidden="true"
     >
-      <IconComp size={iconSize} strokeWidth={ICON_STROKE_WIDTH} color={palette.iconColor} />
+      <IconComp size={iconSize} strokeWidth={ICON_STROKE_WIDTH} color="#9A5B25" />
     </Flex>
   );
 }

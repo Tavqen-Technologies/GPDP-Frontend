@@ -8,7 +8,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
-import { NoticeBoardIllustration } from '@/components/common/ModuleIllustrations';
 import { AnnouncementTickerBar } from '@/features/dashboard/components/AnnouncementTickerBar';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { Pagination } from '@/components/data-display/pagination';
@@ -237,8 +236,6 @@ export function NoticeListView() {
               : 'Digital Notice Board — official orders, Gram Sabha circulars, and public announcements.'
           }
           iconKey="notices"
-          gradient="linear-gradient(120deg, #FFF7DE, #FFE9CE, #FFF5E8)"
-          illustration={<NoticeBoardIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tNotices('title') },
@@ -312,14 +309,14 @@ export function NoticeListView() {
                 minH="9"
                 borderRadius="12px"
                 borderWidth="1px"
-                borderColor={selectedCategory === '' ? '#5288E8' : '#D7E1EB'}
-                bg={selectedCategory === '' ? '#DFE8FF' : '#FFFFFF'}
-                color={selectedCategory === '' ? '#174D88' : '#344553'}
+                borderColor={selectedCategory === '' ? 'action.primary' : 'border.default'}
+                bg={selectedCategory === '' ? 'action.primary.subtle' : 'bg.surface'}
+                color={selectedCategory === '' ? 'action.primary' : 'fg.secondary'}
                 fontSize="sm"
                 fontWeight="semibold"
                 _hover={{
-                  bg: selectedCategory === '' ? '#DFE8FF' : '#F6FAFD',
-                  color: selectedCategory === '' ? '#174D88' : '#075A95',
+                  bg: selectedCategory === '' ? 'action.primary.subtle' : 'bg.subtle',
+                  color: selectedCategory === '' ? 'action.primary' : 'fg.default',
                 }}
               >
                 {tCommon('all')}
@@ -341,14 +338,14 @@ export function NoticeListView() {
                     minH="9"
                     borderRadius="12px"
                     borderWidth="1px"
-                    borderColor={active ? '#5288E8' : '#D7E1EB'}
-                    bg={active ? '#DFE8FF' : '#FFFFFF'}
-                    color={active ? '#174D88' : '#344553'}
+                    borderColor={active ? 'action.primary' : 'border.default'}
+                    bg={active ? 'action.primary.subtle' : 'bg.surface'}
+                    color={active ? 'action.primary' : 'fg.secondary'}
                     fontSize="sm"
                     fontWeight="medium"
                     _hover={{
-                      bg: active ? '#DFE8FF' : '#F6FAFD',
-                      color: active ? '#174D88' : '#075A95',
+                      bg: active ? 'action.primary.subtle' : 'bg.subtle',
+                      color: active ? 'action.primary' : 'fg.default',
                     }}
                   >
                     {NOTICE_CATEGORY_LABELS[key][locale]}

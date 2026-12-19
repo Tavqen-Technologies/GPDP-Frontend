@@ -1,19 +1,14 @@
 /**
- * Centralized Jivnara UI Guide gradients, translucent surfaces, and filter tokens.
+ * Centralized Gram Panchayat portal surfaces and shadow tokens.
  * Single source of truth consumed across all 11 GPDP portals.
  */
 
 export const HEADER_GRADIENT_STYLE = {
-  backgroundImage:
-    'linear-gradient(to bottom, rgba(255,255,255,0) 0px, #FFFFFF 150px), linear-gradient(105deg, #A9DDFB 0%, #ACDAFD 36%, #ACABF9 56%, #AEBAFC 78%, #AEA5FA 100%)',
-  backgroundRepeat: 'no-repeat',
+  backgroundColor: '#FFFFFF',
 } as const;
 
 export const AUTH_HEADER_GRADIENT_STYLE = {
   backgroundColor: '#FFFFFF',
-  backgroundImage:
-    'linear-gradient(to bottom, rgba(255,255,255,0) 0px, #FFFFFF 220px), linear-gradient(105deg, #A9DDFB 0%, #ACDAFD 36%, #ACABF9 56%, #AEBAFC 78%, #AEA5FA 100%)',
-  backgroundRepeat: 'no-repeat',
 } as const;
 
 export type KpiTone = 'blue' | 'green' | 'amber' | 'red' | 'purple';
@@ -29,90 +24,84 @@ export const KPI_CARD_STYLES: Record<
   }
 > = {
   blue: {
-    gradient: 'linear-gradient(140deg, #E4F3FF 0%, #FFFFFF 72%)',
-    tileBg: '#E4F3FF',
-    iconColor: '#075A95',
-    accentCornerBg: 'rgba(169, 221, 251, 0.28)',
-    statusDotColor: '#075A95',
+    gradient: 'none',
+    tileBg: '#FFF0DB',
+    iconColor: '#9A5B25',
+    accentCornerBg: '#FFFFFF',
+    statusDotColor: '#9A5B25',
   },
   green: {
-    gradient: 'linear-gradient(140deg, #E4F6EB 0%, #FFFFFF 72%)',
-    tileBg: '#E4F6EB',
-    iconColor: '#19663D',
-    accentCornerBg: 'rgba(228, 246, 235, 0.55)',
-    statusDotColor: '#19663D',
+    gradient: 'none',
+    tileBg: '#E7F3E8',
+    iconColor: '#2E7D32',
+    accentCornerBg: '#FFFFFF',
+    statusDotColor: '#2E7D32',
   },
   amber: {
-    gradient: 'linear-gradient(140deg, #FFF1DE 0%, #FFFFFF 72%)',
-    tileBg: '#FFF1DE',
-    iconColor: '#924400',
-    accentCornerBg: 'rgba(255, 241, 222, 0.65)',
-    statusDotColor: '#924400',
+    gradient: 'none',
+    tileBg: '#FFF7E8',
+    iconColor: '#D97706',
+    accentCornerBg: '#FFFFFF',
+    statusDotColor: '#D97706',
   },
   red: {
-    gradient: 'linear-gradient(140deg, #FFE8EE 0%, #FFFFFF 72%)',
-    tileBg: '#FFE8EE',
-    iconColor: '#AE1633',
-    accentCornerBg: 'rgba(255, 232, 238, 0.65)',
-    statusDotColor: '#AE1633',
+    gradient: 'none',
+    tileBg: '#FCEBE8',
+    iconColor: '#C0392B',
+    accentCornerBg: '#FFFFFF',
+    statusDotColor: '#C0392B',
   },
   purple: {
-    gradient: 'linear-gradient(140deg, #F1E8FF 0%, #FFFFFF 72%)',
-    tileBg: '#F1E8FF',
-    iconColor: '#6838A2',
-    accentCornerBg: 'rgba(241, 232, 255, 0.65)',
-    statusDotColor: '#6838A2',
+    gradient: 'none',
+    tileBg: '#F1EAF8',
+    iconColor: '#475569',
+    accentCornerBg: '#FFFFFF',
+    statusDotColor: '#475569',
   },
 };
 
 export const TRANSLUCENT_SURFACES = {
   headerControl: {
-    backgroundColor: '#FFFFFFB8',
-    backdropFilter: 'blur(14px) saturate(125%)',
-    WebkitBackdropFilter: 'blur(14px) saturate(125%)',
+    backgroundColor: '#FFFFFF',
   },
   stickyNav: {
-    backgroundColor: '#FFFFFFEB',
-    backdropFilter: 'blur(18px)',
-    WebkitBackdropFilter: 'blur(18px)',
+    backgroundColor: '#FFFFFF',
   },
   dialogBackdrop: {
-    backgroundColor: '#10294B52',
-    backdropFilter: 'blur(4px)',
-    WebkitBackdropFilter: 'blur(4px)',
+    backgroundColor: '#1E3A5F52',
   },
 } as const;
 
 export const JIVNARA_COLORS = {
   pageBg: '#FFFFFF',
   cardBg: '#FFFFFF',
-  coolWhite: '#F6FAFD',
-  border: '#D7E1EB',
-  divider: '#E6EDF4',
-  selectedItem: '#DFE8FF',
-  selectedText: '#174D88',
-  primaryBlue: '#075A95',
-  deepNavy: '#1E1E69',
-  primaryHover: '#064979',
-  primaryPressed: '#07355A',
-  secondaryBg: '#E4F3FF',
-  successGreen: '#19663D',
-  dangerRed: '#AE1633',
-  disabledBg: '#EDF1F5',
-  disabledText: '#596575',
-  headingPrimary: '#191D20',
-  headingSecondary: '#23374B',
-  bodyText: '#344553',
-  mutedText: '#566779',
+  coolWhite: '#F8FAFC',
+  border: '#E5E7EB',
+  divider: '#E5E7EB',
+  selectedItem: '#FFF0DB',
+  selectedText: '#7C451B',
+  primaryBlue: '#9A5B25',
+  deepNavy: '#1E3A5F',
+  primaryHover: '#7C451B',
+  primaryPressed: '#613616',
+  secondaryBg: '#FFF0DB',
+  successGreen: '#2E7D32',
+  dangerRed: '#C0392B',
+  disabledBg: '#F9FAFB',
+  disabledText: '#64748B',
+  headingPrimary: '#202020',
+  headingSecondary: '#475569',
+  bodyText: '#475569',
+  mutedText: '#64748B',
   whiteText: '#FFFFFF',
-  focusOutline: '#1263AC',
+  focusOutline: '#1E3A5F',
 } as const;
 
 export const JIVNARA_SHADOWS = {
-  searchAndButton: '0 2px 4px #15345617',
-  cardAndKpi: '0 2px 4px #1534560A, 0 6px 18px #1534560F',
-  menuAndHover: '0 4px 8px #1534560F, 0 12px 28px #1534561A',
-  dialog: '0 20px 64px #10294B33',
-  bottomNav: '0 -4px 18px #15345612',
-  circularIconFilter: 'drop-shadow(0 3px 4px #12386529)',
+  searchAndButton: '0 1px 3px #1E3A5F0A',
+  cardAndKpi: '0 1px 3px #1E3A5F0A',
+  menuAndHover: '0 2px 6px #1E3A5F12',
+  dialog: '0 12px 32px #1E3A5F1F',
+  bottomNav: '0 -1px 4px #1E3A5F0A',
+  circularIconFilter: 'none',
 } as const;

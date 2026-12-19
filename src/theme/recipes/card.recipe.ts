@@ -10,7 +10,7 @@ export const cardSlotRecipe = defineSlotRecipe({
       color: '#344553',
       borderRadius: 'xl', // 18px
       borderWidth: '1px',
-      borderColor: '#E6EDF4',
+      borderColor: '#E5E7EB',
       overflow: 'hidden',
       transitionProperty: 'box-shadow, border-color, background-color',
       transitionDuration: 'normal',
@@ -66,28 +66,28 @@ export const cardSlotRecipe = defineSlotRecipe({
       elevated: {
         root: {
           bg: '#FFFFFF',
-          borderColor: '#E6EDF4',
+          borderColor: '#E5E7EB',
           boxShadow: 'card',
         },
       },
       outline: {
         root: {
           bg: '#FFFFFF',
-          borderColor: '#E6EDF4',
+          borderColor: '#E5E7EB',
           boxShadow: 'card',
         },
       },
       subtle: {
         root: {
           bg: '#F6FAFD',
-          borderColor: '#D7E1EB',
+          borderColor: '#E5E7EB',
           boxShadow: 'none',
         },
       },
       interactive: {
         root: {
           bg: '#FFFFFF',
-          borderColor: '#E6EDF4',
+          borderColor: '#E5E7EB',
           boxShadow: 'card',
           cursor: 'pointer',
           _hover: {

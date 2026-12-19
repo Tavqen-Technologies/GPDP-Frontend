@@ -1,26 +1,29 @@
 # Color Guidelines — GPDP Frontend
 
-## Palette Source
+The portal uses a restrained pure-white palette inspired by Indian public-service portals. Use semantic tokens in components rather than introducing page-specific colors.
 
-Aligned with the approved **Google Stitch GPDP HTML Design System** tokens (`light-primary`, `light-secondary`, `light-surface`, `light-on-surface`, `light-outline-variant`, and semantic status pairs).
+## Core Palette (`src/theme/tokens/colors.ts`)
 
-## Core Scales (`src/theme/tokens/colors.ts`)
+- **Page and card backgrounds:** white `#FFFFFF`.
+- **Secondary and muted surfaces:** `#F8FAFC` and `#F9FAFB`.
+- **Borders and dividers:** `#E5E7EB`.
+- **Primary action:** saffron-brown `#9A5B25`; hover `#7C451B`.
+- **Official/navy accent:** `#1E3A5F`.
+- **Text:** primary `#202020`, secondary `#475569`, muted `#64748B`.
 
-- **Primary (`primary.50` – `primary.950`, Panchayat Forest Green):** `#EDF7F2` (`50`), `#A4F3CC` (`100`), `#89D6B1` (`200`), `#92D5A8` (`300`), `#3FA47A` (`400`), `#228760` (`500`), `#176B4D` (`600`), `#005138` (`700`), `#00391E` (`800`), `#17352C` (`900`), `#0B1F19` (`950`).
-- **Secondary / Accent (`secondary.*`, Warm Saffron Gold):** `#E69520` (`600` primary accent), `#FFEEDF` (`50` container), `#D48414` (`700` hover), `#2B1700` (`950` high-contrast foreground).
-- **Neutral (`neutral.*`, Warm Parchment & Forest Ink):** Page `#FFF9EF` (`50`), Card `#FFFFFF` (`0`), Container Low `#F7F1E6` (`100`), Container `#EFE9DD` (`200`), Default Border `#BEC9C1` (`300`), Strong Border `#57615A` (`500`), Muted Text `#2F4C43` (`600`), Primary Text `#17352C` (`900`), Dark Surface `#111411` (`950`).
-- **Status (`status.*`):** Success `#2E8B57` (`#C2FFD2` container / `#00210F` fg), Warning `#B86B00` (`#FFEEE1` / `#2D1600`), Error `#B3261E` (`#FFDAD5` / `#410001`), Info `#1769AA` (`#D1E4FF` / `#001D36`).
+## Status Colors
+
+- **Complete / success:** `#2E7D32` with soft background `#E7F3E8`.
+- **In progress / warning:** `#D97706` with soft background `#FFF7E8`.
+- **Urgent / error:** `#C0392B` with soft background `#FCEBE8`.
+- **Information:** `#1D4ED8` with soft background `#EAF1F9`.
+
+Use the matching `status.*` tokens and pair color with a text label or icon; do not communicate status by color alone.
 
 ## Semantic Tokens (`src/theme/semantic-tokens/colors.ts`)
 
-- Surfaces: `bg.page`, `bg.surface`, `bg.panel`, `bg.subtle`, `bg.muted`, `bg.emphasized`, `bg.inverted`
-- Text: `fg.default`, `fg.muted`, `fg.subtle`, `fg.inverted`
-- Borders: `border.default`, `border.strong`, `border.focus`
-- Actions: `action.primary` (`.hover`, `.active`, `.subtle`, `.fg`), `action.secondary` (`.hover`, `.subtle`, `.fg`)
-- Status: `status.success`, `status.warning`, `status.error`, `status.info`, `status.neutral` (each with `.subtle`, `.border`, `.fg`)
+Use `bg.*`, `fg.*`, `border.*`, `action.*`, and `status.*` tokens for surfaces, text, controls, and status indicators. Citizen-specific aliases remain available for existing views, but should use the same palette rather than introducing new color families.
 
-## Accessibility & Dark Mode Extensibility
+## Typography and Accessibility
 
-- Light mode is prioritized and default.
-- All semantic tokens use `{ _light, _dark }` maps matching Stitch light and dark definitions so future dark mode support can be enabled without rewriting component props.
-- Status states always combine semantic color tokens with text labels and Lucide icons (`src/theme/status-styles.ts`).
+Use Inter for Latin text and Noto Sans Devanagari for Hindi. Body copy should use a line-height close to `1.6`; preserve visible keyboard focus and sufficient text contrast.

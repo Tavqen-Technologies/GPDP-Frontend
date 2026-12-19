@@ -51,18 +51,18 @@ export function LanguageSwitcher({
       role="group"
       aria-label={t('languageLabel')}
       gap="0.5"
-      bg="#F6FAFD"
+      bg="#FAF8F5"
       p="0.5"
       borderRadius="md"
       borderWidth="1px"
-      borderColor="#D7E1EB"
+      borderColor="#E5E0D8"
       flexShrink={0}
     >
       {showIcon ? (
         <Languages
           size={ICON_SIZES.sm}
           strokeWidth={ICON_STROKE_WIDTH}
-          color="#075A95"
+          color="#9A5B25"
           aria-hidden="true"
           style={{ marginInlineStart: '6px', marginInlineEnd: '2px' }}
         />
@@ -86,13 +86,13 @@ export function LanguageSwitcher({
             fontSize="clamp(11.5px, 0.75rem, 13px)"
             whiteSpace="nowrap"
             fontWeight="semibold"
-            bg={isSelected ? '#075A95' : 'transparent'}
+            bg={isSelected ? '#9A5B25' : 'transparent'}
             color={isSelected ? '#FFFFFF' : '#344553'}
             cursor="pointer"
             transition="all 150ms ease"
             _hover={{
-              bg: isSelected ? '#064979' : '#DFE8FF',
-              color: isSelected ? '#FFFFFF' : '#174D88',
+              bg: isSelected ? '#7D451B' : '#F5EFE8',
+              color: isSelected ? '#FFFFFF' : '#7D451B',
             }}
           >
             {visibleText}

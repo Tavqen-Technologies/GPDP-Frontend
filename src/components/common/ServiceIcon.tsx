@@ -14,9 +14,7 @@ export interface ServiceIconProps {
 }
 
 /**
- * Unified ServiceIcon entry point supporting both:
- * - Variant A ('gradient'): 56px circular gradient icon with white 26px symbol
- * - Variant B ('tile'): 44-52px pastel rounded-square tile with dark icon
+ * Unified ServiceIcon entry point with compatibility for both legacy variants.
  */
 export function ServiceIcon({
   variant = 'tile',
@@ -38,12 +36,5 @@ export function ServiceIcon({
     );
   }
 
-  return (
-    <KPIIcon
-      iconKey={iconKey}
-      domain={domain}
-      size={size ?? 48}
-      iconSize={iconSize ?? 24}
-    />
-  );
+  return <KPIIcon iconKey={iconKey} domain={domain} size={size ?? 48} iconSize={iconSize ?? 24} />;
 }
