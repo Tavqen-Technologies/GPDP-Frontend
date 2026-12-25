@@ -470,7 +470,6 @@ export function MyComplaintsView() {
                           overflow="hidden"
                           w="140px"
                         >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={selectedComplaint.resolutionEvidenceUrl}
                             alt={getComplaintStatusMeta('RESOLVED').label[locale]}

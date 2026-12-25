@@ -17,7 +17,6 @@ import { AppAlert } from '@/components/feedback/alert';
 import { ErrorState } from '@/components/feedback/error-state';
 import { AppModal } from '@/components/feedback/modal';
 import { PageLoader } from '@/components/feedback/page-loader';
-import { CardSkeleton } from '@/components/feedback/skeletons';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { PROJECT_STATUS_LABELS } from '@/constants/citizen.constants';
 import { ROUTES } from '@/config/routes.config';
@@ -287,7 +286,6 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
                         cursor="pointer"
                         onClick={() => setPreviewMedia({ url: item.url, caption: item.caption[locale] })}
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={item.url}
                           alt={item.caption[locale]}
@@ -320,7 +318,6 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
                       })
                     }
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={project.beforeImageUrl}
                       alt={`${project.title[locale]} - Before`}
@@ -340,7 +337,6 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
                       })
                     }
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={project.afterImageUrl}
                       alt={`${project.title[locale]} - After`}
@@ -365,7 +361,6 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
           title={previewMedia?.caption ?? ''}
         >
           {previewMedia ? (
-            /* eslint-disable-next-line @next/next/no-img-element */
             <img
               src={previewMedia.url}
               alt={previewMedia.caption}

@@ -50,7 +50,6 @@ export function DocumentViewer({ url, title, type, fileName }: DocumentViewerPro
 
         {type === 'IMAGE' ? (
           <Box borderRadius="md" overflow="hidden" borderWidth="1px" borderColor="border.default">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={url}
               alt={title}

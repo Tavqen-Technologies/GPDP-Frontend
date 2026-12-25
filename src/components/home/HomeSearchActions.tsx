@@ -72,7 +72,7 @@ export function HomeSearchActions({
           gap="2"
           boxShadow={JIVNARA_SHADOWS.searchAndButton}
         >
-          <Box flex="1 1 155px" minW="0">
+          <Box flex="1 1 135px" minW="0">
             <SearchBar
               embedded
               label={tCitizen('globalSearchLabel')}

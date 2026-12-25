@@ -10,7 +10,6 @@ import { NoticeBoardIllustration } from '@/components/common/ModuleIllustrations
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { ErrorState } from '@/components/feedback/error-state';
 import { PageLoader } from '@/components/feedback/page-loader';
-import { CardSkeleton } from '@/components/feedback/skeletons';
 import { notify } from '@/components/feedback/toast';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { NOTICE_CATEGORY_LABELS } from '@/constants/citizen.constants';

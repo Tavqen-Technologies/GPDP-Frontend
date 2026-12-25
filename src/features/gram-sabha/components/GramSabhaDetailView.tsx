@@ -11,7 +11,6 @@ import { StatusBadge } from '@/components/data-display/status-badge';
 import { AppAlert } from '@/components/feedback/alert';
 import { ErrorState } from '@/components/feedback/error-state';
 import { PageLoader } from '@/components/feedback/page-loader';
-import { CardSkeleton } from '@/components/feedback/skeletons';
 import { AppLinkButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
 import { QUERY_KEYS } from '@/lib/query-keys';
@@ -333,7 +332,6 @@ export function GramSabhaDetailView({ meetingId }: { meetingId: string }) {
                         borderColor="border.default"
                         overflow="hidden"
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={photo.url}
                           alt={photo.caption[locale]}
