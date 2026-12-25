@@ -1,5 +1,3 @@
-'use client';
-
 import { Flex, Stack, Text } from '@chakra-ui/react';
 import type { KeyValueListProps } from './KeyValueList.types';
 

@@ -1,14 +1,10 @@
-'use client';
-
 import { chakra, HStack } from '@chakra-ui/react';
-import { Languages } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
-import { useTransition } from 'react';
+import { LuLanguages } from 'react-icons/lu';
 import { SUPPORTED_LOCALES } from '@/i18n/config';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { persistLocalePreference } from '@/i18n/locale-helper';
 import { usePreferenceStore } from '@/store';
-import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
+import { ICON_SIZES } from '@/theme';
 import type { AppLocale } from '@/types';
 
 export interface LanguageSwitcherProps {
@@ -24,10 +20,8 @@ export function LanguageSwitcher({
   shortLabels = false,
   onLocaleChange,
 }: LanguageSwitcherProps) {
-  const activeLocale = useLocale() as AppLocale;
+  const activeLocale = useLocale();
   const t = useTranslations('accessibility');
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
   const setStoredLocale = usePreferenceStore((state) => state.setLocale);
 
   const handleSelectLocale = (nextLocale: AppLocale) => {
@@ -38,10 +32,6 @@ export function LanguageSwitcher({
     setStoredLocale(nextLocale);
     persistLocalePreference(nextLocale);
     onLocaleChange?.(nextLocale);
-
-    startTransition(() => {
-      router.refresh();
-    });
   };
 
   const minH = size === 'sm' ? '30px' : '38px';
@@ -59,9 +49,8 @@ export function LanguageSwitcher({
       flexShrink={0}
     >
       {showIcon ? (
-        <Languages
+        <LuLanguages
           size={ICON_SIZES.sm}
-          strokeWidth={ICON_STROKE_WIDTH}
           color="#075A95"
           aria-hidden="true"
           style={{ marginInlineStart: '6px', marginInlineEnd: '2px' }}
@@ -78,7 +67,6 @@ export function LanguageSwitcher({
             type="button"
             aria-label={ariaLabel}
             aria-pressed={isSelected}
-            disabled={isPending}
             onClick={() => handleSelectLocale(localeCode)}
             minH={minH}
             px="8px"

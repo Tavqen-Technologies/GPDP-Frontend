@@ -1,5 +1,3 @@
-'use client';
-
 import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
 import type { SarpanchMonthlyComplaintPoint } from '../types';
 import type { AppLocale } from '@/types';

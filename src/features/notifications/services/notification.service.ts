@@ -1,7 +1,7 @@
 import { API_ENDPOINTS } from '@/services/api/endpoints';
-import { apiGet, apiPatch } from '@/services/api/request';
+import { apiGet, apiPost, apiPut } from '@/services/api/request';
 import type { PaginatedResponse } from '@/services/api/types';
-import type { Notification } from '@/types';
+import type { Notification, NotificationPreferences } from '@/types';
 
 export type NotificationsListResponse = PaginatedResponse<Notification> & {
   unreadCount: number;
@@ -9,23 +9,39 @@ export type NotificationsListResponse = PaginatedResponse<Notification> & {
 
 export const notificationService = {
   list: (
-    params: { page?: number; limit?: number; category?: string; unreadOnly?: boolean },
+    params: {
+      page?: number;
+      limit?: number;
+      category?: string;
+      unreadOnly?: boolean;
+      readStatus?: 'ALL' | 'UNREAD' | 'READ';
+    },
     userId?: string,
   ) =>
-    apiGet<NotificationsListResponse>(API_ENDPOINTS.NOTIFICATIONS.LIST, {
+    apiGet<NotificationsListResponse>(API_ENDPOINTS.ME.NOTIFICATIONS, {
       params,
       headers: userId ? { 'x-mock-user-id': userId } : undefined,
     }),
 
   markRead: (id: string, userId?: string) =>
-    apiPatch<{ notification: Notification; unreadCount: number }>(
-      API_ENDPOINTS.NOTIFICATIONS.READ(id),
+    apiPost<{ notification: Notification; unreadCount: number }>(
+      API_ENDPOINTS.ME.NOTIFICATION_READ(id),
       undefined,
       { headers: userId ? { 'x-mock-user-id': userId } : undefined },
     ),
 
   markAllRead: (userId?: string) =>
-    apiPatch<{ unreadCount: number }>(API_ENDPOINTS.NOTIFICATIONS.READ_ALL, undefined, {
+    apiPost<{ unreadCount: number }>(API_ENDPOINTS.ME.NOTIFICATIONS_READ_ALL, undefined, {
+      headers: userId ? { 'x-mock-user-id': userId } : undefined,
+    }),
+
+  getPreferences: (userId?: string) =>
+    apiGet<NotificationPreferences>(API_ENDPOINTS.ME.NOTIFICATION_PREFERENCES, {
+      headers: userId ? { 'x-mock-user-id': userId } : undefined,
+    }),
+
+  updatePreferences: (payload: NotificationPreferences, userId?: string) =>
+    apiPut<NotificationPreferences>(API_ENDPOINTS.ME.NOTIFICATION_PREFERENCES, payload, {
       headers: userId ? { 'x-mock-user-id': userId } : undefined,
     }),
 };

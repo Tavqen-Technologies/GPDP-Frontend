@@ -1,5 +1,3 @@
-'use client';
-
 import { Box, chakra, useRecipe } from '@chakra-ui/react';
 import { badgeRecipe } from '@/theme';
 import type { StatusBadgeProps } from './StatusBadge.types';

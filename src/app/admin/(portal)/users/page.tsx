@@ -1,5 +1,5 @@
-import { RoleModuleView } from '@/features/portals';
+import { UserManagementModule } from '@/features/user-management';
 
-export default function ModuleListPage() {
-  return <RoleModuleView roleSlug="admin" moduleSlug="users" />;
+export default function AdminUsersPage() {
+  return <UserManagementModule roleSlug="admin" />;
 }

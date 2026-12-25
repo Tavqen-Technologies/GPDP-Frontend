@@ -1,9 +1,7 @@
-'use client';
-
 import { Box, Flex, HStack, Text } from '@chakra-ui/react';
-import { ChevronLeft, ChevronRight, Megaphone, Pause, Play } from 'lucide-react';
-import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { LuChevronLeft, LuChevronRight, LuMegaphone, LuPause, LuPlay } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
+import { useTranslations } from '@/i18n/I18nContext';
 import { useMemo, useState } from 'react';
 import { ROUTES } from '@/config/routes.config';
 import { ICON_STROKE_WIDTH } from '@/theme';
@@ -81,20 +79,20 @@ export function AnnouncementTickerBar({
         gap={{ base: '2.5', md: '3' }}
       >
         {/* Left: Red Rounded Label Badge */}
-        <HStack justifyContent="space-between" alignItems="center" flexShrink={0}>
+        <HStack justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="2" minW="0" flexShrink={0}>
           <HStack
-            gap="2"
+            gap="1.5"
             bg="#DC2626"
             color="#FFFFFF"
-            px="3"
+            px={{ base: '2.5', md: '3' }}
             py="1.5"
             borderRadius="full"
-            fontSize="0.8125rem"
+            fontSize={{ base: '0.75rem', md: '0.8125rem' }}
             fontWeight="700"
             whiteSpace="nowrap"
             flexShrink={0}
           >
-            <Megaphone size={16} strokeWidth={ICON_STROKE_WIDTH} color="#FFFFFF" aria-hidden="true" />
+            <LuMegaphone size={16} strokeWidth={ICON_STROKE_WIDTH} color="#FFFFFF" aria-hidden="true" />
             <span>{tCitizen('importantAnnouncement')}</span>
           </HStack>
 
@@ -103,23 +101,23 @@ export function AnnouncementTickerBar({
             <TickerControlButton
               label={tCitizen('announcementPrev')}
               onClick={handlePrev}
-              icon={<ChevronLeft size={16} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuChevronLeft size={16} strokeWidth={ICON_STROKE_WIDTH} />}
             />
             <TickerControlButton
               label={manualPaused ? tCitizen('announcementPlay') : tCitizen('announcementPause')}
               onClick={() => setManualPaused((prev) => !prev)}
               icon={
                 manualPaused ? (
-                  <Play size={15} strokeWidth={ICON_STROKE_WIDTH} />
+                  <LuPlay size={15} strokeWidth={ICON_STROKE_WIDTH} />
                 ) : (
-                  <Pause size={15} strokeWidth={ICON_STROKE_WIDTH} />
+                  <LuPause size={15} strokeWidth={ICON_STROKE_WIDTH} />
                 )
               }
             />
             <TickerControlButton
               label={tCitizen('announcementNext')}
               onClick={handleNext}
-              icon={<ChevronRight size={16} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuChevronRight size={16} strokeWidth={ICON_STROKE_WIDTH} />}
             />
           </HStack>
         </HStack>
@@ -138,7 +136,7 @@ export function AnnouncementTickerBar({
               textDecoration="none"
               _hover={{ textDecoration: 'underline' }}
             >
-              <Link href={ROUTES.CITIZEN.NOTICE_DETAIL(activeNotice.id)}>
+              <Link to={ROUTES.CITIZEN.NOTICE_DETAIL(activeNotice.id)}>
                 {activeNotice.title[locale]} ({formatDate(activeNotice.publishedAt, { locale })})
               </Link>
             </Box>
@@ -179,23 +177,23 @@ export function AnnouncementTickerBar({
           <TickerControlButton
             label={tCitizen('announcementPrev')}
             onClick={handlePrev}
-            icon={<ChevronLeft size={16} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuChevronLeft size={16} strokeWidth={ICON_STROKE_WIDTH} />}
           />
           <TickerControlButton
             label={manualPaused ? tCitizen('announcementPlay') : tCitizen('announcementPause')}
             onClick={() => setManualPaused((prev) => !prev)}
             icon={
               manualPaused ? (
-                <Play size={15} strokeWidth={ICON_STROKE_WIDTH} />
+                <LuPlay size={15} strokeWidth={ICON_STROKE_WIDTH} />
               ) : (
-                <Pause size={15} strokeWidth={ICON_STROKE_WIDTH} />
+                <LuPause size={15} strokeWidth={ICON_STROKE_WIDTH} />
               )
             }
           />
           <TickerControlButton
             label={tCitizen('announcementNext')}
             onClick={handleNext}
-            icon={<ChevronRight size={16} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuChevronRight size={16} strokeWidth={ICON_STROKE_WIDTH} />}
           />
           <Box
             asChild
@@ -214,7 +212,7 @@ export function AnnouncementTickerBar({
             _hover={{ bg: '#FEE2E2' }}
             _focusVisible={{ outline: '3px solid #1263AC', outlineOffset: '3px' }}
           >
-            <Link href={ROUTES.CITIZEN.NOTICES}>{tCommon('viewAll')}</Link>
+            <Link to={ROUTES.CITIZEN.NOTICES}>{tCommon('viewAll')}</Link>
           </Box>
         </HStack>
       </Flex>
@@ -243,7 +241,7 @@ function TickerNoticeItem({
         _focusVisible={{ outline: '3px solid #1263AC', outlineOffset: '3px' }}
       >
         <Link
-          href={ROUTES.CITIZEN.NOTICE_DETAIL(notice.id)}
+          to={ROUTES.CITIZEN.NOTICE_DETAIL(notice.id)}
           tabIndex={decorative ? -1 : undefined}
         >
           {notice.title[locale]}

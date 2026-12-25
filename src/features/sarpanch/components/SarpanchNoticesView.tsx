@@ -1,9 +1,7 @@
-'use client';
-
 import { Box, Flex, Grid, HStack, Stack, Table, Text } from '@chakra-ui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, FileText, RotateCcw } from 'lucide-react';
-import { useLocale } from 'next-intl';
+import { LuArrowLeft, LuCircleCheck, LuFileText, LuRotateCcw } from 'react-icons/lu';
+import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { SearchBar } from '@/components/data-display/search-bar';
@@ -360,7 +358,7 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
           href={ROUTES.SARPANCH.NOTICES}
           variant="outline"
           size="sm"
-          startIcon={<ArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+          startIcon={<LuArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
         >
           {locale === 'hi' ? 'सूचना सूची' : 'All Notices'}
         </AppLinkButton>
@@ -383,7 +381,7 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
               <Stack gap="4">
                 <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
                   <HStack gap="2">
-                    <FileText size={18} color="#075A95" strokeWidth={ICON_STROKE_WIDTH} />
+                    <LuFileText size={18} color="#075A95" strokeWidth={ICON_STROKE_WIDTH} />
                     <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                       {locale === 'hi' ? 'नागरिक पोर्टल पूर्वावलोकन' : 'Citizen-Facing Preview'}
                     </Text>
@@ -485,7 +483,7 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
                       type="button"
                       variant="primary"
                       loading={reviewMutation.isPending}
-                      startIcon={<CheckCircle2 size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+                      startIcon={<LuCircleCheck size={15} strokeWidth={ICON_STROKE_WIDTH} />}
                       onClick={() => handleAction('COMPLETE')}
                     >
                       {locale === 'hi' ? 'समीक्षा पूरी करें' : 'Complete Review'}
@@ -494,7 +492,7 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
                       type="button"
                       variant="outline"
                       loading={reviewMutation.isPending}
-                      startIcon={<RotateCcw size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+                      startIcon={<LuRotateCcw size={15} strokeWidth={ICON_STROKE_WIDTH} />}
                       onClick={() => handleAction('CORRECTION')}
                     >
                       {locale === 'hi' ? 'सुधार भेजें' : 'Send Correction'}

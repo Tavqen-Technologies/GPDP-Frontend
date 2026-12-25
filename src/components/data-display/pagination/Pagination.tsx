@@ -1,7 +1,5 @@
-'use client';
-
 import { Flex, HStack, Text } from '@chakra-ui/react';
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { LuChevronLeft, LuChevronRight, LuChevronsLeft, LuChevronsRight } from 'react-icons/lu';
 import { SelectField } from '@/components/forms/select-field';
 import { AppIconButton } from '@/components/ui/icon-button';
 import { APP_CONFIG } from '@/config/app.config';
@@ -85,7 +83,7 @@ export function Pagination({
             variant="outline"
             size="sm"
             disabled={!canGoPrev}
-            icon={<ChevronsLeft size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuChevronsLeft size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={() => onPageChange(1)}
           />
           <AppIconButton
@@ -93,7 +91,7 @@ export function Pagination({
             variant="outline"
             size="sm"
             disabled={!canGoPrev}
-            icon={<ChevronLeft size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuChevronLeft size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={() => onPageChange(currentPage - 1)}
           />
 
@@ -106,7 +104,7 @@ export function Pagination({
             variant="outline"
             size="sm"
             disabled={!canGoNext}
-            icon={<ChevronRight size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuChevronRight size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={() => onPageChange(currentPage + 1)}
           />
           <AppIconButton
@@ -114,7 +112,7 @@ export function Pagination({
             variant="outline"
             size="sm"
             disabled={!canGoNext}
-            icon={<ChevronsRight size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuChevronsRight size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={() => onPageChange(totalPages)}
           />
         </HStack>

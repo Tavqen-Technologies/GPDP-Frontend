@@ -1,7 +1,5 @@
-'use client';
-
 import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
-import { CalendarDays, MapPin } from 'lucide-react';
+import { LuCalendarDays, LuMapPin } from 'react-icons/lu';
 import { AppLinkButton } from '@/components/ui/button';
 import { ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 
@@ -103,13 +101,13 @@ export function GramSabhaBanner({
 
         <Stack gap="2">
           <HStack gap="2.5" alignItems="center">
-            <CalendarDays size={18} strokeWidth={ICON_STROKE_WIDTH} color="#A9DDFB" aria-hidden="true" />
+            <LuCalendarDays size={18} strokeWidth={ICON_STROKE_WIDTH} color="#A9DDFB" aria-hidden="true" />
             <Text fontSize="0.9375rem" fontWeight="600" color="#FFFFFF">
               {dateTimeText}
             </Text>
           </HStack>
           <HStack gap="2.5" alignItems="center">
-            <MapPin size={18} strokeWidth={ICON_STROKE_WIDTH} color="#A9DDFB" aria-hidden="true" />
+            <LuMapPin size={18} strokeWidth={ICON_STROKE_WIDTH} color="#A9DDFB" aria-hidden="true" />
             <Text fontSize="0.9375rem" fontWeight="500" color="#DFE8FF">
               {locationText}
             </Text>

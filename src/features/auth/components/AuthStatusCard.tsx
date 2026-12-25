@@ -1,23 +1,21 @@
-'use client';
-
 import { HStack, Stack, Text } from '@chakra-ui/react';
-import { ShieldAlert } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { LuShieldAlert } from 'react-icons/lu';
+import { useNavigate } from 'react-router-dom';
+import { useTranslations } from '@/i18n/I18nContext';
 import { AppAlert } from '@/components/feedback/alert';
 import { AuthLayout } from '@/components/layouts';
 import { AppButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
 import { useAuthStore } from '@/store';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
-import { getRoleDashboard } from '@/utils/permissions';
+import { ROLE_DASHBOARD_MAP } from '@/utils/authorization';
 
 export function AuthStatusCard({
   variant,
 }: {
   variant: 'unauthorized' | 'access-denied' | 'session-expired';
 }) {
-  const router = useRouter();
+  const navigate = useNavigate();
   const tAuth = useTranslations('auth');
   const tCommon = useTranslations('common');
   const activeRole = useAuthStore((state) => state.activeRole);
@@ -41,7 +39,7 @@ export function AuthStatusCard({
     <AuthLayout>
       <Stack gap="4">
         <HStack gap="2.5">
-          <ShieldAlert size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          <LuShieldAlert size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
           <Text as="h1" textStyle="heading3">
             {tAuth(titleKey)}
           </Text>
@@ -51,7 +49,7 @@ export function AuthStatusCard({
 
         <HStack gap="2" flexWrap="wrap">
           {variant === 'unauthorized' && activeRole ? (
-            <AppButton variant="primary" onClick={() => router.push(getRoleDashboard(activeRole))}>
+            <AppButton variant="primary" onClick={() => navigate(ROLE_DASHBOARD_MAP[activeRole])}>
               {tAuth('proceedToDashboard')}
             </AppButton>
           ) : null}
@@ -62,13 +60,13 @@ export function AuthStatusCard({
               if (variant !== 'unauthorized') {
                 clearSession();
               }
-              router.push(ROUTES.AUTH.LOGIN);
+              navigate(ROUTES.AUTH.LOGIN);
             }}
           >
             {tAuth('backToLogin')}
           </AppButton>
 
-          <AppButton variant="ghost" onClick={() => router.push(ROUTES.HOME)}>
+          <AppButton variant="ghost" onClick={() => navigate(ROUTES.HOME)}>
             {tCommon('goHome')}
           </AppButton>
         </HStack>

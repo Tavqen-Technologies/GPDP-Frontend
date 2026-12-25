@@ -1,7 +1,5 @@
-'use client';
-
 import { Dialog, Portal } from '@chakra-ui/react';
-import { X } from 'lucide-react';
+import { LuX } from 'react-icons/lu';
 import { AppIconButton } from '@/components/ui/icon-button';
 import { ICON_SIZES, ICON_STROKE_WIDTH, JIVNARA_SHADOWS, TRANSLUCENT_SURFACES } from '@/theme';
 import type { AppModalProps } from './AppModal.types';
@@ -58,7 +56,7 @@ export function AppModal({
                     size="sm"
                     variant="ghost"
                     disabled={loading}
-                    icon={<X size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                    icon={<LuX size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
                   />
                 </Dialog.CloseTrigger>
               ) : null}

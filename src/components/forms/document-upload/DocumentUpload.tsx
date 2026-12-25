@@ -1,7 +1,5 @@
-'use client';
-
 import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
-import { FileText, Trash2, Upload } from 'lucide-react';
+import { LuFileText, LuTrash2, LuUpload } from 'react-icons/lu';
 import { useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { AppButton } from '@/components/ui/button';
 import { AppIconButton } from '@/components/ui/icon-button';
@@ -146,7 +144,7 @@ export function DocumentUpload({
         >
           <Stack align="center" gap={2.5} textAlign="center">
             <Box color="action.primary" aria-hidden="true">
-              <Upload size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />
+              <LuUpload size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />
             </Box>
             <Text textStyle="bodySmall" color="fg.muted">
               {labels?.dropzoneText ??
@@ -179,7 +177,7 @@ export function DocumentUpload({
               >
                 <HStack gap={2.5} minW={0} flex="1">
                   <Box color="action.primary" flexShrink={0} aria-hidden="true">
-                    <FileText size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />
+                    <LuFileText size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />
                   </Box>
                   <Stack gap={0} minW={0}>
                     <Text textStyle="bodySmall" fontWeight="medium" truncate>
@@ -196,7 +194,7 @@ export function DocumentUpload({
                   size="sm"
                   variant="ghost"
                   disabled={disabled}
-                  icon={<Trash2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                  icon={<LuTrash2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
                   onClick={() => handleRemove(item.id)}
                 />
               </Flex>

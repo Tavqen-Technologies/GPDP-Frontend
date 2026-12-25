@@ -1,10 +1,8 @@
-'use client';
-
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Box, HStack, Stack, Text } from '@chakra-ui/react';
-import { ArrowLeft, KeyRound, Send } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { LuArrowLeft, LuKeyRound, LuSend } from 'react-icons/lu';
+import { useNavigate } from 'react-router-dom';
+import { useTranslations } from '@/i18n/I18nContext';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -29,7 +27,7 @@ export interface MobileOtpFlowProps {
 }
 
 export function MobileOtpFlow({ flow, initialMobile = '', onBackToSelection }: MobileOtpFlowProps) {
-  const router = useRouter();
+  const navigate = useNavigate();
   const t = useTranslations();
   const tAuth = useTranslations('auth');
   const mockLogin = useAuthStore((state) => state.mockLogin);
@@ -106,9 +104,9 @@ export function MobileOtpFlow({ flow, initialMobile = '', onBackToSelection }: M
       mockLogin({ user });
 
       if (isNewUser || !user.isProfileComplete) {
-        router.push(ROUTES.AUTH.COMPLETE_PROFILE);
+        navigate(ROUTES.AUTH.COMPLETE_PROFILE);
       } else {
-        router.push(getRoleDashboard(user.role));
+        navigate(getRoleDashboard(user.role));
       }
     } catch (error) {
       if (error instanceof AppApiError) {
@@ -137,15 +135,13 @@ export function MobileOtpFlow({ flow, initialMobile = '', onBackToSelection }: M
           <AppButton
             size="sm"
             variant="ghost"
-            startIcon={<ArrowLeft size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+            startIcon={<LuArrowLeft size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={onBackToSelection}
           >
             {t('common.back')}
           </AppButton>
         ) : null}
       </HStack>
-
-      <AppAlert status="info" title={t('common.demoBadge')} description={tAuth('mockOtpNotice')} />
 
       {serverError ? (
         <AppAlert status="error" title={t('errors.genericTitle')} description={serverError} />
@@ -167,7 +163,7 @@ export function MobileOtpFlow({ flow, initialMobile = '', onBackToSelection }: M
               size="lg"
               fullWidth
               loading={isSending}
-              startIcon={<Send size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+              startIcon={<LuSend size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             >
               {tAuth('sendOtp')}
             </AppButton>
@@ -197,7 +193,7 @@ export function MobileOtpFlow({ flow, initialMobile = '', onBackToSelection }: M
             size="lg"
             fullWidth
             loading={isVerifying}
-            startIcon={<KeyRound size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+            startIcon={<LuKeyRound size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={handleVerifyOtp}
           >
             {tAuth('verifyAndContinue')}

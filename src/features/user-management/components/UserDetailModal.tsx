@@ -1,0 +1,231 @@
+import { Badge, Box, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { LuActivity, LuShield, LuUserCheck, LuX } from 'react-icons/lu';
+import { useLocale } from '@/i18n/I18nContext';
+import { useState } from 'react';
+import { BaseCard } from '@/components/cards/base-card';
+import { AppAlert } from '@/components/feedback/alert';
+import { notify } from '@/components/feedback/toast';
+import { TextField } from '@/components/forms/text-field';
+import { AppButton } from '@/components/ui/button';
+import { ROLES_CONFIG } from '@/config/roles.config';
+import { AppApiError } from '@/services/api/errors';
+import { JIVNARA_SHADOWS } from '@/theme';
+import type { AppLocale, User } from '@/types';
+import { userService } from '../services/user.service';
+
+export function UserDetailModal({
+  userId,
+  canEdit,
+  onClose,
+}: {
+  userId: string | null;
+  canEdit: boolean;
+  onClose: () => void;
+}) {
+  const locale = useLocale() as AppLocale;
+  const queryClient = useQueryClient();
+  const [editing, setEditing] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editWard, setEditWard] = useState('');
+  const [editDesignation, setEditDesignation] = useState('');
+  const [errMsg, setErrMsg] = useState<string | null>(null);
+
+  const detailQuery = useQuery({
+    queryKey: ['user-management', 'detail', userId],
+    queryFn: () => userService.getUserDetail(userId!),
+    enabled: Boolean(userId),
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: () =>
+      userService.updateUser(userId!, {
+        fullName: editName.trim() || undefined,
+        wardNumber: editWard.trim() || undefined,
+        designation: editDesignation.trim() || undefined,
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ['user-management'] });
+      setEditing(false);
+      notify.success({ title: locale === 'hi' ? 'विवरण अपडेट किया गया' : 'User details updated' });
+    },
+    onError: (err) => {
+      setErrMsg(err instanceof AppApiError ? err.messageKey : 'Update failed');
+    },
+  });
+
+  if (!userId) return null;
+
+  const user: User | undefined = detailQuery.data?.data.user;
+  const logs = detailQuery.data?.data.activityLogs ?? [];
+
+  return (
+    <Box
+      position="fixed"
+      inset="0"
+      zIndex={1400}
+      bg="#10294B52"
+      backdropFilter="blur(4px)"
+      display="flex"
+      alignItems="center"
+      justifyContent="center"
+      p="4"
+      overflowY="auto"
+    >
+      <Box maxW="720px" w="full" boxShadow={JIVNARA_SHADOWS.dialog} borderRadius="20px">
+        <BaseCard>
+        <Stack gap="4">
+          <HStack justifyContent="space-between" alignItems="center">
+            <HStack gap="2.5">
+              <LuUserCheck size={20} color="#075A95" />
+              <Text as="h2" textStyle="heading4" color="#191D20">
+                {locale === 'hi' ? 'उपयोगकर्ता खाता विवरण एवं लॉग' : 'User Account Details & Activity'}
+              </Text>
+            </HStack>
+            <AppButton size="sm" variant="ghost" onClick={onClose} aria-label="Close">
+              <LuX size={18} />
+            </AppButton>
+          </HStack>
+
+          {detailQuery.isLoading ? (
+            <Text color="#566779">{locale === 'hi' ? 'लोड हो रहा है...' : 'Loading...'}</Text>
+          ) : !user ? (
+            <AppAlert status="error" title="Error" description={locale === 'hi' ? 'डेटा उपलब्ध नहीं' : 'Unable to load account details'} />
+          ) : (
+            <Stack gap="4">
+              {errMsg ? <AppAlert status="error" title="Error" description={errMsg} /> : null}
+
+              <Box bg="#F6FAFD" p="4" borderRadius="14px" borderWidth="1px" borderColor="#D7E1EB">
+                <SimpleGrid columns={{ base: 1, sm: 2 }} gap="3">
+                  <Stack gap="0.5">
+                    <Text fontSize="xs" color="#566779">{locale === 'hi' ? 'पूरा नाम' : 'Full Name'}</Text>
+                    <Text fontWeight="700" color="#191D20">{user.fullName}</Text>
+                  </Stack>
+                  <Stack gap="0.5">
+                    <Text fontSize="xs" color="#566779">{locale === 'hi' ? 'लॉगिन आईडी' : 'Login ID'}</Text>
+                    <Badge bg="#DFE8FF" color="#174D88" alignSelf="flex-start" px="2.5" borderRadius="full">
+                      {user.loginId}
+                    </Badge>
+                  </Stack>
+                  <Stack gap="0.5">
+                    <Text fontSize="xs" color="#566779">{locale === 'hi' ? 'भूमिका' : 'Role'}</Text>
+                    <Text fontWeight="600" color="#23374B">{ROLES_CONFIG[user.role].displayName[locale]}</Text>
+                  </Stack>
+                  <Stack gap="0.5">
+                    <Text fontSize="xs" color="#566779">{locale === 'hi' ? 'ग्राम पंचायत' : 'Panchayat'}</Text>
+                    <Text fontWeight="600" color="#23374B">{user.villageName} ({user.panchayatId})</Text>
+                  </Stack>
+                  <Stack gap="0.5">
+                    <Text fontSize="xs" color="#566779">{locale === 'hi' ? 'स्थिति' : 'Status'}</Text>
+                    <Badge alignSelf="flex-start" bg="#E4F3FF" color="#075A95" px="2.5" borderRadius="full">
+                      {user.status}
+                    </Badge>
+                  </Stack>
+                  <Stack gap="0.5">
+                    <Text fontSize="xs" color="#566779">{locale === 'hi' ? 'मोबाइल / ईमेल' : 'Contact'}</Text>
+                    <Text fontSize="sm" color="#344553">
+                      {user.maskedMobile} {user.email ? `• ${user.email}` : ''}
+                    </Text>
+                  </Stack>
+                </SimpleGrid>
+              </Box>
+
+              {canEdit && !editing ? (
+                <HStack justifyContent="flex-end">
+                  <AppButton
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setEditName(user.fullName);
+                      setEditWard(user.wardNumber ?? '');
+                      setEditDesignation(user.designation ?? '');
+                      setEditing(true);
+                    }}
+                  >
+                    {locale === 'hi' ? 'विवरण संपादित करें' : 'Edit Authorized Details'}
+                  </AppButton>
+                </HStack>
+              ) : null}
+
+              {editing ? (
+                <Stack gap="3" p="3.5" borderWidth="1px" borderColor="#D7E1EB" borderRadius="14px">
+                  <SimpleGrid columns={{ base: 1, sm: 3 }} gap="3">
+                    <TextField
+                      name="edit-fullname"
+                      label={locale === 'hi' ? 'पूरा नाम' : 'Full Name'}
+                      value={editName}
+                      onChange={(e) => setEditName(e.target.value)}
+                    />
+                    <TextField
+                      name="edit-ward"
+                      label={locale === 'hi' ? 'वार्ड' : 'Ward'}
+                      value={editWard}
+                      onChange={(e) => setEditWard(e.target.value)}
+                    />
+                    <TextField
+                      name="edit-designation"
+                      label={locale === 'hi' ? 'पदनाम' : 'Designation'}
+                      value={editDesignation}
+                      onChange={(e) => setEditDesignation(e.target.value)}
+                    />
+                  </SimpleGrid>
+                  <HStack justifyContent="flex-end" gap="2">
+                    <AppButton size="sm" variant="outline" onClick={() => setEditing(false)}>
+                      {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+                    </AppButton>
+                    <AppButton size="sm" variant="primary" loading={updateMutation.isPending} onClick={() => updateMutation.mutate()}>
+                      {locale === 'hi' ? 'सहेजें' : 'Save Changes'}
+                    </AppButton>
+                  </HStack>
+                </Stack>
+              ) : null}
+
+              <Stack gap="2">
+                <HStack gap="2">
+                  <LuShield size={16} color="#075A95" />
+                  <Text fontSize="sm" fontWeight="700" color="#191D20">
+                    {locale === 'hi' ? 'प्रदत्त अनुमतियाँ' : 'Assigned Permissions'} ({user.permissions.length})
+                  </Text>
+                </HStack>
+                <HStack gap="1.5" flexWrap="wrap">
+                  {user.permissions.slice(0, 14).map((p) => (
+                    <Badge key={p} bg="#F1E8FF" color="#6838A2" px="2" py="0.5" borderRadius="full" fontSize="2xs">
+                      {p}
+                    </Badge>
+                  ))}
+                </HStack>
+              </Stack>
+
+              <Stack gap="2">
+                <HStack gap="2">
+                  <LuActivity size={16} color="#075A95" />
+                  <Text fontSize="sm" fontWeight="700" color="#191D20">
+                    {locale === 'hi' ? 'खाता गतिविधि लॉग' : 'Account Activity Logs'}
+                  </Text>
+                </HStack>
+                {logs.length === 0 ? (
+                  <Text fontSize="xs" color="#566779">
+                    {locale === 'hi' ? 'कोई गतिविधि लॉग उपलब्ध नहीं है।' : 'No recent activity recorded.'}
+                  </Text>
+                ) : (
+                  <Stack gap="2" maxH="200px" overflowY="auto">
+                    {logs.map((log) => (
+                      <Box key={log.id} p="2.5" borderRadius="10px" borderWidth="1px" borderColor="#E6EDF4" bg="#FFFFFF">
+                        <HStack justifyContent="space-between" gap="2" flexWrap="wrap">
+                          <Badge bg="#E4F3FF" color="#075A95" fontSize="2xs">{log.action}</Badge>
+                          <Text fontSize="2xs" color="#566779">{new Date(log.timestamp).toLocaleString()}</Text>
+                        </HStack>
+                        <Text fontSize="xs" color="#344553" mt="1">{log.details}</Text>
+                      </Box>
+                    ))}
+                  </Stack>
+                )}
+              </Stack>
+            </Stack>
+          )}
+        </Stack>
+      </BaseCard>
+      </Box>
+    </Box>
+  );
+}

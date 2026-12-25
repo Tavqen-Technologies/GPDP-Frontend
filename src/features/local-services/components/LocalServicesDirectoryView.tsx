@@ -1,24 +1,7 @@
-'use client';
-
 import { Badge, Box, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  Briefcase,
-  Clock,
-  Construction,
-  Hammer,
-  MapPin,
-  Paintbrush,
-  Phone,
-  Pill,
-  Settings,
-  ShoppingBag,
-  Sprout,
-  Tractor,
-  Wrench,
-  Zap,
-} from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuBriefcase, LuClock, LuConstruction, LuHammer, LuMapPin, LuPaintbrush, LuPhone, LuPill, LuSettings, LuShoppingBag, LuSprout, LuTractor, LuWrench, LuZap } from 'react-icons/lu';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
@@ -43,20 +26,20 @@ import { localServicesService } from '../services/local-services.service';
 
 const SERVICE_CAT_META: Record<
   LocalServiceCategory,
-  { icon: typeof Zap; bg: string; fg: string }
+  { icon: typeof LuZap; bg: string; fg: string }
 > = {
-  ELECTRICIAN: { icon: Zap, bg: '#FEF9C3', fg: '#854D0E' },
-  PLUMBER: { icon: Wrench, bg: '#CFFAFE', fg: '#036985' },
-  MECHANIC: { icon: Settings, bg: '#EDE9FE', fg: '#6D28D9' },
-  CARPENTER: { icon: Hammer, bg: '#FFF1DE', fg: '#924400' },
-  PAINTER: { icon: Paintbrush, bg: '#FCE7F3', fg: '#BE185D' },
-  MASON: { icon: Construction, bg: '#FFEDD5', fg: '#C2410C' },
-  GROCERY: { icon: ShoppingBag, bg: '#CCFBF1', fg: '#0F766E' },
-  MEDICAL: { icon: Pill, bg: '#DCFCE7', fg: '#15803D' },
-  AGRI_SERVICES: { icon: Sprout, bg: '#E4F6EB', fg: '#19663D' },
-  TRACTOR: { icon: Tractor, bg: '#E4F3FF', fg: '#075A95' },
-  REPAIR: { icon: Wrench, bg: '#DBEAFE', fg: '#1D4ED8' },
-  OTHER: { icon: Briefcase, bg: '#F1E8FF', fg: '#6838A2' },
+  ELECTRICIAN: { icon: LuZap, bg: '#FEF9C3', fg: '#854D0E' },
+  PLUMBER: { icon: LuWrench, bg: '#CFFAFE', fg: '#036985' },
+  MECHANIC: { icon: LuSettings, bg: '#EDE9FE', fg: '#6D28D9' },
+  CARPENTER: { icon: LuHammer, bg: '#FFF1DE', fg: '#924400' },
+  PAINTER: { icon: LuPaintbrush, bg: '#FCE7F3', fg: '#BE185D' },
+  MASON: { icon: LuConstruction, bg: '#FFEDD5', fg: '#C2410C' },
+  GROCERY: { icon: LuShoppingBag, bg: '#CCFBF1', fg: '#0F766E' },
+  MEDICAL: { icon: LuPill, bg: '#DCFCE7', fg: '#15803D' },
+  AGRI_SERVICES: { icon: LuSprout, bg: '#E4F6EB', fg: '#19663D' },
+  TRACTOR: { icon: LuTractor, bg: '#E4F3FF', fg: '#075A95' },
+  REPAIR: { icon: LuWrench, bg: '#DBEAFE', fg: '#1D4ED8' },
+  OTHER: { icon: LuBriefcase, bg: '#F1E8FF', fg: '#6838A2' },
 };
 
 const WARD_OPTIONS = (locale: AppLocale) =>
@@ -114,7 +97,10 @@ export function LocalServicesDirectoryView() {
     },
   ];
 
-  const items = servicesQuery.data?.data.items ?? [];
+  const approvedItems = (servicesQuery.data?.data.items ?? []).filter(
+    (s) => s.verificationStatus === 'VERIFIED' || s.verificationStatus === 'APPROVED',
+  );
+  const items = approvedItems;
   const pagination = servicesQuery.data?.data.pagination;
 
   return (
@@ -235,6 +221,10 @@ export function LocalServicesDirectoryView() {
                         />
                       </HStack>
 
+                      <Badge bg="#E4F6EB" color="#19663D" alignSelf="flex-start" size="xs" borderRadius="full" px="2">
+                        {locale === 'hi' ? 'सचिव द्वारा सत्यापित' : 'Sachiv Verified'}
+                      </Badge>
+
                       <Text as="h3" textStyle="heading4">
                         {service.businessName}
                       </Text>
@@ -246,7 +236,7 @@ export function LocalServicesDirectoryView() {
                       </Text>
 
                       <HStack gap="1.5" color="fg.muted">
-                        <MapPin
+                        <LuMapPin
                           size={ICON_SIZES.sm}
                           strokeWidth={ICON_STROKE_WIDTH}
                           aria-hidden="true"
@@ -256,7 +246,7 @@ export function LocalServicesDirectoryView() {
                         </Text>
                       </HStack>
                       <HStack gap="1.5" color="fg.muted">
-                        <Clock
+                        <LuClock
                           size={ICON_SIZES.sm}
                           strokeWidth={ICON_STROKE_WIDTH}
                           aria-hidden="true"
@@ -264,7 +254,7 @@ export function LocalServicesDirectoryView() {
                         <Text textStyle="caption">{service.businessHours}</Text>
                       </HStack>
                       <HStack gap="1.5">
-                        <Phone
+                        <LuPhone
                           size={ICON_SIZES.sm}
                           strokeWidth={ICON_STROKE_WIDTH}
                           aria-hidden="true"

@@ -1,7 +1,5 @@
-'use client';
-
 import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
-import { Check, Circle, Clock, X } from 'lucide-react';
+import { LuCheck, LuCircle, LuClock, LuX } from 'react-icons/lu';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import type { TimelineProps, TimelineStepStatus } from './Timeline.types';
 
@@ -30,15 +28,15 @@ const STATUS_STYLE: Record<TimelineStepStatus, { bg: string; fg: string; border:
 
 function DefaultStatusIcon({ status }: { status: TimelineStepStatus }) {
   if (status === 'completed') {
-    return <Check size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
+    return <LuCheck size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
   }
   if (status === 'current') {
-    return <Clock size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
+    return <LuClock size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
   }
   if (status === 'error') {
-    return <X size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
+    return <LuX size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
   }
-  return <Circle size={12} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
+  return <LuCircle size={12} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
 }
 
 export function Timeline({ items }: TimelineProps) {

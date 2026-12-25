@@ -1,5 +1,6 @@
-import { OfficialInvitationFlow } from '@/features/auth';
+import { redirect } from 'next/navigation';
+import { ROUTES } from '@/config/routes.config';
 
 export default function OfficialInvitationPage() {
-  return <OfficialInvitationFlow />;
+  redirect(ROUTES.AUTH.LOGIN);
 }

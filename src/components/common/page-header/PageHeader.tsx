@@ -1,5 +1,3 @@
-'use client';
-
 import type { ReactNode } from 'react';
 import { BackButton, type BackButtonProps } from '@/components/navigation/back-button';
 import { Breadcrumb, type BreadcrumbItem } from '@/components/navigation/breadcrumb';

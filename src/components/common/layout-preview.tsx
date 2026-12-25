@@ -1,5 +1,3 @@
-'use client';
-
 import { HStack, Stack, Text } from '@chakra-ui/react';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';

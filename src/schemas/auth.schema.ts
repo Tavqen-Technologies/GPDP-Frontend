@@ -16,6 +16,12 @@ export const profileCompletionSchema = z.object({
   fullName: z.string().trim().min(2, 'validation.minLength').max(100),
   wardNumber: z.string().trim().min(1, 'validation.required').max(20),
   preferredLocale: z.enum(['hi', 'en']),
+  gender: z.enum(['MALE', 'FEMALE', 'OTHER']).optional(),
+  dob: z.string().trim().max(20).optional(),
+  guardianName: z.string().trim().max(100).optional(),
+  address: z.string().trim().max(250).optional(),
+  occupation: z.string().trim().max(80).optional(),
+  villageName: z.string().trim().max(80).optional(),
 });
 
 export const invitationCodeSchema = z.object({

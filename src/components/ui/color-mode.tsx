@@ -1,27 +1,14 @@
-'use client';
-
 import type { IconButtonProps, SpanProps } from '@chakra-ui/react';
-import { ClientOnly, IconButton, Skeleton, Span } from '@chakra-ui/react';
-import { Moon, Sun } from 'lucide-react';
-import { ThemeProvider, useTheme } from 'next-themes';
-import type { ThemeProviderProps } from 'next-themes';
+import { IconButton, Span } from '@chakra-ui/react';
 import * as React from 'react';
-
-export type ColorModeProviderProps = ThemeProviderProps;
-
-export function ColorModeProvider(props: ColorModeProviderProps) {
-  return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="light"
-      enableSystem={false}
-      disableTransitionOnChange
-      {...props}
-    />
-  );
-}
+import { LuMoon, LuSun } from 'react-icons/lu';
 
 export type ColorMode = 'light' | 'dark';
+
+export interface ColorModeProviderProps {
+  children?: React.ReactNode;
+  defaultTheme?: ColorMode;
+}
 
 export interface UseColorModeReturn {
   colorMode: ColorMode;
@@ -29,17 +16,38 @@ export interface UseColorModeReturn {
   toggleColorMode: () => void;
 }
 
+const ColorModeContext = React.createContext<UseColorModeReturn>({
+  colorMode: 'light',
+  setColorMode: () => undefined,
+  toggleColorMode: () => undefined,
+});
+
+export function ColorModeProvider({
+  children,
+  defaultTheme = 'light',
+}: ColorModeProviderProps) {
+  const [colorMode, setColorModeState] = React.useState<ColorMode>(defaultTheme);
+
+  React.useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.classList.remove('light', 'dark');
+    document.documentElement.classList.add(colorMode);
+  }, [colorMode]);
+
+  const value = React.useMemo<UseColorModeReturn>(
+    () => ({
+      colorMode,
+      setColorMode: (next) => setColorModeState(next),
+      toggleColorMode: () => setColorModeState((prev) => (prev === 'dark' ? 'light' : 'dark')),
+    }),
+    [colorMode],
+  );
+
+  return <ColorModeContext.Provider value={value}>{children}</ColorModeContext.Provider>;
+}
+
 export function useColorMode(): UseColorModeReturn {
-  const { resolvedTheme, setTheme } = useTheme();
-  const colorMode = (resolvedTheme as ColorMode) || 'light';
-  const toggleColorMode = () => {
-    setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
-  };
-  return {
-    colorMode,
-    setColorMode: setTheme,
-    toggleColorMode,
-  };
+  return React.useContext(ColorModeContext);
 }
 
 export function useColorModeValue<T>(light: T, dark: T): T {
@@ -49,7 +57,7 @@ export function useColorModeValue<T>(light: T, dark: T): T {
 
 export function ColorModeIcon() {
   const { colorMode } = useColorMode();
-  return colorMode === 'dark' ? <Moon size={18} /> : <Sun size={18} />;
+  return colorMode === 'dark' ? <LuMoon size={18} /> : <LuSun size={18} />;
 }
 
 export type ColorModeButtonProps = Omit<IconButtonProps, 'aria-label'>;
@@ -58,18 +66,16 @@ export const ColorModeButton = React.forwardRef<HTMLButtonElement, ColorModeButt
   function ColorModeButton(props, ref) {
     const { toggleColorMode } = useColorMode();
     return (
-      <ClientOnly fallback={<Skeleton boxSize="8" />}>
-        <IconButton
-          onClick={toggleColorMode}
-          variant="ghost"
-          aria-label="Toggle color mode"
-          size="sm"
-          ref={ref}
-          {...props}
-        >
-          <ColorModeIcon />
-        </IconButton>
-      </ClientOnly>
+      <IconButton
+        onClick={toggleColorMode}
+        variant="ghost"
+        aria-label="Toggle color mode"
+        size="sm"
+        ref={ref}
+        {...props}
+      >
+        <ColorModeIcon />
+      </IconButton>
     );
   },
 );

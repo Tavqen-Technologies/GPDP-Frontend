@@ -1,10 +1,8 @@
-'use client';
-
 import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, CheckCheck } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useLocale } from 'next-intl';
+import { LuBell, LuCheckCheck } from 'react-icons/lu';
+import { useNavigate } from 'react-router-dom';
+import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { EmptyState } from '@/components/feedback/empty-state';
@@ -32,7 +30,7 @@ const TONE_DOT_COLORS: Record<SarpanchNotificationItem['tone'], string> = {
 export function SarpanchNotificationsView() {
   const locale = useLocale() as AppLocale;
   const mocksReady = useMocksReady();
-  const router = useRouter();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<'ALL' | 'UNREAD'>('ALL');
   const [category, setCategory] = useState('ALL');
@@ -70,7 +68,7 @@ export function SarpanchNotificationsView() {
     if (!item.isRead) {
       markReadMutation.mutate(item.id);
     }
-    router.push(item.href);
+    navigate(item.href);
   };
 
   return (
@@ -102,7 +100,7 @@ export function SarpanchNotificationsView() {
             size="sm"
             loading={markAllMutation.isPending}
             disabled={unreadCount === 0}
-            startIcon={<CheckCheck size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+            startIcon={<LuCheckCheck size={15} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={() => markAllMutation.mutate()}
           >
             {locale === 'hi' ? 'सभी पढ़ी हुई मानें' : 'Mark All Read'}
@@ -242,7 +240,7 @@ export function SarpanchNotificationsView() {
                         type="button"
                         variant={item.isRead ? 'outline' : 'primary'}
                         size="sm"
-                        startIcon={<Bell size={14} strokeWidth={ICON_STROKE_WIDTH} />}
+                        startIcon={<LuBell size={14} strokeWidth={ICON_STROKE_WIDTH} />}
                         onClick={() => handleOpenItem(item)}
                       >
                         {item.actionLabel[locale]}

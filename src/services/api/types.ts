@@ -55,4 +55,6 @@ export interface RequestOptions {
   signal?: AbortSignal;
   timeoutMs?: number;
   submissionKey?: string;
+  idempotencyKey?: string;
+  skipAuthRefresh?: boolean;
 }

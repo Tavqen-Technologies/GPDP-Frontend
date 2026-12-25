@@ -1,6 +1,4 @@
-'use client';
-
-import { useRouter } from 'next/navigation';
+import { Outlet, useNavigate } from 'react-router-dom';
 import { type ReactNode, useEffect } from 'react';
 import { GPDPBrandLoader } from '@/components/common/GPDPBrandLoader';
 import { ROUTES } from '@/config/routes.config';
@@ -9,34 +7,39 @@ import { USER_ROLES } from '@/types';
 
 /**
  * Protects all authenticated /sarpanch/* dashboard routes.
- * Keeps Sarpanch login flow cleanly at /sarpanch while isolating other roles.
+ * Waits for auth session initialization, redirects unauthenticated users to /login
+ * and wrong-role users to /unauthorized (403).
  */
-export function SarpanchRouteGuard({ children }: { children: ReactNode }) {
-  const router = useRouter();
+export function SarpanchRouteGuard({ children }: { children?: ReactNode }) {
+  const navigate = useNavigate();
   const status = useAuthStore((state) => state.status);
+  const authInitialized = useAuthStore((state) => state.authInitialized);
   const activeRole = useAuthStore((state) => state.activeRole);
 
-  const isAllowed = status === 'authenticated' && activeRole === USER_ROLES.SARPANCH;
+  const isAllowed =
+    authInitialized && status === 'authenticated' && activeRole === USER_ROLES.SARPANCH;
 
   useEffect(() => {
+    if (!authInitialized) return;
+
     if (status === 'pending_verification') {
-      router.replace(ROUTES.SARPANCH.PENDING_VERIFICATION);
+      navigate(ROUTES.SARPANCH.PENDING_VERIFICATION, { replace: true });
       return;
     }
 
     if (status === 'unauthenticated' || !activeRole) {
-      router.replace(ROUTES.SARPANCH.ROOT);
+      navigate(ROUTES.AUTH.LOGIN, { replace: true });
       return;
     }
 
     if (activeRole !== USER_ROLES.SARPANCH) {
-      router.replace(ROUTES.SARPANCH.ACCESS_DENIED);
+      navigate(ROUTES.UNAUTHORIZED, { replace: true });
     }
-  }, [activeRole, router, status]);
+  }, [activeRole, authInitialized, navigate, status]);
 
   if (!isAllowed) {
     return <GPDPBrandLoader fullScreen />;
   }
 
-  return <>{children}</>;
+  return <>{children ?? <Outlet />}</>;
 }

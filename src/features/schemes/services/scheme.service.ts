@@ -9,6 +9,7 @@ export const schemeService = {
     limit?: number;
     search?: string;
     category?: string;
+    level?: string;
     status?: string;
     hasDeadline?: boolean;
   }) =>

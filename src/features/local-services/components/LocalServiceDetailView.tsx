@@ -1,9 +1,7 @@
-'use client';
-
 import { Badge, Flex, HStack, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { Phone, Store } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuPhone, LuStore } from 'react-icons/lu';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
@@ -52,14 +50,14 @@ export function LocalServiceDetailView({ serviceId }: { serviceId: string }) {
   }
 
   const service = detailQuery.data.data;
-  const verificationLabel =
-    service.verificationStatus === 'VERIFIED'
-      ? locale === 'hi'
-        ? 'सत्यापित'
-        : 'Verified'
-      : locale === 'hi'
-        ? 'प्रक्रियाधीन'
-        : 'Pending';
+  const isVerified = service.verificationStatus === 'VERIFIED' || service.verificationStatus === 'APPROVED';
+  const verificationLabel = isVerified
+    ? locale === 'hi'
+      ? 'सचिव द्वारा सत्यापित'
+      : 'Sachiv Verified'
+    : locale === 'hi'
+      ? 'प्रक्रियाधीन'
+      : 'Pending';
 
   return (
     <ResponsiveContainer>
@@ -90,7 +88,7 @@ export function LocalServiceDetailView({ serviceId }: { serviceId: string }) {
                 alignItems="center"
                 justifyContent="center"
               >
-                <Store size={ICON_SIZES.xl} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                <LuStore size={ICON_SIZES.xl} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
               </Flex>
               <Stack gap="1">
                 <Text as="h2" textStyle="heading3">
@@ -104,7 +102,7 @@ export function LocalServiceDetailView({ serviceId }: { serviceId: string }) {
                     {LOCAL_SERVICE_CATEGORY_LABELS[service.category][locale]}
                   </Badge>
                   <StatusBadge
-                    variant={service.verificationStatus === 'VERIFIED' ? 'success' : 'warning'}
+                    variant={isVerified ? 'success' : 'warning'}
                     label={verificationLabel}
                   />
                   <StatusBadge
@@ -132,7 +130,7 @@ export function LocalServiceDetailView({ serviceId }: { serviceId: string }) {
             <AppLinkButton
               href={`tel:${service.publicContact.replace(/[^+\d]/g, '')}`}
               variant="primary"
-              startIcon={<Phone size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+              startIcon={<LuPhone size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             >
               {service.publicContact}
             </AppLinkButton>

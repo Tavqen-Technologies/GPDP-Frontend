@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GPDPBrandLoader } from '@/components/common/GPDPBrandLoader';
 import { Provider } from '@/components/ui/provider';
@@ -18,6 +18,7 @@ import {
 } from '@/features/portals';
 import { resetCrossRoleMockDb } from '@/features/portals/data/cross-role-mock-db';
 import { resetSarpanchMockDb } from '@/features/sarpanch/data/sarpanch-mock-db';
+import { I18nProvider } from '@/i18n/I18nContext';
 import { MOCK_ROLE_ACCOUNTS, resetMockDb } from '@/mocks/data/mock-db';
 import { useAuthStore, useUiStore } from '@/store';
 import { USER_ROLES } from '@/types';
@@ -27,16 +28,16 @@ const mockPush = vi.fn();
 const mockReplace = vi.fn();
 let mockPathname = '/sachiv/dashboard';
 
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({
-    push: mockPush,
-    replace: mockReplace,
-    refresh: vi.fn(),
-    back: vi.fn(),
-  }),
-  usePathname: () => mockPathname,
-  useSearchParams: () => new URLSearchParams(),
-}));
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
+  return {
+    ...actual,
+    useNavigate: () => (to: string, opts?: { replace?: boolean }) =>
+      opts?.replace ? mockReplace(to) : mockPush(to),
+    useLocation: () => ({ pathname: mockPathname, search: '', hash: '', state: null, key: 'default' }),
+    useSearchParams: () => [new URLSearchParams(), vi.fn()],
+  };
+});
 
 function renderPortalUi(ui: ReactNode) {
   const queryClient = new QueryClient({
@@ -46,11 +47,13 @@ function renderPortalUi(ui: ReactNode) {
   });
 
   return render(
-    <QueryClientProvider client={queryClient}>
-      <NextIntlClientProvider locale="hi" messages={hiMessages}>
-        <Provider>{ui}</Provider>
-      </NextIntlClientProvider>
-    </QueryClientProvider>,
+    <MemoryRouter>
+      <QueryClientProvider client={queryClient}>
+        <I18nProvider locale="hi" messages={hiMessages}>
+          <Provider>{ui}</Provider>
+        </I18nProvider>
+      </QueryClientProvider>
+    </MemoryRouter>,
   );
 }
 
@@ -105,7 +108,7 @@ describe('All 9 Remaining Role Portals + /demo Hub', () => {
 
     expect(screen.queryByText('GRS Protected Content')).not.toBeInTheDocument();
     await waitFor(() => {
-      expect(mockReplace).toHaveBeenCalledWith('/grs?reason=session_expired');
+      expect(mockReplace).toHaveBeenCalledWith(ROUTES.AUTH.LOGIN);
     });
 
     mockReplace.mockReset();
@@ -123,47 +126,52 @@ describe('All 9 Remaining Role Portals + /demo Hub', () => {
     );
 
     await waitFor(() => {
-      expect(mockReplace).toHaveBeenCalledWith(ROUTES.ADMIN.ACCESS_DENIED);
+      expect(mockReplace).toHaveBeenCalledWith(ROUTES.UNAUTHORIZED);
     });
   });
 
-  it('authenticates Sachiv via official invitation flow and navigates to /sachiv/dashboard', async () => {
+  it('redirects unauthenticated RoleLoginView visitors to /login and authenticated role users to their dashboard', async () => {
     mockPathname = '/sachiv';
-    renderPortalUi(<RoleLoginView roleSlug="sachiv" />);
-
-    fireEvent.click(screen.getByRole('button', { name: /फ़ॉर्म भरें/i }));
-    fireEvent.click(screen.getByRole('button', { name: /सत्यापित करें और डैशबोर्ड खोलें/i }));
-
+    const { unmount } = renderPortalUi(<RoleLoginView roleSlug="sachiv" />);
     await waitFor(() => {
-      expect(useAuthStore.getState().status).toBe('authenticated');
-      expect(useAuthStore.getState().activeRole).toBe(USER_ROLES.SACHIV);
-      expect(mockPush).toHaveBeenCalledWith(ROUTES.SACHIV.DASHBOARD);
+      expect(mockReplace).toHaveBeenCalledWith(ROUTES.AUTH.LOGIN);
+    });
+    unmount();
+
+    mockReplace.mockReset();
+    act(() => {
+      useAuthStore.getState().mockLogin({
+        user: MOCK_ROLE_ACCOUNTS[USER_ROLES.SACHIV],
+        role: USER_ROLES.SACHIV,
+      });
+    });
+
+    renderPortalUi(<RoleLoginView roleSlug="sachiv" />);
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith(ROUTES.SACHIV.DASHBOARD);
     });
   });
 
-  it('authenticates Business Owner with mobile + OTP and Admin via Admin credentials', async () => {
+  it('redirects Business Owner and Admin root routes cleanly based on auth state', async () => {
     mockPathname = '/business';
     const { unmount } = renderPortalUi(<RoleLoginView roleSlug="business" />);
-    fireEvent.click(screen.getByRole('button', { name: /फ़ॉर्म भरें/i }));
-    fireEvent.click(screen.getByRole('button', { name: /लॉगिन \/ पंजीकरण जारी रखें/i }));
-
     await waitFor(() => {
-      expect(useAuthStore.getState().activeRole).toBe(USER_ROLES.BUSINESS_OWNER);
-      expect(mockPush).toHaveBeenCalledWith(ROUTES.BUSINESS.DASHBOARD);
+      expect(mockReplace).toHaveBeenCalledWith(ROUTES.AUTH.LOGIN);
+    });
+    unmount();
+
+    mockReplace.mockReset();
+    act(() => {
+      useAuthStore.getState().mockLogin({
+        user: MOCK_ROLE_ACCOUNTS[USER_ROLES.TAVQEN_ADMIN],
+        role: USER_ROLES.TAVQEN_ADMIN,
+      });
     });
 
-    unmount();
-    useAuthStore.getState().clearSession();
-    mockPush.mockReset();
     mockPathname = '/admin';
-
     renderPortalUi(<RoleLoginView roleSlug="admin" />);
-    fireEvent.click(screen.getByRole('button', { name: /फ़ॉर्म भरें/i }));
-    fireEvent.click(screen.getByRole('button', { name: /एडमिन कंसोल में प्रवेश करें/i }));
-
     await waitFor(() => {
-      expect(useAuthStore.getState().activeRole).toBe(USER_ROLES.TAVQEN_ADMIN);
-      expect(mockPush).toHaveBeenCalledWith(ROUTES.ADMIN.DASHBOARD);
+      expect(mockReplace).toHaveBeenCalledWith(ROUTES.ADMIN.DASHBOARD);
     });
   });
 

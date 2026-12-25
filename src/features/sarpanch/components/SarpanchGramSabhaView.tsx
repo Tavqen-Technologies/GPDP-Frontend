@@ -1,18 +1,7 @@
-'use client';
-
 import { Box, Flex, Grid, HStack, Stack, Text } from '@chakra-ui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  ClipboardList,
-  Clock,
-  Eye,
-  FileCheck2,
-  Plus,
-  Users,
-} from 'lucide-react';
-import { useLocale } from 'next-intl';
+import { LuArrowLeft, LuCircleCheck, LuClipboardList, LuClock, LuEye, LuFileCheck2, LuPlus, LuUsers } from 'react-icons/lu';
+import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { ErrorState } from '@/components/feedback/error-state';
@@ -212,7 +201,7 @@ export function SarpanchGramSabhaDetailView({ id }: { id: string }) {
           href={ROUTES.SARPANCH.GRAM_SABHA}
           variant="outline"
           size="sm"
-          startIcon={<ArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+          startIcon={<LuArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
         >
           {locale === 'hi' ? 'सभी बैठकें' : 'All Meetings'}
         </AppLinkButton>
@@ -334,7 +323,7 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
           href={ROUTES.SARPANCH.GRAM_SABHA}
           variant="outline"
           size="sm"
-          startIcon={<ArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+          startIcon={<LuArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
         >
           {locale === 'hi' ? 'सभी बैठकें' : 'All Meetings'}
         </AppLinkButton>
@@ -439,7 +428,7 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
                   variant="primary"
                   loading={addMutation.isPending}
                   disabled={title.trim().length < 3 || description.trim().length < 3}
-                  startIcon={<Plus size={16} strokeWidth={ICON_STROKE_WIDTH} />}
+                  startIcon={<LuPlus size={16} strokeWidth={ICON_STROKE_WIDTH} />}
                   onClick={() => addMutation.mutate()}
                 >
                   {locale === 'hi' ? 'विषय जोड़ें' : 'Add Discussion Point'}
@@ -515,7 +504,7 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
             type="button"
             variant="outline"
             size="sm"
-            startIcon={<Eye size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+            startIcon={<LuEye size={15} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={() => setShowDoc(true)}
           >
             {locale === 'hi' ? 'कार्यवाही पत्रक देखें' : 'Minutes PDF'}
@@ -524,7 +513,7 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
             href={ROUTES.SARPANCH.GRAM_SABHA}
             variant="outline"
             size="sm"
-            startIcon={<ArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+            startIcon={<LuArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
           >
             {locale === 'hi' ? 'सभी बैठकें' : 'All Meetings'}
           </AppLinkButton>
@@ -549,25 +538,25 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
             <SarpanchStatCard
               label={locale === 'hi' ? 'कुल निर्णय' : 'Total Decisions'}
               value={meeting.decisionsCount}
-              icon={<ClipboardList size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuClipboardList size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="blue"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'पूर्ण कार्य' : 'Completed'}
               value={meeting.completedActionsCount}
-              icon={<CheckCircle2 size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuCircleCheck size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="green"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'लंबित कार्य' : 'Pending Actions'}
               value={meeting.pendingActionsCount}
-              icon={<Clock size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuClock size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="amber"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'जिम्मेदार अधिकारी' : 'Action Owners'}
               value={meeting.ownersCount}
-              icon={<Users size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuUsers size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="purple"
             />
           </Grid>
@@ -648,7 +637,7 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
                     type="button"
                     variant="primary"
                     loading={remarkMutation.isPending}
-                    startIcon={<FileCheck2 size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+                    startIcon={<LuFileCheck2 size={15} strokeWidth={ICON_STROKE_WIDTH} />}
                     onClick={() => remarkMutation.mutate(true)}
                   >
                     {locale === 'hi' ? 'पुष्टि करें' : 'Confirm Minutes'}

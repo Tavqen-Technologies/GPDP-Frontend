@@ -1,17 +1,6 @@
-'use client';
-
 import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
-import Link from 'next/link';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Download,
-  Info,
-  RefreshCw,
-  RotateCcw,
-  XCircle,
-} from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { LuTriangleAlert, LuCircleCheck, LuClock, LuDownload, LuInfo, LuRefreshCw, LuRotateCcw, LuCircleX } from 'react-icons/lu';
 import type { ReactNode } from 'react';
 import { AppButton } from '@/components/ui/button';
 import { ICON_STROKE_WIDTH, JIVNARA_SHADOWS, KPI_CARD_STYLES, type KpiTone } from '@/theme';
@@ -45,17 +34,17 @@ function renderBadgeIcon(tone: PortalBadgeTone) {
   switch (tone) {
     case 'approved':
     case 'completed':
-      return <CheckCircle2 size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
+      return <LuCircleCheck size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
     case 'pending':
-      return <Clock size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
+      return <LuClock size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
     case 'inProgress':
-      return <RefreshCw size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
+      return <LuRefreshCw size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
     case 'rejected':
-      return <XCircle size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
+      return <LuCircleX size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
     case 'returned':
-      return <RotateCcw size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
+      return <LuRotateCcw size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
     case 'info':
-      return <Info size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
+      return <LuInfo size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
   }
 }
 
@@ -160,7 +149,7 @@ export function PortalStatCard({
   if (href) {
     return (
       <Box asChild display="block" textDecoration="none" borderRadius="18px" h="full">
-        <Link href={href}>{cardBody}</Link>
+        <Link to={href}>{cardBody}</Link>
       </Box>
     );
   }
@@ -239,9 +228,9 @@ export function PortalAlertStrip({
       alignItems="flex-start"
     >
       {tone === 'info' ? (
-        <Info size={17} strokeWidth={ICON_STROKE_WIDTH} style={{ flexShrink: 0, marginTop: '2px' }} />
+        <LuInfo size={17} strokeWidth={ICON_STROKE_WIDTH} style={{ flexShrink: 0, marginTop: '2px' }} />
       ) : (
-        <AlertTriangle size={17} strokeWidth={ICON_STROKE_WIDTH} style={{ flexShrink: 0, marginTop: '2px' }} />
+        <LuTriangleAlert size={17} strokeWidth={ICON_STROKE_WIDTH} style={{ flexShrink: 0, marginTop: '2px' }} />
       )}
       <Text fontSize="0.875rem" fontWeight="medium" lineHeight="1.5">
         {children}
@@ -445,7 +434,7 @@ export function CsvExportButton({
 }) {
   return (
     <AppButton size="sm" variant="outline" onClick={onExport}>
-      <Download size={15} strokeWidth={ICON_STROKE_WIDTH} />
+      <LuDownload size={15} strokeWidth={ICON_STROKE_WIDTH} />
       {label}
     </AppButton>
   );

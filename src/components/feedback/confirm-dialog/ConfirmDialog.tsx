@@ -1,5 +1,3 @@
-'use client';
-
 import { Dialog, HStack, Portal } from '@chakra-ui/react';
 import { useRef, useState } from 'react';
 import { AppButton } from '@/components/ui/button';

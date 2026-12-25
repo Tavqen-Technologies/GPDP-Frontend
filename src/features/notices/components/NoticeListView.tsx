@@ -1,10 +1,8 @@
-'use client';
-
 import { Badge, Box, chakra, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, Bookmark, Paperclip, Share2 } from 'lucide-react';
-import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuArrowRight, LuBookmark, LuPaperclip, LuShare2 } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
@@ -132,7 +130,7 @@ export function NoticeListView() {
                         {notice.attachmentType !== 'NONE' ? (
                           <Badge variant="outline" size="sm">
                             <HStack gap="1">
-                              <Paperclip
+                              <LuPaperclip
                                 size={12}
                                 strokeWidth={ICON_STROKE_WIDTH}
                                 aria-hidden="true"
@@ -171,7 +169,7 @@ export function NoticeListView() {
                       <AppButton
                         size="sm"
                         variant={notice.isSavedByCitizen ? 'secondary' : 'outline'}
-                        startIcon={<Bookmark size={14} strokeWidth={ICON_STROKE_WIDTH} />}
+                        startIcon={<LuBookmark size={14} strokeWidth={ICON_STROKE_WIDTH} />}
                         onClick={() => handleToggleSave(notice)}
                       >
                         {notice.isSavedByCitizen ? tNotices('savedNotice') : tNotices('saveNotice')}
@@ -179,7 +177,7 @@ export function NoticeListView() {
                       <AppButton
                         size="sm"
                         variant="ghost"
-                        startIcon={<Share2 size={14} strokeWidth={ICON_STROKE_WIDTH} />}
+                        startIcon={<LuShare2 size={14} strokeWidth={ICON_STROKE_WIDTH} />}
                         onClick={() =>
                           void shareOrCopyLink({
                             title: notice.title[locale],
@@ -203,9 +201,9 @@ export function NoticeListView() {
                       textDecoration="none"
                       _hover={{ textDecoration: 'underline' }}
                     >
-                      <Link href={ROUTES.CITIZEN.NOTICE_DETAIL(notice.id)}>
+                      <Link to={ROUTES.CITIZEN.NOTICE_DETAIL(notice.id)}>
                         <span>{tCommon('readMore')}</span>
-                        <ArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                        <LuArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                       </Link>
                     </Box>
                   </Flex>

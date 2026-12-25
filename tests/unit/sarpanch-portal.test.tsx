@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SarpanchLayout } from '@/components/layouts';
 import { Provider } from '@/components/ui/provider';
@@ -14,6 +14,7 @@ import { SarpanchNoticeDetailView } from '@/features/sarpanch/components/Sarpanc
 import { SarpanchRouteGuard } from '@/features/sarpanch/components/SarpanchRouteGuard';
 import { resetSarpanchMockDb } from '@/features/sarpanch/data/sarpanch-mock-db';
 import { sarpanchService } from '@/features/sarpanch/services/sarpanch.service';
+import { I18nProvider } from '@/i18n/I18nContext';
 import { MOCK_ROLE_ACCOUNTS } from '@/mocks/data/mock-db';
 import { useAuthStore, useUiStore } from '@/store';
 import { USER_ROLES } from '@/types';
@@ -23,15 +24,15 @@ const mockPush = vi.fn();
 const mockReplace = vi.fn();
 let mockPathname: string = ROUTES.SARPANCH.DASHBOARD;
 
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({
-    push: mockPush,
-    replace: mockReplace,
-    refresh: vi.fn(),
-    back: vi.fn(),
-  }),
-  usePathname: () => mockPathname,
-}));
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
+  return {
+    ...actual,
+    useNavigate: () => (to: string, opts?: { replace?: boolean }) =>
+      opts?.replace ? mockReplace(to) : mockPush(to),
+    useLocation: () => ({ pathname: mockPathname, search: '', hash: '', state: null, key: 'default' }),
+  };
+});
 
 function renderSarpanchUi(ui: ReactNode) {
   const queryClient = new QueryClient({
@@ -41,11 +42,13 @@ function renderSarpanchUi(ui: ReactNode) {
   });
 
   return render(
-    <QueryClientProvider client={queryClient}>
-      <NextIntlClientProvider locale="hi" messages={hiMessages}>
-        <Provider>{ui}</Provider>
-      </NextIntlClientProvider>
-    </QueryClientProvider>,
+    <MemoryRouter>
+      <QueryClientProvider client={queryClient}>
+        <I18nProvider locale="hi" messages={hiMessages}>
+          <Provider>{ui}</Provider>
+        </I18nProvider>
+      </QueryClientProvider>
+    </MemoryRouter>,
   );
 }
 
@@ -87,7 +90,7 @@ describe('Sarpanch Portal — Redesign & Feature Flows', () => {
     );
 
     await waitFor(() => {
-      expect(mockReplace).toHaveBeenCalledWith(ROUTES.SARPANCH.ROOT);
+      expect(mockReplace).toHaveBeenCalledWith(ROUTES.AUTH.LOGIN);
     });
     expect(screen.queryByText('Protected Dashboard Content')).toBeNull();
 
@@ -106,7 +109,7 @@ describe('Sarpanch Portal — Redesign & Feature Flows', () => {
     );
 
     await waitFor(() => {
-      expect(mockReplace).toHaveBeenCalledWith(ROUTES.SARPANCH.ACCESS_DENIED);
+      expect(mockReplace).toHaveBeenCalledWith(ROUTES.UNAUTHORIZED);
     });
   });
 

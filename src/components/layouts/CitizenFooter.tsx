@@ -1,9 +1,7 @@
-'use client';
-
 import { Box, Flex, Grid, HStack, Stack, Text } from '@chakra-ui/react';
-import { ArrowUp, Clock, Landmark, Mail, MapPin, Phone } from 'lucide-react';
-import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuArrowUp, LuClock, LuLandmark, LuMail, LuMapPin, LuPhone } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { APP_CONFIG } from '@/config/app.config';
 import { ROUTES } from '@/config/routes.config';
@@ -57,7 +55,7 @@ function FooterLinkList({
             _hover={{ color: '#075A95', textDecoration: 'underline' }}
             _focusVisible={FOOTER_LINK_FOCUS}
           >
-            <Link href={item.href}>{item.label}</Link>
+            <Link to={item.href}>{item.label}</Link>
           </Box>
         ))}
       </Stack>
@@ -147,7 +145,7 @@ export function CitizenFooter() {
                   justifyContent="center"
                   flexShrink={0}
                 >
-                  <Landmark size={21} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                  <LuLandmark size={21} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                 </Flex>
                 <Stack gap="0.5" minW="0">
                   <Text
@@ -229,7 +227,7 @@ export function CitizenFooter() {
                     flexShrink={0}
                     mt="0.5"
                   >
-                    <MapPin size={15} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                    <LuMapPin size={15} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                   </Flex>
                   <Text fontSize="0.9375rem" color="#475569" lineHeight="1.55">
                     {office.address[locale]}
@@ -250,7 +248,7 @@ export function CitizenFooter() {
                     flexShrink={0}
                     mt="0.5"
                   >
-                    <Phone size={15} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                    <LuPhone size={15} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                   </Flex>
                   <Stack gap="1.5">
                     <Text fontSize="0.9375rem" color="#27364D" fontWeight="700" lineHeight="1.45">
@@ -292,7 +290,7 @@ export function CitizenFooter() {
                     justifyContent="center"
                     flexShrink={0}
                   >
-                    <Mail size={15} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                    <LuMail size={15} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                   </Flex>
                   <Box
                     asChild
@@ -322,7 +320,7 @@ export function CitizenFooter() {
                     flexShrink={0}
                     mt="0.5"
                   >
-                    <Clock size={15} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                    <LuClock size={15} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                   </Flex>
                   <Text fontSize="0.9375rem" color="#475569" lineHeight="1.5">
                     {office.hours[locale]}
@@ -341,7 +339,7 @@ export function CitizenFooter() {
                     _hover={{ color: '#1E428A', textDecoration: 'underline' }}
                     _focusVisible={FOOTER_LINK_FOCUS}
                   >
-                    <Link href={ROUTES.CITIZEN.MEMBERS}>{tNav('helpAndSupport')} →</Link>
+                    <Link to={ROUTES.CITIZEN.MEMBERS}>{tNav('helpAndSupport')} →</Link>
                   </Box>
                 </Box>
               </Stack>
@@ -380,7 +378,7 @@ export function CitizenFooter() {
                     _hover={{ color: '#2855AB', textDecoration: 'underline' }}
                     _focusVisible={FOOTER_LINK_FOCUS}
                   >
-                    <Link href={item.href}>{item.label}</Link>
+                    <Link to={item.href}>{item.label}</Link>
                   </Box>
                 ))}
               </HStack>
@@ -434,7 +432,7 @@ export function CitizenFooter() {
                     aria-label={tNav('scrollToTop')}
                     data-testid="footer-scroll-top"
                   >
-                    <ArrowUp size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                    <LuArrowUp size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                     <Text as="span">{tNav('scrollToTop')}</Text>
                   </button>
                 </Box>

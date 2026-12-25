@@ -1,7 +1,5 @@
-'use client';
-
 import { Box, Checkbox, HStack, Skeleton, Stack, Table, Text } from '@chakra-ui/react';
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import { LuArrowDown, LuArrowUp, LuArrowUpDown } from 'react-icons/lu';
 import type { ReactNode } from 'react';
 import { AppButton } from '@/components/ui/button';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
@@ -145,10 +143,10 @@ export function DataTable<T>({
               {columns.map((column) => {
                 const isSorted = sortBy === column.id;
                 const SortIcon = !isSorted
-                  ? ArrowUpDown
+                  ? LuArrowUpDown
                   : sortOrder === 'asc'
-                    ? ArrowUp
-                    : ArrowDown;
+                    ? LuArrowUp
+                    : LuArrowDown;
 
                 return (
                   <Table.ColumnHeader

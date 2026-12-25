@@ -1,9 +1,7 @@
-'use client';
-
 import { Box, HStack, Stack, Text } from '@chakra-ui/react';
-import { Mic, MicOff } from 'lucide-react';
-import { usePathname } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuMic, LuMicOff } from 'react-icons/lu';
+import { useLocation } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AppButton } from '@/components/ui/button';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
@@ -75,7 +73,7 @@ export function VoiceInputButton({
   const t = useTranslations('accessibility');
   const intlLocale = useLocale() as AppLocale;
   const activeLocale = locale ?? intlLocale;
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const isClient = useSyncExternalStore(
     subscribeNoop,
     () => true,
@@ -192,9 +190,9 @@ export function VoiceInputButton({
           onClick={isListening ? handleStopRecording : handleStartRecording}
         >
           {isListening ? (
-            <MicOff size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+            <LuMicOff size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
           ) : (
-            <Mic size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+            <LuMic size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
           )}
         </button>
       </Box>
@@ -210,9 +208,9 @@ export function VoiceInputButton({
           disabled={disabled || (isClient && !isSupported)}
           startIcon={
             isListening ? (
-              <MicOff size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
+              <LuMicOff size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
             ) : (
-              <Mic size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} color="#E87932" />
+              <LuMic size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} color="#E87932" />
             )
           }
           aria-pressed={isListening}

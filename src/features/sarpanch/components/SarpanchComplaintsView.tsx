@@ -1,18 +1,7 @@
-'use client';
-
 import { Box, Flex, Grid, HStack, Stack, Table, Text } from '@chakra-ui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  AlertCircle,
-  AlertTriangle,
-  ArrowLeft,
-  CheckCircle2,
-  Eye,
-  FileText,
-  Lock,
-  Send,
-} from 'lucide-react';
-import { useLocale } from 'next-intl';
+import { LuCircleAlert, LuTriangleAlert, LuArrowLeft, LuCircleCheck, LuEye, LuFileText, LuLock, LuSend } from 'react-icons/lu';
+import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { Pagination } from '@/components/data-display/pagination';
@@ -100,25 +89,25 @@ export function SarpanchComplaintsListView() {
           <SarpanchStatCard
             label={locale === 'hi' ? 'कुल खुली शिकायतें' : 'Total Open'}
             value={data.summary.open}
-            icon={<AlertCircle size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuCircleAlert size={22} strokeWidth={ICON_STROKE_WIDTH} />}
             tone="blue"
           />
           <SarpanchStatCard
             label={locale === 'hi' ? 'उच्च प्राथमिकता' : 'High Priority'}
             value={data.summary.highPriority}
-            icon={<AlertTriangle size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuTriangleAlert size={22} strokeWidth={ICON_STROKE_WIDTH} />}
             tone="amber"
           />
           <SarpanchStatCard
             label={locale === 'hi' ? 'समय सीमा पार' : 'Overdue'}
             value={data.summary.overdue}
-            icon={<AlertTriangle size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuTriangleAlert size={22} strokeWidth={ICON_STROKE_WIDTH} />}
             tone="red"
           />
           <SarpanchStatCard
             label={locale === 'hi' ? 'इस माह समाधान' : 'Resolved This Month'}
             value={data.summary.resolvedThisMonth}
-            icon={<CheckCircle2 size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuCircleCheck size={22} strokeWidth={ICON_STROKE_WIDTH} />}
             tone="green"
           />
         </Grid>
@@ -472,7 +461,7 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
           href={ROUTES.SARPANCH.COMPLAINTS}
           variant="outline"
           size="sm"
-          startIcon={<ArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+          startIcon={<LuArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
         >
           {locale === 'hi' ? 'शिकायत सूची' : 'All Complaints'}
         </AppLinkButton>
@@ -508,7 +497,7 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
               py="2.5"
               gap="2"
             >
-              <Lock size={16} strokeWidth={ICON_STROKE_WIDTH} />
+              <LuLock size={16} strokeWidth={ICON_STROKE_WIDTH} />
               <Text fontSize="0.875rem" fontWeight="600">
                 {locale === 'hi'
                   ? 'गोपनीय श्रेणी शिकायत — केवल अधिकृत अधिकारियों हेतु दृश्य।'
@@ -566,7 +555,7 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
                         gap="3"
                       >
                         <HStack gap="2.5">
-                          <FileText size={18} color="#1D4ED8" strokeWidth={ICON_STROKE_WIDTH} />
+                          <LuFileText size={18} color="#1D4ED8" strokeWidth={ICON_STROKE_WIDTH} />
                           <Stack gap="0">
                             <Text fontSize="0.875rem" fontWeight="600" color="#191D20">
                               {doc.title[locale]}
@@ -580,7 +569,7 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
                           type="button"
                           variant="outline"
                           size="sm"
-                          startIcon={<Eye size={14} strokeWidth={ICON_STROKE_WIDTH} />}
+                          startIcon={<LuEye size={14} strokeWidth={ICON_STROKE_WIDTH} />}
                           onClick={() => setPreviewDoc(doc)}
                         >
                           {locale === 'hi' ? 'देखें' : 'Preview'}
@@ -618,7 +607,7 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
                     variant="primary"
                     loading={followupMutation.isPending}
                     disabled={message.trim().length < 3}
-                    startIcon={<Send size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+                    startIcon={<LuSend size={15} strokeWidth={ICON_STROKE_WIDTH} />}
                     onClick={() => followupMutation.mutate()}
                   >
                     {locale === 'hi' ? 'निर्देश भेजें' : 'Send Instruction'}

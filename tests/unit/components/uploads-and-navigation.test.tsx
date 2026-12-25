@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DocumentUpload } from '@/components/forms/document-upload';
 import { ImageUpload } from '@/components/forms/image-upload';
@@ -76,15 +77,17 @@ describe('Batch 5 Uploads & Navigation', () => {
 
   it('renders Breadcrumb and switches AppTabs content', async () => {
     render(
-      <AppProviders>
-        <Breadcrumb items={[{ label: 'मुख्य पृष्ठ', href: '/' }, { label: 'मेरी शिकायतें' }]} />
-        <AppTabs
-          items={[
-            { value: 'all', label: 'सभी', content: <p>सभी शिकायतें</p> },
-            { value: 'pending', label: 'लंबित', content: <p>आवेदन लंबित है</p> },
-          ]}
-        />
-      </AppProviders>,
+      <MemoryRouter>
+        <AppProviders>
+          <Breadcrumb items={[{ label: 'मुख्य पृष्ठ', href: '/' }, { label: 'मेरी शिकायतें' }]} />
+          <AppTabs
+            items={[
+              { value: 'all', label: 'सभी', content: <p>सभी शिकायतें</p> },
+              { value: 'pending', label: 'लंबित', content: <p>आवेदन लंबित है</p> },
+            ]}
+          />
+        </AppProviders>
+      </MemoryRouter>,
     );
 
     expect(screen.getByRole('link', { name: 'मुख्य पृष्ठ' })).toHaveAttribute('href', '/');

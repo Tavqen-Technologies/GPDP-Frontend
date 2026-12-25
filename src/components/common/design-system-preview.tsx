@@ -1,5 +1,3 @@
-'use client';
-
 import {
   Box,
   Card,
@@ -20,21 +18,7 @@ import {
   chakra,
   useRecipe,
 } from '@chakra-ui/react';
-import {
-  AlertTriangle,
-  Bell,
-  Building2,
-  CheckCircle2,
-  ClipboardList,
-  FileText,
-  Home,
-  Info,
-  Megaphone,
-  Search,
-  ShieldCheck,
-  Users,
-  XCircle,
-} from 'lucide-react';
+import { LuTriangleAlert, LuBell, LuBuilding2, LuCircleCheck, LuClipboardList, LuFileText, LuHouse, LuInfo, LuMegaphone, LuSearch, LuShieldCheck, LuUsers, LuCircleX } from 'react-icons/lu';
 import { useState } from 'react';
 import { usePreferenceStore, type FontSizePreference } from '@/store';
 import {
@@ -86,7 +70,7 @@ export function DesignSystemPreview() {
           <Stack gap={4}>
             <HStack flexWrap="wrap" justify="space-between" gap={3}>
               <chakra.span css={getBadgeStyles({ variant: 'info', size: 'md' })}>
-                <Info size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                <LuInfo size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                 Phase 03 — Development Preview Only
               </chakra.span>
               <HStack gap={3} flexWrap="wrap">
@@ -267,7 +251,7 @@ export function DesignSystemPreview() {
                   type="button"
                   css={getButtonStyles({ variant: 'primary', size: 'md' })}
                 >
-                  <Megaphone
+                  <LuMegaphone
                     size={ICON_SIZES.md}
                     strokeWidth={ICON_STROKE_WIDTH}
                     aria-hidden="true"
@@ -366,7 +350,7 @@ export function DesignSystemPreview() {
                     color="fg.subtle"
                     pointerEvents="none"
                   >
-                    <Search
+                    <LuSearch
                       size={ICON_SIZES.sm}
                       strokeWidth={ICON_STROKE_WIDTH}
                       aria-hidden="true"
@@ -527,7 +511,7 @@ export function DesignSystemPreview() {
                     key={item.label}
                     css={getBadgeStyles({ variant: item.cfg.tone, size: 'md' })}
                   >
-                    <CheckCircle2
+                    <LuCircleCheck
                       size={ICON_SIZES.sm}
                       strokeWidth={ICON_STROKE_WIDTH}
                       aria-hidden="true"
@@ -544,25 +528,25 @@ export function DesignSystemPreview() {
                   status: 'success' as const,
                   title: 'शिकायत दर्ज हुई',
                   desc: 'शिकायत संख्या GPDP-2026-041 सफलतापूर्वक दर्ज की गई।',
-                  icon: CheckCircle2,
+                  icon: LuCircleCheck,
                 },
                 {
                   status: 'info' as const,
                   title: 'ग्राम सभा सूचना',
                   desc: 'आगामी ग्राम सभा बैठक की कार्यसूची प्रकाशित की गई है।',
-                  icon: Info,
+                  icon: LuInfo,
                 },
                 {
                   status: 'warning' as const,
                   title: 'कम नेटवर्क चेतावनी',
                   desc: 'अधिकतम 5 MB तक की फ़ाइल ही अपलोड करें।',
-                  icon: AlertTriangle,
+                  icon: LuTriangleAlert,
                 },
                 {
                   status: 'error' as const,
                   title: 'सत्यापन त्रुटि',
                   desc: 'दस्तावेज़ अपलोड नहीं हो सका। कृपया पुनः प्रयास करें।',
-                  icon: XCircle,
+                  icon: LuCircleX,
                 },
               ].map((alert) => {
                 const IconComp = alert.icon;
@@ -608,15 +592,15 @@ export function DesignSystemPreview() {
               <Text textStyle="label">Lucide React Icon Sizes (Stroke {ICON_STROKE_WIDTH})</Text>
               <Flex wrap="wrap" align="center" gap={6}>
                 <HStack gap={2}>
-                  <Home size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                  <LuHouse size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                   <Text textStyle="caption">sm (16px)</Text>
                 </HStack>
                 <HStack gap={2}>
-                  <Bell size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                  <LuBell size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                   <Text textStyle="caption">md (20px)</Text>
                 </HStack>
                 <HStack gap={2}>
-                  <FileText
+                  <LuFileText
                     size={ICON_SIZES.lg}
                     strokeWidth={ICON_STROKE_WIDTH}
                     aria-hidden="true"
@@ -624,11 +608,11 @@ export function DesignSystemPreview() {
                   <Text textStyle="caption">lg (24px)</Text>
                 </HStack>
                 <HStack gap={2}>
-                  <Users size={ICON_SIZES.xl} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                  <LuUsers size={ICON_SIZES.xl} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                   <Text textStyle="caption">xl (32px)</Text>
                 </HStack>
                 <HStack gap={2}>
-                  <Building2
+                  <LuBuilding2
                     size={ICON_SIZES.service}
                     strokeWidth={ICON_STROKE_WIDTH}
                     aria-hidden="true"
@@ -715,7 +699,7 @@ export function DesignSystemPreview() {
                     <Table.Cell>वार्ड 04</Table.Cell>
                     <Table.Cell>
                       <chakra.span css={getBadgeStyles({ variant: 'warning', size: 'sm' })}>
-                        <ClipboardList
+                        <LuClipboardList
                           size={ICON_SIZES.sm}
                           strokeWidth={ICON_STROKE_WIDTH}
                           aria-hidden="true"
@@ -730,7 +714,7 @@ export function DesignSystemPreview() {
                     <Table.Cell>वार्ड 02</Table.Cell>
                     <Table.Cell>
                       <chakra.span css={getBadgeStyles({ variant: 'success', size: 'sm' })}>
-                        <ShieldCheck
+                        <LuShieldCheck
                           size={ICON_SIZES.sm}
                           strokeWidth={ICON_STROKE_WIDTH}
                           aria-hidden="true"

@@ -1,21 +1,6 @@
-'use client';
-
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
-import {
-  Bell,
-  Building2,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  FileText,
-  Landmark,
-  Megaphone,
-  RefreshCw,
-  ShieldCheck,
-  Users,
-  XCircle,
-} from 'lucide-react';
+import { LuBell, LuBuilding2, LuCalendar, LuCircleCheck, LuClock, LuFileText, LuLandmark, LuMegaphone, LuRefreshCw, LuShieldCheck, LuUsers, LuCircleX } from 'react-icons/lu';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -155,11 +140,11 @@ export function ComponentShowcase() {
           <StatusBadge
             variant="success"
             label="समस्या का समाधान हो गया है"
-            icon={<CheckCircle2 size={14} />}
+            icon={<LuCircleCheck size={14} />}
             size="sm"
           />
         ) : (
-          <StatusBadge variant="warning" label="आवेदन लंबित है" icon={<Clock size={14} />} size="sm" />
+          <StatusBadge variant="warning" label="आवेदन लंबित है" icon={<LuClock size={14} />} size="sm" />
         ),
     },
   ];
@@ -193,7 +178,7 @@ export function ComponentShowcase() {
                 <Flex wrap="wrap" gap={3}>
                   <AppButton
                     variant="primary"
-                    startIcon={<Megaphone size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
+                    startIcon={<LuMegaphone size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
                   >
                     शिकायत दर्ज करें
                   </AppButton>
@@ -210,7 +195,7 @@ export function ComponentShowcase() {
                   <AppIconButton
                     aria-label="सूचनाएं"
                     variant="outline"
-                    icon={<Bell size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
+                    icon={<LuBell size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
                   />
                 </Flex>
                 <Flex wrap="wrap" align="center" gap={3}>
@@ -367,7 +352,7 @@ export function ComponentShowcase() {
               <ServiceCard
                 title="शिकायत दर्ज करें"
                 description="पेयजल, सड़क या स्वच्छता संबंधी शिकायत ऑनलाइन दर्ज करें।"
-                icon={<Megaphone size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />}
+                icon={<LuMegaphone size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />}
                 actionLabel="शिकायत लिखें"
                 onAction={() => notify.info({ title: 'डेमो सेवा चयनित' })}
                 badge={<StatusBadge variant="info" label="सक्रिय" showDot size="sm" />}
@@ -375,7 +360,7 @@ export function ComponentShowcase() {
               <StatCard
                 title="कुल ग्राम सभा बैठकें"
                 value={14}
-                icon={<Users size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />}
+                icon={<LuUsers size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />}
                 trend="up"
                 percentage="+12%"
                 supportingText="पिछले वर्ष की तुलना में"
@@ -383,19 +368,19 @@ export function ComponentShowcase() {
               <InformationCard
                 title="सरकारी योजनाएं"
                 description="आवास, पेंशन एवं रोजगार योजनाओं की पात्रता विवरण।"
-                icon={<Landmark size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />}
+                icon={<LuLandmark size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />}
                 metadata={['अद्यतन: 16 दिसम्बर 2026', 'वार्ड 01–12']}
                 status={
                   <StatusBadge
                     variant="success"
                     label="सत्यापित"
-                    icon={<ShieldCheck size={14} />}
+                    icon={<LuShieldCheck size={14} />}
                     size="sm"
                   />
                 }
               />
               <ActionCard
-                icon={<Calendar size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />}
+                icon={<LuCalendar size={ICON_SIZES.lg} strokeWidth={ICON_STROKE_WIDTH} />}
                 title="ग्राम सभा बैठक"
                 description="आगामी ग्राम सभा बैठक की कार्यसूची और सुझाव देखें।"
                 primaryAction={{
@@ -667,7 +652,7 @@ export function ComponentShowcase() {
                       description: 'संबंधित वार्ड अधिकारी को जांच हेतु भेजा गया।',
                       date: '15 दिसम्बर 2026',
                       status: 'current',
-                      icon: <RefreshCw size={14} />,
+                      icon: <LuRefreshCw size={14} />,
                     },
                     {
                       id: 't3',
@@ -724,7 +709,7 @@ export function ComponentShowcase() {
           <ContentStack gap={4}>
             <SectionHeader
               title="14–15. Navigation Primitives & Responsive Grids"
-              icon={<Building2 size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuBuilding2 size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
             />
             <BaseCard>
               <AppTabs
@@ -754,8 +739,8 @@ export function ComponentShowcase() {
             </BaseCard>
             <Box layerStyle="infoCard">
               <HStack gap={2}>
-                <FileText size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
-                <XCircle size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                <LuFileText size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                <LuCircleX size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                 <Text textStyle="caption">
                   All showcase interactions use synthetic demo data only.
                 </Text>
@@ -772,7 +757,7 @@ export function ComponentShowcase() {
               <SectionHeader
                 title="16. Language & Accessibility Controls"
                 description="Hindi/English switcher, font scaling (अ-/अ/अ+), browser read-aloud, and editable voice input."
-                icon={<Megaphone size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
+                icon={<LuMegaphone size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
               />
               <BaseCard>
                 <Stack gap="4">

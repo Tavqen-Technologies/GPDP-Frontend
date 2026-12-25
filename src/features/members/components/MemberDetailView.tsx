@@ -1,9 +1,7 @@
-'use client';
-
 import { Badge, Flex, HStack, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle2, Phone } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuCircleCheck, LuPhone } from 'react-icons/lu';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
@@ -116,7 +114,7 @@ export function MemberDetailView({ memberId }: { memberId: string }) {
               </Text>
               {member.responsibilities.map((item, idx) => (
                 <HStack key={idx} gap="2" alignItems="flex-start">
-                  <CheckCircle2
+                  <LuCircleCheck
                     size={ICON_SIZES.sm}
                     strokeWidth={ICON_STROKE_WIDTH}
                     aria-hidden="true"
@@ -129,7 +127,7 @@ export function MemberDetailView({ memberId }: { memberId: string }) {
             <AppLinkButton
               href={`tel:${member.publicDeskContact.replace(/[^+\d]/g, '')}`}
               variant="primary"
-              startIcon={<Phone size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+              startIcon={<LuPhone size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             >
               {tMembers('publicDeskContact')}: {member.publicDeskContact}
             </AppLinkButton>

@@ -1,7 +1,5 @@
-'use client';
-
 import { Box, Drawer, Flex, HStack, Portal, Stack, Text } from '@chakra-ui/react';
-import { SlidersHorizontal, X } from 'lucide-react';
+import { LuSlidersHorizontal, LuX } from 'react-icons/lu';
 import { useState } from 'react';
 import { SelectField } from '@/components/forms/select-field';
 import { AppButton } from '@/components/ui/button';
@@ -88,7 +86,7 @@ export function ActiveFilterChips({
             aria-label={`${removeLabelPrefix} ${item.filterLabel}`}
             size="sm"
             variant="ghost"
-            icon={<X size={14} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuX size={14} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={() => onRemove(item.filterId)}
           />
         </HStack>
@@ -135,7 +133,7 @@ export function FilterBar({
           variant="outline"
           size="sm"
           disabled={disabled}
-          startIcon={<SlidersHorizontal size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+          startIcon={<LuSlidersHorizontal size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
           onClick={() => setMobileOpen(true)}
         >
           {activeCount > 0 ? `${filterButtonLabel} (${activeCount})` : filterButtonLabel}
@@ -162,7 +160,7 @@ export function FilterBar({
                     aria-label="Close"
                     size="sm"
                     variant="ghost"
-                    icon={<X size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                    icon={<LuX size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
                   />
                 </Drawer.CloseTrigger>
               </Drawer.Header>

@@ -1,9 +1,8 @@
-'use client';
-
-import { usePathname, useRouter } from 'next/navigation';
-import { useLocale } from 'next-intl';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useLocale } from '@/i18n/I18nContext';
 import { type ReactNode, useEffect } from 'react';
 import { GPDPBrandLoader } from '@/components/common/GPDPBrandLoader';
+import { ROUTES } from '@/config/routes.config';
 import { useAuthStore } from '@/store';
 import type { AppLocale } from '@/types';
 import { isPermissionActiveInAdminMatrix } from '../data/cross-role-mock-db';
@@ -13,41 +12,44 @@ import { PortalAlertStrip } from './PortalPrimitives';
 
 /**
  * Protects role-scoped routes and validates:
- * 1) Authenticated status
- * 2) Active role matches target portal
- * 3) Admin permission matrix allows read/view access (deny-by-default UI enforcement note)
+ * 1) authInitialized + Authenticated status (otherwise redirects cleanly to /login)
+ * 2) Active role matches target portal (otherwise redirects to /unauthorized)
+ * 3) Admin permission matrix allows module access
  */
 export function RoleRouteGuard({
   roleSlug,
   children,
 }: {
   roleSlug: PortalRoleSlug;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
-  const router = useRouter();
-  const pathname = usePathname() ?? '';
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const locale = useLocale() as AppLocale;
   const status = useAuthStore((state) => state.status);
+  const authInitialized = useAuthStore((state) => state.authInitialized);
   const activeRole = useAuthStore((state) => state.activeRole);
   const meta = getPortalMetaBySlug(roleSlug);
 
-  const isAllowed = status === 'authenticated' && activeRole === meta.role;
+  const isAllowed = authInitialized && status === 'authenticated' && activeRole === meta.role;
 
   useEffect(() => {
+    if (!authInitialized) return;
+
     if (status === 'pending_verification') {
-      router.replace(meta.pendingRoute);
+      navigate(meta.pendingRoute, { replace: true });
       return;
     }
 
     if (status === 'unauthenticated' || !activeRole) {
-      router.replace(`${meta.rootRoute}?reason=session_expired`);
+      navigate(ROUTES.AUTH.LOGIN, { replace: true });
       return;
     }
 
     if (activeRole !== meta.role) {
-      router.replace(meta.accessDeniedRoute);
+      navigate(ROUTES.UNAUTHORIZED, { replace: true });
     }
-  }, [activeRole, meta.accessDeniedRoute, meta.pendingRoute, meta.role, meta.rootRoute, router, status]);
+  }, [activeRole, authInitialized, meta.pendingRoute, meta.role, navigate, status]);
 
   if (!isAllowed) {
     return (
@@ -70,5 +72,5 @@ export function RoleRouteGuard({
     );
   }
 
-  return <>{children}</>;
+  return <>{children ?? <Outlet />}</>;
 }

@@ -1,9 +1,7 @@
-'use client';
-
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Stack } from '@chakra-ui/react';
-import { useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { useNavigate } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -33,7 +31,7 @@ const buildWardOptions = (locale: AppLocale) =>
   });
 
 export function CompleteProfileForm() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const locale = useLocale() as AppLocale;
   const t = useTranslations();
   const tAuth = useTranslations('auth');
@@ -73,7 +71,7 @@ export function CompleteProfileForm() {
         title={tAuth('profileSuccessTitle')}
         description={tAuth('profileSuccessDesc')}
         primaryAction={
-          <AppButton variant="primary" onClick={() => router.push(safeTarget)}>
+          <AppButton variant="primary" onClick={() => navigate(safeTarget)}>
             {tAuth('proceedToPortal')}
           </AppButton>
         }
@@ -186,7 +184,7 @@ export function CompleteProfileForm() {
               variant="outline"
               size="md"
               fullWidth
-              onClick={() => router.push(ROUTES.AUTH.LOGIN)}
+              onClick={() => navigate(ROUTES.AUTH.LOGIN)}
             >
               {tAuth('backToLogin')}
             </AppButton>

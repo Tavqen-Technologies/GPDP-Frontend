@@ -1,13 +1,8 @@
-'use client';
-
 import { Box, Flex, Grid, HStack, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  ArrowRight,
-  RefreshCw,
-} from 'lucide-react';
-import Link from 'next/link';
-import { useLocale } from 'next-intl';
+import { LuArrowRight, LuRefreshCw } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
+import { useLocale } from '@/i18n/I18nContext';
 import { GradientIcon } from '@/components/common/GradientIcon';
 import { GramSabhaBanner } from '@/components/common/GramSabhaBanner';
 import { KPIIcon } from '@/components/common/KPIIcon';
@@ -126,13 +121,13 @@ export function RoleDashboardView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
               onClick={() => dashboardQuery.refetch()}
               loading={dashboardQuery.isFetching}
             >
-              <RefreshCw size={15} strokeWidth={ICON_STROKE_WIDTH} />
+              <LuRefreshCw size={15} strokeWidth={ICON_STROKE_WIDTH} />
               {locale === 'hi' ? 'रिफ्रेश करें' : 'Refresh'}
             </AppButton>
             {data.stats[0] ? (
               <AppLinkButton href={data.stats[0].href} size="sm" variant="primary">
                 {locale === 'hi' ? 'प्राथमिक कार्य खोलें' : 'Open Primary Queue'}
-                <ArrowRight size={15} strokeWidth={ICON_STROKE_WIDTH} />
+                <LuArrowRight size={15} strokeWidth={ICON_STROKE_WIDTH} />
               </AppLinkButton>
             ) : null}
           </HStack>
@@ -185,7 +180,7 @@ export function RoleDashboardView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
               textDecoration="none"
               _hover={{ bg: '#F6FAFD' }}
             >
-              <Link href={nav.href}>
+              <Link to={nav.href}>
                 <GradientIcon
                   iconKey={nav.iconKey}
                   label={locale === 'hi' ? nav.labelHi : nav.labelEn}
@@ -259,7 +254,7 @@ export function RoleDashboardView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
                   </Text>
                 </Stack>
                 <Link
-                  href={`${meta.rootRoute}/${item.moduleSlug}/${item.id}`}
+                  to={`${meta.rootRoute}/${item.moduleSlug}/${item.id}`}
                   style={{
                     color: '#075A95',
                     fontSize: '0.875rem',

@@ -1,5 +1,3 @@
-'use client';
-
 import type { GpdpIconKey, ServiceDomainKey } from '@/config/icon.config';
 import { GradientIcon } from './GradientIcon';
 import { KPIIcon } from './KPIIcon';

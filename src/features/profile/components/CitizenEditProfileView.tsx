@@ -1,10 +1,8 @@
-'use client';
-
 import { zodResolver } from '@hookform/resolvers/zod';
-import { HStack, Stack } from '@chakra-ui/react';
+import { HStack, SimpleGrid, Stack } from '@chakra-ui/react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { useNavigate } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -36,7 +34,7 @@ const buildWardOptions = (locale: AppLocale) =>
   });
 
 export function CitizenEditProfileView() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const locale = useLocale() as AppLocale;
   const t = useTranslations();
@@ -63,21 +61,32 @@ export function CitizenEditProfileView() {
       fullName: user?.fullName ?? '',
       wardNumber: user?.wardNumber ?? '01',
       preferredLocale: user?.preferredLocale ?? locale,
+      gender: user?.gender,
+      dob: user?.dob ?? '',
+      guardianName: user?.guardianName ?? '',
+      address: user?.address ?? '',
+      occupation: user?.occupation ?? '',
+      villageName: user?.villageName ?? 'Umarwada',
     },
   });
 
   const onSubmit = async (values: EditProfileValues) => {
     setSubmitError(null);
     try {
-      const response = await profileService.updateProfile(values, user?.id);
+      const response = await profileService.updateProfile(
+        {
+          ...values,
+          expectedVersion: user?.version,
+        },
+        user?.id,
+      );
       mockLogin({ user: response.data });
       persistLocalePreference(values.preferredLocale);
 
       await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.all });
       notify.success({ title: tProfile('saveSuccess') });
-      router.push(ROUTES.CITIZEN.PROFILE);
-      router.refresh();
-    } catch (error) {
+      navigate(ROUTES.CITIZEN.PROFILE);
+          } catch (error) {
       setSubmitError(
         error instanceof AppApiError ? t(error.messageKey) : t('errors.genericDescription'),
       );
@@ -114,20 +123,82 @@ export function CitizenEditProfileView() {
                 {...register('fullName')}
               />
 
-              <Controller
-                control={control}
-                name="wardNumber"
-                render={({ field }) => (
-                  <SelectField
-                    name={field.name}
-                    label={tAuth('wardLabel')}
-                    options={buildWardOptions(locale)}
-                    value={field.value}
-                    onChange={field.onChange}
-                    required
-                    error={errors.wardNumber?.message ? t(errors.wardNumber.message) : undefined}
-                  />
-                )}
+              <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
+                <TextField
+                  label={locale === 'hi' ? 'मोबाइल नंबर (अपरिवर्तनीय)' : 'Mobile Number (Read-only)'}
+                  value={user?.maskedMobile ?? ''}
+                  disabled
+                  readOnly
+                />
+                <TextField
+                  label={locale === 'hi' ? 'ईमेल (अपरिवर्तनीय)' : 'Email (Read-only)'}
+                  value={user?.email ?? '-'}
+                  disabled
+                  readOnly
+                />
+              </SimpleGrid>
+
+              <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
+                <Controller
+                  control={control}
+                  name="gender"
+                  render={({ field }) => (
+                    <SelectField
+                      name={field.name}
+                      label={locale === 'hi' ? 'लिंग' : 'Gender'}
+                      value={field.value ?? ''}
+                      onChange={(val) => field.onChange(val ? (val as 'MALE' | 'FEMALE' | 'OTHER') : undefined)}
+                      options={[
+                        { value: 'MALE', label: locale === 'hi' ? 'पुरुष' : 'Male' },
+                        { value: 'FEMALE', label: locale === 'hi' ? 'महिला' : 'Female' },
+                        { value: 'OTHER', label: locale === 'hi' ? 'अन्य' : 'Other' },
+                      ]}
+                    />
+                  )}
+                />
+                <TextField
+                  type="date"
+                  label={locale === 'hi' ? 'जन्म तिथि' : 'Date of Birth'}
+                  {...register('dob')}
+                />
+              </SimpleGrid>
+
+              <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
+                <TextField
+                  label={locale === 'hi' ? 'पिता / अभिभावक का नाम' : 'Guardian Name'}
+                  {...register('guardianName')}
+                />
+                <TextField
+                  label={locale === 'hi' ? 'व्यवसाय / कार्य' : 'Occupation'}
+                  {...register('occupation')}
+                />
+              </SimpleGrid>
+
+              <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
+                <TextField
+                  label={locale === 'hi' ? 'ग्राम' : 'Village'}
+                  {...register('villageName')}
+                />
+                <Controller
+                  control={control}
+                  name="wardNumber"
+                  render={({ field }) => (
+                    <SelectField
+                      name={field.name}
+                      label={tAuth('wardLabel')}
+                      options={buildWardOptions(locale)}
+                      value={field.value}
+                      onChange={field.onChange}
+                      required
+                      error={errors.wardNumber?.message ? t(errors.wardNumber.message) : undefined}
+                    />
+                  )}
+                />
+              </SimpleGrid>
+
+              <TextField
+                label={locale === 'hi' ? 'पूरा पता' : 'Address'}
+                {...register('address')}
               />
 
               <Controller

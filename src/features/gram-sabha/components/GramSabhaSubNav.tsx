@@ -1,8 +1,6 @@
-'use client';
-
 import { Box, HStack } from '@chakra-ui/react';
-import Link from 'next/link';
-import { useLocale } from 'next-intl';
+import { Link } from 'react-router-dom';
+import { useLocale } from '@/i18n/I18nContext';
 import { ROUTES } from '@/config/routes.config';
 import type { AppLocale } from '@/types';
 
@@ -53,7 +51,7 @@ export function GramSabhaSubNav({ activeTab, meetingId = 'mtg-401' }: GramSabhaS
             _hover={{ bg: 'citizen.surfaceGreen', color: 'action.primary' }}
             aria-current={active ? 'page' : undefined}
           >
-            <Link href={item.href}>{item.label}</Link>
+            <Link to={item.href}>{item.label}</Link>
           </Box>
         );
       })}

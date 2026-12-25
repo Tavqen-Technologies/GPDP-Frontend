@@ -1,7 +1,5 @@
-'use client';
-
 import { Badge, Box, Container, Heading, HStack, Stack, Text } from '@chakra-ui/react';
-import { CheckCircle2 } from 'lucide-react';
+import { LuCircleCheck } from 'react-icons/lu';
 
 interface SetupVerificationProps {
   badge: string;
@@ -34,11 +32,11 @@ export function SetupVerification({
           <Text color="fg.muted">{subheading}</Text>
           <Stack gap={2} pt={2}>
             <HStack gap={2}>
-              <CheckCircle2 size={18} aria-hidden="true" />
+              <LuCircleCheck size={18} aria-hidden="true" />
               <Text fontSize="sm">{chakraStatus}</Text>
             </HStack>
             <HStack gap={2}>
-              <CheckCircle2 size={18} aria-hidden="true" />
+              <LuCircleCheck size={18} aria-hidden="true" />
               <Text fontSize="sm">{localeStatus}</Text>
             </HStack>
           </Stack>

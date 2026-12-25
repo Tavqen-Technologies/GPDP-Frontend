@@ -1,5 +1,3 @@
-'use client';
-
 import { RadioGroup, Stack } from '@chakra-ui/react';
 import { useId } from 'react';
 import { FormField } from '../form-field';

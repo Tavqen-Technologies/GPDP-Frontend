@@ -1,10 +1,8 @@
-'use client';
-
 import { Badge, Box, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bookmark, Share2 } from 'lucide-react';
-import dynamic from 'next/dynamic';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuBookmark, LuShare2 } from 'react-icons/lu';
+import { LazyDocumentViewer } from '@/features/citizen-shared';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { ReadAloudButton } from '@/components/accessibility';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
@@ -40,14 +38,6 @@ const NOTICE_TONE: Record<NoticeCategory, CitizenPastelTone> = {
   SCHEME: 'green',
   GENERAL: 'neutral',
 };
-
-const LazyDocumentViewer = dynamic(
-  () => import('@/features/citizen-shared/DocumentViewer').then((mod) => mod.DocumentViewer),
-  {
-    ssr: false,
-    loading: () => <CardSkeleton count={1} />,
-  },
-);
 
 export function NoticeDetailView({ noticeId }: { noticeId: string }) {
   const queryClient = useQueryClient();
@@ -176,6 +166,25 @@ export function NoticeDetailView({ noticeId }: { noticeId: string }) {
               <Text as="h2" textStyle="heading4">
                 {locale === 'hi' ? 'सूचना का विवरण' : 'Notice Details'}
               </Text>
+              {(notice.wardNumber || notice.villageName || notice.expiresAt) ? (
+                <HStack gap="2" flexWrap="wrap">
+                  {notice.villageName ? (
+                    <Badge bg="#E4F3FF" color="#075A95" size="sm" borderRadius="full" px="2.5">
+                      {notice.villageName}
+                    </Badge>
+                  ) : null}
+                  {notice.wardNumber ? (
+                    <Badge bg="#FFF1DE" color="#924400" size="sm" borderRadius="full" px="2.5">
+                      {tCommon('ward')} {notice.wardNumber}
+                    </Badge>
+                  ) : null}
+                  {notice.expiresAt ? (
+                    <Badge bg="#FFE8EE" color="#AE1633" size="sm" borderRadius="full" px="2.5">
+                      {locale === 'hi' ? 'मान्य तिथि' : 'Valid Until'}: {formatDate(notice.expiresAt, { locale })}
+                    </Badge>
+                  ) : null}
+                </HStack>
+              ) : null}
               <Text textStyle="bodyMedium" whiteSpace="pre-line" lineHeight="1.7">
                 {notice.body[locale]}
               </Text>
@@ -213,7 +222,7 @@ export function NoticeDetailView({ noticeId }: { noticeId: string }) {
               <AppButton
                 size="sm"
                 variant={notice.isSavedByCitizen ? 'secondary' : 'outline'}
-                startIcon={<Bookmark size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                startIcon={<LuBookmark size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
                 onClick={handleToggleSave}
               >
                 {notice.isSavedByCitizen ? tNotices('savedNotice') : tNotices('saveNotice')}
@@ -221,7 +230,7 @@ export function NoticeDetailView({ noticeId }: { noticeId: string }) {
               <AppButton
                 size="sm"
                 variant="outline"
-                startIcon={<Share2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                startIcon={<LuShare2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
                 onClick={() =>
                   void shareOrCopyLink({
                     title: notice.title[locale],

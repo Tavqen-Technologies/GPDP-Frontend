@@ -1,11 +1,8 @@
-'use client';
-
 import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { Bell, Home, Megaphone, Menu as MenuIcon, MessageSquareWarning, Users } from 'lucide-react';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuBell, LuHouse, LuMegaphone, LuMenu as MenuIcon, LuMessageSquareWarning, LuUsers } from 'react-icons/lu';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { type ReactNode, useState } from 'react';
 import { FontSizeControl, LanguageSwitcher, SkipToContent } from '@/components/accessibility';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
@@ -32,14 +29,14 @@ import {
 } from '../shared/LayoutControls';
 
 export interface CitizenLayoutProps {
-  children: ReactNode;
+  children?: ReactNode;
   unreadNotifications?: number;
   onLogout?: () => void;
 }
 
 export function CitizenLayout({ children, unreadNotifications, onLogout }: CitizenLayoutProps) {
-  const pathname = usePathname();
-  const router = useRouter();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const locale = useLocale() as AppLocale;
   const t = useTranslations();
   const tApp = useTranslations('app');
@@ -60,7 +57,7 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
     queryKey: QUERY_KEYS.userScoped.notifications(user?.id ?? 'anonymous', { page: 1, limit: 1 }),
     queryFn: () =>
       apiGet<PaginatedResponse<Notification> & { unreadCount: number }>(
-        API_ENDPOINTS.NOTIFICATIONS.LIST,
+        API_ENDPOINTS.ME.NOTIFICATIONS,
         {
           params: { page: 1, limit: 1 },
           headers: user?.id ? { 'x-mock-user-id': user.id } : undefined,
@@ -78,7 +75,14 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
 
   const village = APP_CONFIG.activeVillage;
   const allCitizenNav = getAllowedNavigation(USER_ROLES.CITIZEN);
-  const primaryNav = allCitizenNav.filter((item) => item.primaryNav);
+  const isAuthenticated = authStatus === 'authenticated' && Boolean(user);
+  const primaryNav = isAuthenticated
+    ? allCitizenNav.filter((item) => item.primaryNav)
+    : allCitizenNav.filter((item) =>
+        ['citizen-home', 'citizen-services', 'citizen-notices', 'citizen-gram-sabha'].includes(
+          item.id,
+        ),
+      );
 
   const handleConfirmLogout = () => {
     logout();
@@ -86,7 +90,7 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
       onLogout();
       return;
     }
-    router.push(ROUTES.HOME);
+    navigate(ROUTES.HOME);
   };
 
   return (
@@ -123,7 +127,7 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
             flexWrap="nowrap"
           >
             {/* Left: Logo + Portal Title & Subtitle */}
-            <Box flexShrink={0} minW="0" maxW={{ lg: '195px', xl: '285px', '2xl': 'none' }}>
+            <Box flexShrink={0} minW="0" maxW={{ lg: '185px', xl: '240px', '2xl': '275px' }} overflow="hidden">
               <BrandMark
                 title={tApp('name')}
                 subtitle={tApp('tagline')}
@@ -131,11 +135,11 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
               />
             </Box>
 
-            {/* Center: Horizontal 5 Primary Navigation Links */}
+            {/* Center: Horizontal Primary Navigation Links */}
             <HStack
               as="nav"
               aria-label={tNav('menu')}
-              gap={{ lg: '1', xl: '2', '2xl': '3.5' }}
+              gap={{ lg: '1', xl: '1.5', '2xl': '2.5' }}
               flexWrap="nowrap"
               flexShrink={1}
               minW="0"
@@ -171,7 +175,7 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
                     _hover={{ bg: '#F6FAFD', color: '#075A95' }}
                     aria-current={active ? 'page' : undefined}
                   >
-                    <Link href={item.href}>{label}</Link>
+                    <Link to={item.href}>{label}</Link>
                   </Box>
                 );
               })}
@@ -192,8 +196,8 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
                 userName={user?.fullName}
                 roleLabel={user ? t('citizen.portalTitle') : undefined}
                 signInHref={ROUTES.AUTH.LOGIN}
-                onOpenProfile={() => router.push(ROUTES.CITIZEN.PROFILE)}
-                onOpenPreferences={() => router.push(ROUTES.CITIZEN.PREFERENCES)}
+                onOpenProfile={() => navigate(ROUTES.CITIZEN.PROFILE)}
+                onOpenPreferences={() => navigate(ROUTES.CITIZEN.PREFERENCES)}
                 onRequestLogout={() => setLogoutOpen(true)}
               />
             </HStack>
@@ -264,8 +268,8 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
                 userName={user?.fullName}
                 roleLabel={user ? t('citizen.portalTitle') : undefined}
                 signInHref={ROUTES.AUTH.LOGIN}
-                onOpenProfile={() => router.push(ROUTES.CITIZEN.PROFILE)}
-                onOpenPreferences={() => router.push(ROUTES.CITIZEN.PREFERENCES)}
+                onOpenProfile={() => navigate(ROUTES.CITIZEN.PROFILE)}
+                onOpenPreferences={() => navigate(ROUTES.CITIZEN.PREFERENCES)}
                 onRequestLogout={() => setLogoutOpen(true)}
               />
             </HStack>
@@ -275,7 +279,7 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
 
       {/* Main Content (Single consistent fluid container padding) */}
       <Box as="main" id="main-content" tabIndex={-1} flex="1" py={{ base: 4, md: 6, lg: 7 }}>
-        {children}
+        {children ?? <Outlet />}
       </Box>
 
       {/* Shared 4-Column Responsive Footer */}
@@ -319,8 +323,8 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
           bg={isNavItemActive(pathname, ROUTES.CITIZEN.ROOT) ? '#DFE8FF' : 'transparent'}
           color={isNavItemActive(pathname, ROUTES.CITIZEN.ROOT) ? '#174D88' : '#566779'}
         >
-          <Link href={ROUTES.CITIZEN.ROOT}>
-            <Home size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          <Link to={ROUTES.CITIZEN.ROOT}>
+            <LuHouse size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
             <Text fontSize="xs" fontWeight="semibold">
               {tNav('home')}
             </Text>
@@ -342,8 +346,8 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
           bg={isNavItemActive(pathname, ROUTES.CITIZEN.COMPLAINTS) ? '#DFE8FF' : 'transparent'}
           color={isNavItemActive(pathname, ROUTES.CITIZEN.COMPLAINTS) ? '#174D88' : '#566779'}
         >
-          <Link href={ROUTES.CITIZEN.COMPLAINTS}>
-            <MessageSquareWarning size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          <Link to={ROUTES.CITIZEN.COMPLAINTS}>
+            <LuMessageSquareWarning size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
             <Text fontSize="xs" fontWeight="medium">
               {tNav('complaints')}
             </Text>
@@ -365,8 +369,8 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
           bg={isNavItemActive(pathname, ROUTES.CITIZEN.NOTICES) ? '#DFE8FF' : 'transparent'}
           color={isNavItemActive(pathname, ROUTES.CITIZEN.NOTICES) ? '#174D88' : '#566779'}
         >
-          <Link href={ROUTES.CITIZEN.NOTICES}>
-            <Megaphone size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          <Link to={ROUTES.CITIZEN.NOTICES}>
+            <LuMegaphone size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
             <Text fontSize="xs" fontWeight="medium">
               {tNav('notices')}
             </Text>
@@ -388,8 +392,8 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
           bg={isNavItemActive(pathname, ROUTES.CITIZEN.GRAM_SABHA) ? '#DFE8FF' : 'transparent'}
           color={isNavItemActive(pathname, ROUTES.CITIZEN.GRAM_SABHA) ? '#174D88' : '#566779'}
         >
-          <Link href={ROUTES.CITIZEN.GRAM_SABHA}>
-            <Users size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          <Link to={ROUTES.CITIZEN.GRAM_SABHA}>
+            <LuUsers size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
             <Text fontSize="xs" fontWeight="medium">
               {tNav('gramSabha')}
             </Text>
@@ -412,8 +416,8 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
           bg={isNavItemActive(pathname, ROUTES.CITIZEN.NOTIFICATIONS) ? '#DFE8FF' : 'transparent'}
           color={isNavItemActive(pathname, ROUTES.CITIZEN.NOTIFICATIONS) ? '#174D88' : '#566779'}
         >
-          <Link href={ROUTES.CITIZEN.NOTIFICATIONS}>
-            <Bell size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          <Link to={ROUTES.CITIZEN.NOTIFICATIONS}>
+            <LuBell size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
             <Text fontSize="xs" fontWeight="medium">
               {tNav('alertsShort')}
             </Text>

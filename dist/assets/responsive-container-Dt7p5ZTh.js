@@ -1,0 +1,1 @@
+import{wn as e}from"./vendor-chakra-2h3ajIXI.js";import{t}from"./vendor-react-Bz7NYCDX.js";var n=t();function r({children:t,size:r=`page`,py:i=0}){return n.jsx(e,{width:`100%`,maxW:r===`narrow`?`920px`:`1920px`,mx:`auto`,px:{base:`16px`,md:`24px`,lg:`32px`,xl:`48px`,"2xl":`64px`},py:i,children:t})}export{r as t};

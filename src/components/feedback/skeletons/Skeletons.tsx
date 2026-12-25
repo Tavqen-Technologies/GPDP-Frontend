@@ -1,5 +1,3 @@
-'use client';
-
 import { Box, Flex, Grid, SimpleGrid, Skeleton, Stack } from '@chakra-ui/react';
 
 export function CardSkeleton({ count = 3 }: { count?: number }) {

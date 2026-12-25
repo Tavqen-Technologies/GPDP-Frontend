@@ -1,7 +1,5 @@
-'use client';
-
 import { Box, Flex, Stack, Text } from '@chakra-ui/react';
-import { Check } from 'lucide-react';
+import { LuCheck } from 'react-icons/lu';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import type { StepIndicatorProps } from './StepIndicator.types';
 
@@ -50,7 +48,7 @@ export function StepIndicator({
               }
             >
               {isCompleted ? (
-                <Check size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                <LuCheck size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
               ) : (
                 index + 1
               )}

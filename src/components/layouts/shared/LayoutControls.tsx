@@ -1,7 +1,7 @@
 import { Badge, Box, Flex, HStack, Menu, Portal, Stack, Text } from '@chakra-ui/react';
-import { Bell, ChevronDown, Landmark, LogOut, Settings, User } from 'lucide-react';
-import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { LuBell, LuChevronDown, LuLandmark, LuLogOut, LuSettings, LuUser } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
+import { useTranslations } from '@/i18n/I18nContext';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { AppIconButton } from '@/components/ui/icon-button';
 import { ICON_SIZES, ICON_STROKE_WIDTH, JIVNARA_SHADOWS, TRANSLUCENT_SURFACES } from '@/theme';
@@ -23,7 +23,7 @@ export function BrandMark({
 }) {
   return (
     <Box asChild display="inline-flex" alignItems="center" gap="2.5" textDecoration="none" minW="0">
-      <Link href={href}>
+      <Link to={href}>
         <Flex
           w={compact ? '36px' : { base: '36px', xl: '40px' }}
           h={compact ? '36px' : { base: '36px', xl: '40px' }}
@@ -36,7 +36,7 @@ export function BrandMark({
           justifyContent="center"
           flexShrink={0}
         >
-          <Landmark
+          <LuLandmark
             size={compact ? ICON_SIZES.sm : ICON_SIZES.md}
             strokeWidth={ICON_STROKE_WIDTH}
             aria-hidden="true"
@@ -188,8 +188,8 @@ export function NotificationBellButton({
           color: '#075A95',
         }}
       >
-        <Link href={href} aria-label={label}>
-          <Bell size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+        <Link to={href} aria-label={label}>
+          <LuBell size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
           {badgeNode}
         </Link>
       </Box>
@@ -203,7 +203,7 @@ export function NotificationBellButton({
         variant="outline"
         size="sm"
         onClick={onClick}
-        icon={<Bell size={18} strokeWidth={ICON_STROKE_WIDTH} />}
+        icon={<LuBell size={18} strokeWidth={ICON_STROKE_WIDTH} />}
       />
       {badgeNode}
     </Box>
@@ -246,7 +246,7 @@ export function ProfileMenu({
           size="sm"
           variant="outline"
           aria-label={tNav('profile')}
-          endIcon={<ChevronDown size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+          endIcon={<LuChevronDown size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
         >
           <HStack
             gap="1.5"
@@ -304,20 +304,20 @@ export function ProfileMenu({
             ) : null}
             <Menu.Item value="profile" onClick={onOpenProfile}>
               <HStack gap="2">
-                <User size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                <LuUser size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                 <Text textStyle="bodySmall">{tNav('profile')}</Text>
               </HStack>
             </Menu.Item>
             <Menu.Item value="preferences" onClick={onOpenPreferences}>
               <HStack gap="2">
-                <Settings size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                <LuSettings size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                 <Text textStyle="bodySmall">{tNav('preferences')}</Text>
               </HStack>
             </Menu.Item>
             <Menu.Separator />
             <Menu.Item value="logout" color="status.error" onClick={onRequestLogout}>
               <HStack gap="2">
-                <LogOut size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                <LuLogOut size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                 <Text textStyle="bodySmall">{tNav('logout')}</Text>
               </HStack>
             </Menu.Item>
@@ -402,7 +402,7 @@ export function NavItemRow({
       title={collapsed ? label : undefined}
       aria-current={isActive ? 'page' : undefined}
     >
-      <Link href={item.href} onClick={onNavigate}>
+      <Link to={item.href} onClick={onNavigate}>
         <NavIcon icon={item.icon} />
         {!collapsed ? (
           <Text textStyle="bodySmall" truncate>

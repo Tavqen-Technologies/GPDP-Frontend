@@ -1,5 +1,3 @@
-'use client';
-
 import { Box, chakra, Spinner, useRecipe } from '@chakra-ui/react';
 import { forwardRef, type MouseEvent } from 'react';
 import { buttonRecipe } from '@/theme';

@@ -1,10 +1,8 @@
-'use client';
-
 import { Box, Flex, Grid, HStack, Stack, Text } from '@chakra-ui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, CheckCheck, Save, Settings, ShieldCheck } from 'lucide-react';
-import Link from 'next/link';
-import { useLocale } from 'next-intl';
+import { LuBell, LuCheckCheck, LuSave, LuSettings, LuShieldCheck } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
+import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { ErrorState } from '@/components/feedback/error-state';
@@ -69,7 +67,7 @@ export function RoleNotificationsView({ roleSlug }: { roleSlug: PortalRoleSlug }
       title={locale === 'hi' ? `भूमिका अधिसूचनाएं (${query.data.unreadCount} अपठित)` : `Role Notifications (${query.data.unreadCount} Unread)`}
       action={
         <AppButton size="sm" variant="outline" onClick={() => readAllMutation.mutate()} loading={readAllMutation.isPending}>
-          <CheckCheck size={15} strokeWidth={ICON_STROKE_WIDTH} />
+          <LuCheckCheck size={15} strokeWidth={ICON_STROKE_WIDTH} />
           {locale === 'hi' ? 'सभी पठित करें' : 'Mark All Read'}
         </AppButton>
       }
@@ -93,7 +91,7 @@ export function RoleNotificationsView({ roleSlug }: { roleSlug: PortalRoleSlug }
             >
               <Stack gap="1">
                 <HStack gap="2">
-                  <Bell size={16} color="#075A95" />
+                  <LuBell size={16} color="#075A95" />
                   <Text fontWeight="700" color="#191D20">{item.title[locale]}</Text>
                   <PortalStatusBadge tone={item.isRead ? 'info' : 'pending'} label={item.isRead ? (locale === 'hi' ? 'पठित' : 'Read') : (locale === 'hi' ? 'नया' : 'New')} />
                 </HStack>
@@ -105,7 +103,7 @@ export function RoleNotificationsView({ roleSlug }: { roleSlug: PortalRoleSlug }
                     {locale === 'hi' ? 'पठित' : 'Mark Read'}
                   </AppButton>
                 ) : null}
-                <Link href={item.targetHref} style={{ fontSize: '0.875rem', fontWeight: 700, color: '#075A95' }}>
+                <Link to={item.targetHref} style={{ fontSize: '0.875rem', fontWeight: 700, color: '#075A95' }}>
                   {locale === 'hi' ? 'देखें →' : 'Open →'}
                 </Link>
               </HStack>
@@ -162,7 +160,7 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
       <PortalSectionCard title={locale === 'hi' ? `${meta.title.hi} आधिकारिक परिचय` : `${meta.title.en} Profile`}>
         <Stack gap="3">
           <HStack gap="2">
-            <ShieldCheck size={18} color="#075A95" />
+            <LuShieldCheck size={18} color="#075A95" />
             <Text fontWeight="700" color="#191D20">{p.fullName}</Text>
           </HStack>
           <Text fontSize="0.875rem" color="#344553">{p.designation[locale]} • {p.villageName[locale]}</Text>
@@ -183,7 +181,7 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
           <TextField label={locale === 'hi' ? 'आधिकारिक ईमेल' : 'Official Email'} defaultValue={p.email} onChange={(e) => setEmail(e.target.value)} />
           <TextField label={locale === 'hi' ? 'उपलब्धता समय' : 'Office / Duty Hours'} defaultValue={p.officeHours} onChange={(e) => setOfficeHours(e.target.value)} />
           <AppButton variant="primary" loading={updateMutation.isPending} onClick={() => updateMutation.mutate()}>
-            <Save size={15} strokeWidth={ICON_STROKE_WIDTH} />
+            <LuSave size={15} strokeWidth={ICON_STROKE_WIDTH} />
             {locale === 'hi' ? 'प्रोफ़ाइल सुरक्षित करें' : 'Save Profile'}
           </AppButton>
         </Stack>
@@ -233,7 +231,7 @@ export function RoleSettingsView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
       <Stack gap="4" maxW="520px">
         <HStack justifyContent="space-between" p="3.5" bg="#F6FAFD" borderRadius="12px" borderWidth="1px" borderColor="#E6EDF4">
           <HStack gap="2">
-            <Settings size={17} color="#075A95" />
+            <LuSettings size={17} color="#075A95" />
             <Text fontWeight="600" color="#191D20">{locale === 'hi' ? 'सघन तालिका दृश्य' : 'Compact Table Density'}</Text>
           </HStack>
           <AppButton size="sm" variant={s.compactDensity ? 'primary' : 'outline'} onClick={() => updateMutation.mutate({ compactDensity: !s.compactDensity })}>

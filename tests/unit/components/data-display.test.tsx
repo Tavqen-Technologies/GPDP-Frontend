@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { CheckCircle2, FileText } from 'lucide-react';
+import { LuCircleCheck, LuFileText } from 'react-icons/lu';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ServiceCard } from '@/components/cards/service-card';
 import { StatCard } from '@/components/cards/stat-card';
@@ -133,21 +134,23 @@ describe('Batch 3 Cards & Data Display', () => {
 
   it('renders StatusBadge, ServiceCard, and StatCard with Hindi labels', () => {
     render(
-      <AppProviders>
-        <StatusBadge
-          variant="success"
-          label="समस्या का समाधान हो गया है"
-          icon={<CheckCircle2 size={16} />}
-        />
-        <ServiceCard
-          title="शिकायत दर्ज करें"
-          description="अपनी शिकायत ऑनलाइन दर्ज करें"
-          icon={<FileText size={24} />}
-          actionLabel="आगे बढ़ें"
-          href="/complaints/new"
-        />
-        <StatCard title="कुल वार्ड" value={12} trend="up" percentage="+2%" />
-      </AppProviders>,
+      <MemoryRouter>
+        <AppProviders>
+          <StatusBadge
+            variant="success"
+            label="समस्या का समाधान हो गया है"
+            icon={<LuCircleCheck size={16} />}
+          />
+          <ServiceCard
+            title="शिकायत दर्ज करें"
+            description="अपनी शिकायत ऑनलाइन दर्ज करें"
+            icon={<LuFileText size={24} />}
+            actionLabel="आगे बढ़ें"
+            href="/complaints/new"
+          />
+          <StatCard title="कुल वार्ड" value={12} trend="up" percentage="+2%" />
+        </AppProviders>
+      </MemoryRouter>,
     );
 
     expect(screen.getByText('समस्या का समाधान हो गया है')).toBeInTheDocument();

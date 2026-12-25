@@ -1,7 +1,5 @@
-'use client';
-
-import { ArrowLeft } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { LuArrowLeft } from 'react-icons/lu';
+import { useNavigate } from 'react-router-dom';
 import { AppButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
@@ -20,7 +18,7 @@ export function BackButton({
   label = 'Back',
   onClick,
 }: BackButtonProps) {
-  const router = useRouter();
+  const navigate = useNavigate();
 
   const handleClick = () => {
     if (onClick) {
@@ -29,23 +27,23 @@ export function BackButton({
     }
 
     if (href) {
-      router.push(sanitizeRedirectPath(href, fallbackHref));
+      navigate(sanitizeRedirectPath(href, fallbackHref));
       return;
     }
 
     if (typeof window !== 'undefined' && window.history.length > 1) {
-      router.back();
+      navigate(-1);
       return;
     }
 
-    router.push(sanitizeRedirectPath(fallbackHref, ROUTES.HOME));
+    navigate(sanitizeRedirectPath(fallbackHref, ROUTES.HOME));
   };
 
   return (
     <AppButton
       variant="ghost"
       size="sm"
-      startIcon={<ArrowLeft size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+      startIcon={<LuArrowLeft size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
       onClick={handleClick}
     >
       {label}

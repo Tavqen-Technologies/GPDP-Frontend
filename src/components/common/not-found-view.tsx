@@ -1,8 +1,6 @@
-'use client';
-
 import { Box, Button, Center, Heading, Stack, Text } from '@chakra-ui/react';
-import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { Link } from 'react-router-dom';
+import { useTranslations } from '@/i18n/I18nContext';
 
 export function NotFoundView() {
   const tErrors = useTranslations('errors');
@@ -17,7 +15,7 @@ export function NotFoundView() {
           </Heading>
           <Text color="fg.muted">{tErrors('notFoundDescription')}</Text>
           <Button asChild alignSelf="flex-start">
-            <Link href="/">{tCommon('goHome')}</Link>
+            <Link to="/">{tCommon('goHome')}</Link>
           </Button>
         </Stack>
       </Box>

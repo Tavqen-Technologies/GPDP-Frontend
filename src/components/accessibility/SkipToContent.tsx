@@ -1,7 +1,5 @@
-'use client';
-
 import { Box } from '@chakra-ui/react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from '@/i18n/I18nContext';
 
 export interface SkipToContentProps {
   targetId?: string;

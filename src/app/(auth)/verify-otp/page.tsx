@@ -1,5 +1,5 @@
-import { CitizenLoginFlow } from '@/features/auth';
+import { LoginExperience } from '@/features/auth';
 
 export default function VerifyOtpPage() {
-  return <CitizenLoginFlow />;
+  return <LoginExperience initialFlow="CITIZEN" />;
 }

@@ -1,5 +1,3 @@
-'use client';
-
 import type { ReactNode } from 'react';
 import { AuthRouteGuard } from '@/features/auth';
 import { USER_ROLES } from '@/types';

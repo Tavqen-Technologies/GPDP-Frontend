@@ -1,0 +1,1 @@
+var e={maxFileSizeBytes:5242880,maxFilesPerSubmission:3,allowedMimeTypes:[`image/jpeg`,`image/png`,`image/webp`,`application/pdf`],allowedExtensions:[`.jpg`,`.jpeg`,`.png`,`.webp`,`.pdf`]};export{e as t};

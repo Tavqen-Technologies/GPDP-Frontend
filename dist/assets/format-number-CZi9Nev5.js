@@ -1,0 +1,1 @@
+import{t}from"./app.config-BLiXoZJK.js";var e={hi:`hi-IN`,en:`en-IN`};function n(n,r=t.defaultLocale){return Number.isFinite(n)?new Intl.NumberFormat(e[r]).format(n):``}export{n as t};

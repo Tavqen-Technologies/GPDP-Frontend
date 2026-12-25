@@ -1,7 +1,5 @@
-'use client';
-
 import { Box, Heading, HStack, Stack, Text } from '@chakra-ui/react';
-import { AlertCircle } from 'lucide-react';
+import { LuCircleAlert } from 'react-icons/lu';
 import { AppButton } from '@/components/ui/button';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import type { ErrorStateProps } from './ErrorState.types';
@@ -26,7 +24,7 @@ export function ErrorState({
     >
       <Stack align="center" gap={3} maxW="md" mx="auto">
         <Box color="status.error.fg" aria-hidden="true">
-          {icon ?? <AlertCircle size={ICON_SIZES.xl} strokeWidth={ICON_STROKE_WIDTH} />}
+          {icon ?? <LuCircleAlert size={ICON_SIZES.xl} strokeWidth={ICON_STROKE_WIDTH} />}
         </Box>
         <Heading as="h3" textStyle="heading4" color="status.error.fg">
           {title}

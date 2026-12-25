@@ -1,10 +1,8 @@
-'use client';
-
 import { Box, Flex, Grid, HStack, Stack, Text } from '@chakra-ui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search } from 'lucide-react';
-import Link from 'next/link';
-import { useLocale } from 'next-intl';
+import { LuPlus, LuSearch } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
+import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
 import { EmptyState } from '@/components/feedback/empty-state';
@@ -425,7 +423,7 @@ export function RoleModuleView({
         <HStack gap="2.5" flexWrap="wrap">
           {CREATION_ENABLED_MODULES.has(moduleSlug) ? (
             <AppButton size="sm" variant="primary" onClick={() => setShowCreate((prev) => !prev)}>
-              <Plus size={15} strokeWidth={ICON_STROKE_WIDTH} />
+              <LuPlus size={15} strokeWidth={ICON_STROKE_WIDTH} />
               {locale === 'hi' ? 'नया जोड़ें' : 'Add New'}
             </AppButton>
           ) : null}
@@ -560,7 +558,7 @@ export function RoleModuleView({
           action={
             <Flex gap="2" flexWrap="wrap" alignItems="center">
               <Flex alignItems="center" borderWidth="1px" borderColor="#D7E1EB" borderRadius="12px" px="3" bg="#FFFFFF" minH="46px" boxShadow={JIVNARA_SHADOWS.searchAndButton}>
-                <Search size={16} color="#075A95" />
+                <LuSearch size={16} color="#075A95" />
                 <input
                   type="search"
                   value={search}
@@ -621,7 +619,7 @@ export function RoleModuleView({
                       <tr key={item.id}>
                         <td style={{ padding: '12px', maxWidth: '380px' }}>
                           <Link
-                            href={`${meta.rootRoute}/${moduleSlug}/${item.id}`}
+                            to={`${meta.rootRoute}/${moduleSlug}/${item.id}`}
                             style={{ color: '#075A95', fontWeight: 700, fontSize: '0.8125rem', textDecoration: 'none' }}
                           >
                             {item.code}
@@ -648,7 +646,7 @@ export function RoleModuleView({
                           <Flex justifyContent="flex-end" alignItems="center" gap="2" flexWrap="wrap">
                             {renderRecordActions(item)}
                             <Link
-                              href={`${meta.rootRoute}/${moduleSlug}/${item.id}`}
+                              to={`${meta.rootRoute}/${moduleSlug}/${item.id}`}
                               style={{ fontSize: '0.875rem', fontWeight: 700, color: '#075A95', whiteSpace: 'nowrap' }}
                             >
                               {locale === 'hi' ? 'विवरण' : 'Details'}
@@ -676,7 +674,7 @@ export function RoleModuleView({
                     <Stack gap="2.5">
                       <Flex justifyContent="space-between" alignItems="center" gap="2" flexWrap="wrap">
                         <Link
-                          href={`${meta.rootRoute}/${moduleSlug}/${item.id}`}
+                          to={`${meta.rootRoute}/${moduleSlug}/${item.id}`}
                           style={{ color: '#075A95', fontWeight: 700, fontSize: '0.8125rem', textDecoration: 'none' }}
                         >
                           {item.code}
@@ -695,7 +693,7 @@ export function RoleModuleView({
                       <Flex gap="2" flexWrap="wrap" alignItems="center" pt="1">
                         {renderRecordActions(item)}
                         <Link
-                          href={`${meta.rootRoute}/${moduleSlug}/${item.id}`}
+                          to={`${meta.rootRoute}/${moduleSlug}/${item.id}`}
                           style={{
                             minHeight: '44px',
                             display: 'inline-flex',

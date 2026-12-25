@@ -1,5 +1,3 @@
-'use client';
-
 import { Box, Heading, HStack, Stack, Text } from '@chakra-ui/react';
 import { AppButton } from '@/components/ui/button';
 import type { ActionCardProps } from './ActionCard.types';

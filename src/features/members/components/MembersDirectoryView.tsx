@@ -1,9 +1,7 @@
-'use client';
-
 import { Badge, Box, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle2, Clock, Info, Phone } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuCircleCheck, LuClock, LuInfo, LuPhone } from 'react-icons/lu';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
@@ -200,7 +198,7 @@ export function MembersDirectoryView() {
                             flexShrink={0}
                             aria-hidden="true"
                           >
-                            <CheckCircle2 size={20} strokeWidth={ICON_STROKE_WIDTH} />
+                            <LuCircleCheck size={20} strokeWidth={ICON_STROKE_WIDTH} />
                           </Flex>
                           <Stack gap="0.5" minW="0" flex="1">
                             <HStack gap="2" flexWrap="wrap">
@@ -237,7 +235,7 @@ export function MembersDirectoryView() {
 
                         {member.officeHours ? (
                           <HStack gap="1.5" color="fg.muted">
-                            <Clock size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                            <LuClock size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                             <Text textStyle="caption">{member.officeHours}</Text>
                           </HStack>
                         ) : null}
@@ -257,7 +255,7 @@ export function MembersDirectoryView() {
                           bg="bg.subtle"
                           color="fg.default"
                         >
-                          <Phone size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                          <LuPhone size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                           <Text fontSize="xs" fontWeight="semibold">
                             {member.publicDeskContact}
                           </Text>
@@ -363,7 +361,7 @@ export function MembersDirectoryView() {
           py="3"
           gap="2.5"
         >
-          <Info size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          <LuInfo size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
           <Text fontSize="xs" fontWeight="medium">
             {locale === 'hi'
               ? 'गोपनीयता के लिए केवल अधिकृत ग्राम पंचायत सार्वजनिक कार्यालय संपर्क प्रदर्शित किए गए हैं।'

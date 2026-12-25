@@ -22,11 +22,26 @@ export const schemeHandlers = [
     }
 
     const db = getMockDb();
+    const categoryAliases: Record<string, readonly string[]> = {
+      FARMER: ['FARMER', 'AGRICULTURE'],
+      AGRICULTURE: ['AGRICULTURE', 'FARMER'],
+      STUDENT: ['STUDENT', 'EDUCATION'],
+      EDUCATION: ['EDUCATION', 'STUDENT'],
+      WOMEN: ['WOMEN', 'WOMEN_AND_CHILD'],
+      WOMEN_AND_CHILD: ['WOMEN_AND_CHILD', 'WOMEN'],
+      SENIOR_CITIZEN: ['SENIOR_CITIZEN', 'PENSION'],
+    };
+
     const result = applyListQuery(db.schemes, request.url, {
-      getSearchText: (s) => `${s.title.hi} ${s.title.en} ${s.summary.hi} ${s.department.hi}`,
+      getSearchText: (s) => `${s.title.hi} ${s.title.en} ${s.summary.hi} ${s.summary.en} ${s.department.hi} ${s.department.en}`,
       filterPredicate: (s, params) => {
         const category = params.get('category');
-        if (category && s.category !== category) return false;
+        if (category) {
+          const accepted = categoryAliases[category] ?? [category];
+          if (!accepted.includes(s.category)) return false;
+        }
+        const level = params.get('level') || params.get('schemeLevel');
+        if (level && s.schemeLevel !== level) return false;
         const status = params.get('status');
         if (status && s.status !== status) return false;
         return true;

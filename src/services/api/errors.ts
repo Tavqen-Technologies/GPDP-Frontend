@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { logSafeError } from '@/lib/errors';
 import type { ApiError, ApiErrorCode } from './types';
 
@@ -44,6 +45,19 @@ const HTTP_ERROR_MAP: Record<
 
 const SAFE_MESSAGE_KEY_PATTERN = /^(?:auth|errors|validation)\.[a-zA-Z0-9_.]+$/;
 
+export function extractErrorMetadata(
+  payload: unknown,
+): { fieldErrors?: Record<string, string[]>; messageKey?: string } | undefined {
+  if (typeof payload !== 'object' || payload === null) {
+    return undefined;
+  }
+  const obj = payload as { fieldErrors?: Record<string, string[]>; messageKey?: unknown };
+  return {
+    fieldErrors: obj.fieldErrors,
+    messageKey: typeof obj.messageKey === 'string' ? obj.messageKey : undefined,
+  };
+}
+
 export function normalizeHttpError(
   statusCode: number,
   fieldErrors?: Record<string, string[]>,
@@ -79,6 +93,39 @@ export function normalizeUnknownError(error: unknown, isTimeout = false): AppApi
       code: 'TIMEOUT_ERROR',
       statusCode: 408,
       messageKey: 'errors.api.timeout',
+      retryable: true,
+    });
+  }
+
+  if (axios.isAxiosError(error)) {
+    if (error.response) {
+      const meta = extractErrorMetadata(error.response.data);
+      return normalizeHttpError(error.response.status, meta?.fieldErrors, meta?.messageKey);
+    }
+
+    if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+      return new AppApiError({
+        code: 'TIMEOUT_ERROR',
+        statusCode: 408,
+        messageKey: 'errors.api.timeout',
+        retryable: true,
+      });
+    }
+
+    if (axios.isCancel(error) || error.code === 'ERR_CANCELED') {
+      return new AppApiError({
+        code: 'REQUEST_CANCELLED',
+        statusCode: 499,
+        messageKey: 'errors.api.cancelled',
+        retryable: false,
+      });
+    }
+
+    logSafeError('NetworkError', error);
+    return new AppApiError({
+      code: 'NETWORK_ERROR',
+      statusCode: 0,
+      messageKey: 'errors.api.network',
       retryable: true,
     });
   }
