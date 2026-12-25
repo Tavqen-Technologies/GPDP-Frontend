@@ -1,5 +1,3 @@
-'use client';
-
 import { Switch } from '@chakra-ui/react';
 import { forwardRef, useId } from 'react';
 import { FormField } from '../form-field';

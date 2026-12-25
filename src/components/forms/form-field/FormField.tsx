@@ -1,5 +1,3 @@
-'use client';
-
 import { Field, HStack, Text } from '@chakra-ui/react';
 import { useId } from 'react';
 import type { FormFieldProps } from './FormField.types';

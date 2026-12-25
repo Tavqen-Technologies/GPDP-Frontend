@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   FontSizeControl,
@@ -10,26 +10,25 @@ import {
   VoiceInputButton,
 } from '@/components/accessibility';
 import { Provider } from '@/components/ui/provider';
+import { I18nProvider } from '@/i18n/I18nContext';
 import { usePreferenceStore } from '@/store';
 import hiMessages from '../../messages/hi.json';
 
-const mockRefresh = vi.fn();
-
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({
-    refresh: mockRefresh,
-    push: vi.fn(),
-    replace: vi.fn(),
-    back: vi.fn(),
-  }),
-  usePathname: () => '/citizen',
-}));
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
+  return {
+    ...actual,
+    useLocation: () => ({ pathname: '/', search: '', hash: '', state: null, key: 'default' }),
+  };
+});
 
 function renderWithProviders(ui: ReactNode, locale: 'hi' | 'en' = 'hi') {
   return render(
-    <NextIntlClientProvider locale={locale} messages={hiMessages}>
-      <Provider>{ui}</Provider>
-    </NextIntlClientProvider>,
+    <MemoryRouter>
+      <I18nProvider locale={locale} messages={hiMessages}>
+        <Provider>{ui}</Provider>
+      </I18nProvider>
+    </MemoryRouter>,
   );
 }
 
@@ -44,7 +43,6 @@ describe('Module 05 — Language and Accessibility Controls', () => {
   const originalWebkitSpeechRec = windowWithSpeech.webkitSpeechRecognition;
 
   beforeEach(() => {
-    mockRefresh.mockReset();
     usePreferenceStore.getState().resetPreferences();
     document.documentElement.lang = 'hi';
     document.documentElement.dataset.fontScale = 'md';
@@ -77,7 +75,6 @@ describe('Module 05 — Language and Accessibility Controls', () => {
     expect(usePreferenceStore.getState().locale).toBe('en');
     expect(document.documentElement.lang).toBe('en');
     expect(document.cookie).toContain('NEXT_LOCALE=en');
-    expect(mockRefresh).toHaveBeenCalledTimes(1);
   });
 
   it('cycles font scales with अ-, अ, and अ+ controls', () => {

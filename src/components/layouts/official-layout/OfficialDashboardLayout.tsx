@@ -1,5 +1,3 @@
-'use client';
-
 import type { ReactNode } from 'react';
 import { USER_ROLES, type UserRole } from '@/types';
 import { DashboardShell } from '../shared/DashboardShell';

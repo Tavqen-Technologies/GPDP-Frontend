@@ -1,21 +1,10 @@
-'use client';
-
 import { Badge, Box, chakra, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  ArrowRight,
-  Briefcase,
-  GraduationCap,
-  HeartHandshake,
-  Home,
-  Info,
-  Sparkles,
-  Sprout,
-  Wallet,
-} from 'lucide-react';
-import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuBriefcase, LuBuilding2, LuCpu, LuGraduationCap, LuHeartHandshake, LuHeartPulse, LuHouse, LuInfo, LuPickaxe, LuSparkles, LuSprout, LuWallet } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
+import { LuArrowRight } from 'react-icons/lu';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
 import { SchemesBenefitsIllustration } from '@/components/common/ModuleIllustrations';
@@ -26,7 +15,7 @@ import { EmptyState } from '@/components/feedback/empty-state';
 import { ErrorState } from '@/components/feedback/error-state';
 import { CardSkeleton } from '@/components/feedback/skeletons';
 import { SwitchField } from '@/components/forms/switch-field';
-import { SCHEME_CATEGORY_LABELS } from '@/constants/citizen.constants';
+import { PRIMARY_SCHEME_CATEGORIES, SCHEME_CATEGORY_LABELS } from '@/constants/citizen.constants';
 import { ROUTES } from '@/config/routes.config';
 import { useDebounce } from '@/hooks';
 import { QUERY_KEYS } from '@/lib/query-keys';
@@ -42,23 +31,38 @@ import { formatDate } from '@/utils/format-date';
 import { schemeService } from '../services/scheme.service';
 
 const SCHEME_TONE: Record<SchemeCategory, CitizenPastelTone> = {
-  FARMER: 'green',
+  AGRICULTURE: 'green',
+  EDUCATION: 'purple',
+  EMPLOYMENT: 'blue',
   HOUSING: 'green',
+  HEALTHCARE: 'green',
+  WOMEN_AND_CHILD: 'orange',
   PENSION: 'blue',
+  RURAL_DEVELOPMENT: 'blue',
+  DIGITAL_SERVICES: 'purple',
+  MGNREGA: 'orange',
+  FARMER: 'green',
+  PENSION_LEGACY: 'blue',
   SENIOR_CITIZEN: 'blue',
   STUDENT: 'purple',
   WOMEN: 'orange',
-  EMPLOYMENT: 'blue',
-};
+} as Record<SchemeCategory, CitizenPastelTone>;
 
-const SCHEME_CATEGORY_ICONS: Record<SchemeCategory, typeof Sprout> = {
-  FARMER: Sprout,
-  HOUSING: Home,
-  PENSION: Wallet,
-  SENIOR_CITIZEN: HeartHandshake,
-  STUDENT: GraduationCap,
-  WOMEN: Sparkles,
-  EMPLOYMENT: Briefcase,
+const SCHEME_CATEGORY_ICONS: Record<SchemeCategory, typeof LuSprout> = {
+  AGRICULTURE: LuSprout,
+  EDUCATION: LuGraduationCap,
+  EMPLOYMENT: LuBriefcase,
+  HOUSING: LuHouse,
+  HEALTHCARE: LuHeartPulse,
+  WOMEN_AND_CHILD: LuSparkles,
+  PENSION: LuWallet,
+  RURAL_DEVELOPMENT: LuBuilding2,
+  DIGITAL_SERVICES: LuCpu,
+  MGNREGA: LuPickaxe,
+  FARMER: LuSprout,
+  SENIOR_CITIZEN: LuHeartHandshake,
+  STUDENT: LuGraduationCap,
+  WOMEN: LuSparkles,
 };
 
 export function SchemeListView() {
@@ -72,6 +76,7 @@ export function SchemeListView() {
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search.trim(), 300);
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedLevel, setSelectedLevel] = useState<'' | 'CENTRAL' | 'STATE'>('');
   const [deadlineOnly, setDeadlineOnly] = useState(false);
   const [page, setPage] = useState(1);
 
@@ -80,6 +85,7 @@ export function SchemeListView() {
     limit: 6,
     search: debouncedSearch || undefined,
     category: selectedCategory || undefined,
+    level: selectedLevel || undefined,
     hasDeadline: deadlineOnly ? true : undefined,
   };
 
@@ -91,7 +97,7 @@ export function SchemeListView() {
 
   const items = schemesQuery.data?.data.items ?? [];
   const pagination = schemesQuery.data?.data.pagination;
-  const categoryKeys = Object.keys(SCHEME_CATEGORY_LABELS) as SchemeCategory[];
+  const categoryKeys = PRIMARY_SCHEME_CATEGORIES;
 
   return (
     <ResponsiveContainer>
@@ -146,6 +152,36 @@ export function SchemeListView() {
                 }}
               />
             </Flex>
+
+            <HStack gap="2" flexWrap="wrap">
+              {(
+                [
+                  { id: '', hi: 'केंद्र व राज्य सभी', en: 'Central & State (All)' },
+                  { id: 'CENTRAL', hi: 'केंद्र सरकार', en: 'Central Govt' },
+                  { id: 'STATE', hi: 'राज्य सरकार', en: 'State Govt' },
+                ] as const
+              ).map((lvl) => (
+                <chakra.button
+                  key={lvl.id || 'all-levels'}
+                  type="button"
+                  onClick={() => {
+                    setSelectedLevel(lvl.id);
+                    setPage(1);
+                  }}
+                  px="3"
+                  py="1"
+                  borderRadius="full"
+                  borderWidth="1px"
+                  borderColor={selectedLevel === lvl.id ? '#075A95' : '#D7E1EB'}
+                  bg={selectedLevel === lvl.id ? '#075A95' : '#FFFFFF'}
+                  color={selectedLevel === lvl.id ? '#FFFFFF' : '#344553'}
+                  fontSize="xs"
+                  fontWeight="semibold"
+                >
+                  {lvl[locale]}
+                </chakra.button>
+              ))}
+            </HStack>
 
             <HStack gap="2" flexWrap="wrap">
               <chakra.button
@@ -254,9 +290,11 @@ export function SchemeListView() {
                           </HStack>
 
                           <Text textStyle="caption" color="fg.muted">
-                            {scheme.deadline
-                              ? `${tSchemes('deadlineLabel')}: ${formatDate(scheme.deadline, { locale })}`
-                              : scheme.department[locale]}
+                            {scheme.lastVerifiedAt
+                              ? `${locale === 'hi' ? 'सत्यापित:' : 'Verified:'} ${formatDate(scheme.lastVerifiedAt, { locale })}`
+                              : scheme.deadline
+                                ? `${tSchemes('deadlineLabel')}: ${formatDate(scheme.deadline, { locale })}`
+                                : scheme.department[locale]}
                           </Text>
                         </HStack>
 
@@ -292,9 +330,9 @@ export function SchemeListView() {
                         pt="1"
                         _hover={{ textDecoration: 'underline' }}
                       >
-                        <Link href={ROUTES.CITIZEN.SCHEME_DETAIL(scheme.id)}>
+                        <Link to={ROUTES.CITIZEN.SCHEME_DETAIL(scheme.id)}>
                           <span>{tCommon('readMore')}</span>
-                          <ArrowRight
+                          <LuArrowRight
                             size={14}
                             strokeWidth={ICON_STROKE_WIDTH}
                             aria-hidden="true"
@@ -329,7 +367,7 @@ export function SchemeListView() {
           py="3"
           gap="2.5"
         >
-          <Info size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          <LuInfo size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
           <Text fontSize="xs" fontWeight="medium">
             {tSchemes('demoWarning')}
           </Text>

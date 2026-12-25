@@ -14,6 +14,9 @@ import type {
 export interface CitizenDashboardPayload {
   village: Village;
   summary: {
+    totalComplaintsCount?: number;
+    pendingComplaintsCount?: number;
+    resolvedComplaintsCount?: number;
     openComplaintsCount: number;
     activeNoticesCount: number;
     upcomingMeetingsCount: number;
@@ -22,6 +25,8 @@ export interface CitizenDashboardPayload {
   };
   importantAnnouncement: Notice | null;
   latestNotices: Notice[];
+  recentComplaints?: Complaint[];
+  activeProjects?: DevelopmentProject[];
   upcomingMeeting: GramSabhaMeeting | null;
   featuredSchemes: Scheme[];
   keyRepresentatives: PanchayatMember[];

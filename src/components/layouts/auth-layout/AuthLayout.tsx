@@ -1,19 +1,19 @@
-'use client';
-
 import { Badge, Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
-import { ShieldCheck } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuShieldCheck } from 'react-icons/lu';
+import { Outlet } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import type { ReactNode } from 'react';
 import { LanguageSwitcher, SkipToContent } from '@/components/accessibility';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { APP_CONFIG } from '@/config/app.config';
+import { environment } from '@/config/environment';
 import { ROUTES } from '@/config/routes.config';
 import { AUTH_HEADER_GRADIENT_STYLE, ICON_SIZES, ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 import type { AppLocale } from '@/types';
 import { BrandMark } from '../shared/LayoutControls';
 
 export interface AuthLayoutProps {
-  children: ReactNode;
+  children?: ReactNode;
   title?: string;
   subtitle?: string;
 }
@@ -41,17 +41,19 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
             <Text fontSize="xs" fontWeight="semibold" color="#191D20">
               {village.name[locale]} • {village.district[locale]}, {village.state[locale]}
             </Text>
-            <Badge
-              bg="#FFFFFF"
-              color="#075A95"
-              borderWidth="1px"
-              borderColor="#D7E1EB"
-              variant="subtle"
-              size="sm"
-              borderRadius="full"
-            >
-              {tCommon('demoBadge')}
-            </Badge>
+            {environment.isMockMode ? (
+              <Badge
+                bg="#FFFFFF"
+                color="#075A95"
+                borderWidth="1px"
+                borderColor="#D7E1EB"
+                variant="subtle"
+                size="sm"
+                borderRadius="full"
+              >
+                {tCommon('demoBadge')}
+              </Badge>
+            ) : null}
           </Flex>
         </ResponsiveContainer>
       </Box>
@@ -78,10 +80,10 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
         flex="1"
         alignItems="center"
         justifyContent="center"
-        py={{ base: 6, md: 10 }}
+        py={{ base: 5, md: 7 }}
         px={{ base: 4, md: 6 }}
       >
-        <Box w="full" maxW="520px">
+        <Box w="full" maxW="500px">
           {title || subtitle ? (
             <Stack gap="1" mb="5" textAlign="center">
               {title ? (
@@ -103,9 +105,9 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
             borderColor="#E6EDF4"
             borderRadius="18px"
             boxShadow={JIVNARA_SHADOWS.cardAndKpi}
-            p={{ base: 5, md: 7 }}
+            p={{ base: '20px', md: '28px' }}
           >
-            {children}
+            {children ?? <Outlet />}
           </Box>
         </Box>
       </Flex>
@@ -121,7 +123,7 @@ export function AuthLayout({ children, title, subtitle }: AuthLayoutProps) {
         <ResponsiveContainer py={0}>
           <Stack gap="1.5" textAlign="center" alignItems="center">
             <HStack gap="2" color="#191D20">
-              <ShieldCheck
+              <LuShieldCheck
                 size={ICON_SIZES.sm}
                 strokeWidth={ICON_STROKE_WIDTH}
                 color="#075A95"

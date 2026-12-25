@@ -22,7 +22,20 @@ export const gramSabhaHandlers = [
     }
 
     const db = getMockDb();
-    const result = applyListQuery(db.meetings, request.url, {
+    const sanitizeMeeting = (m: (typeof db.meetings)[number]) => {
+      const { minutesSummary, minutesUrl, ...rest } = m;
+      return {
+        ...rest,
+        ...(m.isMinutesPublished !== false ? { minutesSummary, minutesUrl } : {}),
+        suggestions: m.suggestions,
+      };
+    };
+
+    const publishedMeetings = db.meetings
+      .filter((m) => m.isPublished !== false)
+      .map(sanitizeMeeting);
+
+    const result = applyListQuery(publishedMeetings, request.url, {
       getSearchText: (m) => `${m.title.hi} ${m.title.en} ${m.agenda.hi} ${m.agenda.en}`,
       filterPredicate: (m, params) => {
         const status = params.get('status');
@@ -41,11 +54,15 @@ export const gramSabhaHandlers = [
     if (simulated) return simulated;
 
     const db = getMockDb();
-    const meeting = db.meetings.find((m) => m.id === getParamId(params));
+    const meeting = db.meetings.find((m) => m.id === getParamId(params) && m.isPublished !== false);
     if (!meeting) {
       return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
     }
-    return jsonOk(meeting);
+    const { minutesSummary, minutesUrl, ...rest } = meeting;
+    return jsonOk({
+      ...rest,
+      ...(meeting.isMinutesPublished !== false ? { minutesSummary, minutesUrl } : {}),
+    });
   }),
 
   http.post(apiPattern('/meetings/:id/suggestions'), async ({ request, params }) => {

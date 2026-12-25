@@ -7,11 +7,16 @@ export interface CreateComplaintPayload {
   title: string;
   description: string;
   category: ComplaintCategory;
+  categoryId?: string;
   wardNumber: string;
+  wardId?: string;
   locality?: string;
+  location?: string;
   landmark?: string;
   gpsCoordinates?: { lat: number; lng: number };
   images?: string[];
+  mediaIds?: string[];
+  clientDraftId?: string;
   isConfidential?: boolean;
   behalfOfName?: string;
   behalfOfMobile?: string;
@@ -41,7 +46,7 @@ export const complaintService = {
 
   create: (payload: CreateComplaintPayload, userId?: string) =>
     apiPost<Complaint>(API_ENDPOINTS.COMPLAINTS.CREATE, payload, {
-      submissionKey: `create-complaint:${userId ?? 'anon'}:${payload.category}:${payload.title.slice(0, 20)}`,
+      submissionKey: payload.clientDraftId ?? `create-complaint:${userId ?? 'anon'}:${payload.category}`,
       headers: userId ? { 'x-mock-user-id': userId } : undefined,
     }),
 
@@ -61,6 +66,11 @@ export const complaintService = {
 
   close: (id: string, userId?: string) =>
     apiPost<Complaint>(API_ENDPOINTS.COMPLAINTS.CLOSE(id), undefined, {
+      headers: userId ? { 'x-mock-user-id': userId } : undefined,
+    }),
+
+  submitFeedback: (id: string, payload: { rating: number; comment?: string }, userId?: string) =>
+    apiPost<Complaint>(API_ENDPOINTS.ME.COMPLAINT_FEEDBACK(id), payload, {
       headers: userId ? { 'x-mock-user-id': userId } : undefined,
     }),
 };

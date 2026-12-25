@@ -1,10 +1,8 @@
-'use client';
-
 import { Badge, Box, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { Info } from 'lucide-react';
-import dynamic from 'next/dynamic';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuInfo } from 'react-icons/lu';
+import { LazyDocumentViewer } from '@/features/citizen-shared';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
@@ -22,11 +20,6 @@ import type { AppLocale } from '@/types';
 import { formatDate } from '@/utils/format-date';
 import { gramSabhaService } from '../services/gram-sabha.service';
 import { GramSabhaSubNav } from './GramSabhaSubNav';
-
-const LazyDocumentViewer = dynamic(
-  () => import('@/features/citizen-shared/DocumentViewer').then((mod) => mod.DocumentViewer),
-  { ssr: false, loading: () => <CardSkeleton count={1} /> },
-);
 
 export function GramSabhaDecisionsView() {
   const locale = useLocale() as AppLocale;
@@ -258,7 +251,7 @@ export function GramSabhaDecisionsView() {
           py="3"
           gap="2.5"
         >
-          <Info size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          <LuInfo size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
           <Text fontSize="xs" fontWeight="medium">
             {locale === 'hi'
               ? 'ज़मीनी स्थिति अलग होने पर नागरिक शिकायत पोर्टल पर दर्ज करें।'

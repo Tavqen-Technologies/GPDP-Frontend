@@ -1,7 +1,5 @@
-'use client';
-
 import { Badge, Box, Flex, Grid, HStack, Stack, Text } from '@chakra-ui/react';
-import { ArrowDown, ArrowUp, CheckCircle2, Eye, MapPin, Shield, ToggleLeft, ToggleRight } from 'lucide-react';
+import { LuArrowDown, LuArrowUp, LuCircleCheck, LuEye, LuMapPin, LuShield, LuToggleLeft, LuToggleRight } from 'react-icons/lu';
 import { useState } from 'react';
 import { AppButton } from '@/components/ui/button';
 import { TextField } from '@/components/forms/text-field';
@@ -56,7 +54,7 @@ export function AttendanceMatrixWidget({
             variant="primary"
             onClick={() => onAction({ actionType: 'SUBMIT_ALL_ATTENDANCE' })}
           >
-            <CheckCircle2 size={15} strokeWidth={ICON_STROKE_WIDTH} />
+            <LuCircleCheck size={15} strokeWidth={ICON_STROKE_WIDTH} />
             {locale === 'hi' ? 'पूरी शीट GRS को भेजें' : 'Submit All to GRS'}
           </AppButton>
         ) : (
@@ -264,7 +262,7 @@ export function KotwarRoutePlannerWidget({
                     {stop.locationName[locale]}
                   </Text>
                   <Badge bg="#FFFFFF" borderWidth="1px" borderColor="#D7E1EB" color="#344553" borderRadius="full" px="2.5">
-                    <MapPin size={12} style={{ display: 'inline', marginRight: '3px' }} />
+                    <LuMapPin size={12} style={{ display: 'inline', marginRight: '3px' }} />
                     {locale === 'hi' ? `वार्ड ${stop.wardNumber}` : `Ward ${stop.wardNumber}`}
                   </Badge>
                 </HStack>
@@ -286,7 +284,7 @@ export function KotwarRoutePlannerWidget({
                 aria-label="Move stop up"
                 onClick={() => onAction({ actionType: 'UPDATE_ROUTE_STOP', stopId: stop.id, moveDirection: 'UP' })}
               >
-                <ArrowUp size={14} />
+                <LuArrowUp size={14} />
               </AppButton>
               <AppButton
                 size="sm"
@@ -295,7 +293,7 @@ export function KotwarRoutePlannerWidget({
                 aria-label="Move stop down"
                 onClick={() => onAction({ actionType: 'UPDATE_ROUTE_STOP', stopId: stop.id, moveDirection: 'DOWN' })}
               >
-                <ArrowDown size={14} />
+                <LuArrowDown size={14} />
               </AppButton>
               <AppButton
                 size="sm"
@@ -412,14 +410,14 @@ export function AdminModulesWidget({
               <HStack justifyContent="space-between">
                 <Text fontSize="0.875rem" color="#344553">{locale === 'hi' ? 'नागरिक पोर्टल' : 'Citizen Portal'}</Text>
                 <AppButton size="sm" variant={mod.enabledForCitizen ? 'primary' : 'outline'} onClick={() => onToggle(mod.id, 'citizen')}>
-                  {mod.enabledForCitizen ? <ToggleRight size={15} /> : <ToggleLeft size={15} />}
+                  {mod.enabledForCitizen ? <LuToggleRight size={15} /> : <LuToggleLeft size={15} />}
                   {mod.enabledForCitizen ? (locale === 'hi' ? 'सक्रिय' : 'Enabled') : locale === 'hi' ? 'निष्क्रिय' : 'Disabled'}
                 </AppButton>
               </HStack>
               <HStack justifyContent="space-between">
                 <Text fontSize="0.875rem" color="#344553">{locale === 'hi' ? 'अधिकारी पोर्टल' : 'Official Portals'}</Text>
                 <AppButton size="sm" variant={mod.enabledForOfficials ? 'primary' : 'outline'} onClick={() => onToggle(mod.id, 'officials')}>
-                  {mod.enabledForOfficials ? <ToggleRight size={15} /> : <ToggleLeft size={15} />}
+                  {mod.enabledForOfficials ? <LuToggleRight size={15} /> : <LuToggleLeft size={15} />}
                   {mod.enabledForOfficials ? (locale === 'hi' ? 'सक्रिय' : 'Enabled') : locale === 'hi' ? 'निष्क्रिय' : 'Disabled'}
                 </AppButton>
               </HStack>
@@ -450,7 +448,7 @@ export function AdminVillageConfigWidget({
     >
       <Stack gap="4" maxW="540px">
         <HStack gap="2">
-          <Shield size={17} color="#075A95" />
+          <LuShield size={17} color="#075A95" />
           <Text fontSize="0.875rem" fontWeight="600" color="#075A95">
             {config.villageName[locale]} ({config.stateName[locale]})
           </Text>
@@ -548,7 +546,7 @@ export function BusinessPublicPreviewBanner({ locale }: { locale: AppLocale }) {
   return (
     <Box p="4" borderWidth="1px" borderColor="#D7E1EB" bg="#E4F3FF" borderRadius="18px">
       <HStack gap="2" color="#075A95" mb="1">
-        <Eye size={17} strokeWidth={ICON_STROKE_WIDTH} />
+        <LuEye size={17} strokeWidth={ICON_STROKE_WIDTH} />
         <Text fontWeight="700" fontSize="0.9375rem">
           {locale === 'hi' ? 'नागरिक पोर्टल सार्वजनिक पूर्वावलोकन सिंक सक्रिय' : 'Live Sync with Citizen Public Local Services'}
         </Text>

@@ -1,7 +1,5 @@
-'use client';
-
 import { createListCollection, Select } from '@chakra-ui/react';
-import { Check, ChevronDown } from 'lucide-react';
+import { LuCheck, LuChevronDown } from 'react-icons/lu';
 import { useId, useMemo } from 'react';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import { FormField } from '../form-field';
@@ -73,7 +71,7 @@ export function SelectField({
           </Select.Trigger>
           <Select.IndicatorGroup>
             <Select.Indicator>
-              <ChevronDown
+              <LuChevronDown
                 size={ICON_SIZES.sm}
                 strokeWidth={ICON_STROKE_WIDTH}
                 aria-hidden="true"
@@ -87,7 +85,7 @@ export function SelectField({
               <Select.Item key={item.value} item={item}>
                 <Select.ItemText>{item.label}</Select.ItemText>
                 <Select.ItemIndicator>
-                  <Check size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                  <LuCheck size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                 </Select.ItemIndicator>
               </Select.Item>
             ))}

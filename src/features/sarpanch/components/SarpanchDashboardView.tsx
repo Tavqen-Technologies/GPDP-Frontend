@@ -1,17 +1,8 @@
-'use client';
-
 import { Box, Flex, Grid, HStack, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  AlertCircle,
-  ArrowRight,
-  ClipboardCheck,
-  HardHat,
-  RefreshCw,
-  Users,
-} from 'lucide-react';
-import Link from 'next/link';
-import { useLocale } from 'next-intl';
+import { LuCircleAlert, LuArrowRight, LuClipboardCheck, LuHardHat, LuRefreshCw, LuUsers } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
+import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { GradientIcon } from '@/components/common/GradientIcon';
@@ -140,7 +131,7 @@ export function SarpanchDashboardView() {
             size="sm"
             loading={query.isFetching}
             onClick={() => query.refetch()}
-            startIcon={<RefreshCw size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+            startIcon={<LuRefreshCw size={15} strokeWidth={ICON_STROKE_WIDTH} />}
           >
             {locale === 'hi' ? 'ताज़ा करें' : 'Refresh'}
           </AppButton>
@@ -239,28 +230,28 @@ export function SarpanchDashboardView() {
             <SarpanchStatCard
               label={locale === 'hi' ? 'कुल जनसंख्या' : 'Total Population'}
               value={data.stats.totalPopulation.toLocaleString(locale === 'hi' ? 'en-IN' : 'en-US')}
-              icon={<Users size={24} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuUsers size={24} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="blue"
               href={ward === 'ALL' ? ROUTES.SARPANCH.WARDS : ROUTES.SARPANCH.WARD_DETAIL(ward)}
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'खुली शिकायतें' : 'Open Complaints'}
               value={data.stats.openComplaints}
-              icon={<AlertCircle size={24} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuCircleAlert size={24} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="red"
               href={ROUTES.SARPANCH.COMPLAINTS}
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'लंबित अनुमोदन' : 'Pending Approvals'}
               value={data.stats.pendingApprovals}
-              icon={<ClipboardCheck size={24} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuClipboardCheck size={24} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="amber"
               href={ROUTES.SARPANCH.APPROVALS}
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'चालू कार्य' : 'Active Works'}
               value={data.stats.activeWorks}
-              icon={<HardHat size={24} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuHardHat size={24} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="green"
               href={ROUTES.SARPANCH.PROJECTS}
             />
@@ -295,7 +286,7 @@ export function SarpanchDashboardView() {
                     textDecoration="none"
                     _hover={{ bg: '#F6FAFD' }}
                   >
-                    <Link href={svc.href}>
+                    <Link to={svc.href}>
                       <GradientIcon
                         iconKey={svc.key}
                         label={locale === 'hi' ? svc.hi : svc.en}
@@ -383,7 +374,7 @@ export function SarpanchDashboardView() {
                     href={ROUTES.SARPANCH.APPROVALS}
                     variant="ghost"
                     size="sm"
-                    endIcon={<ArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} />}
+                    endIcon={<LuArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} />}
                   >
                     {locale === 'hi' ? 'सभी देखें' : 'View All'}
                   </AppLinkButton>
@@ -446,7 +437,7 @@ export function SarpanchDashboardView() {
                     href={ROUTES.SARPANCH.COMPLAINTS}
                     variant="ghost"
                     size="sm"
-                    endIcon={<ArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} />}
+                    endIcon={<LuArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} />}
                   >
                     {locale === 'hi' ? 'सभी देखें' : 'View All'}
                   </AppLinkButton>
@@ -523,7 +514,7 @@ export function SarpanchDashboardView() {
                     href={ROUTES.SARPANCH.PROJECTS}
                     variant="ghost"
                     size="sm"
-                    endIcon={<ArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} />}
+                    endIcon={<LuArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} />}
                   >
                     {locale === 'hi' ? 'सभी कार्य' : 'All Works'}
                   </AppLinkButton>

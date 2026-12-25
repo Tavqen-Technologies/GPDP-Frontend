@@ -1,7 +1,5 @@
-'use client';
-
 import { Box, Flex, HStack, Skeleton, Stack, Text } from '@chakra-ui/react';
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { type GpdpIconKey } from '@/config/icon.config';
 import { KPIIcon } from '@/components/common/KPIIcon';
@@ -150,7 +148,7 @@ export function DashboardStatCard({
 
   return (
     <Box asChild display="block" textDecoration="none" h="full">
-      <Link href={href}>{card}</Link>
+      <Link to={href}>{card}</Link>
     </Box>
   );
 }

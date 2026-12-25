@@ -1,7 +1,5 @@
-'use client';
-
 import { Box, Flex, HStack, Image, SimpleGrid, Stack, Text } from '@chakra-ui/react';
-import { Camera, ImagePlus, Trash2 } from 'lucide-react';
+import { LuCamera, LuImagePlus, LuTrash2 } from 'react-icons/lu';
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
 import { ProgressBar } from '@/components/data-display/progress-bar';
 import { AppButton } from '@/components/ui/button';
@@ -158,7 +156,7 @@ export function ImageUpload({
             variant="outline"
             size="md"
             disabled={disabled || isAtLimit}
-            startIcon={<ImagePlus size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
+            startIcon={<LuImagePlus size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={() => galleryInputRef.current?.click()}
           >
             {labels?.selectImages ?? `Select images (${items.length}/${maxFiles})`}
@@ -169,7 +167,7 @@ export function ImageUpload({
               variant="ghost"
               size="md"
               disabled={disabled || isAtLimit}
-              startIcon={<Camera size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
+              startIcon={<LuCamera size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
               onClick={() => cameraInputRef.current?.click()}
             >
               {labels?.takePhoto ?? 'Camera'}
@@ -214,7 +212,7 @@ export function ImageUpload({
                         size="sm"
                         variant="ghost"
                         disabled={disabled}
-                        icon={<Trash2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                        icon={<LuTrash2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
                         onClick={() => handleRemove(item.id)}
                       />
                     </Flex>

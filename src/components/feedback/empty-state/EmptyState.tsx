@@ -1,7 +1,5 @@
-'use client';
-
 import { Box, Heading, HStack, Stack, Text } from '@chakra-ui/react';
-import { Inbox } from 'lucide-react';
+import { LuInbox } from 'react-icons/lu';
 import { AppButton } from '@/components/ui/button';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import type { EmptyStateProps } from './EmptyState.types';
@@ -18,7 +16,7 @@ export function EmptyState({
     <Box layerStyle="emptyStateContainer" textAlign="center">
       <Stack align="center" gap={3} maxW="md" mx="auto">
         <Box p={3} borderRadius="full" bg="bg.subtle" color="fg.muted" aria-hidden="true">
-          {icon ?? <Inbox size={ICON_SIZES.xl} strokeWidth={ICON_STROKE_WIDTH} />}
+          {icon ?? <LuInbox size={ICON_SIZES.xl} strokeWidth={ICON_STROKE_WIDTH} />}
         </Box>
         <Heading as="h3" textStyle="heading4">
           {title}

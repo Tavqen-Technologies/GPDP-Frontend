@@ -1,5 +1,3 @@
-'use client';
-
 import { forwardRef } from 'react';
 import { TextField } from '../text-field';
 import type { DateFieldProps } from './DateField.types';

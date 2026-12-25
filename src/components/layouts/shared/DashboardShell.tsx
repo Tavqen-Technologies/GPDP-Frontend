@@ -1,9 +1,7 @@
-'use client';
-
 import { Badge, Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
-import { LogOut, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { usePathname, useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuLogOut, LuMenu as MenuIcon, LuPanelLeftClose, LuPanelLeftOpen } from 'react-icons/lu';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { type ReactNode, useState } from 'react';
 import { AccessibilityToolbar, SkipToContent } from '@/components/accessibility';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
@@ -38,8 +36,8 @@ export function DashboardShell({
   unreadNotifications = 0,
   onLogout,
 }: DashboardShellProps) {
-  const pathname = usePathname();
-  const router = useRouter();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const locale = useLocale() as AppLocale;
   const t = useTranslations();
   const tAuth = useTranslations('auth');
@@ -71,7 +69,7 @@ export function DashboardShell({
       onLogout();
       return;
     }
-    router.push(ROUTES.AUTH.LOGIN);
+    navigate(ROUTES.AUTH.LOGIN);
   };
 
   const handleUpcomingNotice = (title: string) => {
@@ -108,9 +106,9 @@ export function DashboardShell({
               onClick={toggleSidebar}
               icon={
                 isSidebarOpen ? (
-                  <PanelLeftClose size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
+                  <LuPanelLeftClose size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
                 ) : (
-                  <PanelLeftOpen size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
+                  <LuPanelLeftOpen size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
                 )
               }
             />
@@ -138,7 +136,7 @@ export function DashboardShell({
           variant="outline"
           fullWidth
           aria-label={tNav('logout')}
-          startIcon={<LogOut size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+          startIcon={<LuLogOut size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
           onClick={() => {
             setMobileNavOpen(false);
             setLogoutOpen(true);

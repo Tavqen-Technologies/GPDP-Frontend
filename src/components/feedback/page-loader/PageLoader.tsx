@@ -1,5 +1,3 @@
-'use client';
-
 import { Center, Spinner, Stack, Text } from '@chakra-ui/react';
 
 export interface LoadingSpinnerProps {

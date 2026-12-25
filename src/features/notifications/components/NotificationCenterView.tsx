@@ -1,10 +1,8 @@
-'use client';
-
 import { Badge, Box, chakra, Flex, HStack, Stack, Text } from '@chakra-ui/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, Check, CheckCheck } from 'lucide-react';
-import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuArrowRight, LuCheck, LuCheckCheck } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
@@ -51,7 +49,7 @@ export function NotificationCenterView() {
 
   const user = useAuthStore((state) => state.user);
   const mocksReady = useMocksReady();
-  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [readTab, setReadTab] = useState<'ALL' | 'UNREAD' | 'READ'>('ALL');
   const [selectedCategory, setSelectedCategory] = useState('');
   const [page, setPage] = useState(1);
 
@@ -59,7 +57,7 @@ export function NotificationCenterView() {
     queryKey: QUERY_KEYS.userScoped.notifications(user?.id ?? 'anon', {
       page,
       limit: 10,
-      filters: { category: selectedCategory, unreadOnly: unreadOnly ? 'true' : '' },
+      filters: { category: selectedCategory, readStatus: readTab },
     }),
     queryFn: () =>
       notificationService.list(
@@ -67,7 +65,7 @@ export function NotificationCenterView() {
           page,
           limit: 10,
           category: selectedCategory || undefined,
-          unreadOnly: unreadOnly ? true : undefined,
+          readStatus: readTab,
         },
         user?.id,
       ),
@@ -111,7 +109,7 @@ export function NotificationCenterView() {
               size="sm"
               variant="outline"
               disabled={unreadCount === 0}
-              startIcon={<CheckCheck size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+              startIcon={<LuCheckCheck size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
               onClick={() => void handleMarkAllRead()}
             >
               {tNotif('markAllRead')}
@@ -119,13 +117,13 @@ export function NotificationCenterView() {
           }
         />
 
-        {/* Pill Filters matching Jivnara Design */}
+        {/* All / Unread / Read + Category Pill Filters */}
         <HStack gap="2" flexWrap="wrap">
           <chakra.button
             type="button"
-            aria-pressed={!unreadOnly && selectedCategory === ''}
+            aria-pressed={readTab === 'ALL' && selectedCategory === ''}
             onClick={() => {
-              setUnreadOnly(false);
+              setReadTab('ALL');
               setSelectedCategory('');
               setPage(1);
             }}
@@ -134,9 +132,9 @@ export function NotificationCenterView() {
             minH="9"
             borderRadius="12px"
             borderWidth="1px"
-            borderColor={!unreadOnly && selectedCategory === '' ? '#5288E8' : '#D7E1EB'}
-            bg={!unreadOnly && selectedCategory === '' ? '#DFE8FF' : '#FFFFFF'}
-            color={!unreadOnly && selectedCategory === '' ? '#174D88' : '#344553'}
+            borderColor={readTab === 'ALL' && selectedCategory === '' ? '#5288E8' : '#D7E1EB'}
+            bg={readTab === 'ALL' && selectedCategory === '' ? '#DFE8FF' : '#FFFFFF'}
+            color={readTab === 'ALL' && selectedCategory === '' ? '#174D88' : '#344553'}
             fontSize="sm"
             fontWeight="semibold"
           >
@@ -145,9 +143,9 @@ export function NotificationCenterView() {
 
           <chakra.button
             type="button"
-            aria-pressed={unreadOnly}
+            aria-pressed={readTab === 'UNREAD'}
             onClick={() => {
-              setUnreadOnly(true);
+              setReadTab('UNREAD');
               setSelectedCategory('');
               setPage(1);
             }}
@@ -156,24 +154,46 @@ export function NotificationCenterView() {
             minH="9"
             borderRadius="12px"
             borderWidth="1px"
-            borderColor={unreadOnly ? '#5288E8' : '#D7E1EB'}
-            bg={unreadOnly ? '#DFE8FF' : '#FFFFFF'}
-            color={unreadOnly ? '#174D88' : '#344553'}
+            borderColor={readTab === 'UNREAD' ? '#5288E8' : '#D7E1EB'}
+            bg={readTab === 'UNREAD' ? '#DFE8FF' : '#FFFFFF'}
+            color={readTab === 'UNREAD' ? '#174D88' : '#344553'}
             fontSize="sm"
             fontWeight="medium"
           >
             {tNotif('unreadTab')} ({unreadCount})
           </chakra.button>
 
+          <chakra.button
+            type="button"
+            aria-pressed={readTab === 'READ'}
+            onClick={() => {
+              setReadTab('READ');
+              setSelectedCategory('');
+              setPage(1);
+            }}
+            px="3.5"
+            py="1.5"
+            minH="9"
+            borderRadius="12px"
+            borderWidth="1px"
+            borderColor={readTab === 'READ' ? '#5288E8' : '#D7E1EB'}
+            bg={readTab === 'READ' ? '#DFE8FF' : '#FFFFFF'}
+            color={readTab === 'READ' ? '#174D88' : '#344553'}
+            fontSize="sm"
+            fontWeight="medium"
+          >
+            {locale === 'hi' ? 'पढ़ी गई' : 'Read'}
+          </chakra.button>
+
           {categories.map((cat) => {
-            const active = !unreadOnly && selectedCategory === cat;
+            const active = selectedCategory === cat;
             return (
               <chakra.button
                 key={cat}
                 type="button"
                 aria-pressed={active}
                 onClick={() => {
-                  setUnreadOnly(false);
+                  setReadTab('ALL');
                   setSelectedCategory(cat);
                   setPage(1);
                 }}
@@ -278,9 +298,9 @@ export function NotificationCenterView() {
                           textDecoration="none"
                           _hover={{ textDecoration: 'underline' }}
                         >
-                          <Link href={item.targetRoute}>
+                          <Link to={item.targetRoute}>
                             <span>{tNotif('openRelated')}</span>
-                            <ArrowRight
+                            <LuArrowRight
                               size={14}
                               strokeWidth={ICON_STROKE_WIDTH}
                               aria-hidden="true"
@@ -295,7 +315,7 @@ export function NotificationCenterView() {
                         <AppButton
                           size="sm"
                           variant="outline"
-                          startIcon={<Check size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                          startIcon={<LuCheck size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
                           onClick={() => void handleMarkRead(item.id)}
                         >
                           {tNotif('markRead')}

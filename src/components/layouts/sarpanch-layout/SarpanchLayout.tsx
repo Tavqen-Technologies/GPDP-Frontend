@@ -1,28 +1,8 @@
-'use client';
-
 import { Badge, Box, Flex, HStack, Stack, Text, Tooltip } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  BarChart3,
-  Bell,
-  CheckSquare,
-  FileWarning,
-  Hammer,
-  Landmark,
-  LayoutDashboard,
-  LogOut,
-  MapPin,
-  Megaphone,
-  Menu as MenuIcon,
-  PanelLeftClose,
-  PanelLeftOpen,
-  User,
-  Users,
-  Wallet,
-} from 'lucide-react';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuChartBar, LuBell, LuSquareCheck, LuFileWarning, LuHammer, LuLandmark, LuLayoutDashboard, LuLogOut, LuMapPin, LuMegaphone, LuMenu as MenuIcon, LuPanelLeftClose, LuPanelLeftOpen, LuUser, LuUsers, LuWallet } from 'react-icons/lu';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { FontSizeControl, LanguageSwitcher, SkipToContent } from '@/components/accessibility';
 import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
@@ -43,7 +23,7 @@ interface SarpanchNavItem {
   href: string;
   labelHi: string;
   labelEn: string;
-  icon: typeof LayoutDashboard;
+  icon: typeof LuLayoutDashboard;
 }
 
 const SARPANCH_SIDEBAR_ITEMS: readonly SarpanchNavItem[] = [
@@ -52,77 +32,84 @@ const SARPANCH_SIDEBAR_ITEMS: readonly SarpanchNavItem[] = [
     href: ROUTES.SARPANCH.DASHBOARD,
     labelHi: 'डैशबोर्ड',
     labelEn: 'Dashboard',
-    icon: LayoutDashboard,
+    icon: LuLayoutDashboard,
   },
   {
     id: 'wards',
     href: ROUTES.SARPANCH.WARDS,
     labelHi: 'वार्ड समीक्षा',
     labelEn: 'Ward Review',
-    icon: MapPin,
+    icon: LuMapPin,
   },
   {
     id: 'approvals',
     href: ROUTES.SARPANCH.APPROVALS,
     labelHi: 'अनुमोदन',
     labelEn: 'Approvals',
-    icon: CheckSquare,
+    icon: LuSquareCheck,
   },
   {
     id: 'complaints',
     href: ROUTES.SARPANCH.COMPLAINTS,
     labelHi: 'शिकायतें',
     labelEn: 'Complaints',
-    icon: FileWarning,
+    icon: LuFileWarning,
   },
   {
     id: 'projects',
     href: ROUTES.SARPANCH.PROJECTS,
     labelHi: 'विकास कार्य',
     labelEn: 'Development Works',
-    icon: Hammer,
+    icon: LuHammer,
   },
   {
     id: 'budget',
     href: ROUTES.SARPANCH.BUDGET,
     labelHi: 'बजट समीक्षा',
     labelEn: 'Budget Review',
-    icon: Wallet,
+    icon: LuWallet,
   },
   {
     id: 'gram-sabha',
     href: ROUTES.SARPANCH.GRAM_SABHA,
     labelHi: 'ग्राम सभा',
     labelEn: 'Gram Sabha',
-    icon: Users,
+    icon: LuUsers,
   },
   {
     id: 'notices',
     href: ROUTES.SARPANCH.NOTICES,
     labelHi: 'सूचना समीक्षा',
     labelEn: 'Notice Review',
-    icon: Megaphone,
+    icon: LuMegaphone,
   },
   {
     id: 'reports',
     href: ROUTES.SARPANCH.REPORTS,
     labelHi: 'रिपोर्ट',
     labelEn: 'Reports',
-    icon: BarChart3,
+    icon: LuChartBar,
+  },
+  {
+    id: 'users',
+    href: ROUTES.SARPANCH.USERS,
+    labelHi: 'खाता प्रबंधन',
+    labelEn: 'User Management',
+    icon: LuUsers,
   },
   {
     id: 'notifications',
     href: ROUTES.SARPANCH.NOTIFICATIONS,
     labelHi: 'अधिसूचनाएँ',
     labelEn: 'Notifications',
-    icon: Bell,
+    icon: LuBell,
   },
   {
     id: 'profile',
     href: ROUTES.SARPANCH.PROFILE,
     labelHi: 'मेरी प्रोफ़ाइल',
     labelEn: 'My Profile',
-    icon: User,
+    icon: LuUser,
   },
 ];
 
@@ -160,7 +147,7 @@ function getActiveModuleMeta(pathname: string, locale: AppLocale) {
 }
 
 export interface SarpanchLayoutProps {
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 /**
@@ -172,8 +159,8 @@ export interface SarpanchLayoutProps {
  * - Light Sky Blue, Lavender & Peach Citizen Portal Pastel Theme
  */
 export function SarpanchLayout({ children }: SarpanchLayoutProps) {
-  const pathname = usePathname();
-  const router = useRouter();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const locale = useLocale() as AppLocale;
   const tApp = useTranslations('app');
   const tAuth = useTranslations('auth');
@@ -211,7 +198,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
 
   const handleConfirmLogout = () => {
     logout();
-    router.push(ROUTES.SARPANCH.ROOT);
+    navigate(ROUTES.SARPANCH.ROOT);
   };
 
   const renderSidebarLinks = (collapsed: boolean, onNavigate?: () => void) => (
@@ -244,7 +231,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
             _hover={{ bg: active ? '#DFE8FF' : '#F6FAFD', color: active ? '#174D88' : '#075A95' }}
             aria-current={active ? 'page' : undefined}
           >
-            <Link href={item.href} onClick={onNavigate} title={collapsed ? label : undefined}>
+            <Link to={item.href} onClick={onNavigate} title={collapsed ? label : undefined}>
               <Box
                 color={active ? '#174D88' : '#566779'}
                 flexShrink={0}
@@ -328,7 +315,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
             setLogoutOpen(true);
           }}
         >
-          <LogOut size={20} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          <LuLogOut size={20} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
           {!collapsed ? <span>{tNav('logout')}</span> : null}
         </button>
       </Box>
@@ -400,7 +387,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
             textDecoration="none"
             minW="0"
           >
-            <Link href={ROUTES.SARPANCH.DASHBOARD}>
+            <Link to={ROUTES.SARPANCH.DASHBOARD}>
               <Flex
                 w="38px"
                 h="38px"
@@ -413,7 +400,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
                 justifyContent="center"
                 flexShrink={0}
               >
-                <Landmark size={19} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                <LuLandmark size={19} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
               </Flex>
               {isSidebarOpen ? (
                 <Stack gap="0" minW="0">
@@ -557,9 +544,9 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
                   onClick={toggleSidebar}
                 >
                   {isSidebarOpen ? (
-                    <PanelLeftClose size={18} strokeWidth={ICON_STROKE_WIDTH} />
+                    <LuPanelLeftClose size={18} strokeWidth={ICON_STROKE_WIDTH} />
                   ) : (
-                    <PanelLeftOpen size={18} strokeWidth={ICON_STROKE_WIDTH} />
+                    <LuPanelLeftOpen size={18} strokeWidth={ICON_STROKE_WIDTH} />
                   )}
                 </button>
               </Box>
@@ -620,8 +607,8 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
                 portalTheme="citizen"
                 userName={user?.fullName ?? 'कमला देवी उइके'}
                 roleLabel={locale === 'hi' ? 'सरपंच पोर्टल' : 'Sarpanch Portal'}
-                onOpenProfile={() => router.push(ROUTES.SARPANCH.PROFILE)}
-                onOpenPreferences={() => router.push(ROUTES.SARPANCH.SETTINGS)}
+                onOpenProfile={() => navigate(ROUTES.SARPANCH.PROFILE)}
+                onOpenPreferences={() => navigate(ROUTES.SARPANCH.SETTINGS)}
                 onRequestLogout={() => setLogoutOpen(true)}
               />
             </HStack>
@@ -649,7 +636,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
             px={{ base: '16px', md: '20px', lg: '28px' }}
             py={{ base: '16px', md: '20px', lg: '24px' }}
           >
-            {children}
+            {children ?? <Outlet />}
           </Box>
 
           {/* Footer inside scrollable main content area (pushes to bottom on short pages) */}
@@ -754,7 +741,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
               bg={active ? '#DFE8FF' : 'transparent'}
               color={active ? '#174D88' : '#566779'}
             >
-              <Link href={navItem.href}>
+              <Link to={navItem.href}>
                 <IconComp size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                 <Text fontSize="xs" fontWeight={active ? 'semibold' : 'medium'} lineHeight="1.3">
                   {navItem.label}

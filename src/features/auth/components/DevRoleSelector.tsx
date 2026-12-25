@@ -1,8 +1,6 @@
-'use client';
-
 import { Badge, Box, HStack, Stack, Text } from '@chakra-ui/react';
-import { useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { useNavigate } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { AppButton } from '@/components/ui/button';
 import { environment } from '@/config/environment';
 import { ALL_USER_ROLES, ROLES_CONFIG } from '@/config/roles.config';
@@ -12,7 +10,7 @@ import type { AppLocale, UserRole } from '@/types';
 import { getRoleDashboard } from '@/utils/permissions';
 
 export function DevRoleSelector() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const locale = useLocale() as AppLocale;
   const tAuth = useTranslations('auth');
   const tCommon = useTranslations('common');
@@ -26,7 +24,7 @@ export function DevRoleSelector() {
     const account = MOCK_ROLE_ACCOUNTS[role];
     getMockDb().activeUserId = account.id;
     mockLogin({ user: account, role });
-    router.push(getRoleDashboard(role));
+    navigate(getRoleDashboard(role));
   };
 
   return (

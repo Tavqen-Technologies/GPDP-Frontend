@@ -1,5 +1,3 @@
-'use client';
-
 import { useActiveRole, useAuthStatus, useAuthUser } from '@/store';
 
 export function useCurrentUser() {

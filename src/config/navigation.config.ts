@@ -12,6 +12,14 @@ export const ROLE_NAVIGATION_CONFIG: Record<UserRole, readonly RoleNavigationIte
       requiredPermissions: [],
     },
     {
+      id: 'citizen-services',
+      labelKey: 'citizen.allServices',
+      href: ROUTES.CITIZEN.SERVICES,
+      icon: 'localServices',
+      primaryNav: true,
+      requiredPermissions: [],
+    },
+    {
       id: 'citizen-notices',
       labelKey: 'navigation.notices',
       href: ROUTES.CITIZEN.NOTICES,
@@ -58,10 +66,38 @@ export const ROLE_NAVIGATION_CONFIG: Record<UserRole, readonly RoleNavigationIte
       requiredPermissions: [PERMISSIONS.PROJECT_VIEW],
     },
     {
+      id: 'citizen-transparency',
+      labelKey: 'navigation.transparency',
+      href: ROUTES.CITIZEN.TRANSPARENCY,
+      icon: 'transparency',
+      requiredPermissions: [],
+    },
+    {
+      id: 'citizen-documents',
+      labelKey: 'navigation.documents',
+      href: ROUTES.CITIZEN.DOCUMENTS,
+      icon: 'documents',
+      requiredPermissions: [],
+    },
+    {
+      id: 'citizen-feedback',
+      labelKey: 'navigation.feedback',
+      href: ROUTES.CITIZEN.FEEDBACK,
+      icon: 'feedback',
+      requiredPermissions: [],
+    },
+    {
       id: 'citizen-local-services',
       labelKey: 'navigation.localServices',
       href: ROUTES.CITIZEN.LOCAL_SERVICES,
       icon: 'localServices',
+      requiredPermissions: [],
+    },
+    {
+      id: 'citizen-facilities',
+      labelKey: 'navigation.facilities',
+      href: ROUTES.CITIZEN.FACILITIES,
+      icon: 'facilities',
       requiredPermissions: [],
     },
     {

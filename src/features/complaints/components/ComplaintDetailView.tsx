@@ -1,10 +1,8 @@
-'use client';
-
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Badge, Box, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, MessageSquarePlus, RefreshCw } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuCircleCheck, LuMessageSquarePlus, LuRefreshCw, LuStar } from 'react-icons/lu';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -21,7 +19,11 @@ import { PageLoader } from '@/components/feedback/page-loader';
 import { notify } from '@/components/feedback/toast';
 import { TextareaField } from '@/components/forms/textarea-field';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
-import { COMPLAINT_CATEGORY_LABELS, COMPLAINT_STATUS_LABELS } from '@/constants/citizen.constants';
+import {
+  COMPLAINT_CATEGORY_LABELS,
+  COMPLAINT_STATUS_LABELS,
+  getComplaintStatusMeta,
+} from '@/constants/citizen.constants';
 import { ROUTES } from '@/config/routes.config';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { useMocksReady } from '@/mocks/MockProvider';
@@ -49,6 +51,9 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
   const mocksReady = useMocksReady();
   const [actionBusy, setActionBusy] = useState(false);
   const [showReopenForm, setShowReopenForm] = useState(false);
+  const [rating, setRating] = useState(5);
+  const [feedbackComment, setFeedbackComment] = useState('');
+  const [feedbackBusy, setFeedbackBusy] = useState(false);
 
   const detailQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.complaintDetail(user?.id ?? 'anon', complaintId),
@@ -84,7 +89,7 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
   }
 
   const complaint = detailQuery.data.data;
-  const statusInfo = COMPLAINT_STATUS_LABELS[complaint.status];
+  const statusInfo = getComplaintStatusMeta(complaint.status);
 
   const refreshComplaintCaches = async () => {
     await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.all });
@@ -137,7 +142,7 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
 
   const timelineItems = complaint.statusTimeline.map((entry, idx) => {
     const isLast = idx === complaint.statusTimeline.length - 1;
-    const label = COMPLAINT_STATUS_LABELS[entry.status].label[locale];
+    const label = getComplaintStatusMeta(entry.status).label[locale];
     return {
       id: `${entry.status}-${idx}`,
       title: label,
@@ -222,7 +227,6 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
                         borderRadius="md"
                         overflow="hidden"
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={url}
                           alt={`Attachment ${idx + 1}`}
@@ -250,7 +254,6 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
                     overflow="hidden"
                     maxW="360px"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={complaint.resolutionEvidenceUrl}
                       alt={COMPLAINT_STATUS_LABELS.RESOLVED.label[locale]}
@@ -271,7 +274,7 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
                         variant="success"
                         loading={actionBusy}
                         startIcon={
-                          <CheckCircle2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
+                          <LuCircleCheck size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
                         }
                         onClick={handleConfirmResolution}
                       >
@@ -281,12 +284,18 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
 
                     <AppButton
                       variant="outline"
-                      startIcon={<RefreshCw size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                      startIcon={<LuRefreshCw size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
                       onClick={() => setShowReopenForm((prev) => !prev)}
                     >
                       {tCmp('requestReopen')}
                     </AppButton>
                   </HStack>
+
+                  <Text fontSize="xs" color="#566779">
+                    {locale === 'hi'
+                      ? 'समाधान के 15 दिनों के भीतर पुनः खोलने का अनुरोध किया जा सकता है। पुष्टि न होने पर 7 दिनों में स्वतः बंद।'
+                      : 'Reopen eligible within 15 days of resolution • Auto-closes after 7 days if unconfirmed.'}
+                  </Text>
 
                   {showReopenForm ? (
                     <form onSubmit={reopenForm.handleSubmit(handleReopenSubmit)} noValidate>
@@ -317,6 +326,76 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
                       </Stack>
                     </form>
                   ) : null}
+
+                  {/* 1-5 Star Feedback Rating (C10) */}
+                  <Box pt="3" borderTopWidth="1px" borderColor="#E6EDF4">
+                    {complaint.feedbackRating ? (
+                      <HStack gap="2" color="#19663D">
+                        <LuStar size={16} fill="#19663D" />
+                        <Text fontSize="sm" fontWeight="700">
+                          {locale === 'hi'
+                            ? `आपकी रेटिंग: ${complaint.feedbackRating}/5`
+                            : `Your Rating: ${complaint.feedbackRating}/5`}
+                        </Text>
+                        {complaint.feedbackComment ? (
+                          <Text fontSize="xs" color="#566779">
+                            — {complaint.feedbackComment}
+                          </Text>
+                        ) : null}
+                      </HStack>
+                    ) : (
+                      <Stack gap="2.5">
+                        <Text fontSize="sm" fontWeight="700" color="#191D20">
+                          {locale === 'hi' ? 'समाधान गुणवत्ता रेटिंग (1-5)' : 'Rate Resolution Quality (1-5)'}
+                        </Text>
+                        <HStack gap="1.5">
+                          {[1, 2, 3, 4, 5].map((starVal) => (
+                            <AppButton
+                              key={starVal}
+                              type="button"
+                              size="sm"
+                              variant={rating >= starVal ? 'primary' : 'outline'}
+                              onClick={() => setRating(starVal)}
+                            >
+                              {starVal} ★
+                            </AppButton>
+                          ))}
+                        </HStack>
+                        <TextareaField
+                          label={locale === 'hi' ? 'फीडबैक टिप्पणी (वैकल्पिक)' : 'Feedback Comment (Optional)'}
+                          value={feedbackComment}
+                          onChange={(e) => setFeedbackComment(e.target.value)}
+                          rows={2}
+                        />
+                        <Box>
+                          <AppButton
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            loading={feedbackBusy}
+                            onClick={async () => {
+                              setFeedbackBusy(true);
+                              try {
+                                await complaintService.submitFeedback(
+                                  complaint.id,
+                                  { rating, comment: feedbackComment },
+                                  user?.id,
+                                );
+                                await refreshComplaintCaches();
+                                notify.success({
+                                  title: locale === 'hi' ? 'फीडबैक सहेजा गया' : 'Feedback submitted',
+                                });
+                              } finally {
+                                setFeedbackBusy(false);
+                              }
+                            }}
+                          >
+                            {locale === 'hi' ? 'रेटिंग जमा करें' : 'Submit Feedback'}
+                          </AppButton>
+                        </Box>
+                      </Stack>
+                    )}
+                  </Box>
                 </Stack>
               </BaseCard>
             ) : null}
@@ -375,7 +454,7 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
                       variant="primary"
                       loading={replyForm.formState.isSubmitting}
                       startIcon={
-                        <MessageSquarePlus size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
+                        <LuMessageSquarePlus size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
                       }
                     >
                       {tCmp('sendReply')}

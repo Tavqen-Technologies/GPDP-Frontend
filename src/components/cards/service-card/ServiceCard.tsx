@@ -1,8 +1,6 @@
-'use client';
-
 import { Box, Flex, Heading, Skeleton, Stack, Text } from '@chakra-ui/react';
-import { ArrowRight } from 'lucide-react';
-import Link from 'next/link';
+import { LuArrowRight } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
 import { AppButton } from '@/components/ui/button';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import type { ServiceCardProps } from './ServiceCard.types';
@@ -90,9 +88,9 @@ export function ServiceCard({
             textDecoration="none"
             _hover={{ color: 'action.primary.hover', textDecoration: 'underline' }}
           >
-            <Link href={href}>
+            <Link to={href}>
               <span>{actionLabel}</span>
-              <ArrowRight size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+              <LuArrowRight size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
             </Link>
           </Box>
         ) : (
@@ -101,7 +99,7 @@ export function ServiceCard({
             size="sm"
             disabled={disabled}
             onClick={onAction}
-            endIcon={<ArrowRight size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+            endIcon={<LuArrowRight size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
           >
             {actionLabel}
           </AppButton>

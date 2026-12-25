@@ -1,10 +1,8 @@
-'use client';
-
 import { Box, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { Check, CheckCircle2, Copy, Printer } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuCheck, LuCircleCheck, LuCopy, LuPrinter } from 'react-icons/lu';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
@@ -120,7 +118,7 @@ export function ComplaintReceiptView({ complaintId }: { complaintId: string }) {
                 borderWidth="2px"
                 borderColor="#86EFAC"
               >
-                <CheckCircle2
+                <LuCircleCheck
                   size={36}
                   strokeWidth={ICON_STROKE_WIDTH}
                   aria-hidden="true"
@@ -206,9 +204,9 @@ export function ComplaintReceiptView({ complaintId }: { complaintId: string }) {
                 variant="secondary"
                 startIcon={
                   copiedId ? (
-                    <Check size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
+                    <LuCheck size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
                   ) : (
-                    <Copy size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
+                    <LuCopy size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
                   )
                 }
                 onClick={() => void handleCopyTicketId()}
@@ -222,7 +220,7 @@ export function ComplaintReceiptView({ complaintId }: { complaintId: string }) {
 
               <AppButton
                 variant="outline"
-                startIcon={<Printer size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                startIcon={<LuPrinter size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
                 onClick={() => window.print()}
               >
                 {tCmp('printSavePdf')}

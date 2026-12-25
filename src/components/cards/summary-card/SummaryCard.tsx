@@ -1,5 +1,3 @@
-'use client';
-
 import { Box, Flex, Heading, HStack, Stack } from '@chakra-ui/react';
 import { KeyValueList } from '@/components/data-display/key-value-list';
 import type { SummaryCardProps } from './SummaryCard.types';

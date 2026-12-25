@@ -1,9 +1,7 @@
-'use client';
-
 import { HStack, Text } from '@chakra-ui/react';
-import { Pause, Play, Square, Volume2 } from 'lucide-react';
-import { usePathname } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuPause, LuPlay, LuSquare, LuVolume2 } from 'react-icons/lu';
+import { useLocation } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AppButton } from '@/components/ui/button';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
@@ -43,7 +41,7 @@ export function ReadAloudButton({
   const t = useTranslations('accessibility');
   const intlLocale = useLocale() as AppLocale;
   const activeLocale = locale ?? intlLocale;
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const isClient = useSyncExternalStore(
     subscribeNoop,
     () => true,
@@ -144,7 +142,7 @@ export function ReadAloudButton({
         <AppButton
           size={size}
           variant="outline"
-          startIcon={<Volume2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+          startIcon={<LuVolume2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
           onClick={handlePlay}
           aria-label={t('readAloud')}
         >
@@ -157,7 +155,7 @@ export function ReadAloudButton({
           <AppButton
             size={size}
             variant="secondary"
-            startIcon={<Pause size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+            startIcon={<LuPause size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={handlePause}
             aria-label={t('pauseReading')}
           >
@@ -166,7 +164,7 @@ export function ReadAloudButton({
           <AppButton
             size={size}
             variant="outline"
-            startIcon={<Square size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+            startIcon={<LuSquare size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={stopSpeech}
             aria-label={t('stopReading')}
           >
@@ -180,7 +178,7 @@ export function ReadAloudButton({
           <AppButton
             size={size}
             variant="primary"
-            startIcon={<Play size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+            startIcon={<LuPlay size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={handleResume}
             aria-label={t('resumeReading')}
           >
@@ -189,7 +187,7 @@ export function ReadAloudButton({
           <AppButton
             size={size}
             variant="outline"
-            startIcon={<Square size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+            startIcon={<LuSquare size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={stopSpeech}
             aria-label={t('stopReading')}
           >

@@ -1,10 +1,8 @@
-'use client';
-
 import { Box, Flex, Grid, HStack, Stack, Text } from '@chakra-ui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, FileText } from 'lucide-react';
-import Link from 'next/link';
-import { useLocale } from 'next-intl';
+import { LuArrowLeft, LuCircleCheck, LuFileText } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
+import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { ErrorState } from '@/components/feedback/error-state';
@@ -97,7 +95,7 @@ export function RoleRecordDetailView({
     <Stack gap="5">
       <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
         <AppLinkButton href={`${meta.rootRoute}/${moduleSlug}`} size="sm" variant="outline">
-          <ArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />
+          <LuArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />
           {locale === 'hi' ? 'सूची पर लौटें' : 'Back to List'}
         </AppLinkButton>
         <PortalStatusBadge tone={record.statusTone} label={record.statusLabel[locale]} />
@@ -129,11 +127,11 @@ export function RoleRecordDetailView({
           {record.evidenceLabel ? (
             <Flex p="3.5" bg="#E4F3FF" borderRadius="12px" borderWidth="1px" borderColor="#D7E1EB" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="2">
               <HStack gap="2">
-                <FileText size={18} color="#075A95" />
+                <LuFileText size={18} color="#075A95" />
                 <Text fontWeight="600" color="#075A95">{record.evidenceLabel}</Text>
               </HStack>
               <Link
-                href={record.evidenceLabel.endsWith('.pdf') ? `/documents/${record.evidenceLabel}` : `/images/${record.evidenceLabel}`}
+                to={record.evidenceLabel.endsWith('.pdf') ? `/documents/${record.evidenceLabel}` : `/images/${record.evidenceLabel}`}
                 target="_blank"
                 style={{ fontSize: '0.8125rem', fontWeight: 700, color: '#075A95' }}
               >
@@ -172,7 +170,7 @@ export function RoleRecordDetailView({
               loading={updateMutation.isPending}
               onClick={() => updateMutation.mutate()}
             >
-              <CheckCircle2 size={16} strokeWidth={ICON_STROKE_WIDTH} />
+              <LuCircleCheck size={16} strokeWidth={ICON_STROKE_WIDTH} />
               {locale === 'hi' ? 'सहेजें और अद्यतन करें' : 'Save Remark & Update'}
             </AppButton>
           </Stack>

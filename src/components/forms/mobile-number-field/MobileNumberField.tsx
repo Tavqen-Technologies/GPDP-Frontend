@@ -1,7 +1,7 @@
-'use client';
-
 import { Box, HStack, Input, Text } from '@chakra-ui/react';
+import { LuSmartphone } from 'react-icons/lu';
 import { forwardRef, useId, type ChangeEvent } from 'react';
+import { ICON_STROKE_WIDTH } from '@/theme';
 import { FormField } from '../form-field';
 import type { MobileNumberFieldProps } from './MobileNumberField.types';
 
@@ -62,8 +62,9 @@ export const MobileNumberField = forwardRef<HTMLInputElement, MobileNumberFieldP
               display="inline-flex"
               alignItems="center"
               justifyContent="center"
+              gap="1.5"
               px={3}
-              minH="inputMinHeight"
+              minH="48px"
               bg="bg.subtle"
               borderWidth="1px"
               borderColor="border.default"
@@ -71,6 +72,7 @@ export const MobileNumberField = forwardRef<HTMLInputElement, MobileNumberFieldP
               flexShrink={0}
               aria-hidden="true"
             >
+              <LuSmartphone size={15} strokeWidth={ICON_STROKE_WIDTH} color="#566779" />
               <Text textStyle="bodyMedium" fontWeight="semibold" color="fg.muted">
                 +91
               </Text>
@@ -85,6 +87,7 @@ export const MobileNumberField = forwardRef<HTMLInputElement, MobileNumberFieldP
             inputMode="numeric"
             autoComplete={autoComplete}
             maxLength={10}
+            minH="48px"
             size={size}
             placeholder={placeholder}
             aria-invalid={Boolean(error) || undefined}

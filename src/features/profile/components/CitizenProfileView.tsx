@@ -1,9 +1,7 @@
-'use client';
-
 import { Flex, HStack, Stack, Text } from '@chakra-ui/react';
-import { Edit, Settings } from 'lucide-react';
+import { LuSquarePen, LuSettings } from 'react-icons/lu';
 import { AppLinkButton } from '@/components/ui/button';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
@@ -45,7 +43,7 @@ export function CitizenProfileView() {
                 href={ROUTES.CITIZEN.PROFILE_EDIT}
                 size="sm"
                 variant="primary"
-                startIcon={<Edit size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                startIcon={<LuSquarePen size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
               >
                 {tProfile('editProfile')}
               </AppLinkButton>
@@ -53,7 +51,7 @@ export function CitizenProfileView() {
                 href={ROUTES.CITIZEN.PREFERENCES}
                 size="sm"
                 variant="outline"
-                startIcon={<Settings size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                startIcon={<LuSettings size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
               >
                 {tNav('preferences')}
               </AppLinkButton>
@@ -91,10 +89,20 @@ export function CitizenProfileView() {
               items={[
                 { label: tAuth('fullNameLabel'), value: user?.fullName ?? '-' },
                 { label: tAuth('mobileLabel'), value: user?.maskedMobile ?? '-' },
+                ...(user?.email ? [{ label: locale === 'hi' ? 'ईमेल (पंजीकृत)' : 'Email (Verified)', value: user.email }] : []),
+                ...(user?.gender ? [{ label: locale === 'hi' ? 'लिंग' : 'Gender', value: user.gender }] : []),
+                ...(user?.dob ? [{ label: locale === 'hi' ? 'जन्म तिथि' : 'Date of Birth', value: user.dob }] : []),
+                ...(user?.guardianName ? [{ label: locale === 'hi' ? 'अभिभावक का नाम' : 'Guardian Name', value: user.guardianName }] : []),
+                ...(user?.occupation ? [{ label: locale === 'hi' ? 'व्यवसाय' : 'Occupation', value: user.occupation }] : []),
+                ...(user?.address ? [{ label: locale === 'hi' ? 'पता' : 'Address', value: user.address }] : []),
                 { label: tAuth('gramPanchayatLabel'), value: village.name[locale] },
                 {
                   label: locale === 'hi' ? 'जिला / राज्य' : 'District / State',
                   value: `${village.district[locale]}, ${village.state[locale]}`,
+                },
+                {
+                  label: locale === 'hi' ? 'ग्राम' : 'Village',
+                  value: user?.villageName ?? village.name[locale],
                 },
                 {
                   label: tAuth('wardLabel'),
@@ -106,6 +114,11 @@ export function CitizenProfileView() {
                 },
               ]}
             />
+            <Text textStyle="caption" color="fg.muted">
+              {locale === 'hi'
+                ? 'सुरक्षा कारणों से पंजीकृत मोबाइल नंबर व ईमेल में सीधा परिवर्तन उपलब्ध नहीं है।'
+                : 'For account security, registered mobile number and email cannot be changed directly.'}
+            </Text>
           </Stack>
         </BaseCard>
       </Stack>

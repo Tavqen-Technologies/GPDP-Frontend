@@ -1,8 +1,6 @@
-'use client';
-
 import { HStack } from '@chakra-ui/react';
-import { Contrast } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { LuContrast } from 'react-icons/lu';
+import { useTranslations } from '@/i18n/I18nContext';
 import { AppButton } from '@/components/ui/button';
 import { usePreferenceStore } from '@/store';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
@@ -42,7 +40,7 @@ export function AccessibilityToolbar({
           size={size}
           variant={highContrast ? 'secondary' : 'outline'}
           aria-pressed={highContrast}
-          startIcon={<Contrast size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+          startIcon={<LuContrast size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
           onClick={() => setHighContrast(!highContrast)}
         >
           {t('highContrast')}

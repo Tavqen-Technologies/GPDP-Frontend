@@ -10,7 +10,15 @@ export type ComplaintStatusKey =
   | 'REOPENED'
   | 'REJECTED';
 
-export type ProjectStatusKey = 'PLANNED' | 'APPROVED' | 'ONGOING' | 'COMPLETED' | 'DELAYED';
+export type ProjectStatusKey =
+  | 'PLANNED'
+  | 'APPROVED'
+  | 'IN_PROGRESS'
+  | 'ON_HOLD'
+  | 'COMPLETED'
+  | 'ARCHIVED'
+  | 'ONGOING'
+  | 'DELAYED';
 
 export type VerificationStatusKey = 'VERIFIED' | 'PENDING_VERIFICATION' | 'REJECTED' | 'INACTIVE';
 
@@ -77,8 +85,11 @@ export const COMPLAINT_STATUS_STYLES: Record<ComplaintStatusKey, StatusVisualCon
 export const PROJECT_STATUS_STYLES: Record<ProjectStatusKey, StatusVisualConfig> = {
   PLANNED: { tone: 'neutral', ...STATUS_TONE_TOKENS.neutral, iconName: 'FileText' },
   APPROVED: { tone: 'info', ...STATUS_TONE_TOKENS.info, iconName: 'CheckCircle2' },
-  ONGOING: { tone: 'info', ...STATUS_TONE_TOKENS.info, iconName: 'RefreshCw' },
+  IN_PROGRESS: { tone: 'info', ...STATUS_TONE_TOKENS.info, iconName: 'RefreshCw' },
+  ON_HOLD: { tone: 'warning', ...STATUS_TONE_TOKENS.warning, iconName: 'PauseCircle' },
   COMPLETED: { tone: 'success', ...STATUS_TONE_TOKENS.success, iconName: 'CheckCircle2' },
+  ARCHIVED: { tone: 'neutral', ...STATUS_TONE_TOKENS.neutral, iconName: 'Archive' },
+  ONGOING: { tone: 'info', ...STATUS_TONE_TOKENS.info, iconName: 'RefreshCw' },
   DELAYED: { tone: 'warning', ...STATUS_TONE_TOKENS.warning, iconName: 'AlertTriangle' },
 };
 

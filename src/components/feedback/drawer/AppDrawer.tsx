@@ -1,7 +1,5 @@
-'use client';
-
 import { Drawer, Portal } from '@chakra-ui/react';
-import { X } from 'lucide-react';
+import { LuX } from 'react-icons/lu';
 import { AppIconButton } from '@/components/ui/icon-button';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import type { AppDrawerProps } from './AppDrawer.types';
@@ -62,7 +60,7 @@ export function AppDrawer({
                   aria-label={closeLabel}
                   size="sm"
                   variant="ghost"
-                  icon={<X size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                  icon={<LuX size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
                 />
               </Drawer.CloseTrigger>
             </Drawer.Header>

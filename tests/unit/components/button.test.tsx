@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { Bell, Check } from 'lucide-react';
+import { LuBell, LuCheck } from 'react-icons/lu';
 import { describe, expect, it, vi } from 'vitest';
 import { AppButton } from '@/components/ui/button';
 import { AppIconButton } from '@/components/ui/icon-button';
@@ -10,7 +10,7 @@ describe('AppButton & AppIconButton', () => {
     const onClick = vi.fn();
     render(
       <AppProviders>
-        <AppButton onClick={onClick} startIcon={<Check size={16} />}>
+        <AppButton onClick={onClick} startIcon={<LuCheck size={16} />}>
           शिकायत दर्ज करें
         </AppButton>
       </AppProviders>,
@@ -43,7 +43,7 @@ describe('AppButton & AppIconButton', () => {
     const onClick = vi.fn();
     render(
       <AppProviders>
-        <AppIconButton aria-label="सूचनाएं देखें" icon={<Bell size={20} />} disabled onClick={onClick} />
+        <AppIconButton aria-label="सूचनाएं देखें" icon={<LuBell size={20} />} disabled onClick={onClick} />
       </AppProviders>,
     );
 

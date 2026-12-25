@@ -1,18 +1,7 @@
-'use client';
-
 import { Box, Flex, Grid, HStack, Stack, Text } from '@chakra-ui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  AlertTriangle,
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  IndianRupee,
-  PieChart,
-  Send,
-  Wallet,
-} from 'lucide-react';
-import { useLocale } from 'next-intl';
+import { LuTriangleAlert, LuArrowLeft, LuArrowRight, LuChartPie, LuCircleCheck, LuIndianRupee, LuSend, LuWallet } from 'react-icons/lu';
+import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { ErrorState } from '@/components/feedback/error-state';
@@ -123,25 +112,25 @@ export function SarpanchBudgetOverviewView() {
             <SarpanchStatCard
               label={locale === 'hi' ? 'स्वीकृत बजट' : 'Sanctioned Budget'}
               value={`₹${data.sanctionedLakhs} ${locale === 'hi' ? 'लाख' : 'L'}`}
-              icon={<Wallet size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuWallet size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="blue"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'कुल खर्च' : 'Total Spent'}
               value={`₹${data.spentLakhs} ${locale === 'hi' ? 'लाख' : 'L'}`}
-              icon={<IndianRupee size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuIndianRupee size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="green"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'शेष राशि' : 'Remaining'}
               value={`₹${data.remainingLakhs} ${locale === 'hi' ? 'लाख' : 'L'}`}
-              icon={<IndianRupee size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuIndianRupee size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="amber"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'बजट उपयोग' : 'Utilization'}
               value={`${data.utilizationPercent}%`}
-              icon={<PieChart size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuChartPie size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="purple"
             />
           </Grid>
@@ -195,7 +184,7 @@ export function SarpanchBudgetOverviewView() {
             <Stack gap="3.5">
               <Flex justifyContent="space-between" alignItems="center" gap="2" flexWrap="wrap">
                 <HStack gap="2">
-                  <AlertTriangle size={18} color="#924400" strokeWidth={ICON_STROKE_WIDTH} />
+                  <LuTriangleAlert size={18} color="#924400" strokeWidth={ICON_STROKE_WIDTH} />
                   <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                     {locale === 'hi' ? 'बिल और लेखा मिलान अंतर' : 'Billing Reconciliation Items'}
                   </Text>
@@ -204,7 +193,7 @@ export function SarpanchBudgetOverviewView() {
                   href={ROUTES.SARPANCH.BUDGET_RECONCILIATION}
                   variant="ghost"
                   size="sm"
-                  endIcon={<ArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} />}
+                  endIcon={<LuArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} />}
                 >
                   {locale === 'hi' ? 'मिलान पृष्ठ खोलें' : 'Open Reconciliation'}
                 </AppLinkButton>
@@ -349,7 +338,7 @@ export function SarpanchBudgetReconciliationView({ initialId = 'WB-04' }: { init
           href={ROUTES.SARPANCH.BUDGET}
           variant="outline"
           size="sm"
-          startIcon={<ArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+          startIcon={<LuArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
         >
           {locale === 'hi' ? 'बजट पर लौटें' : 'Back to Budget'}
         </AppLinkButton>
@@ -374,19 +363,19 @@ export function SarpanchBudgetReconciliationView({ initialId = 'WB-04' }: { init
             <SarpanchStatCard
               label={locale === 'hi' ? 'दर्ज लेखा राशि' : 'Recorded Ledger'}
               value={`₹${rec.recordedRupees.toLocaleString('en-IN')}`}
-              icon={<Wallet size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuWallet size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="blue"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'प्रस्तुत बिल राशि' : 'Submitted Bills'}
               value={`₹${rec.billedRupees.toLocaleString('en-IN')}`}
-              icon={<IndianRupee size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuIndianRupee size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="amber"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'अंतर राशि' : 'Mismatch Amount'}
               value={`₹${rec.differenceRupees.toLocaleString('en-IN')}`}
-              icon={<AlertTriangle size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuTriangleAlert size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="red"
             />
           </Grid>
@@ -423,7 +412,7 @@ export function SarpanchBudgetReconciliationView({ initialId = 'WB-04' }: { init
                     variant="primary"
                     loading={submitMutation.isPending}
                     disabled={reason.trim().length < 5}
-                    startIcon={<Send size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+                    startIcon={<LuSend size={15} strokeWidth={ICON_STROKE_WIDTH} />}
                     onClick={() => submitMutation.mutate('REQUEST')}
                   >
                     {locale === 'hi' ? 'मिलान अनुरोध भेजें' : 'Submit Request'}
@@ -433,7 +422,7 @@ export function SarpanchBudgetReconciliationView({ initialId = 'WB-04' }: { init
                     variant="outline"
                     loading={submitMutation.isPending}
                     disabled={reason.trim().length < 5}
-                    startIcon={<CheckCircle2 size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+                    startIcon={<LuCircleCheck size={15} strokeWidth={ICON_STROKE_WIDTH} />}
                     onClick={() => submitMutation.mutate('COMPLETE')}
                   >
                     {locale === 'hi' ? 'समीक्षा पूर्ण मानें' : 'Mark Review Complete'}

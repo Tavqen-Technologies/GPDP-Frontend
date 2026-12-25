@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   AuthLayout,
@@ -12,6 +12,7 @@ import {
 import { Provider } from '@/components/ui/provider';
 import { isNavItemActive } from '@/config/navigation.config';
 import { ROUTES } from '@/config/routes.config';
+import { I18nProvider } from '@/i18n/I18nContext';
 import { useAuthStore, useUiStore } from '@/store';
 import { USER_ROLES } from '@/types';
 import hiMessages from '../../messages/hi.json';
@@ -19,15 +20,14 @@ import hiMessages from '../../messages/hi.json';
 const mockPush = vi.fn();
 let mockPathname: string = ROUTES.CITIZEN.ROOT;
 
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({
-    push: mockPush,
-    refresh: vi.fn(),
-    replace: vi.fn(),
-    back: vi.fn(),
-  }),
-  usePathname: () => mockPathname,
-}));
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
+  return {
+    ...actual,
+    useNavigate: () => (to: string) => mockPush(to),
+    useLocation: () => ({ pathname: mockPathname, search: '', hash: '', state: null, key: 'default' }),
+  };
+});
 
 function renderWithProviders(ui: ReactNode) {
   const queryClient = new QueryClient({
@@ -37,11 +37,13 @@ function renderWithProviders(ui: ReactNode) {
   });
 
   return render(
-    <QueryClientProvider client={queryClient}>
-      <NextIntlClientProvider locale="hi" messages={hiMessages}>
-        <Provider>{ui}</Provider>
-      </NextIntlClientProvider>
-    </QueryClientProvider>,
+    <MemoryRouter>
+      <QueryClientProvider client={queryClient}>
+        <I18nProvider locale="hi" messages={hiMessages}>
+          <Provider>{ui}</Provider>
+        </I18nProvider>
+      </QueryClientProvider>
+    </MemoryRouter>,
   );
 }
 

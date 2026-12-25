@@ -1,10 +1,8 @@
-'use client';
-
 import { Avatar, Box, Flex, Grid, HStack, Stack, Text } from '@chakra-ui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { LogOut, RotateCcw, Save } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useLocale } from 'next-intl';
+import { LuLogOut, LuRotateCcw, LuSave } from 'react-icons/lu';
+import { useNavigate } from 'react-router-dom';
+import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { FontSizeControl, LanguageSwitcher } from '@/components/accessibility';
 import { BaseCard } from '@/components/cards/base-card';
@@ -33,7 +31,7 @@ const DEFAULT_NOTIFICATION_PREFS: SarpanchProfileState['notifications'] = {
 export function SarpanchProfileView() {
   const locale = useLocale() as AppLocale;
   const mocksReady = useMocksReady();
-  const router = useRouter();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const logout = useAuthStore((state) => state.logout);
 
@@ -61,7 +59,7 @@ export function SarpanchProfileView() {
 
   const handleLogout = () => {
     logout();
-    router.push(ROUTES.SARPANCH.ROOT);
+    navigate(ROUTES.SARPANCH.ROOT);
   };
 
   return (
@@ -169,7 +167,7 @@ export function SarpanchProfileView() {
               <AppButton
                 type="button"
                 variant="outline"
-                startIcon={<LogOut size={16} strokeWidth={ICON_STROKE_WIDTH} />}
+                startIcon={<LuLogOut size={16} strokeWidth={ICON_STROKE_WIDTH} />}
                 onClick={handleLogout}
               >
                 {locale === 'hi' ? 'लॉगआउट करें' : 'Logout'}
@@ -257,7 +255,7 @@ export function SarpanchProfileView() {
                     type="button"
                     variant="primary"
                     loading={saveMutation.isPending}
-                    startIcon={<Save size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+                    startIcon={<LuSave size={15} strokeWidth={ICON_STROKE_WIDTH} />}
                     onClick={() => saveMutation.mutate()}
                   >
                     {locale === 'hi' ? 'बदलाव सहेजें' : 'Save Changes'}
@@ -265,7 +263,7 @@ export function SarpanchProfileView() {
                   <AppButton
                     type="button"
                     variant="outline"
-                    startIcon={<RotateCcw size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+                    startIcon={<LuRotateCcw size={15} strokeWidth={ICON_STROKE_WIDTH} />}
                     onClick={() => setDraftPrefs(null)}
                   >
                     {locale === 'hi' ? 'रद्द करें' : 'Cancel'}

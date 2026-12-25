@@ -26,6 +26,11 @@ export const QUERY_KEYS = {
     gramSabhaDetail: (id: string) => ['public', 'gram-sabha', 'detail', id] as const,
     projects: (params?: ListQueryParams) => ['public', 'projects', params ?? {}] as const,
     projectDetail: (id: string) => ['public', 'projects', 'detail', id] as const,
+    transparencySummary: (fy: string) => ['public', 'transparency', 'summary', fy] as const,
+    transparencyList: (kind: string, params?: Record<string, unknown>) =>
+      ['public', 'transparency', kind, params ?? {}] as const,
+    documents: (params?: ListQueryParams) => ['public', 'documents', params ?? {}] as const,
+    facilities: (params?: ListQueryParams) => ['public', 'facilities', params ?? {}] as const,
     services: (params?: ListQueryParams) => ['public', 'services', params ?? {}] as const,
     serviceDetail: (id: string) => ['public', 'services', 'detail', id] as const,
   },
@@ -40,6 +45,11 @@ export const QUERY_KEYS = {
       ['user-scoped', 'complaints', userId, params ?? {}] as const,
     complaintDetail: (userId: string, id: string) =>
       ['user-scoped', 'complaints', userId, 'detail', id] as const,
+    feedbackList: (userId: string, params?: ListQueryParams) =>
+      ['user-scoped', 'feedback', userId, params ?? {}] as const,
+    feedbackDetail: (userId: string, id: string) =>
+      ['user-scoped', 'feedback', userId, 'detail', id] as const,
+    notificationPrefs: (userId: string) => ['user-scoped', 'notification-prefs', userId] as const,
     notifications: (userId: string, params?: ListQueryParams) =>
       ['user-scoped', 'notifications', userId, params ?? {}] as const,
     sarpanchDashboard: (ward: string, period: string) =>

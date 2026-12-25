@@ -1,5 +1,3 @@
-'use client';
-
 import { Box, Flex, Heading, HStack, Stack, Text } from '@chakra-ui/react';
 import type { ReactNode } from 'react';
 

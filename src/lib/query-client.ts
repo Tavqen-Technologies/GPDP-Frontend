@@ -1,4 +1,4 @@
-import { isServer, MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 import { QUERY_CONFIG } from '@/config/query.config';
 import { AppApiError } from '@/services/api/errors';
 import { logSafeError } from './errors';
@@ -40,11 +40,11 @@ function makeQueryClient(): QueryClient {
 let browserQueryClient: QueryClient | undefined;
 
 /**
- * Returns an isolated QueryClient per SSR request on the server,
- * and reuses a singleton QueryClient in the browser.
+ * Returns a singleton QueryClient in browser SPA execution,
+ * or an isolated QueryClient when invoked in server/Node environments.
  */
 export function getQueryClient(): QueryClient {
-  if (isServer) {
+  if (typeof window === 'undefined') {
     return makeQueryClient();
   }
 
@@ -60,7 +60,7 @@ export function getQueryClient(): QueryClient {
  * while leaving shared public caches intact.
  */
 export function clearUserQueryCache(): void {
-  if (isServer || !browserQueryClient) {
+  if (typeof window === 'undefined' || !browserQueryClient) {
     return;
   }
 

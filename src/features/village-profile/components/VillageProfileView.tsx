@@ -1,9 +1,7 @@
-'use client';
-
 import { Box, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { Building2, CheckCircle2, Phone } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuBuilding2, LuCircleCheck, LuPhone } from 'react-icons/lu';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
 import { VillageLandscapeIllustration } from '@/components/common/ModuleIllustrations';
@@ -105,7 +103,7 @@ export function VillageProfileView() {
           <BaseCard>
             <Stack gap="3">
               <HStack gap="2">
-                <Building2
+                <LuBuilding2
                   size={ICON_SIZES.md}
                   strokeWidth={ICON_STROKE_WIDTH}
                   aria-hidden="true"
@@ -116,7 +114,7 @@ export function VillageProfileView() {
               </HStack>
               {village.publicFacilities.map((facility, idx) => (
                 <HStack key={idx} gap="2" alignItems="flex-start">
-                  <CheckCircle2
+                  <LuCircleCheck
                     size={ICON_SIZES.sm}
                     strokeWidth={ICON_STROKE_WIDTH}
                     aria-hidden="true"
@@ -130,17 +128,18 @@ export function VillageProfileView() {
           <BaseCard>
             <Stack gap="3">
               <HStack gap="2">
-                <Phone size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                <LuPhone size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                 <Text as="h2" textStyle="heading4">
                   {tVillage('officeInfo')}
                 </Text>
               </HStack>
               <KeyValueList
                 items={[
-                  { label: 'LGD Code', value: village.lgdCode },
-                  { label: 'Address', value: village.officeAddress[locale] },
-                  { label: 'Office Hours', value: village.officeHours },
-                  { label: 'Helpline', value: village.helplineNumber },
+                  { label: locale === 'hi' ? 'पंचायत कोड' : 'Panchayat Code', value: village.code },
+                  { label: locale === 'hi' ? 'एलजीडी कोड' : 'LGD Code', value: village.lgdCode },
+                  { label: locale === 'hi' ? 'पता' : 'Address', value: village.officeAddress[locale] },
+                  { label: locale === 'hi' ? 'कार्यालय समय' : 'Office Hours', value: village.officeHours },
+                  { label: locale === 'hi' ? 'हेल्पलाइन' : 'Helpline', value: village.helplineNumber },
                   ...APP_CONFIG.emergencyContacts.map((c) => ({
                     label: c.label[locale],
                     value: c.number,

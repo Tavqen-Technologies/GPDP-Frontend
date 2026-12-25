@@ -1,40 +1,31 @@
-'use client';
-
 import { Badge, Box, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  ArrowRight,
-  Award,
-  Building2,
-  CheckCircle2,
-  ChevronRight,
-  ClipboardList,
-  FilePenLine,
-  Landmark,
-  Paperclip,
-  Phone,
-  Search,
-  Store,
-  UserCheck,
-} from 'lucide-react';
-import Link from 'next/link';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuArrowRight, LuAward, LuBuilding2, LuCircleCheck, LuChevronRight, LuClipboardList, LuLandmark, LuPaperclip, LuPhone, LuStore, LuUserCheck } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
-import { VoiceInputButton } from '@/components/accessibility';
 import { BaseCard } from '@/components/cards/base-card';
 import { DashboardStatCard } from '@/components/cards/stat-card';
 import { GradientIcon } from '@/components/common/GradientIcon';
 import { KPIIcon } from '@/components/common/KPIIcon';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { SectionHeader } from '@/components/common/section-header';
-import { SearchBar } from '@/components/data-display/search-bar';
+import { HeroCarousel } from '@/components/home/HeroCarousel';
+import { HomeSearchActions } from '@/components/home/HomeSearchActions';
 import { ErrorState } from '@/components/feedback/error-state';
 import { CardSkeleton } from '@/components/feedback/skeletons';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import type { GpdpIconKey } from '@/config/icon.config';
-import { NOTICE_CATEGORY_LABELS, SCHEME_CATEGORY_LABELS } from '@/constants/citizen.constants';
+import {
+  NOTICE_CATEGORY_LABELS,
+  PROJECT_STATUS_LABELS,
+  SCHEME_CATEGORY_LABELS,
+  getComplaintStatusMeta,
+} from '@/constants/citizen.constants';
 import { ROUTES } from '@/config/routes.config';
-import { useDebounce } from '@/hooks';
+import { getHeroSlides } from '@/data/heroSlides';
+import { CitizenLoginModal } from '@/features/auth';
+import { useCitizenAuthGuard, useDebounce } from '@/hooks';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { useMocksReady } from '@/mocks/MockProvider';
 import { useAuthStore } from '@/store';
@@ -45,13 +36,11 @@ import {
   ICON_STROKE_WIDTH,
   JIVNARA_SHADOWS,
   type KpiTone,
-  TRANSLUCENT_SURFACES,
 } from '@/theme';
 import type { AppLocale, Notice, Scheme } from '@/types';
 import { formatDate, formatTime } from '@/utils/format-date';
 import { formatNumber } from '@/utils/format-number';
 import { AnnouncementTickerBar } from './AnnouncementTickerBar';
-import { RuralVillageHeroIllustration } from './RuralVillageHeroIllustration';
 import { dashboardService } from '../services/dashboard.service';
 
 const NOTICE_CATEGORY_TONE: Record<Notice['category'], CitizenPastelTone> = {
@@ -65,13 +54,20 @@ const NOTICE_CATEGORY_TONE: Record<Notice['category'], CitizenPastelTone> = {
 };
 
 const SCHEME_CATEGORY_TONE: Record<Scheme['category'], CitizenPastelTone> = {
-  FARMER: 'green',
+  AGRICULTURE: 'green',
+  EDUCATION: 'purple',
+  EMPLOYMENT: 'blue',
   HOUSING: 'green',
+  HEALTHCARE: 'green',
+  WOMEN_AND_CHILD: 'orange',
   PENSION: 'blue',
+  RURAL_DEVELOPMENT: 'blue',
+  DIGITAL_SERVICES: 'purple',
+  MGNREGA: 'orange',
+  FARMER: 'green',
   SENIOR_CITIZEN: 'blue',
   STUDENT: 'purple',
   WOMEN: 'orange',
-  EMPLOYMENT: 'blue',
 };
 
 export function CitizenHomepageView() {
@@ -86,6 +82,7 @@ export function CitizenHomepageView() {
   const isAuthenticated = authStatus === 'authenticated' && Boolean(user);
   const activeActorHeader = isAuthenticated ? user?.id : 'anonymous';
   const mocksReady = useMocksReady();
+  const { requireAuth, modalProps } = useCitizenAuthGuard();
   const [searchInput, setSearchInput] = useState('');
   const debouncedQuery = useDebounce(searchInput.trim(), 300);
 
@@ -128,21 +125,15 @@ export function CitizenHomepageView() {
   const data = dashboardQuery.data.data;
   const village = data.village;
   const searchResults = searchQuery.data?.data;
-  const hasAnySearchResults =
-    searchResults &&
-    (searchResults.notices.length > 0 ||
-      searchResults.schemes.length > 0 ||
-      searchResults.meetings.length > 0 ||
-      searchResults.complaints.length > 0 ||
-      searchResults.projects.length > 0 ||
-      searchResults.services.length > 0);
+  const heroSlides = getHeroSlides(village);
 
-  const quickServices: Array<{
+  const allQuickServices: Array<{
     id: string;
     iconKey: GpdpIconKey;
     title: string;
     description: string;
     href: string;
+    requiresAuth?: boolean;
   }> = [
     {
       id: 'qs-complaint-new',
@@ -153,11 +144,12 @@ export function CitizenHomepageView() {
           ? 'पानी, सड़क, नाली या स्ट्रीट लाइट की समस्या फोटो सहित भेजें।'
           : 'Report water, road, drainage, or street light issues with photos.',
       href: ROUTES.CITIZEN.COMPLAINT_NEW,
+      requiresAuth: true,
     },
     {
       id: 'qs-complaints-track',
       iconKey: 'trackComplaints',
-      title: locale === 'hi' ? 'मेरी शिकायतें / स्थिति' : 'My Complaints / Track',
+      title: locale === 'hi' ? 'शिकायत ट्रैक करें' : 'Track Complaint',
       description: isAuthenticated
         ? locale === 'hi'
           ? `अपनी शिकायत की स्थिति और कार्रवाई देखें (${data.summary.openComplaintsCount} सक्रिय)।`
@@ -166,11 +158,12 @@ export function CitizenHomepageView() {
           ? 'लॉगिन करके अपनी शिकायत की स्थिति और कार्रवाई देखें।'
           : 'Sign in to check your complaint status and replies.',
       href: ROUTES.CITIZEN.COMPLAINTS,
+      requiresAuth: true,
     },
     {
       id: 'qs-notices',
       iconKey: 'notices',
-      title: locale === 'hi' ? 'ताज़ा सूचनाएं' : 'Latest Notices',
+      title: locale === 'hi' ? 'डिजिटल सूचना पटल' : 'Digital Notice Board',
       description:
         locale === 'hi'
           ? 'पंचायत आदेश, नोटिस और मुनादी पढ़ें।'
@@ -180,12 +173,32 @@ export function CitizenHomepageView() {
     {
       id: 'qs-gram-sabha',
       iconKey: 'gramSabha',
-      title: locale === 'hi' ? 'ग्राम सभा बैठक' : 'Gram Sabha Meetings',
+      title: locale === 'hi' ? 'ग्राम सभा' : 'Gram Sabha',
       description:
         locale === 'hi'
           ? 'आगामी बैठक, एजेंडा और पिछले निर्णय देखें।'
           : 'Upcoming meetings, agenda items, suggestions, and decisions.',
       href: ROUTES.CITIZEN.GRAM_SABHA,
+    },
+    {
+      id: 'qs-projects',
+      iconKey: 'projects',
+      title: locale === 'hi' ? 'विकास कार्य' : 'Development Works',
+      description:
+        locale === 'hi'
+          ? 'गांव के निर्माण कार्यों, बजट व प्रगति की पारदर्शी जानकारी'
+          : 'Transparent budget and progress of village development works',
+      href: ROUTES.CITIZEN.PROJECTS,
+    },
+    {
+      id: 'qs-documents',
+      iconKey: 'documents',
+      title: locale === 'hi' ? 'दस्तावेज़ पुस्तकालय' : 'Document Library',
+      description:
+        locale === 'hi'
+          ? 'आवेदन प्रपत्र, शासकीय आदेश व पंचायत अभिलेख डाउनलोड करें।'
+          : 'Download forms, government orders, reports, and Panchayat documents.',
+      href: ROUTES.CITIZEN.DOCUMENTS,
     },
     {
       id: 'qs-schemes',
@@ -200,34 +213,17 @@ export function CitizenHomepageView() {
     {
       id: 'qs-members',
       iconKey: 'members',
-      title: locale === 'hi' ? 'पंचायत सदस्य व संपर्क' : 'Panchayat Members',
+      title: locale === 'hi' ? 'पंचायत प्रतिनिधि' : 'Panchayat Members',
       description:
         locale === 'hi'
           ? 'अपने वार्ड के प्रतिनिधि और पंचायत कार्यालय से संपर्क करें।'
           : 'Connect with your ward representative and Panchayat office.',
       href: ROUTES.CITIZEN.MEMBERS,
     },
-    {
-      id: 'qs-projects',
-      iconKey: 'projects',
-      title: tNav('projects'),
-      description:
-        locale === 'hi'
-          ? 'गांव के निर्माण कार्यों, बजट व प्रगति की पारदर्शी जानकारी'
-          : 'Transparent budget and progress of village development works',
-      href: ROUTES.CITIZEN.PROJECTS,
-    },
-    {
-      id: 'qs-local-services',
-      iconKey: 'localServices',
-      title: tNav('localServices'),
-      description:
-        locale === 'hi'
-          ? 'इलेक्ट्रीशियन, प्लंबर, मेडिकल व स्थानीय सेवा प्रदाता खोजें'
-          : 'Find verified local electricians, plumbers, and shops',
-      href: ROUTES.CITIZEN.LOCAL_SERVICES,
-    },
   ];
+
+  // C01 Guest homepage displays at most 6 primary services; C04 Authenticated displays up to 8 + All Services
+  const quickServices = isAuthenticated ? allQuickServices : allQuickServices.slice(0, 6);
 
   const villageStats: Array<{
     id: string;
@@ -275,285 +271,90 @@ export function CitizenHomepageView() {
 
   return (
     <ResponsiveContainer>
-      <Stack gap={{ base: 6, md: 7 }}>
-        {/* Section A: Redesigned Pastel Welcome Hero + Search Bar + Rural Village SVG */}
-        <Box
-          as="section"
-          className="gpdp-hero-enter"
-          position="relative"
-          overflow="hidden"
-          borderRadius="18px"
-          borderWidth="1px"
-          borderColor="#D7E1EB"
-          p={{ base: '18px', sm: '22px', md: '28px', lg: '32px' }}
-          boxShadow={JIVNARA_SHADOWS.cardAndKpi}
-          style={{
-            background: `radial-gradient(ellipse at 10% 20%, #C2E9FF 0%, transparent 55%),
-              radial-gradient(ellipse at 90% 15%, #D8D2FF 0%, transparent 55%),
-              radial-gradient(ellipse at 65% 100%, #FFE7D6 0%, transparent 45%),
-              linear-gradient(105deg, #E0F3FF, #E8ECFF, #F2E9FF)`,
-          }}
-        >
-          <Flex
-            direction={{ base: 'column', lg: 'row' }}
-            alignItems={{ base: 'stretch', lg: 'center' }}
-            justifyContent="space-between"
-            gap={{ base: '5', lg: '7' }}
-          >
-            <Stack gap={{ base: '3.5', md: '4' }} flex="1" minW="0">
-              {/* Top Context & Logged-In Greeting Badges */}
-              <Flex
-                direction={{ base: 'column', sm: 'row' }}
-                justifyContent="space-between"
-                alignItems={{ base: 'flex-start', sm: 'center' }}
-                gap="2"
-                flexWrap="wrap"
-              >
-                <HStack gap="2" flexWrap="wrap">
-                  <Text
-                    fontSize="0.8125rem"
-                    fontWeight="700"
-                    color="#195FC1"
-                    px="3"
-                    py="1"
-                    borderRadius="full"
-                    borderWidth="1px"
-                    borderColor="#D7E1EB"
-                    style={TRANSLUCENT_SURFACES.headerControl}
-                  >
-                    {village.name[locale]} • {village.district[locale]}
-                  </Text>
+      <Stack gap={{ base: 4, md: 5 }}>
+        {/* Section A: Full-Width Photographic Hero Carousel */}
+        <HeroCarousel
+          slides={heroSlides}
+          locale={locale}
+          onProtectedAction={requireAuth}
+        />
 
-                  {isAuthenticated && user ? (
-                    <Badge
-                      bg="#FFFFFFB8"
-                      color="#172B4D"
-                      borderWidth="1px"
-                      borderColor="#D7E1EB"
-                      size="sm"
-                      borderRadius="full"
-                      px="3"
-                      py="1"
-                      style={TRANSLUCENT_SURFACES.headerControl}
-                    >
-                      {tCitizen('welcomeGreeting', { name: user.fullName })} •{' '}
-                      {tCitizen('wardBadge', { ward: user.wardNumber ?? '01' })}
-                    </Badge>
-                  ) : null}
-                </HStack>
+        {/* Section B: Persistent Search Bar & Primary Quick Action Buttons */}
+        <HomeSearchActions
+          locale={locale}
+          searchInput={searchInput}
+          onSearchChange={setSearchInput}
+          debouncedQuery={debouncedQuery}
+          isSearching={searchQuery.isFetching}
+          searchResults={searchResults}
+          onProtectedAction={requireAuth}
+          SearchResultGroupComponent={SearchResultGroup}
+        />
 
-                {!isAuthenticated ? (
-                  <AppLinkButton href={ROUTES.AUTH.LOGIN} size="sm" variant="primary">
-                    {tNav('signIn')}
-                  </AppLinkButton>
-                ) : null}
-              </Flex>
-
-              {/* Hero Display Typography */}
-              <Stack gap="2">
-                <Text
-                  as="h1"
-                  fontSize={{ base: '1.625rem', sm: '1.875rem', lg: '2.5rem' }}
-                  fontWeight="700"
-                  color="#172B4D"
-                  lineHeight="1.3"
-                >
-                  {locale === 'hi' ? (
-                    <>
-                      <Box as="span" color="#195FC1">
-                        {village.name.hi}
-                      </Box>{' '}
-                      में आपका स्वागत है
-                    </>
-                  ) : (
-                    <>
-                      Welcome to{' '}
-                      <Box as="span" color="#195FC1">
-                        {village.name.en}
-                      </Box>
-                    </>
-                  )}
-                </Text>
-
-                <Text
-                  fontSize={{ base: '1rem', md: '1.1875rem' }}
-                  fontWeight="700"
-                  color="#195FC1"
-                  lineHeight="1.4"
-                >
-                  {tCitizen('heroTagline')}
-                </Text>
-
-                <Text
-                  fontSize={{ base: '0.9375rem', md: '1rem' }}
-                  color="#475569"
-                  lineHeight="1.55"
-                  maxW="620px"
-                >
-                  {tCitizen('heroDescription')}
-                </Text>
-              </Stack>
-
-              {/* Refined Composite Search Bar (Search Icon + Input + Voice Mic + Search Action) */}
-              <Flex
-                bg="#FFFFFF"
-                color="#191D20"
-                borderRadius="14px"
-                borderWidth="1px"
-                borderColor="#D7E1EB"
-                minH={{ base: '52px', md: '56px' }}
-                px="2"
-                py="1"
-                alignItems="center"
-                gap="1.5"
-                boxShadow={JIVNARA_SHADOWS.searchAndButton}
-              >
-                <Box flex="1" minW="0">
-                  <SearchBar
-                    embedded
-                    label={tCitizen('globalSearchLabel')}
-                    value={searchInput}
-                    onChange={setSearchInput}
-                    placeholder={tCitizen('globalSearchPlaceholder')}
-                    loading={searchQuery.isFetching}
-                  />
-                </Box>
-                <VoiceInputButton
-                  compact
-                  locale={locale}
-                  onTranscript={(transcript) => setSearchInput(transcript)}
-                />
-                <Box display={{ base: 'none', sm: 'inline-flex' }}>
-                  <AppButton
-                    variant="primary"
-                    size="sm"
-                    startIcon={<Search size={18} strokeWidth={ICON_STROKE_WIDTH} />}
-                    onClick={() => setSearchInput((prev) => prev.trim())}
-                  >
-                    {tCommon('search')}
-                  </AppButton>
-                </Box>
-              </Flex>
-
-              {/* Primary Hero Quick Actions */}
-              <HStack gap="2.5" flexWrap="wrap" pt="0.5">
-                <AppLinkButton
-                  href={ROUTES.CITIZEN.COMPLAINT_NEW}
-                  variant="primary"
-                  size="sm"
-                  startIcon={<FilePenLine size={18} strokeWidth={ICON_STROKE_WIDTH} />}
-                >
-                  {tNav('registerComplaint')}
-                </AppLinkButton>
-                <AppLinkButton
-                  href={ROUTES.CITIZEN.COMPLAINTS}
-                  variant="outline"
-                  size="sm"
-                  startIcon={<ClipboardList size={18} strokeWidth={ICON_STROKE_WIDTH} />}
-                >
-                  {tNav('myComplaints')}
-                </AppLinkButton>
-              </HStack>
-
-              {debouncedQuery.length >= 2 && searchResults ? (
-              <Box
-                bg="bg.surface"
-                color="fg.default"
-                borderRadius="lg"
-                p="4"
-                borderWidth="1px"
-                borderColor="border.default"
-              >
-                {!hasAnySearchResults ? (
-                  <HStack gap="2" color="fg.muted">
-                    <Search
-                      size={ICON_SIZES.sm}
-                      strokeWidth={ICON_STROKE_WIDTH}
-                      aria-hidden="true"
-                    />
-                    <Text textStyle="bodySmall">{tCitizen('globalSearchEmpty')}</Text>
-                  </HStack>
-                ) : (
-                  <Stack gap="3">
-                    {searchResults.notices.length > 0 ? (
-                      <SearchResultGroup
-                        heading={tNav('notices')}
-                        items={searchResults.notices.map((n) => ({
-                          id: n.id,
-                          label: n.title[locale],
-                          href: ROUTES.CITIZEN.NOTICE_DETAIL(n.id),
-                        }))}
-                      />
-                    ) : null}
-                    {searchResults.schemes.length > 0 ? (
-                      <SearchResultGroup
-                        heading={tNav('schemes')}
-                        items={searchResults.schemes.map((s) => ({
-                          id: s.id,
-                          label: s.title[locale],
-                          href: ROUTES.CITIZEN.SCHEME_DETAIL(s.id),
-                        }))}
-                      />
-                    ) : null}
-                    {searchResults.meetings.length > 0 ? (
-                      <SearchResultGroup
-                        heading={tNav('gramSabha')}
-                        items={searchResults.meetings.map((m) => ({
-                          id: m.id,
-                          label: m.title[locale],
-                          href: ROUTES.CITIZEN.GRAM_SABHA_DETAIL(m.id),
-                        }))}
-                      />
-                    ) : null}
-                    {searchResults.complaints.length > 0 ? (
-                      <SearchResultGroup
-                        heading={tNav('complaints')}
-                        items={searchResults.complaints.map((c) => ({
-                          id: c.id,
-                          label: `${c.ticketNumber} — ${c.title}`,
-                          href: ROUTES.CITIZEN.COMPLAINT_DETAIL(c.id),
-                        }))}
-                      />
-                    ) : null}
-                    {searchResults.projects.length > 0 ? (
-                      <SearchResultGroup
-                        heading={tNav('projects')}
-                        items={searchResults.projects.map((p) => ({
-                          id: p.id,
-                          label: p.title[locale],
-                          href: ROUTES.CITIZEN.PROJECT_DETAIL(p.id),
-                        }))}
-                      />
-                    ) : null}
-                    {searchResults.services.length > 0 ? (
-                      <SearchResultGroup
-                        heading={tNav('localServices')}
-                        items={searchResults.services.map((srv) => ({
-                          id: srv.id,
-                          label: `${srv.businessName} (${srv.ownerName})`,
-                          href: ROUTES.CITIZEN.LOCAL_SERVICE_DETAIL(srv.id),
-                        }))}
-                      />
-                    ) : null}
-                  </Stack>
-                )}
-              </Box>
-            ) : null}
-            </Stack>
-
-            <RuralVillageHeroIllustration />
-          </Flex>
-        </Box>
-
-        {/* Section B: Sliding Red Important Announcement Ticker Bar */}
+        {/* Section C: Sliding Red Important Announcement Ticker Bar */}
         <AnnouncementTickerBar
           notices={data.latestNotices}
           importantAnnouncement={data.importantAnnouncement}
           locale={locale}
         />
 
-        {/* Section C: Quick Services — Circular 160deg Gradient Icons (Page 2 UI Guide) */}
+        {/* C04 Authenticated Citizen Greeting & Summary KPI Cards (Hidden from Guests) */}
+        {isAuthenticated ? (
+          <Stack gap="3">
+            {user ? (
+              <HStack justifyContent="space-between" flexWrap="wrap" gap="2" px="1">
+                <Badge
+                  bg="#F6FAFD"
+                  color="#172B4D"
+                  borderWidth="1px"
+                  borderColor="#D7E1EB"
+                  size="sm"
+                  borderRadius="full"
+                  px="3"
+                  py="1"
+                >
+                  {tCitizen('welcomeGreeting', { name: user.fullName })} •{' '}
+                  {tCitizen('wardBadge', { ward: user.wardNumber ?? '01' })}
+                </Badge>
+              </HStack>
+            ) : null}
+            <SimpleGrid columns={{ base: 2, lg: 4 }} gap={{ base: '3', md: '4' }}>
+              <DashboardStatCard
+                title={locale === 'hi' ? 'मेरी कुल शिकायतें' : 'My Total Complaints'}
+                value={formatNumber(data.summary.totalComplaintsCount ?? 0)}
+                tone="blue"
+                iconKey="complaints"
+                href={ROUTES.CITIZEN.COMPLAINTS}
+              />
+              <DashboardStatCard
+                title={locale === 'hi' ? 'लंबित शिकायतें' : 'Pending Complaints'}
+                value={formatNumber(data.summary.pendingComplaintsCount ?? data.summary.openComplaintsCount)}
+                tone="amber"
+                iconKey="trackComplaints"
+                href={ROUTES.CITIZEN.COMPLAINTS}
+              />
+              <DashboardStatCard
+                title={locale === 'hi' ? 'निराकृत शिकायतें' : 'Resolved Complaints'}
+                value={formatNumber(data.summary.resolvedComplaintsCount ?? 0)}
+                tone="green"
+                iconKey="approvals"
+                href={ROUTES.CITIZEN.COMPLAINTS}
+              />
+              <DashboardStatCard
+                title={locale === 'hi' ? 'अपठित अधिसूचनाएं' : 'Unread Notifications'}
+                value={formatNumber(data.summary.unreadNotificationsCount)}
+                tone="purple"
+                iconKey="notifications"
+                href={ROUTES.CITIZEN.NOTIFICATIONS}
+              />
+            </SimpleGrid>
+          </Stack>
+        ) : null}
+
+        {/* Section D: Quick Services — Max 6 for Guest + All Services action */}
         <Box
+          id="citizen-services"
+          scrollMarginTop="84px"
           as="section"
           bg="#FFFFFF"
           borderRadius="18px"
@@ -565,10 +366,24 @@ export function CitizenHomepageView() {
           <Stack gap="4">
             <SectionHeader
               title={tCitizen('quickServicesTitle')}
-              icon={<Landmark size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuLandmark size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
+              action={
+                <Box
+                  asChild
+                  fontSize="sm"
+                  fontWeight="700"
+                  color="#075A95"
+                  textDecoration="none"
+                  _hover={{ textDecoration: 'underline', color: '#064979' }}
+                >
+                  <Link to={ROUTES.CITIZEN.SERVICES}>
+                    {tCitizen('allServices')} →
+                  </Link>
+                </Box>
+              }
             />
             <SimpleGrid
-              columns={{ base: 2, sm: 4, lg: 4 }}
+              columns={{ base: 2, sm: 3, lg: isAuthenticated ? 4 : 3 }}
               gap={{ base: '4', md: '5' }}
             >
               {quickServices.map((item) => (
@@ -593,7 +408,15 @@ export function CitizenHomepageView() {
                     outlineOffset: '3px',
                   }}
                 >
-                  <Link href={item.href}>
+                  <Link
+                    to={item.href}
+                    onClick={(e) => {
+                      if (item.requiresAuth && !isAuthenticated) {
+                        e.preventDefault();
+                        requireAuth(item.href, item.title);
+                      }
+                    }}
+                  >
                     <GradientIcon
                       iconKey={item.iconKey}
                       label={item.title}
@@ -701,13 +524,18 @@ export function CitizenHomepageView() {
                 >
                   {tCitizen('fullAgenda')}
                 </AppLinkButton>
-                <AppLinkButton
-                  href={ROUTES.CITIZEN.GRAM_SABHA_SUGGESTION(data.upcomingMeeting.id)}
+                <AppButton
                   size="sm"
                   variant="secondary"
+                  onClick={() =>
+                    requireAuth(
+                      ROUTES.CITIZEN.GRAM_SABHA_SUGGESTION(data.upcomingMeeting!.id),
+                      tCitizen('sendSuggestion'),
+                    )
+                  }
                 >
                   {tCitizen('sendSuggestion')}
-                </AppLinkButton>
+                </AppButton>
                 <AppLinkButton
                   href={ROUTES.CITIZEN.GRAM_SABHA_DECISIONS}
                   size="sm"
@@ -740,9 +568,9 @@ export function CitizenHomepageView() {
                   textDecoration="none"
                   _hover={{ textDecoration: 'underline', color: '#064979' }}
                 >
-                  <Link href={ROUTES.CITIZEN.NOTICES}>
+                  <Link to={ROUTES.CITIZEN.NOTICES}>
                     <span>{tCommon('viewAll')}</span>
-                    <ChevronRight size={16} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                    <LuChevronRight size={16} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                   </Link>
                 </Box>
               </Flex>
@@ -775,7 +603,7 @@ export function CitizenHomepageView() {
                           </Badge>
                           <HStack gap="1.5" color="fg.muted">
                             {notice.attachmentType !== 'NONE' ? (
-                              <Paperclip
+                              <LuPaperclip
                                 size={13}
                                 strokeWidth={ICON_STROKE_WIDTH}
                                 aria-hidden="true"
@@ -795,7 +623,7 @@ export function CitizenHomepageView() {
                           textDecoration="none"
                           _hover={{ color: 'action.primary', textDecoration: 'underline' }}
                         >
-                          <Link href={ROUTES.CITIZEN.NOTICE_DETAIL(notice.id)}>
+                          <Link to={ROUTES.CITIZEN.NOTICE_DETAIL(notice.id)}>
                             {notice.title[locale]}
                           </Link>
                         </Box>
@@ -812,11 +640,135 @@ export function CitizenHomepageView() {
           </BaseCard>
         </SimpleGrid>
 
+        {/* Development Works (Max 2 Active Published Projects — C01 & C04) */}
+        {data.activeProjects && data.activeProjects.length > 0 ? (
+          <Stack gap="3">
+            <SectionHeader
+              title={tNav('projects')}
+              icon={<LuBuilding2 size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
+              action={
+                <Box
+                  asChild
+                  fontSize="sm"
+                  fontWeight="semibold"
+                  color="action.primary"
+                  textDecoration="none"
+                  _hover={{ textDecoration: 'underline' }}
+                >
+                  <Link to={ROUTES.CITIZEN.PROJECTS}>{tCommon('viewAll')} →</Link>
+                </Box>
+              }
+            />
+            <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
+              {data.activeProjects.slice(0, 2).map((project) => {
+                const statusMeta = PROJECT_STATUS_LABELS[project.status];
+                return (
+                  <BaseCard key={project.id}>
+                    <Stack gap="2.5">
+                      <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
+                        <Badge
+                          bg="#E4F3FF"
+                          color="#075A95"
+                          borderRadius="full"
+                          px="2.5"
+                          size="sm"
+                        >
+                          {statusMeta.label[locale]}
+                        </Badge>
+                        <Text fontSize="xs" fontWeight="700" color="#19663D">
+                          {project.progressPercent}% {locale === 'hi' ? 'पूर्ण' : 'Complete'}
+                        </Text>
+                      </HStack>
+                      <Text as="h3" textStyle="heading4">
+                        {project.title[locale]}
+                      </Text>
+                      <Box h="8px" w="full" bg="#E6EDF4" borderRadius="full" overflow="hidden">
+                        <Box
+                          h="full"
+                          w={`${Math.min(100, Math.max(0, project.progressPercent))}%`}
+                          bg="#075A95"
+                          borderRadius="full"
+                        />
+                      </Box>
+                      <Box
+                        asChild
+                        display="inline-flex"
+                        alignItems="center"
+                        gap="1"
+                        fontSize="sm"
+                        fontWeight="600"
+                        color="action.primary"
+                        textDecoration="none"
+                        _hover={{ textDecoration: 'underline' }}
+                      >
+                        <Link to={ROUTES.CITIZEN.PROJECT_DETAIL(project.id)}>
+                          <span>{locale === 'hi' ? 'विवरण देखें' : 'View Details'}</span>
+                          <LuArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                        </Link>
+                      </Box>
+                    </Stack>
+                  </BaseCard>
+                );
+              })}
+            </SimpleGrid>
+          </Stack>
+        ) : null}
+
+        {/* Authenticated Recent Complaints (C04 Only) */}
+        {isAuthenticated && data.recentComplaints && data.recentComplaints.length > 0 ? (
+          <Stack gap="3">
+            <SectionHeader
+              title={locale === 'hi' ? 'मेरी हालिया शिकायतें' : 'My Recent Complaints'}
+              icon={<LuClipboardList size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
+              action={
+                <Box
+                  asChild
+                  fontSize="sm"
+                  fontWeight="semibold"
+                  color="action.primary"
+                  textDecoration="none"
+                  _hover={{ textDecoration: 'underline' }}
+                >
+                  <Link to={ROUTES.CITIZEN.COMPLAINTS}>{tCommon('viewAll')} →</Link>
+                </Box>
+              }
+            />
+            <SimpleGrid columns={{ base: 1, md: 3 }} gap="4">
+              {data.recentComplaints.slice(0, 3).map((cmp) => {
+                const cmpStatus = getComplaintStatusMeta(cmp.status);
+                return (
+                  <BaseCard key={cmp.id}>
+                    <Stack gap="2">
+                      <HStack justifyContent="space-between" gap="2">
+                        <Text fontSize="xs" fontWeight="700" color="#075A95">
+                          {cmp.ticketNumber}
+                        </Text>
+                        <Badge bg="#E4F3FF" color="#075A95" size="sm" borderRadius="full" px="2">
+                          {cmpStatus.label[locale]}
+                        </Badge>
+                      </HStack>
+                      <Text fontSize="sm" fontWeight="700" color="#191D20">
+                        {cmp.title}
+                      </Text>
+                      <Link
+                        to={ROUTES.CITIZEN.COMPLAINT_DETAIL(cmp.id)}
+                        style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#075A95' }}
+                      >
+                        {locale === 'hi' ? 'स्थिति ट्रैक करें →' : 'Track Complaint →'}
+                      </Link>
+                    </Stack>
+                  </BaseCard>
+                );
+              })}
+            </SimpleGrid>
+          </Stack>
+        ) : null}
+
         {/* Section E: Government Schemes (2-col Desktop / 1-col Mobile — PDF Pages 01 & 14) */}
         <Stack gap="3">
           <SectionHeader
             title={tCitizen('schemesHighlightTitle')}
-            icon={<Award size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuAward size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
             action={
               <Box
                 asChild
@@ -826,7 +778,7 @@ export function CitizenHomepageView() {
                 textDecoration="none"
                 _hover={{ textDecoration: 'underline' }}
               >
-                <Link href={ROUTES.CITIZEN.SCHEMES}>{tCommon('viewAll')} →</Link>
+                <Link to={ROUTES.CITIZEN.SCHEMES}>{tCommon('viewAll')} →</Link>
               </Box>
             }
           />
@@ -882,9 +834,9 @@ export function CitizenHomepageView() {
                       pt="1"
                       _hover={{ textDecoration: 'underline' }}
                     >
-                      <Link href={ROUTES.CITIZEN.SCHEME_DETAIL(scheme.id)}>
+                      <Link to={ROUTES.CITIZEN.SCHEME_DETAIL(scheme.id)}>
                         <span>{tCitizen('checkEligibility')}</span>
-                        <ArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                        <LuArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                       </Link>
                     </Box>
                   </Stack>
@@ -898,7 +850,7 @@ export function CitizenHomepageView() {
         <Stack gap="3">
           <SectionHeader
             title={tCitizen('villageStatsTitle')}
-            icon={<Building2 size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuBuilding2 size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
             action={
               <Box
                 asChild
@@ -908,7 +860,7 @@ export function CitizenHomepageView() {
                 textDecoration="none"
                 _hover={{ textDecoration: 'underline', color: '#064979' }}
               >
-                <Link href={ROUTES.CITIZEN.VILLAGE_PROFILE}>{tNav('villageProfile')} →</Link>
+                <Link to={ROUTES.CITIZEN.VILLAGE_PROFILE}>{tNav('villageProfile')} →</Link>
               </Box>
             }
           />
@@ -930,7 +882,7 @@ export function CitizenHomepageView() {
         <Stack gap="3">
           <SectionHeader
             title={tCitizen('panchayatRepsTitle')}
-            icon={<UserCheck size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuUserCheck size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
             action={
               <Box
                 asChild
@@ -940,7 +892,7 @@ export function CitizenHomepageView() {
                 textDecoration="none"
                 _hover={{ textDecoration: 'underline' }}
               >
-                <Link href={ROUTES.CITIZEN.MEMBERS}>{tCommon('viewAll')} →</Link>
+                <Link to={ROUTES.CITIZEN.MEMBERS}>{tCommon('viewAll')} →</Link>
               </Box>
             }
           />
@@ -960,7 +912,7 @@ export function CitizenHomepageView() {
                       flexShrink={0}
                       aria-hidden="true"
                     >
-                      <CheckCircle2 size={18} strokeWidth={ICON_STROKE_WIDTH} />
+                      <LuCircleCheck size={18} strokeWidth={ICON_STROKE_WIDTH} />
                     </Flex>
                     <Stack gap="0.5" minW="0">
                       <Text
@@ -1007,7 +959,7 @@ export function CitizenHomepageView() {
                       borderColor="border.strong"
                       color="citizen.link"
                     >
-                      <Phone size={12} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                      <LuPhone size={12} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                       <Text fontSize="xs" fontWeight="semibold">
                         {member.publicDeskContact ?? '+91-0000-000000'}
                       </Text>
@@ -1021,7 +973,7 @@ export function CitizenHomepageView() {
                       textDecoration="none"
                       _hover={{ textDecoration: 'underline' }}
                     >
-                      <Link href={ROUTES.CITIZEN.MEMBER_DETAIL(member.id)}>
+                      <Link to={ROUTES.CITIZEN.MEMBER_DETAIL(member.id)}>
                         {tCommon('readMore')} →
                       </Link>
                     </Box>
@@ -1036,7 +988,7 @@ export function CitizenHomepageView() {
         <Stack gap="3">
           <SectionHeader
             title={tCitizen('otherServicesTitle')}
-            icon={<Store size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuStore size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />}
           />
           <SimpleGrid columns={{ base: 1, md: 3 }} gap="4">
             {[
@@ -1093,9 +1045,9 @@ export function CitizenHomepageView() {
                     textDecoration="none"
                     _hover={{ textDecoration: 'underline', color: '#064979' }}
                   >
-                    <Link href={srv.href}>
+                    <Link to={srv.href}>
                       <span>{srv.cta}</span>
-                      <ArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                      <LuArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                     </Link>
                   </Box>
                 </Stack>
@@ -1104,6 +1056,8 @@ export function CitizenHomepageView() {
           </SimpleGrid>
         </Stack>
       </Stack>
+
+      <CitizenLoginModal {...modalProps} />
     </ResponsiveContainer>
   );
 }
@@ -1135,7 +1089,7 @@ function SearchResultGroup({
             color="action.primary"
             _hover={{ bg: 'citizen.surfaceActiveNav' }}
           >
-            <Link href={item.href}>
+            <Link to={item.href}>
               <Text textStyle="bodySmall">{item.label}</Text>
             </Link>
           </Box>

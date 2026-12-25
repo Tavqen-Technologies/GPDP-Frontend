@@ -1,19 +1,7 @@
-'use client';
-
 import { Box, Flex, Grid, HStack, Stack, Table, Text } from '@chakra-ui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  ArrowLeft,
-  Calendar,
-  CheckCircle2,
-  Download,
-  Eye,
-  FileText,
-  IndianRupee,
-  MapPin,
-  RotateCcw,
-} from 'lucide-react';
-import { useLocale } from 'next-intl';
+import { LuArrowLeft, LuCalendar, LuCircleCheck, LuDownload, LuEye, LuFileText, LuIndianRupee, LuMapPin, LuRotateCcw } from 'react-icons/lu';
+import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { Pagination } from '@/components/data-display/pagination';
@@ -474,7 +462,7 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
           href={ROUTES.SARPANCH.APPROVALS}
           variant="outline"
           size="sm"
-          startIcon={<ArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+          startIcon={<LuArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
         >
           {locale === 'hi' ? 'कतार में लौटें' : 'Back to Queue'}
         </AppLinkButton>
@@ -504,7 +492,7 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
             <SarpanchStatCard
               label={locale === 'hi' ? 'प्रस्तावित लागत' : 'Estimated Cost'}
               value={proposal.amountFormatted}
-              icon={<IndianRupee size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuIndianRupee size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="amber"
             />
             <SarpanchStatCard
@@ -512,7 +500,7 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
               value={
                 locale === 'hi' ? `वार्ड ${proposal.wardNumber}` : `Ward ${proposal.wardNumber}`
               }
-              icon={<MapPin size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuMapPin size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="blue"
             />
             <SarpanchStatCard
@@ -520,13 +508,13 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
               value={
                 locale === 'hi' ? `${proposal.durationDays} दिन` : `${proposal.durationDays} days`
               }
-              icon={<Calendar size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuCalendar size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="purple"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'दस्तावेज़' : 'Documents'}
               value={proposal.documents.length}
-              icon={<FileText size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuFileText size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="blue"
             />
           </Grid>
@@ -605,7 +593,7 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
                         flexWrap="wrap"
                       >
                         <HStack gap="2.5">
-                          <FileText size={18} color="#1D4ED8" strokeWidth={ICON_STROKE_WIDTH} />
+                          <LuFileText size={18} color="#1D4ED8" strokeWidth={ICON_STROKE_WIDTH} />
                           <Stack gap="0">
                             <Text fontSize="0.875rem" fontWeight="600" color="#191D20">
                               {doc.title[locale]}
@@ -621,7 +609,7 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
                             type="button"
                             variant="outline"
                             size="sm"
-                            startIcon={<Eye size={14} strokeWidth={ICON_STROKE_WIDTH} />}
+                            startIcon={<LuEye size={14} strokeWidth={ICON_STROKE_WIDTH} />}
                             onClick={() => setPreviewDoc(doc)}
                           >
                             {locale === 'hi' ? 'देखें' : 'Preview'}
@@ -643,7 +631,7 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
                                 textDecoration: 'none',
                               }}
                             >
-                              <Download size={14} strokeWidth={ICON_STROKE_WIDTH} />
+                              <LuDownload size={14} strokeWidth={ICON_STROKE_WIDTH} />
                               <span>{locale === 'hi' ? 'डाउनलोड' : 'Download'}</span>
                             </a>
                           </Box>
@@ -684,7 +672,7 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
                       variant="primary"
                       disabled={proposal.status !== 'PENDING'}
                       loading={decisionMutation.isPending}
-                      startIcon={<CheckCircle2 size={16} strokeWidth={ICON_STROKE_WIDTH} />}
+                      startIcon={<LuCircleCheck size={16} strokeWidth={ICON_STROKE_WIDTH} />}
                       onClick={() => handleDecision('APPROVED')}
                     >
                       {locale === 'hi' ? 'स्वीकृत करें' : 'Approve'}
@@ -694,7 +682,7 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
                       variant="outline"
                       disabled={proposal.status !== 'PENDING'}
                       loading={decisionMutation.isPending}
-                      startIcon={<RotateCcw size={16} strokeWidth={ICON_STROKE_WIDTH} />}
+                      startIcon={<LuRotateCcw size={16} strokeWidth={ICON_STROKE_WIDTH} />}
                       onClick={() => handleDecision('RETURNED')}
                     >
                       {locale === 'hi' ? 'सचिव को लौटाएँ' : 'Return to Sachiv'}

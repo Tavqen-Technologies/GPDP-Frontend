@@ -1,59 +1,25 @@
-'use client';
-
-import { zodResolver } from '@hookform/resolvers/zod';
 import { Badge, Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Clock,
-  KeyRound,
-  Send,
-  ShieldAlert,
-  ShieldCheck,
-} from 'lucide-react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuArrowLeft, LuCircleCheck, LuClock, LuKeyRound, LuShieldAlert } from 'react-icons/lu';
+import { Link, useNavigate } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { type ReactNode, Suspense, useEffect, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import { z } from 'zod';
 import { FontSizeControl, LanguageSwitcher, SkipToContent } from '@/components/accessibility';
 import { BaseCard } from '@/components/cards/base-card';
+import { GPDPBrandLoader } from '@/components/common/GPDPBrandLoader';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
-import { MobileNumberField } from '@/components/forms/mobile-number-field';
-import { TextField } from '@/components/forms/text-field';
 import { BrandMark } from '@/components/layouts/shared/LayoutControls';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { OTPInput } from '@/components/ui/otp-input';
 import { APP_CONFIG } from '@/config/app.config';
 import { environment } from '@/config/environment';
 import { ROUTES } from '@/config/routes.config';
-import { authService } from '@/features/auth';
 import { DEMO_VALID_OTP, MOCK_ROLE_ACCOUNTS } from '@/mocks/data/mock-db';
-import { indianMobileSchema, invitationCodeSchema, verifyOtpSchema } from '@/schemas';
 import { useAuthStore } from '@/store';
-import { ICON_STROKE_WIDTH } from '@/theme';
-import { AUTH_HEADER_GRADIENT_STYLE, JIVNARA_SHADOWS } from '@/theme';
+import { AUTH_HEADER_GRADIENT_STYLE, ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 import type { AppLocale } from '@/types';
 import { getPortalMetaBySlug } from '../role-metadata';
 import type { PortalRoleSlug } from '../types';
 import { PortalAlertStrip } from './PortalPrimitives';
-
-const officialSignInSchema = z.object({
-  invitationCode: invitationCodeSchema.shape.code,
-  mobile: indianMobileSchema,
-  otp: verifyOtpSchema.shape.otp,
-});
-
-const businessSignInSchema = z.object({
-  mobile: indianMobileSchema,
-  otp: verifyOtpSchema.shape.otp,
-});
-
-const adminSignInSchema = z.object({
-  adminId: z.string().trim().min(3),
-  passcode: z.string().trim().min(6),
-});
 
 export function RoleAuthShell({
   roleSlug,
@@ -77,7 +43,7 @@ export function RoleAuthShell({
       minH="100vh"
       direction="column"
       bg="#FFFFFF"
-      data-portal="sarpanch"
+      data-portal={roleSlug}
       style={AUTH_HEADER_GRADIENT_STYLE}
     >
       <SkipToContent targetId="main-content" />
@@ -105,7 +71,7 @@ export function RoleAuthShell({
       <Flex as="main" id="main-content" flex="1" alignItems="center" justifyContent="center" px="4" py={{ base: '6', md: '10' }}>
         <Box w="full" maxW="480px">
           <HStack mb="3" gap="2" fontSize="0.8125rem" color="#566779" flexWrap="wrap">
-            <Link href={ROUTES.HOME} style={{ color: '#075A95', fontWeight: 600 }}>
+            <Link to={ROUTES.HOME} style={{ color: '#075A95', fontWeight: 600 }}>
               {locale === 'hi' ? 'होम' : 'Home'}
             </Link>
             <span>/</span>
@@ -139,11 +105,11 @@ export function RoleAuthShell({
 
               <Flex pt="3" borderTopWidth="1px" borderColor="#E6EDF4" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="2">
                 <AppLinkButton href={ROUTES.HOME} variant="ghost" size="sm">
-                  <ArrowLeft size={16} strokeWidth={ICON_STROKE_WIDTH} />
+                  <LuArrowLeft size={16} strokeWidth={ICON_STROKE_WIDTH} />
                   {locale === 'hi' ? 'नागरिक पोर्टल पर लौटें' : 'Citizen Portal'}
                 </AppLinkButton>
                 {!environment.isProduction ? (
-                  <Link href={ROUTES.DEMO} style={{ fontSize: '0.8125rem', color: '#075A95', fontWeight: 600 }}>
+                  <Link to={ROUTES.DEMO} style={{ fontSize: '0.8125rem', color: '#075A95', fontWeight: 600 }}>
                     {locale === 'hi' ? 'सभी 11 पोर्टल देखें (/demo)' : 'All 11 Portals (/demo)'}
                   </Link>
                 ) : null}
@@ -163,360 +129,31 @@ export function RoleAuthShell({
   );
 }
 
+/**
+ * Role-root redirect guard for role portals:
+ * Unauthenticated users redirect to /login; authenticated users to their dashboard or /unauthorized.
+ */
 function RoleLoginViewInner({ roleSlug }: { roleSlug: PortalRoleSlug }) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const locale = useLocale() as AppLocale;
+  const navigate = useNavigate();
   const status = useAuthStore((state) => state.status);
+  const authInitialized = useAuthStore((state) => state.authInitialized);
   const activeRole = useAuthStore((state) => state.activeRole);
-  const mockLogin = useAuthStore((state) => state.mockLogin);
-  const setPendingVerification = useAuthStore((state) => state.setPendingVerification);
-
   const meta = getPortalMetaBySlug(roleSlug);
-  const reason = searchParams.get('reason');
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [otpRequested, setOtpRequested] = useState(false);
-  const [resendSeconds, setResendSeconds] = useState(0);
-  const [adminLoading, setAdminLoading] = useState(false);
 
   useEffect(() => {
-    if (status === 'authenticated' && activeRole === meta.role) {
-      router.replace(meta.dashboardRoute);
-    }
-  }, [activeRole, meta.dashboardRoute, meta.role, router, status]);
-
-  useEffect(() => {
-    if (resendSeconds <= 0) return undefined;
-    const timer = window.setInterval(() => {
-      setResendSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [resendSeconds]);
-
-  const officialForm = useForm<z.infer<typeof officialSignInSchema>>({
-    resolver: zodResolver(officialSignInSchema),
-    defaultValues: { invitationCode: '', mobile: '', otp: '' },
-  });
-
-  const businessForm = useForm<z.infer<typeof businessSignInSchema>>({
-    resolver: zodResolver(businessSignInSchema),
-    defaultValues: { mobile: '', otp: '' },
-  });
-
-  const adminForm = useForm<z.infer<typeof adminSignInSchema>>({
-    resolver: zodResolver(adminSignInSchema),
-    defaultValues: { adminId: '', passcode: '' },
-  });
-
-  const handleRequestOtp = async (mobile: string) => {
-    setAuthError(null);
-    if (!indianMobileSchema.safeParse(mobile).success) {
-      setAuthError(locale === 'hi' ? 'वैध 10-अंकीय मोबाइल नंबर दर्ज करें।' : 'Enter valid 10-digit mobile.');
+    if (!authInitialized) return;
+    if (status === 'authenticated' && activeRole) {
+      if (activeRole === meta.role) {
+        navigate(meta.dashboardRoute, { replace: true });
+      } else {
+        navigate(ROUTES.UNAUTHORIZED, { replace: true });
+      }
       return;
     }
-    setOtpRequested(true);
-    setResendSeconds(30);
-  };
+    navigate(ROUTES.AUTH.LOGIN, { replace: true });
+  }, [activeRole, authInitialized, meta.dashboardRoute, meta.role, navigate, status]);
 
-  const handleOfficialSubmit = async (values: z.infer<typeof officialSignInSchema>) => {
-    setAuthError(null);
-    try {
-      const code = values.invitationCode.trim().toUpperCase();
-      if (code === 'INV-DENIED-2026') {
-        router.push(meta.accessDeniedRoute);
-        return;
-      }
-      if (code === 'INV-PENDING-2026') {
-        setPendingVerification(MOCK_ROLE_ACCOUNTS[meta.role]);
-        router.push(meta.pendingRoute);
-        return;
-      }
-      const response = await authService.verifyInvitation({ code });
-      const res = response.data;
-      if (res.status === 'DENIED') {
-        router.push(meta.accessDeniedRoute);
-        return;
-      }
-      if (res.status === 'PENDING' && res.user) {
-        setPendingVerification(res.user);
-        router.push(meta.pendingRoute);
-        return;
-      }
-      if (res.invitation.role !== meta.role) {
-        setAuthError(
-          locale === 'hi'
-            ? `यह कोड ${meta.title.hi} भूमिका के लिए नहीं है।`
-            : `Invitation code does not belong to ${meta.title.en}.`,
-        );
-        return;
-      }
-      if (values.otp !== DEMO_VALID_OTP) {
-        setAuthError(locale === 'hi' ? 'अमान्य OTP। परीक्षण कोड 123456 उपयोग करें।' : 'Invalid OTP. Use 123456.');
-        return;
-      }
-      if (res.user) {
-        mockLogin({ user: res.user, role: meta.role });
-        router.push(meta.dashboardRoute);
-      }
-    } catch {
-      setAuthError(locale === 'hi' ? 'आमंत्रण कोड मान्य नहीं है।' : 'Invalid invitation code.');
-    }
-  };
-
-  const handleBusinessSubmit = async (values: z.infer<typeof businessSignInSchema>) => {
-    setAuthError(null);
-    try {
-      const response = await authService.verifyOtp({
-        mobile: values.mobile,
-        otp: values.otp,
-        flow: 'BUSINESS',
-      });
-      const res = response.data;
-      mockLogin({ user: res.user, role: meta.role });
-      router.push(res.isNewUser ? `${meta.rootRoute}/register` : meta.dashboardRoute);
-    } catch {
-      setAuthError(locale === 'hi' ? 'मोबाइल या OTP सत्यापन विफल रहा। परीक्षण OTP: 123456' : 'OTP verification failed. Use 123456.');
-    }
-  };
-
-  const handleAdminSubmit = async (values: z.infer<typeof adminSignInSchema>) => {
-    setAuthError(null);
-    setAdminLoading(true);
-    try {
-      const response = await authService.adminLogin(values);
-      mockLogin({ user: response.data.user, role: meta.role });
-      router.push(meta.dashboardRoute);
-    } catch {
-      setAuthError(locale === 'hi' ? 'अमान्य एडमिन आईडी या पासकोड।' : 'Invalid admin ID or passcode.');
-    } finally {
-      setAdminLoading(false);
-    }
-  };
-
-  const handleQuickDemoLogin = () => {
-    const user = MOCK_ROLE_ACCOUNTS[meta.role];
-    mockLogin({ user, role: meta.role });
-    router.push(meta.dashboardRoute);
-  };
-
-  return (
-    <RoleAuthShell
-      roleSlug={roleSlug}
-      breadcrumbLabel={locale === 'hi' ? 'लॉगिन' : 'Sign In'}
-      title={
-        meta.authKind === 'BUSINESS_OTP'
-          ? locale === 'hi'
-            ? 'व्यवसाय स्वामी पोर्टल लॉगिन'
-            : 'Business Owner Portal Sign In'
-          : meta.authKind === 'ADMIN_CREDENTIAL'
-            ? locale === 'hi'
-              ? 'TAVQEN सुपर एडमिन लॉगिन'
-              : 'TAVQEN Super Admin Console'
-            : `${meta.title[locale]} ${locale === 'hi' ? 'लॉगिन' : 'Sign In'}`
-      }
-      subtitle={meta.subtitle[locale]}
-    >
-      <Stack gap="4">
-        {reason === 'session_expired' ? (
-          <PortalAlertStrip tone="warning">
-            {locale === 'hi' ? 'कृपया आगे बढ़ने के लिए पुनः साइन इन करें।' : 'Session ended or inactive. Please sign in to continue.'}
-          </PortalAlertStrip>
-        ) : null}
-
-        {authError ? <PortalAlertStrip tone="danger">{authError}</PortalAlertStrip> : null}
-
-        {meta.authKind === 'OFFICIAL_INVITATION' ? (
-          <form onSubmit={officialForm.handleSubmit(handleOfficialSubmit)} noValidate>
-            <Stack gap="4">
-              <TextField
-                label={locale === 'hi' ? 'आधिकारिक आमंत्रण कोड' : 'Official Invitation Code'}
-                required
-                placeholder={meta.demoInvitationCode}
-                error={officialForm.formState.errors.invitationCode?.message}
-                {...officialForm.register('invitationCode')}
-              />
-
-              <MobileNumberField
-                label={locale === 'hi' ? 'पंजीकृत मोबाइल नंबर' : 'Registered Mobile Number'}
-                required
-                placeholder={meta.demoMobile}
-                error={officialForm.formState.errors.mobile?.message}
-                {...officialForm.register('mobile')}
-              />
-
-              <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                <AppButton
-                  type="button"
-                  size="sm"
-                  variant="secondary"
-                  disabled={resendSeconds > 0}
-                  onClick={() => handleRequestOtp(officialForm.getValues('mobile'))}
-                >
-                  <Send size={14} strokeWidth={ICON_STROKE_WIDTH} />
-                  {resendSeconds > 0
-                    ? `${locale === 'hi' ? 'पुनः भेजें' : 'Resend'} (${resendSeconds}s)`
-                    : locale === 'hi'
-                      ? 'सत्यापन OTP भेजें'
-                      : 'Send Verification OTP'}
-                </AppButton>
-                {otpRequested ? (
-                  <Text fontSize="0.75rem" color="#075A95" fontWeight="600">
-                    {locale === 'hi' ? 'OTP भेजा गया (123456)' : 'OTP Sent (123456)'}
-                  </Text>
-                ) : null}
-              </HStack>
-
-              <Controller
-                control={officialForm.control}
-                name="otp"
-                render={({ field }) => (
-                  <Stack gap="1.5">
-                    <Text fontSize="0.875rem" fontWeight="600" color="#191D20">
-                      {locale === 'hi' ? '6-अंकीय सत्यापन OTP' : '6-Digit Verification OTP'}
-                    </Text>
-                    <OTPInput value={field.value} onChange={field.onChange} />
-                    {officialForm.formState.errors.otp ? (
-                      <Text fontSize="0.75rem" color="#AE1633">
-                        {officialForm.formState.errors.otp.message}
-                      </Text>
-                    ) : null}
-                  </Stack>
-                )}
-              />
-
-              <AppButton type="submit" variant="primary" fullWidth>
-                {locale === 'hi' ? 'सत्यापित करें और डैशबोर्ड खोलें' : 'Verify & Open Dashboard'}
-              </AppButton>
-            </Stack>
-          </form>
-        ) : null}
-
-        {meta.authKind === 'BUSINESS_OTP' ? (
-          <form onSubmit={businessForm.handleSubmit(handleBusinessSubmit)} noValidate>
-            <Stack gap="4">
-              <MobileNumberField
-                label={locale === 'hi' ? 'व्यवसाय पंजीकृत मोबाइल नंबर' : 'Registered Business Mobile'}
-                required
-                placeholder={meta.demoMobile}
-                error={businessForm.formState.errors.mobile?.message}
-                {...businessForm.register('mobile')}
-              />
-
-              <HStack justifyContent="space-between">
-                <AppButton
-                  type="button"
-                  size="sm"
-                  variant="secondary"
-                  disabled={resendSeconds > 0}
-                  onClick={() => handleRequestOtp(businessForm.getValues('mobile'))}
-                >
-                  <Send size={14} strokeWidth={ICON_STROKE_WIDTH} />
-                  {resendSeconds > 0
-                    ? `${locale === 'hi' ? 'पुनः भेजें' : 'Resend'} (${resendSeconds}s)`
-                    : locale === 'hi'
-                      ? 'OTP भेजें'
-                      : 'Send OTP'}
-                </AppButton>
-                {otpRequested ? (
-                  <Text fontSize="0.75rem" color="#075A95" fontWeight="600">
-                    OTP: 123456
-                  </Text>
-                ) : null}
-              </HStack>
-
-              <Controller
-                control={businessForm.control}
-                name="otp"
-                render={({ field }) => (
-                  <Stack gap="1.5">
-                    <Text fontSize="0.875rem" fontWeight="600" color="#191D20">
-                      {locale === 'hi' ? '6-अंकीय OTP' : '6-Digit OTP'}
-                    </Text>
-                    <OTPInput value={field.value} onChange={field.onChange} />
-                  </Stack>
-                )}
-              />
-
-              <AppButton type="submit" variant="primary" fullWidth>
-                {locale === 'hi' ? 'लॉगिन / पंजीकरण जारी रखें' : 'Sign In / Continue Registration'}
-              </AppButton>
-            </Stack>
-          </form>
-        ) : null}
-
-        {meta.authKind === 'ADMIN_CREDENTIAL' ? (
-          <form onSubmit={adminForm.handleSubmit(handleAdminSubmit)} noValidate>
-            <Stack gap="4">
-              <TextField
-                label={locale === 'hi' ? 'एडमिन ईमेल / आईडी' : 'Admin Identifier / Email'}
-                required
-                placeholder={meta.demoAdminId}
-                error={adminForm.formState.errors.adminId?.message}
-                {...adminForm.register('adminId')}
-              />
-              <TextField
-                label={locale === 'hi' ? 'प्रशासनिक पासकोड' : 'Administrative Passcode'}
-                type="password"
-                required
-                placeholder="••••••••••••"
-                error={adminForm.formState.errors.passcode?.message}
-                {...adminForm.register('passcode')}
-              />
-              <AppButton type="submit" variant="primary" fullWidth loading={adminLoading}>
-                <ShieldCheck size={16} strokeWidth={ICON_STROKE_WIDTH} />
-                {locale === 'hi' ? 'एडमिन कंसोल में प्रवेश करें' : 'Access Admin Console'}
-              </AppButton>
-            </Stack>
-          </form>
-        ) : null}
-
-        {!environment.isProduction ? (
-          <Box bg="#E4F3FF" borderWidth="1px" borderColor="#D7E1EB" borderRadius="14px" p="3.5">
-            <Stack gap="2.5">
-              <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                <Text fontSize="0.8125rem" fontWeight="700" color="#075A95">
-                  {locale === 'hi' ? 'डेवलपमेंट परीक्षण त्वरित प्रवेश' : 'Development Quick Access'}
-                </Text>
-                <Badge bg="#FFFFFF" color="#075A95" borderWidth="1px" borderColor="#D7E1EB">
-                  DEV ONLY
-                </Badge>
-              </HStack>
-              <Text fontSize="0.75rem" color="#344553">
-                {meta.demoInvitationCode ? `${meta.demoInvitationCode} • ` : ''}
-                {meta.demoMobile ? `${meta.demoMobile} • ` : ''}
-                {meta.demoAdminId ? `${meta.demoAdminId} • ` : ''}
-                {meta.demoOtp ? `OTP ${meta.demoOtp}` : meta.demoPasscode}
-              </Text>
-              <HStack gap="2" flexWrap="wrap">
-                <AppButton
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    if (meta.authKind === 'OFFICIAL_INVITATION') {
-                      officialForm.setValue('invitationCode', meta.demoInvitationCode ?? '');
-                      officialForm.setValue('mobile', meta.demoMobile ?? '');
-                      officialForm.setValue('otp', meta.demoOtp ?? DEMO_VALID_OTP);
-                    } else if (meta.authKind === 'BUSINESS_OTP') {
-                      businessForm.setValue('mobile', meta.demoMobile ?? '');
-                      businessForm.setValue('otp', meta.demoOtp ?? DEMO_VALID_OTP);
-                    } else {
-                      adminForm.setValue('adminId', meta.demoAdminId ?? '');
-                      adminForm.setValue('passcode', meta.demoPasscode ?? '');
-                    }
-                  }}
-                >
-                  {locale === 'hi' ? 'फ़ॉर्म भरें' : 'Fill Sample'}
-                </AppButton>
-                <AppButton size="sm" variant="secondary" onClick={handleQuickDemoLogin}>
-                  {locale === 'hi' ? 'सीधा डैशबोर्ड खोलें' : 'Instant Demo Login'}
-                </AppButton>
-              </HStack>
-            </Stack>
-          </Box>
-        ) : null}
-      </Stack>
-    </RoleAuthShell>
-  );
+  return <GPDPBrandLoader fullScreen />;
 }
 
 export function RoleLoginView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
@@ -528,7 +165,7 @@ export function RoleLoginView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
 }
 
 export function RoleVerifyOtpView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
-  const router = useRouter();
+  const navigate = useNavigate();
   const locale = useLocale() as AppLocale;
   const mockLogin = useAuthStore((state) => state.mockLogin);
   const meta = getPortalMetaBySlug(roleSlug);
@@ -541,7 +178,7 @@ export function RoleVerifyOtpView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
       return;
     }
     mockLogin({ user: MOCK_ROLE_ACCOUNTS[meta.role], role: meta.role });
-    router.push(meta.dashboardRoute);
+    navigate(meta.dashboardRoute);
   };
 
   return (
@@ -555,7 +192,7 @@ export function RoleVerifyOtpView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
         {err ? <PortalAlertStrip tone="danger">{err}</PortalAlertStrip> : null}
         <OTPInput value={otp} onChange={setOtp} />
         <AppButton variant="primary" onClick={onVerify}>
-          <KeyRound size={16} strokeWidth={ICON_STROKE_WIDTH} />
+          <LuKeyRound size={16} strokeWidth={ICON_STROKE_WIDTH} />
           {locale === 'hi' ? 'सत्यापित करें' : 'Verify & Proceed'}
         </AppButton>
       </Stack>
@@ -564,9 +201,8 @@ export function RoleVerifyOtpView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
 }
 
 export function RolePendingVerificationView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
-  const router = useRouter();
+  const navigate = useNavigate();
   const locale = useLocale() as AppLocale;
-  const meta = getPortalMetaBySlug(roleSlug);
   const [sent, setSent] = useState(false);
 
   return (
@@ -582,7 +218,7 @@ export function RolePendingVerificationView({ roleSlug }: { roleSlug: PortalRole
     >
       <Stack gap="4">
         <HStack gap="2" color="#C2410C">
-          <Clock size={20} strokeWidth={ICON_STROKE_WIDTH} />
+          <LuClock size={20} strokeWidth={ICON_STROKE_WIDTH} />
           <Text fontWeight="700">{locale === 'hi' ? 'समीक्षा जारी है' : 'Verification In Progress'}</Text>
         </HStack>
         {sent ? (
@@ -594,7 +230,7 @@ export function RolePendingVerificationView({ roleSlug }: { roleSlug: PortalRole
           <AppButton variant="primary" onClick={() => setSent(true)}>
             {locale === 'hi' ? 'समीक्षा अनुरोध भेजें' : 'Request Review'}
           </AppButton>
-          <AppButton variant="outline" onClick={() => router.push(meta.rootRoute)}>
+          <AppButton variant="outline" onClick={() => navigate(ROUTES.AUTH.LOGIN)}>
             {locale === 'hi' ? 'लॉगिन पर लौटें' : 'Return to Login'}
           </AppButton>
         </HStack>
@@ -620,7 +256,7 @@ export function RoleAccessDeniedView({ roleSlug }: { roleSlug: PortalRoleSlug })
     >
       <Stack gap="4">
         <HStack gap="2" color="#AE1633">
-          <ShieldAlert size={20} strokeWidth={ICON_STROKE_WIDTH} />
+          <LuShieldAlert size={20} strokeWidth={ICON_STROKE_WIDTH} />
           <Text fontWeight="700">{locale === 'hi' ? 'पहुंच अस्वीकृत' : 'Access Denied'}</Text>
         </HStack>
         <PortalAlertStrip tone="danger">
@@ -629,8 +265,8 @@ export function RoleAccessDeniedView({ roleSlug }: { roleSlug: PortalRoleSlug })
             : 'Please sign in with an authorized account for this role or return to the Citizen portal.'}
         </PortalAlertStrip>
         <HStack gap="3" flexWrap="wrap">
-          <AppLinkButton href={meta.rootRoute} variant="primary">
-            {locale === 'hi' ? 'भूमिका लॉगिन' : 'Role Login'}
+          <AppLinkButton href={ROUTES.AUTH.LOGIN} variant="primary">
+            {locale === 'hi' ? 'लॉगिन' : 'Login'}
           </AppLinkButton>
           <AppLinkButton href={ROUTES.HOME} variant="outline">
             {locale === 'hi' ? 'नागरिक पोर्टल' : 'Citizen Portal'}
@@ -642,7 +278,7 @@ export function RoleAccessDeniedView({ roleSlug }: { roleSlug: PortalRoleSlug })
 }
 
 export function RoleSelectRoleView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
-  const router = useRouter();
+  const navigate = useNavigate();
   const locale = useLocale() as AppLocale;
   const mockLogin = useAuthStore((state) => state.mockLogin);
   const meta = getPortalMetaBySlug(roleSlug);
@@ -661,14 +297,14 @@ export function RoleSelectRoleView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
               <Text fontWeight="700" color="#191D20">{meta.title[locale]}</Text>
               <Text fontSize="0.8125rem" color="#344553">{APP_CONFIG.activeVillage.name[locale]}</Text>
             </Stack>
-            <CheckCircle2 size={20} color="#075A95" />
+            <LuCircleCheck size={20} color="#075A95" />
           </HStack>
         </Box>
         <AppButton
           variant="primary"
           onClick={() => {
             mockLogin({ user: MOCK_ROLE_ACCOUNTS[meta.role], role: meta.role });
-            router.push(meta.dashboardRoute);
+            navigate(meta.dashboardRoute);
           }}
         >
           {locale === 'hi' ? 'चयनित पोर्टल खोलें' : 'Continue to Portal'}

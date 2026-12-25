@@ -1,16 +1,6 @@
-'use client';
-
 import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
-import Link from 'next/link';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Clock,
-  Info,
-  RefreshCw,
-  RotateCcw,
-  XCircle,
-} from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { LuTriangleAlert, LuCircleCheck, LuClock, LuInfo, LuRefreshCw, LuRotateCcw, LuCircleX } from 'react-icons/lu';
 import type { ReactNode } from 'react';
 import { ICON_STROKE_WIDTH, JIVNARA_SHADOWS, KPI_CARD_STYLES, type KpiTone } from '@/theme';
 
@@ -31,17 +21,17 @@ function renderBadgeIcon(tone: SarpanchBadgeTone) {
   switch (tone) {
     case 'approved':
     case 'completed':
-      return <CheckCircle2 size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
+      return <LuCircleCheck size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
     case 'pending':
-      return <Clock size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
+      return <LuClock size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
     case 'inProgress':
-      return <RefreshCw size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
+      return <LuRefreshCw size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
     case 'rejected':
-      return <XCircle size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
+      return <LuCircleX size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
     case 'returned':
-      return <RotateCcw size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
+      return <LuRotateCcw size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
     case 'info':
-      return <Info size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
+      return <LuInfo size={13} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />;
   }
 }
 
@@ -155,7 +145,7 @@ export function SarpanchStatCard({
   if (href) {
     return (
       <Box asChild display="block" textDecoration="none" borderRadius="18px" h="full">
-        <Link href={href}>{cardBody}</Link>
+        <Link to={href}>{cardBody}</Link>
       </Box>
     );
   }
@@ -190,13 +180,13 @@ export function SarpanchAlertStrip({
       alignItems="flex-start"
     >
       {tone === 'info' ? (
-        <Info
+        <LuInfo
           size={17}
           strokeWidth={ICON_STROKE_WIDTH}
           style={{ flexShrink: 0, marginTop: '2px' }}
         />
       ) : (
-        <AlertTriangle
+        <LuTriangleAlert
           size={17}
           strokeWidth={ICON_STROKE_WIDTH}
           style={{ flexShrink: 0, marginTop: '2px' }}

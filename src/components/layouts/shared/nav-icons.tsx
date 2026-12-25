@@ -1,5 +1,3 @@
-'use client';
-
 import { getGpdpIconMeta } from '@/config/icon.config';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import type { RoleNavigationItem } from '@/types';

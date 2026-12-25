@@ -35,7 +35,7 @@ describe('GPDP Design System & Theme', () => {
 
     expect(ICON_SIZES.service).toBe(26);
     expect(Object.keys(COMPLAINT_STATUS_STYLES)).toHaveLength(8);
-    expect(Object.keys(PROJECT_STATUS_STYLES)).toHaveLength(5);
+    expect(Object.keys(PROJECT_STATUS_STYLES)).toHaveLength(8);
     expect(Object.keys(VERIFICATION_STATUS_STYLES)).toHaveLength(4);
   });
 

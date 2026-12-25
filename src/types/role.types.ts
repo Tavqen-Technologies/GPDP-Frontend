@@ -60,7 +60,11 @@ export interface RoleNavigationItem {
     | 'modules'
     | 'tickets'
     | 'audit'
-    | 'accessReview';
+    | 'accessReview'
+    | 'transparency'
+    | 'documents'
+    | 'feedback'
+    | 'facilities';
   primaryNav?: boolean;
   isUpcoming?: boolean;
 }

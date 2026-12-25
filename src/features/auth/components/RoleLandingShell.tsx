@@ -1,8 +1,6 @@
-'use client';
-
 import { Badge, HStack, Stack, Text } from '@chakra-ui/react';
-import { Clock } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuClock } from 'react-icons/lu';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHeader } from '@/components/common/page-header';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
@@ -58,7 +56,7 @@ export function RoleLandingShell({ role }: RoleLandingShellProps) {
                     </Text>
                     <Badge colorPalette="gray" variant="subtle" size="sm">
                       <HStack gap="1">
-                        <Clock
+                        <LuClock
                           size={ICON_SIZES.sm}
                           strokeWidth={ICON_STROKE_WIDTH}
                           aria-hidden="true"

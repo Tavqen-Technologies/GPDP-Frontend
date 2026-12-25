@@ -1,7 +1,5 @@
-'use client';
-
 import { Box, chakra, useRecipe } from '@chakra-ui/react';
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 import type { CSSProperties, ReactNode } from 'react';
 import { buttonRecipe } from '@/theme';
 import type { AppButtonSize, AppButtonVariant } from './AppButton.types';
@@ -63,7 +61,7 @@ export function AppLinkButton({
         css={getButtonStyles({ variant, size })}
         style={style}
       >
-        <Link href={href} aria-label={ariaLabel}>
+        <Link to={href} aria-label={ariaLabel}>
           {content}
         </Link>
       </chakra.a>

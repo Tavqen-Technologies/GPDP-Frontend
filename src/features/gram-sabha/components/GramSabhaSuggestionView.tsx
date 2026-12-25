@@ -1,10 +1,8 @@
-'use client';
-
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Badge, Box, chakra, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Info } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuInfo } from 'react-icons/lu';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -269,7 +267,7 @@ export function GramSabhaSuggestionView({ meetingId }: { meetingId: string }) {
                       py="2.5"
                       gap="2"
                     >
-                      <Info
+                      <LuInfo
                         size={ICON_SIZES.sm}
                         strokeWidth={ICON_STROKE_WIDTH}
                         aria-hidden="true"

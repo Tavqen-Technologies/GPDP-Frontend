@@ -1,5 +1,3 @@
-'use client';
-
 import { VisuallyHidden as ChakraVisuallyHidden } from '@chakra-ui/react';
 import type { ReactNode } from 'react';
 

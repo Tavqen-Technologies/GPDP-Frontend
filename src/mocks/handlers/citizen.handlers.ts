@@ -17,22 +17,36 @@ export const citizenHandlers = [
       ? db.notifications.filter((item) => item.userId === actor.id && !item.isRead).length
       : 0;
     const savedIds = actor ? (db.savedNoticeIdsByUser[actor.id] ?? []) : [];
+    const publishedNotices = db.notices.filter(
+      (n) => n.status !== 'DRAFT' && n.status !== 'ARCHIVED' && (!n.expiresAt || new Date(n.expiresAt).getTime() >= Date.now()),
+    );
+    const resolvedOwnCount = ownComplaints.filter((c) => c.status === 'RESOLVED' || c.status === 'CLOSED').length;
+    const pendingOwnCount = ownComplaints.filter((c) => c.status !== 'RESOLVED' && c.status !== 'CLOSED' && c.status !== 'REJECTED').length;
 
     return jsonOk({
       village: db.village,
       summary: {
+        totalComplaintsCount: actor ? ownComplaints.length : 0,
+        pendingComplaintsCount: actor ? pendingOwnCount : 0,
+        resolvedComplaintsCount: actor ? resolvedOwnCount : 0,
         openComplaintsCount: ownComplaints.filter((c) => c.status !== 'CLOSED').length,
-        activeNoticesCount: db.notices.length,
-        upcomingMeetingsCount: db.meetings.filter((m) => m.status === 'UPCOMING').length,
-        ongoingProjectsCount: db.projects.filter((p) => p.status === 'ONGOING').length,
+        activeNoticesCount: publishedNotices.length,
+        upcomingMeetingsCount: db.meetings.filter((m) => m.isPublished !== false && m.status === 'UPCOMING').length,
+        ongoingProjectsCount: db.projects.filter(
+          (p) => p.isPublished !== false && (p.status === 'IN_PROGRESS' || p.status === 'ONGOING'),
+        ).length,
         unreadNotificationsCount,
       },
-      importantAnnouncement: db.notices.find((n) => n.isPinned) ?? db.notices[0] ?? null,
-      latestNotices: db.notices.slice(0, 3).map((n) => ({
+      importantAnnouncement: publishedNotices.find((n) => n.isPinned) ?? publishedNotices[0] ?? null,
+      latestNotices: publishedNotices.slice(0, 3).map((n) => ({
         ...n,
         isSavedByCitizen: savedIds.includes(n.id),
       })),
-      upcomingMeeting: db.meetings.find((m) => m.status === 'UPCOMING') ?? null,
+      recentComplaints: actor ? ownComplaints.slice(0, 3) : [],
+      activeProjects: db.projects
+        .filter((p) => p.isPublished !== false && (p.status === 'IN_PROGRESS' || p.status === 'ONGOING' || p.status === 'APPROVED'))
+        .slice(0, 2),
+      upcomingMeeting: db.meetings.find((m) => m.isPublished !== false && m.status === 'UPCOMING') ?? null,
       featuredSchemes: db.schemes.slice(0, 5),
       keyRepresentatives: db.members.filter((m) =>
         [USER_ROLES.SARPANCH, USER_ROLES.SACHIV, USER_ROLES.SAHAYAK_SACHIV].includes(
@@ -78,8 +92,10 @@ export const citizenHandlers = [
         )
         .slice(0, 4),
       meetings: db.meetings
-        .filter((m) =>
-          `${m.title.hi} ${m.title.en} ${m.agenda.hi} ${m.agenda.en}`.toLowerCase().includes(q),
+        .filter(
+          (m) =>
+            m.isPublished !== false &&
+            `${m.title.hi} ${m.title.en} ${m.agenda.hi} ${m.agenda.en}`.toLowerCase().includes(q),
         )
         .slice(0, 4),
       // Strictly expose only complaints owned by the currently authenticated citizen
@@ -93,15 +109,22 @@ export const citizenHandlers = [
             .slice(0, 4)
         : [],
       projects: db.projects
-        .filter((p) =>
-          `${p.title.hi} ${p.title.en} ${p.location.hi} ${p.wardNumber}`.toLowerCase().includes(q),
+        .filter(
+          (p) =>
+            p.isPublished !== false &&
+            `${p.title.hi} ${p.title.en} ${p.workCode ?? ''} ${p.location.hi} ${p.wardNumber}`
+              .toLowerCase()
+              .includes(q),
         )
         .slice(0, 4),
       services: db.services
-        .filter((s) =>
-          `${s.businessName} ${s.ownerName} ${s.description.hi} ${s.description.en} ${s.category}`
-            .toLowerCase()
-            .includes(q),
+        .filter(
+          (s) =>
+            (s.verificationStatus === 'VERIFIED' || s.verificationStatus === 'APPROVED') &&
+            s.isActive !== false &&
+            `${s.businessName} ${s.ownerName} ${s.description.hi} ${s.description.en} ${s.category}`
+              .toLowerCase()
+              .includes(q),
         )
         .slice(0, 4),
     });

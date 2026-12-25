@@ -1,16 +1,8 @@
-'use client';
-
 import { Badge, Box, Flex, HStack, Stack, Text, Tooltip } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  LogOut,
-  Menu as MenuIcon,
-  PanelLeftClose,
-  PanelLeftOpen,
-} from 'lucide-react';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuLogOut, LuMenu as MenuIcon, LuPanelLeftClose, LuPanelLeftOpen } from 'react-icons/lu';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { FontSizeControl, LanguageSwitcher, SkipToContent } from '@/components/accessibility';
 import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
@@ -44,10 +36,10 @@ export function RolePortalLayout({
   children,
 }: {
   roleSlug: PortalRoleSlug;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
-  const pathname = usePathname() ?? '';
-  const router = useRouter();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const locale = useLocale() as AppLocale;
   const tApp = useTranslations('app');
   const mocksReady = useMocksReady();
@@ -85,7 +77,7 @@ export function RolePortalLayout({
   const handleConfirmLogout = () => {
     clearSession();
     setLogoutOpen(false);
-    router.replace(meta.rootRoute);
+    navigate(meta.rootRoute, { replace: true });
   };
 
   return (
@@ -156,7 +148,7 @@ export function RolePortalLayout({
               const linkNode = (
                 <Link
                   key={item.id}
-                  href={item.href}
+                  to={item.href}
                   aria-label={label}
                   aria-current={isActive ? 'page' : undefined}
                   style={{
@@ -225,7 +217,7 @@ export function RolePortalLayout({
                 cursor: 'pointer',
               }}
             >
-              <LogOut size={20} strokeWidth={ICON_STROKE_WIDTH} />
+              <LuLogOut size={20} strokeWidth={ICON_STROKE_WIDTH} />
               {isSidebarOpen ? <span>{locale === 'hi' ? 'लॉग आउट' : 'Logout'}</span> : null}
             </button>
           </Box>
@@ -290,9 +282,9 @@ export function RolePortalLayout({
                   }}
                 >
                   {isSidebarOpen ? (
-                    <PanelLeftClose size={18} strokeWidth={ICON_STROKE_WIDTH} />
+                    <LuPanelLeftClose size={18} strokeWidth={ICON_STROKE_WIDTH} />
                   ) : (
-                    <PanelLeftOpen size={18} strokeWidth={ICON_STROKE_WIDTH} />
+                    <LuPanelLeftOpen size={18} strokeWidth={ICON_STROKE_WIDTH} />
                   )}
                 </button>
               </Box>
@@ -324,8 +316,8 @@ export function RolePortalLayout({
               <ProfileMenu
                 userName={user?.fullName ?? meta.title[locale]}
                 roleLabel={meta.title[locale]}
-                onOpenProfile={() => router.push(meta.profileRoute)}
-                onOpenPreferences={() => router.push(meta.settingsRoute)}
+                onOpenProfile={() => navigate(meta.profileRoute)}
+                onOpenPreferences={() => navigate(meta.settingsRoute)}
                 onRequestLogout={() => setLogoutOpen(true)}
               />
             </HStack>
@@ -351,7 +343,7 @@ export function RolePortalLayout({
             pt={{ base: '4', md: '6' }}
             pb={{ base: '92px', lg: '8' }}
           >
-            {children}
+            {children ?? <Outlet />}
           </Box>
 
           <Box bg="#F6FAFD" borderTopWidth="1px" borderColor="#D7E1EB" px={{ base: '4', md: '6' }} py="4" pb={{ base: '84px', lg: '4' }}>
@@ -388,7 +380,7 @@ export function RolePortalLayout({
             return (
               <Link
                 key={item.id}
-                href={item.href}
+                to={item.href}
                 onClick={() => setMobileNavOpen(false)}
                 style={{
                   display: 'flex',
@@ -432,7 +424,7 @@ export function RolePortalLayout({
                 cursor: 'pointer',
               }}
             >
-              <LogOut size={18} strokeWidth={ICON_STROKE_WIDTH} />
+              <LuLogOut size={18} strokeWidth={ICON_STROKE_WIDTH} />
               <span>{locale === 'hi' ? 'लॉग आउट' : 'Logout'}</span>
             </button>
           </Box>
@@ -460,7 +452,7 @@ export function RolePortalLayout({
             return (
               <Link
                 key={item.id}
-                href={item.href}
+                to={item.href}
                 style={{
                   display: 'flex',
                   flexDirection: 'column',

@@ -1,17 +1,15 @@
-'use client';
-
 import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
-import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
+import { LuTriangleAlert, LuCircleCheck, LuInfo, LuX, LuCircleX } from 'react-icons/lu';
 import { AppIconButton } from '@/components/ui/icon-button';
 import { ICON_SIZES, ICON_STROKE_WIDTH, type SemanticStatusTone } from '@/theme';
 import type { AppAlertProps } from './AppAlert.types';
 
-const STATUS_ICON: Record<SemanticStatusTone, typeof Info> = {
-  info: Info,
-  success: CheckCircle2,
-  warning: AlertTriangle,
-  error: XCircle,
-  neutral: Info,
+const STATUS_ICON: Record<SemanticStatusTone, typeof LuInfo> = {
+  info: LuInfo,
+  success: LuCircleCheck,
+  warning: LuTriangleAlert,
+  error: LuCircleX,
+  neutral: LuInfo,
 };
 
 export function AppAlert({
@@ -60,7 +58,7 @@ export function AppAlert({
             aria-label={closeLabel}
             size="sm"
             variant="ghost"
-            icon={<X size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuX size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={onClose}
           />
         ) : null}

@@ -24,11 +24,14 @@ export const noticeHandlers = [
     const db = getMockDb();
     const actor = resolveRequestUser(request);
     const savedIds = actor ? (db.savedNoticeIdsByUser[actor.id] ?? []) : [];
+    const now = Date.now();
 
-    const enriched = db.notices.map((n) => ({
-      ...n,
-      isSavedByCitizen: savedIds.includes(n.id),
-    }));
+    const enriched = db.notices
+      .filter((n) => n.status !== 'DRAFT' && n.status !== 'ARCHIVED' && (!n.expiresAt || new Date(n.expiresAt).getTime() >= now))
+      .map((n) => ({
+        ...n,
+        isSavedByCitizen: savedIds.includes(n.id),
+      }));
 
     const result = applyListQuery(enriched, request.url, {
       getSearchText: (n) => `${n.title.hi} ${n.title.en} ${n.summary.hi} ${n.summary.en}`,
@@ -39,6 +42,8 @@ export const noticeHandlers = [
         if (savedOnly === 'true' && !n.isSavedByCitizen) return false;
         const fromDate = params.get('fromDate');
         if (fromDate && n.publishedAt.slice(0, 10) < fromDate) return false;
+        const ward = params.get('ward');
+        if (ward && n.wardNumber && n.wardNumber !== ward) return false;
         return true;
       },
       getSortValue: (n, sortBy) => (sortBy === 'title' ? n.title.hi : n.publishedAt),

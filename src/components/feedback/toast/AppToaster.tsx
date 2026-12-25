@@ -1,5 +1,3 @@
-'use client';
-
 import { createToaster, Portal, Spinner, Stack, Toast, Toaster } from '@chakra-ui/react';
 
 export const appToaster = createToaster({

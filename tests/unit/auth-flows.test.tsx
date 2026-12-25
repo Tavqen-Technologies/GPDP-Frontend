@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Provider } from '@/components/ui/provider';
 import { ROUTES } from '@/config/routes.config';
@@ -11,6 +11,7 @@ import {
   LoginExperience,
   OfficialInvitationFlow,
 } from '@/features/auth';
+import { I18nProvider } from '@/i18n/I18nContext';
 import {
   DEMO_EXPIRED_OTP,
   DEMO_PHONE_PRESETS,
@@ -25,21 +26,24 @@ const mockPush = vi.fn();
 const mockReplace = vi.fn();
 let mockPathname = '/login';
 
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({
-    push: mockPush,
-    replace: mockReplace,
-    refresh: vi.fn(),
-    back: vi.fn(),
-  }),
-  usePathname: () => mockPathname,
-}));
+vi.mock('react-router-dom', async () => {
+  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
+  return {
+    ...actual,
+    useNavigate: () => (to: string, opts?: { replace?: boolean }) =>
+      opts?.replace ? mockReplace(to) : mockPush(to),
+    useLocation: () => ({ pathname: mockPathname, search: '', hash: '', state: null, key: 'default' }),
+    useSearchParams: () => [new URLSearchParams(), vi.fn()],
+  };
+});
 
 function renderWithProviders(ui: ReactNode) {
   return render(
-    <NextIntlClientProvider locale="hi" messages={hiMessages}>
-      <Provider>{ui}</Provider>
-    </NextIntlClientProvider>,
+    <MemoryRouter>
+      <I18nProvider locale="hi" messages={hiMessages}>
+        <Provider>{ui}</Provider>
+      </I18nProvider>
+    </MemoryRouter>,
   );
 }
 
@@ -57,20 +61,17 @@ describe('Module 08 — Authentication and Role Management', () => {
     useAuthStore.getState().clearSession();
   });
 
-  it('renders login type selection cards and navigates official/admin choices', () => {
+  it('renders unified login with exact two primary tabs (Citizen and Official / Staff) and switches flows', () => {
     renderWithProviders(<LoginExperience />);
 
-    expect(screen.getByText(hiMessages.auth.selectLoginType)).toBeInTheDocument();
-    expect(screen.getAllByText(hiMessages.auth.citizenLogin).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText(hiMessages.auth.officialLogin).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText(hiMessages.auth.businessLogin).length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText(hiMessages.auth.adminLogin).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(hiMessages.auth.welcomeHeading)).toBeInTheDocument();
+    const citizenTab = screen.getByRole('tab', { name: hiMessages.auth.citizenLogin });
+    const officialTab = screen.getByRole('tab', { name: hiMessages.auth.officialLogin });
+    expect(citizenTab).toHaveAttribute('aria-selected', 'true');
+    expect(officialTab).toHaveAttribute('aria-selected', 'false');
 
-    fireEvent.click(screen.getByRole('button', { name: hiMessages.auth.officialLogin }));
-    expect(mockPush).toHaveBeenCalledWith(ROUTES.AUTH.INVITATION);
-
-    fireEvent.click(screen.getByRole('button', { name: hiMessages.auth.adminLogin }));
-    expect(mockPush).toHaveBeenCalledWith(ROUTES.AUTH.ADMIN_LOGIN);
+    fireEvent.click(officialTab);
+    expect(officialTab).toHaveAttribute('aria-selected', 'true');
   });
 
   it('completes existing citizen OTP login and handles invalid/expired OTP states', async () => {
@@ -208,16 +209,16 @@ describe('Module 08 — Authentication and Role Management', () => {
     });
 
     fireEvent.change(screen.getByLabelText(new RegExp(hiMessages.auth.adminIdLabel)), {
-      target: { value: 'admin@tavqen.demo' },
+      target: { value: 'admin@gmail.com' },
     });
     fireEvent.change(screen.getByLabelText(new RegExp(hiMessages.auth.passcodeLabel)), {
-      target: { value: 'demo-pass-2026' },
+      target: { value: 'AdminDemo@123' },
     });
     fireEvent.click(screen.getByRole('button', { name: hiMessages.auth.adminLogin }));
 
     await waitFor(() => {
       expect(useAuthStore.getState().activeRole).toBe(USER_ROLES.TAVQEN_ADMIN);
-      expect(mockPush).toHaveBeenCalledWith(ROUTES.ADMIN.ROOT);
+      expect(mockPush).toHaveBeenCalledWith(ROUTES.ADMIN.DASHBOARD);
     });
     unmount();
 

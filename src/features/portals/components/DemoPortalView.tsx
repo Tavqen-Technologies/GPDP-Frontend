@@ -1,10 +1,7 @@
-'use client';
-
 import { Badge, Box, Flex, Grid, HStack, Stack, Text } from '@chakra-ui/react';
-import { ArrowRight, Lock, ShieldCheck, Users } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuArrowRight, LuLock, LuShieldCheck, LuUsers } from 'react-icons/lu';
+import { Link, useNavigate } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { FontSizeControl, LanguageSwitcher, SkipToContent } from '@/components/accessibility';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { BrandMark } from '@/components/layouts/shared/LayoutControls';
@@ -19,7 +16,7 @@ import { ALL_DEMO_ROLE_SUMMARIES } from '../role-metadata';
 import { PortalAlertStrip } from './PortalPrimitives';
 
 export function DemoPortalView() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const locale = useLocale() as AppLocale;
   const tApp = useTranslations('app');
   const mockLogin = useAuthStore((state) => state.mockLogin);
@@ -31,7 +28,7 @@ export function DemoPortalView() {
         <Box maxW="440px" w="full" bg="#FFFFFF" p="6" borderRadius="18px" borderWidth="1px" borderColor="#E6EDF4" boxShadow={JIVNARA_SHADOWS.cardAndKpi}>
           <Stack gap="4">
             <HStack gap="2" color="#AE1633">
-              <Lock size={20} />
+              <LuLock size={20} />
               <Text fontWeight="700" color="#191D20">
                 {locale === 'hi' ? 'प्रोडक्शन मोड में डेमो पोर्टल बंद है' : 'Demo Switcher Disabled in Production'}
               </Text>
@@ -87,7 +84,7 @@ export function DemoPortalView() {
             <Flex justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="3">
               <Stack gap="1">
                 <HStack gap="2">
-                  <Users size={22} color="#075A95" />
+                  <LuUsers size={22} color="#075A95" />
                   <Text as="h1" fontSize={{ base: '1.35rem', md: '1.75rem' }} fontWeight="700" color="#191D20">
                     {locale === 'hi' ? 'GPDP 11-भूमिका डिजिटल कार्यक्षेत्र चयन' : 'GPDP 11-Role Portal Hub (/demo)'}
                   </Text>
@@ -123,7 +120,7 @@ export function DemoPortalView() {
                       <Badge bg="#DFE8FF" color="#174D88" borderRadius="full" px="2.5" py="0.5" fontWeight="700">
                         {item.role}
                       </Badge>
-                      <ShieldCheck size={17} color="#075A95" />
+                      <LuShieldCheck size={17} color="#075A95" />
                     </HStack>
                     <Text fontSize="1.125rem" fontWeight="700" color="#191D20">
                       {locale === 'hi' ? item.titleHi : item.titleEn}
@@ -145,15 +142,15 @@ export function DemoPortalView() {
                         onClick={() => {
                           const account = MOCK_ROLE_ACCOUNTS[item.role];
                           mockLogin({ user: account, role: item.role });
-                          router.push(item.dashboardRoute);
+                          navigate(item.dashboardRoute);
                         }}
                       >
                         {locale === 'hi' ? 'त्वरित प्रवेश' : 'Quick Login'}
-                        <ArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} />
+                        <LuArrowRight size={14} strokeWidth={ICON_STROKE_WIDTH} />
                       </AppButton>
                     </Box>
                     <Link
-                      href={item.loginRoute}
+                      to={item.loginRoute}
                       style={{
                         padding: '6px 12px',
                         borderRadius: '10px',

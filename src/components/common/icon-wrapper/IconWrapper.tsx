@@ -1,11 +1,9 @@
-'use client';
-
 import { Box } from '@chakra-ui/react';
-import type { LucideIcon } from 'lucide-react';
+import type { IconType } from 'react-icons';
 import { ICON_SIZES, ICON_STROKE_WIDTH, type IconSizeToken } from '@/theme';
 
 export interface IconWrapperProps {
-  icon: LucideIcon;
+  icon: IconType;
   size?: IconSizeToken;
   color?: string;
   strokeWidth?: number;
@@ -13,7 +11,7 @@ export interface IconWrapperProps {
 }
 
 /**
- * Consistent Lucide icon presenter using GPDP size & stroke guidelines.
+ * Consistent icon presenter using GPDP size & stroke guidelines.
  * Decorative by default (aria-hidden) unless a semantic label is supplied.
  */
 export function IconWrapper({

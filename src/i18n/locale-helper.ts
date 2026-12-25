@@ -4,7 +4,7 @@ import { LOCALE_COOKIE_NAME } from './config';
 
 /**
  * Updates language preference in Zustand store, HTML lang attribute,
- * and NEXT_LOCALE cookie cleanly outside React render closures.
+ * and cookie synchronously without forcing a full page reload.
  */
 export function persistLocalePreference(locale: AppLocale): void {
   usePreferenceStore.getState().setLocale(locale);

@@ -1,10 +1,8 @@
-'use client';
-
 import { Badge, Box, chakra, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, FilePlus2, MapPin, RefreshCw } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuCircleCheck, LuFilePlus2, LuMapPin, LuRefreshCw } from 'react-icons/lu';
+import { useNavigate } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
@@ -23,7 +21,10 @@ import { DateField } from '@/components/forms/date-field';
 import { SelectField } from '@/components/forms/select-field';
 import { TextareaField } from '@/components/forms/textarea-field';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
-import { COMPLAINT_CATEGORY_LABELS, COMPLAINT_STATUS_LABELS } from '@/constants/citizen.constants';
+import {
+  COMPLAINT_CATEGORY_LABELS,
+  getComplaintStatusMeta,
+} from '@/constants/citizen.constants';
 import { ROUTES } from '@/config/routes.config';
 import { useDebounce } from '@/hooks';
 import { QUERY_KEYS } from '@/lib/query-keys';
@@ -37,13 +38,15 @@ import { complaintService } from '../services/complaint.service';
 
 const QUICK_STATUS_FILTERS: Array<{ value: '' | ComplaintStatus; hi: string; en: string }> = [
   { value: '', hi: 'सभी', en: 'All' },
+  { value: 'SUBMITTED', hi: 'दर्ज की गई', en: 'Submitted' },
+  { value: 'UNDER_REVIEW', hi: 'समीक्षाधीन', en: 'Under Review' },
   { value: 'IN_PROGRESS', hi: 'कार्य प्रगति पर', en: 'In Progress' },
-  { value: 'RESOLVED', hi: 'समाधान पूर्ण', en: 'Resolved' },
-  { value: 'PENDING', hi: 'विभाग को संदर्भित / लंबित', en: 'Pending / Referred' },
+  { value: 'RESOLVED', hi: 'निराकृत', en: 'Resolved' },
+  { value: 'CLOSED', hi: 'बंद', en: 'Closed' },
 ];
 
 export function MyComplaintsView() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const locale = useLocale() as AppLocale;
   const t = useTranslations();
@@ -147,7 +150,7 @@ export function MyComplaintsView() {
         const isLast = idx === selectedComplaint.statusTimeline.length - 1;
         return {
           id: `${entry.status}-${idx}`,
-          title: COMPLAINT_STATUS_LABELS[entry.status].label[locale],
+          title: getComplaintStatusMeta(entry.status).label[locale],
           description: entry.note?.[locale],
           date: formatDate(entry.timestamp, { locale }),
           time: formatTime(entry.timestamp, { locale }),
@@ -182,7 +185,7 @@ export function MyComplaintsView() {
             <AppLinkButton
               href={ROUTES.CITIZEN.COMPLAINT_NEW}
               variant="primary"
-              startIcon={<FilePlus2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+              startIcon={<LuFilePlus2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             >
               {tCmp('newComplaint')}
             </AppLinkButton>
@@ -311,7 +314,7 @@ export function MyComplaintsView() {
                 : 'Your registered complaints will appear here.'
             }
             actionLabel={tCmp('newComplaint')}
-            onAction={() => router.push(ROUTES.CITIZEN.COMPLAINT_NEW)}
+            onAction={() => navigate(ROUTES.CITIZEN.COMPLAINT_NEW)}
           />
         ) : (
           /* Master-Detail Split matching PDF Pages 04 & 17 */
@@ -327,7 +330,7 @@ export function MyComplaintsView() {
                   <Stack gap="2.5">
                     {items.map((complaint) => {
                       const isSelected = selectedComplaint?.id === complaint.id;
-                      const statusInfo = COMPLAINT_STATUS_LABELS[complaint.status];
+                      const statusInfo = getComplaintStatusMeta(complaint.status);
 
                       return (
                         <chakra.button
@@ -420,8 +423,8 @@ export function MyComplaintsView() {
                           {selectedComplaint.ticketNumber}
                         </Badge>
                         <StatusBadge
-                          variant={COMPLAINT_STATUS_LABELS[selectedComplaint.status].semantic}
-                          label={COMPLAINT_STATUS_LABELS[selectedComplaint.status].label[locale]}
+                          variant={getComplaintStatusMeta(selectedComplaint.status).semantic}
+                          label={getComplaintStatusMeta(selectedComplaint.status).label[locale]}
                           showDot
                         />
                       </HStack>
@@ -440,7 +443,7 @@ export function MyComplaintsView() {
                         {selectedComplaint.title}
                       </Text>
                       <HStack gap="2" color="fg.muted" flexWrap="wrap">
-                        <MapPin size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                        <LuMapPin size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
                         <Text textStyle="bodySmall">
                           {selectedComplaint.locality ? `${selectedComplaint.locality} • ` : ''}
                           {tCommon('ward')} {selectedComplaint.wardNumber}
@@ -467,10 +470,9 @@ export function MyComplaintsView() {
                           overflow="hidden"
                           w="140px"
                         >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={selectedComplaint.resolutionEvidenceUrl}
-                            alt={COMPLAINT_STATUS_LABELS.RESOLVED.label[locale]}
+                            alt={getComplaintStatusMeta('RESOLVED').label[locale]}
                             style={{ width: '100%', height: '88px', objectFit: 'cover' }}
                           />
                         </Box>
@@ -499,7 +501,7 @@ export function MyComplaintsView() {
                               variant="primary"
                               loading={busyId === selectedComplaint.id}
                               startIcon={
-                                <CheckCircle2
+                                <LuCircleCheck
                                   size={ICON_SIZES.sm}
                                   strokeWidth={ICON_STROKE_WIDTH}
                                 />
@@ -512,7 +514,7 @@ export function MyComplaintsView() {
                               size="sm"
                               variant="outline"
                               startIcon={
-                                <RefreshCw size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
+                                <LuRefreshCw size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
                               }
                               onClick={() => setShowReopenBox((prev) => !prev)}
                             >

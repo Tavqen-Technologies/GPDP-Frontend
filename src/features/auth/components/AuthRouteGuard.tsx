@@ -1,6 +1,4 @@
-'use client';
-
-import { usePathname, useRouter } from 'next/navigation';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { type ReactNode, useEffect } from 'react';
 import { GPDPBrandLoader } from '@/components/common/GPDPBrandLoader';
 import { ROUTES } from '@/config/routes.config';
@@ -15,20 +13,24 @@ export interface AuthRouteGuardProps {
 }
 
 export function AuthRouteGuard({ requiredRole, children }: AuthRouteGuardProps) {
-  const router = useRouter();
-  const pathname = usePathname();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const status = useAuthStore((state) => state.status);
+  const authInitialized = useAuthStore((state) => state.authInitialized);
   const activeRole = useAuthStore((state) => state.activeRole);
 
   const isRoleAllowed =
+    authInitialized &&
     status === 'authenticated' &&
     Boolean(activeRole) &&
     (!requiredRole || activeRole === requiredRole) &&
     canAccessRoute(activeRole, pathname);
 
   useEffect(() => {
+    if (!authInitialized) return;
+
     if (status === 'pending_verification') {
-      router.replace(ROUTES.AUTH.ACCESS_PENDING);
+      navigate(ROUTES.AUTH.ACCESS_PENDING, { replace: true });
       return;
     }
 
@@ -39,14 +41,14 @@ export function AuthRouteGuard({ requiredRole, children }: AuthRouteGuardProps) 
         intended && intended !== ROUTES.HOME
           ? `${ROUTES.AUTH.LOGIN}?redirect=${encodeURIComponent(intended)}`
           : ROUTES.AUTH.LOGIN;
-      router.replace(loginHref);
+      navigate(loginHref, { replace: true });
       return;
     }
 
     if (!isRoleAllowed) {
-      router.replace(ROUTES.UNAUTHORIZED);
+      navigate(ROUTES.UNAUTHORIZED, { replace: true });
     }
-  }, [activeRole, isRoleAllowed, pathname, requiredRole, router, status]);
+  }, [activeRole, authInitialized, isRoleAllowed, pathname, requiredRole, navigate, status]);
 
   if (!isRoleAllowed) {
     return <GPDPBrandLoader fullScreen />;

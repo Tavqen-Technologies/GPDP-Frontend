@@ -1,5 +1,3 @@
-'use client';
-
 import { Checkbox } from '@chakra-ui/react';
 import { forwardRef, useId, useRef } from 'react';
 import { FormField } from '../form-field';

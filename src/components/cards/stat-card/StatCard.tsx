@@ -1,7 +1,5 @@
-'use client';
-
 import { Box, Flex, HStack, Skeleton, Stack, Text } from '@chakra-ui/react';
-import { Minus, TrendingDown, TrendingUp } from 'lucide-react';
+import { LuMinus, LuTrendingDown, LuTrendingUp } from 'react-icons/lu';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import type { StatCardProps, StatTrend } from './StatCard.types';
 
@@ -32,7 +30,7 @@ export function StatCard({
     );
   }
 
-  const TrendIcon = trend === 'up' ? TrendingUp : trend === 'down' ? TrendingDown : Minus;
+  const TrendIcon = trend === 'up' ? LuTrendingUp : trend === 'down' ? LuTrendingDown : LuMinus;
 
   return (
     <Box layerStyle="statCard">

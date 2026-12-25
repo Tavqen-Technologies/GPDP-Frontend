@@ -1,10 +1,8 @@
-'use client';
-
 import { Box, Flex, Grid, HStack, Stack, Text } from '@chakra-ui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, CheckCircle2, HardHat, MessageSquarePlus, Users } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useLocale } from 'next-intl';
+import { LuTriangleAlert, LuCircleCheck, LuHardHat, LuMessageSquarePlus, LuUsers } from 'react-icons/lu';
+import { useNavigate } from 'react-router-dom';
+import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { EmptyState } from '@/components/feedback/empty-state';
@@ -30,7 +28,7 @@ const WARD_NUMBERS = ['01', '02', '03', '04', '05', '06', '07', '08'];
 export function SarpanchWardsView({ initialWard = '04' }: { initialWard?: string }) {
   const locale = useLocale() as AppLocale;
   const mocksReady = useMocksReady();
-  const router = useRouter();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const normalizedWard = WARD_NUMBERS.includes(initialWard) ? initialWard : '04';
@@ -127,7 +125,7 @@ export function SarpanchWardsView({ initialWard = '04' }: { initialWard?: string
               value={selectedWard}
               onChange={(val) => {
                 setSelectedWard(val);
-                router.replace(ROUTES.SARPANCH.WARD_DETAIL(val));
+                navigate(ROUTES.SARPANCH.WARD_DETAIL(val), { replace: true });
               }}
               options={wardOptions}
               size="sm"
@@ -191,25 +189,25 @@ export function SarpanchWardsView({ initialWard = '04' }: { initialWard?: string
                 locale === 'hi' ? `वार्ड ${selectedWard} जनसंख्या` : `Ward ${selectedWard} Population`
               }
               value={data.selectedWard.population}
-              icon={<Users size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuUsers size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="blue"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'खुली शिकायतें' : 'Open Complaints'}
               value={data.selectedWard.openComplaints}
-              icon={<MessageSquarePlus size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuMessageSquarePlus size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="amber"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'समय सीमा पार' : 'Overdue'}
               value={data.selectedWard.overdueComplaints}
-              icon={<AlertTriangle size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuTriangleAlert size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="red"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'चालू कार्य' : 'Active Works'}
               value={data.selectedWard.activeWorks}
-              icon={<HardHat size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuHardHat size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="purple"
             />
           </Grid>
@@ -354,7 +352,7 @@ export function SarpanchWardsView({ initialWard = '04' }: { initialWard?: string
               <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
                 <Stack gap="3">
                   <HStack gap="2">
-                    <CheckCircle2 size={18} color="#075A95" strokeWidth={ICON_STROKE_WIDTH} />
+                    <LuCircleCheck size={18} color="#075A95" strokeWidth={ICON_STROKE_WIDTH} />
                     <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
                       {locale === 'hi' ? 'हाल के अपडेट' : 'Recent Updates'}
                     </Text>

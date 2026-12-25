@@ -1,8 +1,6 @@
-'use client';
-
 import { Breadcrumb as ChakraBreadcrumb } from '@chakra-ui/react';
-import { ChevronRight } from 'lucide-react';
-import Link from 'next/link';
+import { LuChevronRight } from 'react-icons/lu';
+import { Link } from 'react-router-dom';
 import { Fragment } from 'react';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 
@@ -31,13 +29,13 @@ export function Breadcrumb({ items, ariaLabel = 'Breadcrumb' }: BreadcrumbProps)
                   </ChakraBreadcrumb.CurrentLink>
                 ) : (
                   <ChakraBreadcrumb.Link asChild>
-                    <Link href={item.href}>{item.label}</Link>
+                    <Link to={item.href}>{item.label}</Link>
                   </ChakraBreadcrumb.Link>
                 )}
               </ChakraBreadcrumb.Item>
               {!isCurrent ? (
                 <ChakraBreadcrumb.Separator>
-                  <ChevronRight
+                  <LuChevronRight
                     size={ICON_SIZES.sm}
                     strokeWidth={ICON_STROKE_WIDTH}
                     aria-hidden="true"

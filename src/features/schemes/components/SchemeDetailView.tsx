@@ -1,9 +1,7 @@
-'use client';
-
 import { Badge, Box, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle2, ExternalLink, Info, Share2 } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuCircleCheck, LuExternalLink, LuInfo, LuShare2 } from 'react-icons/lu';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { ReadAloudButton } from '@/components/accessibility';
 import { BaseCard } from '@/components/cards/base-card';
@@ -86,7 +84,7 @@ export function SchemeDetailView({ schemeId }: { schemeId: string }) {
               <AppButton
                 size="sm"
                 variant="outline"
-                startIcon={<Share2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+                startIcon={<LuShare2 size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
                 onClick={() =>
                   void shareOrCopyLink({
                     title: scheme.title[locale],
@@ -122,6 +120,23 @@ export function SchemeDetailView({ schemeId }: { schemeId: string }) {
               >
                 {scheme.department[locale]}
               </Badge>
+              {scheme.schemeLevel ? (
+                <Badge bg="#EDE9FE" color="#6D28D9" size="sm" borderRadius="full" px="2.5">
+                  {scheme.schemeLevel === 'CENTRAL'
+                    ? locale === 'hi'
+                      ? 'केंद्र सरकार'
+                      : 'Central Govt'
+                    : locale === 'hi'
+                      ? 'राज्य सरकार'
+                      : 'State Govt'}
+                </Badge>
+              ) : null}
+              {scheme.lastVerifiedAt ? (
+                <Badge bg="#F1F5F9" color="#475569" size="sm" borderRadius="full" px="2.5">
+                  {locale === 'hi' ? 'सत्यापित:' : 'Last verified:'}{' '}
+                  {formatDate(scheme.lastVerifiedAt, { locale })}
+                </Badge>
+              ) : null}
             </HStack>
 
             <SimpleGrid columns={{ base: 1, sm: 3 }} gap="3">
@@ -161,7 +176,7 @@ export function SchemeDetailView({ schemeId }: { schemeId: string }) {
               <Stack gap="1.5">
                 {scheme.benefits.map((item, idx) => (
                   <HStack key={idx} gap="2" alignItems="flex-start">
-                    <CheckCircle2
+                    <LuCircleCheck
                       size={16}
                       strokeWidth={ICON_STROKE_WIDTH}
                       color="var(--chakra-colors-action-primary)"
@@ -252,7 +267,7 @@ export function SchemeDetailView({ schemeId }: { schemeId: string }) {
               href={safeUrl}
               external
               variant="primary"
-              startIcon={<ExternalLink size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+              startIcon={<LuExternalLink size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             >
               {tSchemes('officialPortalBtn')}
             </AppLinkButton>
@@ -334,7 +349,7 @@ export function SchemeDetailView({ schemeId }: { schemeId: string }) {
           py="3"
           gap="2.5"
         >
-          <Info size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          <LuInfo size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
           <Text fontSize="xs" fontWeight="medium">
             {tSchemes('demoWarning')}
           </Text>

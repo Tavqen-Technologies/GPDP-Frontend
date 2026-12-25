@@ -1,18 +1,7 @@
-'use client';
-
 import { Box, Flex, Grid, HStack, Stack, Text } from '@chakra-ui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  AlertTriangle,
-  ArrowLeft,
-  CheckCircle2,
-  Eye,
-  FileText,
-  HardHat,
-  IndianRupee,
-  TrendingUp,
-} from 'lucide-react';
-import { useLocale } from 'next-intl';
+import { LuTriangleAlert, LuArrowLeft, LuCircleCheck, LuEye, LuFileText, LuHardHat, LuIndianRupee, LuTrendingUp } from 'react-icons/lu';
+import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { SearchBar } from '@/components/data-display/search-bar';
@@ -117,25 +106,25 @@ export function SarpanchProjectsListView() {
           <SarpanchStatCard
             label={locale === 'hi' ? 'कुल कार्य' : 'Total Works'}
             value={data.summary.total}
-            icon={<HardHat size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuHardHat size={22} strokeWidth={ICON_STROKE_WIDTH} />}
             tone="purple"
           />
           <SarpanchStatCard
             label={locale === 'hi' ? 'चालू कार्य' : 'Active'}
             value={data.summary.active}
-            icon={<TrendingUp size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuTrendingUp size={22} strokeWidth={ICON_STROKE_WIDTH} />}
             tone="blue"
           />
           <SarpanchStatCard
             label={locale === 'hi' ? 'देरी वाले कार्य' : 'Delayed'}
             value={data.summary.delayed}
-            icon={<AlertTriangle size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuTriangleAlert size={22} strokeWidth={ICON_STROKE_WIDTH} />}
             tone="amber"
           />
           <SarpanchStatCard
             label={locale === 'hi' ? 'पूर्ण कार्य' : 'Completed'}
             value={data.summary.completed}
-            icon={<CheckCircle2 size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+            icon={<LuCircleCheck size={22} strokeWidth={ICON_STROKE_WIDTH} />}
             tone="green"
           />
         </Grid>
@@ -332,7 +321,7 @@ export function SarpanchProjectDetailView({ id }: { id: string }) {
           href={ROUTES.SARPANCH.PROJECTS}
           variant="outline"
           size="sm"
-          startIcon={<ArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+          startIcon={<LuArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
         >
           {locale === 'hi' ? 'सभी कार्य' : 'All Works'}
         </AppLinkButton>
@@ -360,25 +349,25 @@ export function SarpanchProjectDetailView({ id }: { id: string }) {
             <SarpanchStatCard
               label={locale === 'hi' ? 'स्वीकृत राशि' : 'Sanctioned'}
               value={`₹${project.sanctionedLakhs} ${locale === 'hi' ? 'लाख' : 'L'}`}
-              icon={<IndianRupee size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuIndianRupee size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="blue"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'अब तक खर्च' : 'Spent'}
               value={`₹${project.spentLakhs} ${locale === 'hi' ? 'लाख' : 'L'}`}
-              icon={<IndianRupee size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuIndianRupee size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="amber"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'नियोजित प्रगति' : 'Planned %'}
               value={`${project.plannedPercent}%`}
-              icon={<TrendingUp size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuTrendingUp size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="green"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'वास्तविक प्रगति' : 'Actual %'}
               value={`${project.actualPercent}%`}
-              icon={<HardHat size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuHardHat size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="purple"
             />
           </Grid>
@@ -458,7 +447,7 @@ export function SarpanchProjectDetailView({ id }: { id: string }) {
                         alignItems="center"
                       >
                         <HStack gap="2.5">
-                          <FileText size={18} color="#1D4ED8" strokeWidth={ICON_STROKE_WIDTH} />
+                          <LuFileText size={18} color="#1D4ED8" strokeWidth={ICON_STROKE_WIDTH} />
                           <Stack gap="0">
                             <Text fontSize="0.875rem" fontWeight="600" color="#191D20">
                               {doc.title[locale]}
@@ -472,7 +461,7 @@ export function SarpanchProjectDetailView({ id }: { id: string }) {
                           type="button"
                           variant="outline"
                           size="sm"
-                          startIcon={<Eye size={14} strokeWidth={ICON_STROKE_WIDTH} />}
+                          startIcon={<LuEye size={14} strokeWidth={ICON_STROKE_WIDTH} />}
                           onClick={() => setPreviewDoc(doc)}
                         >
                           {locale === 'hi' ? 'देखें' : 'Preview'}

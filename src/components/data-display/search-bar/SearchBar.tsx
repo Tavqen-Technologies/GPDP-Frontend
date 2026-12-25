@@ -1,7 +1,5 @@
-'use client';
-
 import { Box, HStack, Input, Spinner } from '@chakra-ui/react';
-import { Search, X } from 'lucide-react';
+import { LuSearch, LuX } from 'react-icons/lu';
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { AppButton } from '@/components/ui/button';
 import { AppIconButton } from '@/components/ui/icon-button';
@@ -96,7 +94,7 @@ export function SearchBar({
           pointerEvents="none"
           aria-hidden="true"
         >
-          <Search size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
+          <LuSearch size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />
         </Box>
 
         <Input
@@ -106,6 +104,8 @@ export function SearchBar({
           placeholder={placeholder}
           value={currentValue}
           disabled={disabled}
+          w="full"
+          minW={0}
           bg={embedded ? 'transparent' : '#FFFFFF'}
           borderWidth={embedded ? '0px' : '1px'}
           borderColor={embedded ? 'transparent' : '#D7E1EB'}
@@ -141,7 +141,7 @@ export function SearchBar({
               aria-label={clearLabel}
               size="sm"
               variant="ghost"
-              icon={<X size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuX size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
               onClick={handleClear}
             />
           ) : null}

@@ -1,7 +1,5 @@
-'use client';
-
 import { Box, Heading, Stack, Text } from '@chakra-ui/react';
-import { WifiOff } from 'lucide-react';
+import { LuWifiOff } from 'react-icons/lu';
 import { AppButton } from '@/components/ui/button';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 
@@ -31,7 +29,7 @@ export function OfflineState({
     >
       <Stack align="center" gap={3} maxW="md" mx="auto">
         <Box color="status.warning.fg" aria-hidden="true">
-          <WifiOff size={ICON_SIZES.xl} strokeWidth={ICON_STROKE_WIDTH} />
+          <LuWifiOff size={ICON_SIZES.xl} strokeWidth={ICON_STROKE_WIDTH} />
         </Box>
         <Heading as="h3" textStyle="heading4" color="status.warning.fg">
           {title}

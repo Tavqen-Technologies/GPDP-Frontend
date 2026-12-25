@@ -4,13 +4,11 @@ import { environment } from '@/config/environment';
 let browserMocksPromise: Promise<void> | null = null;
 
 /**
- * Starts MSW in the browser only when mock mode is enabled in non-production environments.
+ * Starts MSW in the browser when mock mode is enabled.
  * Shares a single initialization promise and awaits service worker readiness before releasing queries.
  */
 export async function initBrowserMocks(): Promise<void> {
-  const mocksAllowed =
-    API_CONFIG.enableMocks &&
-    (!environment.isProduction || process.env.NEXT_PUBLIC_ENABLE_MOCKS === 'true');
+  const mocksAllowed = API_CONFIG.enableMocks && environment.isMockMode;
   if (typeof window === 'undefined' || !mocksAllowed) {
     return;
   }
@@ -38,7 +36,7 @@ export async function initBrowserMocks(): Promise<void> {
                   resolve();
                   return;
                 }
-                const timer = setTimeout(resolve, 400);
+                const timer = setTimeout(resolve, 2000);
                 navigator.serviceWorker.addEventListener(
                   'controllerchange',
                   () => {
@@ -49,7 +47,7 @@ export async function initBrowserMocks(): Promise<void> {
                 );
               }),
           ),
-          new Promise<void>((resolve) => setTimeout(resolve, 1500)),
+          new Promise<void>((resolve) => setTimeout(resolve, 2500)),
         ]);
       }
     })();

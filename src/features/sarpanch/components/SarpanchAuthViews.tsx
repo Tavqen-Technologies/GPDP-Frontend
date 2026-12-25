@@ -1,11 +1,8 @@
-'use client';
-
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Badge, Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
-import { ArrowLeft, CheckCircle2, Clock, KeyRound, Send, ShieldAlert } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
+import { LuArrowLeft, LuCircleCheck, LuClock, LuShieldAlert } from 'react-icons/lu';
+import { useNavigate } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -13,27 +10,17 @@ import { FontSizeControl, LanguageSwitcher, SkipToContent } from '@/components/a
 import { BaseCard } from '@/components/cards/base-card';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { OTPInput } from '@/components/ui/otp-input';
-import { TextField } from '@/components/forms/text-field';
-import { MobileNumberField } from '@/components/forms/mobile-number-field';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { APP_CONFIG } from '@/config/app.config';
-import { environment } from '@/config/environment';
 import { ROUTES } from '@/config/routes.config';
 import { DEMO_VALID_OTP, MOCK_ROLE_ACCOUNTS } from '@/mocks/data/mock-db';
-import { indianMobileSchema, invitationCodeSchema, verifyOtpSchema } from '@/schemas';
+import { verifyOtpSchema } from '@/schemas';
 import { useAuthStore } from '@/store';
 import { AUTH_HEADER_GRADIENT_STYLE, ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 import { type AppLocale, USER_ROLES } from '@/types';
 import { BrandMark } from '@/components/layouts/shared/LayoutControls';
+import { GPDPBrandLoader } from '@/components/common/GPDPBrandLoader';
 import { SarpanchAlertStrip } from './SarpanchPrimitives';
-
-const sarpanchSignInSchema = z.object({
-  invitationCode: invitationCodeSchema.shape.code,
-  mobile: indianMobileSchema,
-  otp: verifyOtpSchema.shape.otp,
-});
-
-type SarpanchSignInValues = z.infer<typeof sarpanchSignInSchema>;
 
 /**
  * Shared Authentication Shell for /sarpanch, /sarpanch/verify-otp,
@@ -163,248 +150,37 @@ export function SarpanchAuthShell({
 }
 
 /**
- * Sarpanch Official Sign-In Page (/sarpanch — PDF Pages 19 & 41).
+ * Role-root redirect guard at /sarpanch:
+ * Removes duplicate role login form; unauthenticated users redirect to /login,
+ * authenticated Sarpanch redirects to /sarpanch/dashboard, mismatched roles to /unauthorized.
  */
 export function SarpanchLoginView() {
-  const router = useRouter();
-  const locale = useLocale() as AppLocale;
-  const t = useTranslations();
+  const navigate = useNavigate();
   const status = useAuthStore((state) => state.status);
+  const authInitialized = useAuthStore((state) => state.authInitialized);
   const activeRole = useAuthStore((state) => state.activeRole);
-  const mockLogin = useAuthStore((state) => state.mockLogin);
-  const village = APP_CONFIG.activeVillage;
-
-  const [otpResentMsg, setOtpResentMsg] = useState<string | null>(null);
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [resendCooldown, setResendCooldown] = useState(0);
-  const [sessionExpiredNotice] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    const sp = new URLSearchParams(window.location.search);
-    return sp.get('reason') === 'session_expired' || sp.get('expired') === 'true';
-  });
 
   useEffect(() => {
-    if (resendCooldown <= 0) return;
-    const timer = window.setInterval(() => {
-      setResendCooldown((prev) => (prev > 1 ? prev - 1 : 0));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [resendCooldown]);
-
-  useEffect(() => {
-    if (status === 'authenticated' && activeRole === USER_ROLES.SARPANCH) {
-      router.replace(ROUTES.SARPANCH.DASHBOARD);
-    }
-  }, [activeRole, router, status]);
-
-  const {
-    register,
-    control,
-    setValue,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<SarpanchSignInValues>({
-    resolver: zodResolver(sarpanchSignInSchema),
-    defaultValues: {
-      invitationCode: 'INV-SARPANCH-2026',
-      mobile: '9876542201',
-      otp: '',
-    },
-  });
-
-  const handleVerifySignIn = (values: SarpanchSignInValues) => {
-    setAuthError(null);
-    const code = values.invitationCode.trim().toUpperCase();
-    if (code === 'INV-PENDING-2026') {
-      router.push(ROUTES.SARPANCH.PENDING_VERIFICATION);
-      return;
-    }
-    if (code === 'INV-DENIED-2026') {
-      router.push(ROUTES.SARPANCH.ACCESS_DENIED);
-      return;
-    }
-    if (code !== 'INV-SARPANCH-2026' && code !== 'INV-2026-041') {
-      setAuthError(
-        locale === 'hi'
-          ? 'अमान्य आमंत्रण क्रमांक। कृपया INV-SARPANCH-2026 दर्ज करें।'
-          : 'Invalid invitation code. Use INV-SARPANCH-2026.',
-      );
-      return;
-    }
-    if (values.otp !== DEMO_VALID_OTP) {
-      setAuthError(
-        locale === 'hi'
-          ? 'अमान्य सत्यापन कोड। परीक्षण कोड 123456 उपयोग करें।'
-          : 'Invalid verification code. Use 123456.',
-      );
-      return;
-    }
-
-    mockLogin({
-      user: MOCK_ROLE_ACCOUNTS[USER_ROLES.SARPANCH],
-      role: USER_ROLES.SARPANCH,
-    });
-    router.push(ROUTES.SARPANCH.DASHBOARD);
-  };
-
-  const handleDevDemoLogin = () => {
-    mockLogin({
-      user: MOCK_ROLE_ACCOUNTS[USER_ROLES.SARPANCH],
-      role: USER_ROLES.SARPANCH,
-    });
-    router.push(ROUTES.SARPANCH.DASHBOARD);
-  };
-
-  const showDevPreset = process.env.NODE_ENV !== 'production' && !environment.isProduction;
-
-  return (
-    <SarpanchAuthShell
-      breadcrumbLabel={locale === 'hi' ? 'अधिकारी प्रवेश' : 'Official Entry'}
-      title={locale === 'hi' ? 'अधिकारी लॉगिन' : 'Official Sign-In'}
-      subtitle={
-        locale === 'hi'
-          ? 'आमंत्रण के साथ पंजीकृत खाते से प्रवेश करें।'
-          : 'Sign in with your verified appointment invitation and registered mobile.'
+    if (!authInitialized) return;
+    if (status === 'authenticated' && activeRole) {
+      if (activeRole === USER_ROLES.SARPANCH) {
+        navigate(ROUTES.SARPANCH.DASHBOARD, { replace: true });
+      } else {
+        navigate(ROUTES.UNAUTHORIZED, { replace: true });
       }
-    >
-      <Stack gap="4">
-        <Text fontSize="1.125rem" fontWeight="700" color="#191D20">
-          {locale === 'hi' ? 'अपना आमंत्रण जाँचें' : 'Verify Your Appointment'}
-        </Text>
+      return;
+    }
+    navigate(ROUTES.AUTH.LOGIN, { replace: true });
+  }, [activeRole, authInitialized, navigate, status]);
 
-        <SarpanchAlertStrip tone="info">
-          {village.name[locale]} • {village.district[locale]} • {village.state[locale]}
-        </SarpanchAlertStrip>
-
-        {sessionExpiredNotice ? (
-          <SarpanchAlertStrip tone="warning">
-            {locale === 'hi'
-              ? 'आपका पिछला सत्र समाप्त हो गया है। कृपया पुनः सत्यापन कर प्रवेश करें।'
-              : 'Your previous session expired. Please verify and sign in again.'}
-          </SarpanchAlertStrip>
-        ) : null}
-
-        {authError ? <SarpanchAlertStrip tone="danger">{authError}</SarpanchAlertStrip> : null}
-        {otpResentMsg ? <SarpanchAlertStrip tone="info">{otpResentMsg}</SarpanchAlertStrip> : null}
-
-        <form onSubmit={handleSubmit(handleVerifySignIn)} noValidate>
-          <Stack gap="4">
-            <TextField
-              label={locale === 'hi' ? 'आमंत्रण क्रमांक' : 'Invitation Number'}
-              placeholder="INV-SARPANCH-2026"
-              required
-              error={errors.invitationCode?.message ? t(errors.invitationCode.message) : undefined}
-              {...register('invitationCode')}
-            />
-
-            <MobileNumberField
-              label={locale === 'hi' ? 'पंजीकृत मोबाइल नंबर' : 'Registered Mobile Number'}
-              placeholder="9876542201"
-              required
-              error={errors.mobile?.message ? t(errors.mobile.message) : undefined}
-              {...register('mobile')}
-            />
-
-            <Controller
-              control={control}
-              name="otp"
-              render={({ field }) => (
-                <OTPInput
-                  label={locale === 'hi' ? 'सत्यापन कोड' : 'Verification Code (OTP)'}
-                  helperText={locale === 'hi' ? 'परीक्षण कोड: 123456' : 'Test OTP: 123456'}
-                  value={field.value}
-                  onChange={field.onChange}
-                  error={errors.otp?.message ? t(errors.otp.message) : undefined}
-                />
-              )}
-            />
-
-            <HStack gap="3" flexWrap="wrap">
-              <AppButton
-                type="submit"
-                variant="primary"
-                loading={isSubmitting}
-                startIcon={<KeyRound size={16} strokeWidth={ICON_STROKE_WIDTH} />}
-              >
-                {locale === 'hi' ? 'सत्यापित करें' : 'Verify & Sign In'}
-              </AppButton>
-
-              <AppButton
-                type="button"
-                variant="outline"
-                disabled={resendCooldown > 0}
-                startIcon={<Send size={15} strokeWidth={ICON_STROKE_WIDTH} />}
-                onClick={() => {
-                  setValue('otp', DEMO_VALID_OTP, { shouldValidate: true });
-                  setResendCooldown(30);
-                  setOtpResentMsg(
-                    locale === 'hi'
-                      ? 'सत्यापन कोड पुनः भेजा गया है (कोड: 123456)।'
-                      : 'Verification code resent (OTP: 123456).',
-                  );
-                }}
-              >
-                {resendCooldown > 0
-                  ? locale === 'hi'
-                    ? `पुनः भेजें (${resendCooldown}s)`
-                    : `Resend (${resendCooldown}s)`
-                  : locale === 'hi'
-                    ? 'कोड फिर भेजें'
-                    : 'Resend Code'}
-              </AppButton>
-            </HStack>
-          </Stack>
-        </form>
-
-        <Text fontSize="0.8125rem" color="#566779">
-          {locale === 'hi'
-            ? 'मोबाइल नंबर बदल गया है? पंचायत कार्यालय से संपर्क करें।'
-            : 'Changed mobile number? Contact the Gram Panchayat office.'}
-        </Text>
-
-        {showDevPreset ? (
-          <Box p="3" borderRadius="14px" bg="#E4F3FF" borderWidth="1px" borderColor="#D7E1EB">
-            <Stack gap="2">
-              <Flex alignItems="center" justifyContent="space-between" gap="2" flexWrap="wrap">
-                <Badge bg="#DFE8FF" color="#174D88" size="sm" borderRadius="full">
-                  {locale === 'hi' ? 'त्वरित प्रवेश (विकास मोड)' : 'Quick Sign-In (Dev Mode)'}
-                </Badge>
-                <AppButton size="sm" variant="secondary" onClick={handleDevDemoLogin}>
-                  {locale === 'hi' ? 'सीधा सरपंच डैशबोर्ड खोलें' : 'Open Sarpanch Dashboard'}
-                </AppButton>
-              </Flex>
-              <HStack gap="3" flexWrap="wrap" fontSize="0.75rem" color="#344553">
-                <Link href={ROUTES.SARPANCH.SELECT_ROLE}>
-                  {locale === 'hi' ? 'नियुक्ति पुष्टि देखें' : 'Role Selection View'}
-                </Link>
-                <Link href={ROUTES.SARPANCH.PENDING_VERIFICATION}>
-                  {locale === 'hi' ? 'लंबित सत्यापन दृश्य' : 'Pending View'}
-                </Link>
-              </HStack>
-            </Stack>
-          </Box>
-        ) : null}
-
-        <Box pt="1">
-          <AppLinkButton
-            href={ROUTES.HOME}
-            variant="ghost"
-            size="sm"
-            startIcon={<ArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
-          >
-            {locale === 'hi' ? 'नागरिक पोर्टल पर लौटें' : 'Back to Citizen Portal'}
-          </AppLinkButton>
-        </Box>
-      </Stack>
-    </SarpanchAuthShell>
-  );
+  return <GPDPBrandLoader fullScreen />;
 }
 
 /**
  * Appointment Verification & Role Selection (/sarpanch/select-role — PDF Pages 20 & 42).
  */
 export function SarpanchSelectRoleView() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const locale = useLocale() as AppLocale;
   const mockLogin = useAuthStore((state) => state.mockLogin);
   const logout = useAuthStore((state) => state.logout);
@@ -440,7 +216,7 @@ export function SarpanchSelectRoleView() {
               <Text fontSize="1rem" fontWeight="700" color="#191D20">
                 {locale === 'hi' ? 'सरपंच • चयनित' : 'Sarpanch • Selected'}
               </Text>
-              <CheckCircle2 size={18} color="#075A95" strokeWidth={ICON_STROKE_WIDTH} />
+              <LuCircleCheck size={18} color="#075A95" strokeWidth={ICON_STROKE_WIDTH} />
             </HStack>
           </Stack>
         </BaseCard>
@@ -459,7 +235,7 @@ export function SarpanchSelectRoleView() {
                 user: MOCK_ROLE_ACCOUNTS[USER_ROLES.SARPANCH],
                 role: USER_ROLES.SARPANCH,
               });
-              router.push(ROUTES.SARPANCH.DASHBOARD);
+              navigate(ROUTES.SARPANCH.DASHBOARD);
             }}
           >
             {locale === 'hi' ? 'डैशबोर्ड खोलें' : 'Open Dashboard'}
@@ -468,7 +244,7 @@ export function SarpanchSelectRoleView() {
             variant="outline"
             onClick={() => {
               logout();
-              router.push(ROUTES.SARPANCH.ROOT);
+              navigate(ROUTES.SARPANCH.ROOT);
             }}
           >
             {locale === 'hi' ? 'लॉगआउट' : 'Logout'}
@@ -483,7 +259,7 @@ export function SarpanchSelectRoleView() {
  * Pending Verification View (/sarpanch/pending-verification — PDF Pages 21 & 43).
  */
 export function SarpanchPendingView() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const locale = useLocale() as AppLocale;
   const [reviewSent, setReviewSent] = useState(false);
 
@@ -499,7 +275,7 @@ export function SarpanchPendingView() {
     >
       <Stack gap="4">
         <HStack gap="2">
-          <Clock size={18} color="#924400" strokeWidth={ICON_STROKE_WIDTH} />
+          <LuClock size={18} color="#924400" strokeWidth={ICON_STROKE_WIDTH} />
           <Text fontSize="1.125rem" fontWeight="700" color="#191D20">
             {locale === 'hi' ? 'सत्यापन लंबित' : 'Verification Pending'}
           </Text>
@@ -534,7 +310,7 @@ export function SarpanchPendingView() {
           <AppButton variant="primary" onClick={() => setReviewSent(true)}>
             {locale === 'hi' ? 'समीक्षा माँगें' : 'Request Review'}
           </AppButton>
-          <AppButton variant="outline" onClick={() => router.push(ROUTES.SARPANCH.ROOT)}>
+          <AppButton variant="outline" onClick={() => navigate(ROUTES.SARPANCH.ROOT)}>
             {locale === 'hi' ? 'लॉगिन पर लौटें' : 'Return to Login'}
           </AppButton>
         </HStack>
@@ -561,7 +337,7 @@ export function SarpanchAccessDeniedView() {
     >
       <Stack gap="4">
         <HStack gap="2" color="#AE1633">
-          <ShieldAlert size={20} strokeWidth={ICON_STROKE_WIDTH} />
+          <LuShieldAlert size={20} strokeWidth={ICON_STROKE_WIDTH} />
           <Text fontWeight="700">{locale === 'hi' ? 'पहुंच अस्वीकृत' : 'Access Denied'}</Text>
         </HStack>
         <SarpanchAlertStrip tone="danger">
@@ -590,7 +366,7 @@ const sarpanchOtpOnlySchema = z.object({
  * Standalone Sarpanch OTP Verification View (/sarpanch/verify-otp).
  */
 export function SarpanchVerifyOtpView() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const locale = useLocale() as AppLocale;
   const mockLogin = useAuthStore((state) => state.mockLogin);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -619,7 +395,7 @@ export function SarpanchVerifyOtpView() {
       user: MOCK_ROLE_ACCOUNTS[USER_ROLES.SARPANCH],
       role: USER_ROLES.SARPANCH,
     });
-    router.push(ROUTES.SARPANCH.DASHBOARD);
+    navigate(ROUTES.SARPANCH.DASHBOARD);
   };
 
   return (
@@ -679,7 +455,7 @@ export function SarpanchVerifyOtpView() {
             href={ROUTES.SARPANCH.ROOT}
             variant="ghost"
             size="sm"
-            startIcon={<ArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+            startIcon={<LuArrowLeft size={15} strokeWidth={ICON_STROKE_WIDTH} />}
           >
             {locale === 'hi' ? 'सरपंच लॉगिन पर लौटें' : 'Back to Sarpanch Sign-In'}
           </AppLinkButton>

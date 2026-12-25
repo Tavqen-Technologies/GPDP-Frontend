@@ -11,6 +11,8 @@ export const projectService = {
     status?: string;
     category?: string;
     ward?: string;
+    financialYear?: string;
+    village?: string;
   }) =>
     apiGet<PaginatedResponse<DevelopmentProject>>(API_ENDPOINTS.PROJECTS.LIST, {
       params,

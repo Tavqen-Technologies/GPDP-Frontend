@@ -1,18 +1,7 @@
-'use client';
-
 import { Box, Flex, Grid, HStack, Stack, Table, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  AlertCircle,
-  CheckCircle2,
-  Download,
-  FilePlus2,
-  Filter,
-  History,
-  Printer,
-  RotateCcw,
-} from 'lucide-react';
-import { useLocale } from 'next-intl';
+import { LuCircleAlert, LuCircleCheck, LuDownload, LuFilePlus2, LuFilter, LuHistory, LuPrinter, LuRotateCcw } from 'react-icons/lu';
+import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { ErrorState } from '@/components/feedback/error-state';
@@ -118,7 +107,7 @@ export function SarpanchReportsView() {
             variant="primary"
             size="sm"
             disabled={!data}
-            startIcon={<Download size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+            startIcon={<LuDownload size={15} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={handleCsvDownload}
           >
             {locale === 'hi' ? 'सीएसवी डाउनलोड' : 'Download CSV'}
@@ -127,7 +116,7 @@ export function SarpanchReportsView() {
             type="button"
             variant="outline"
             size="sm"
-            startIcon={<Printer size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+            startIcon={<LuPrinter size={15} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={() => window.print()}
           >
             {locale === 'hi' ? 'प्रिंट या पीडीएफ' : 'Print / PDF'}
@@ -194,7 +183,7 @@ export function SarpanchReportsView() {
             type="button"
             variant="primary"
             size="sm"
-            startIcon={<Filter size={14} strokeWidth={ICON_STROKE_WIDTH} />}
+            startIcon={<LuFilter size={14} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={handleApplyFilters}
           >
             {locale === 'hi' ? 'फ़िल्टर लागू करें' : 'Apply Filters'}
@@ -203,7 +192,7 @@ export function SarpanchReportsView() {
             type="button"
             variant="outline"
             size="sm"
-            startIcon={<RotateCcw size={14} strokeWidth={ICON_STROKE_WIDTH} />}
+            startIcon={<LuRotateCcw size={14} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={handleResetFilters}
           >
             {locale === 'hi' ? 'रीसेट' : 'Reset'}
@@ -229,25 +218,25 @@ export function SarpanchReportsView() {
             <SarpanchStatCard
               label={locale === 'hi' ? 'पूर्व में खुली' : 'Previously Open'}
               value={data.summary.previouslyOpen}
-              icon={<History size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuHistory size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="blue"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'नई प्रविष्टियाँ' : 'New Entries'}
               value={data.summary.newComplaints}
-              icon={<FilePlus2 size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuFilePlus2 size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="purple"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'पूर्ण / समाधान' : 'Resolved'}
               value={data.summary.resolved}
-              icon={<CheckCircle2 size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuCircleCheck size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="green"
             />
             <SarpanchStatCard
               label={locale === 'hi' ? 'वर्तमान सक्रिय' : 'Currently Open'}
               value={data.summary.currentlyOpen}
-              icon={<AlertCircle size={22} strokeWidth={ICON_STROKE_WIDTH} />}
+              icon={<LuCircleAlert size={22} strokeWidth={ICON_STROKE_WIDTH} />}
               tone="amber"
             />
           </Grid>

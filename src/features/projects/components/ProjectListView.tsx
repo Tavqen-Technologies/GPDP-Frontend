@@ -1,8 +1,6 @@
-'use client';
-
 import { Badge, Box, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
@@ -18,12 +16,12 @@ import { EmptyState } from '@/components/feedback/empty-state';
 import { ErrorState } from '@/components/feedback/error-state';
 import { CardSkeleton } from '@/components/feedback/skeletons';
 import { AppLinkButton } from '@/components/ui/button';
-import { PROJECT_STATUS_LABELS } from '@/constants/citizen.constants';
+import { PRIMARY_PROJECT_STATUSES, PROJECT_STATUS_LABELS } from '@/constants/citizen.constants';
 import { ROUTES } from '@/config/routes.config';
 import { useDebounce } from '@/hooks';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { useMocksReady } from '@/mocks/MockProvider';
-import type { AppLocale, ProjectStatus } from '@/types';
+import type { AppLocale } from '@/types';
 import { formatCurrency } from '@/utils/format-currency';
 import { formatDate } from '@/utils/format-date';
 import { projectService } from '../services/project.service';
@@ -48,6 +46,8 @@ export function ProjectListView() {
     status: '',
     category: '',
     ward: '',
+    financialYear: '',
+    village: '',
   });
   const [page, setPage] = useState(1);
 
@@ -58,6 +58,8 @@ export function ProjectListView() {
     status: filters.status || undefined,
     category: filters.category || undefined,
     ward: filters.ward || undefined,
+    financialYear: filters.financialYear || undefined,
+    village: filters.village || undefined,
   };
 
   const projectsQuery = useQuery({
@@ -71,7 +73,7 @@ export function ProjectListView() {
       id: 'status',
       label: tCommon('status'),
       placeholder: tCommon('all'),
-      options: (Object.keys(PROJECT_STATUS_LABELS) as ProjectStatus[]).map((key) => ({
+      options: PRIMARY_PROJECT_STATUSES.map((key) => ({
         value: key,
         label: PROJECT_STATUS_LABELS[key].label[locale],
       })),
@@ -84,8 +86,15 @@ export function ProjectListView() {
         { value: 'ROAD', label: locale === 'hi' ? 'सड़क एवं नाली' : 'Road & Drain' },
         { value: 'WATER', label: locale === 'hi' ? 'पेयजल' : 'Water Supply' },
         { value: 'SOLAR', label: locale === 'hi' ? 'सौर ऊर्जा' : 'Solar Energy' },
+        { value: 'EDUCATION', label: locale === 'hi' ? 'शिक्षा अधोसंरचना' : 'Education' },
         { value: 'SANITATION', label: locale === 'hi' ? 'स्वच्छता' : 'Sanitation' },
       ],
+    },
+    {
+      id: 'village',
+      label: locale === 'hi' ? 'ग्राम' : 'Village',
+      placeholder: tCommon('all'),
+      options: [{ value: 'Umarwada', label: locale === 'hi' ? 'उमरवाड़ा' : 'Umarwada' }],
     },
     {
       id: 'ward',
@@ -93,13 +102,24 @@ export function ProjectListView() {
       placeholder: tCommon('all'),
       options: WARD_OPTIONS(locale),
     },
+    {
+      id: 'financialYear',
+      label: locale === 'hi' ? 'वित्तीय वर्ष' : 'Financial Year',
+      placeholder: tCommon('all'),
+      options: [
+        { value: '2026-27', label: '2026-27' },
+        { value: '2025-26', label: '2025-26' },
+        { value: '2024-25', label: '2024-25' },
+      ],
+    },
   ];
 
   const items = projectsQuery.data?.data.items ?? [];
   const pagination = projectsQuery.data?.data.pagination;
-
-  const activeCount = items.filter((p) => p.status === 'ONGOING' || p.status === 'PLANNED').length;
-  const completedCount = items.filter((p) => p.status === 'COMPLETED').length;
+  const activeCount = items.filter(
+    (p) => p.status === 'IN_PROGRESS' || p.status === 'ONGOING' || p.status === 'PLANNED' || p.status === 'APPROVED',
+  ).length;
+  const completedCount = items.filter((p) => p.status === 'COMPLETED' || p.status === 'ARCHIVED').length;
   const totalBudget = items.reduce((sum, p) => sum + p.budgetInr, 0);
 
   return (
@@ -124,9 +144,9 @@ export function ProjectListView() {
               <SimpleGrid columns={{ base: 2, md: 4 }} gap="3" pt="1">
                 {[
                   { label: locale === 'hi' ? 'कुल कार्य' : 'Total Works', value: pagination?.totalItems ?? items.length, bg: '#FFFFFFD9', color: '#075A95' },
-                  { label: locale === 'hi' ? 'प्रगति पर' : 'Ongoing', value: activeCount, bg: '#FFF7ED', color: '#C2410C' },
+                  { label: locale === 'hi' ? 'सक्रिय / प्रगति पर' : 'Active / In Progress', value: activeCount, bg: '#FFF7ED', color: '#C2410C' },
                   { label: locale === 'hi' ? 'पूर्ण कार्य' : 'Completed', value: completedCount, bg: '#ECFDF5', color: '#19663D' },
-                  { label: locale === 'hi' ? 'कुल स्वीकृत राशि' : 'Total Budget', value: formatCurrency(totalBudget), bg: '#EFF6FF', color: '#1D4ED8' },
+                  { label: locale === 'hi' ? 'स्वीकृत राशि' : 'Approved Budget', value: formatCurrency(totalBudget), bg: '#EFF6FF', color: '#1D4ED8' },
                 ].map((stat) => (
                   <Box
                     key={stat.label}
@@ -152,7 +172,7 @@ export function ProjectListView() {
 
         <AppAlert
           status="info"
-          title={tCommon('demoBadge')}
+          title={locale === 'hi' ? 'सार्वजनिक अभिलेख सूचना' : 'Public Record Note'}
           description={tProjects('demoFinancialNote')}
         />
 
@@ -160,7 +180,11 @@ export function ProjectListView() {
           <Stack gap="4">
             <SearchBar
               label={tCommon('search')}
-              placeholder={tCommon('search')}
+              placeholder={
+                locale === 'hi'
+                  ? 'कार्य का नाम, कोड या स्थान खोजें...'
+                  : 'Search project title, work code, or location...'
+              }
               value={search}
               onChange={(next) => {
                 setSearch(next);
@@ -175,7 +199,7 @@ export function ProjectListView() {
                 setPage(1);
               }}
               onClearAll={() => {
-                setFilters({ status: '', category: '', ward: '' });
+                setFilters({ status: '', category: '', ward: '', financialYear: '', village: '' });
                 setSearch('');
                 setPage(1);
               }}
@@ -203,14 +227,21 @@ export function ProjectListView() {
                   <BaseCard key={project.id}>
                     <Stack gap="3">
                       <Flex justifyContent="space-between" flexWrap="wrap" gap="2">
-                        <Badge
-                          bg="action.primary.subtle"
-                          color="action.primary"
-                          borderColor="primary.200"
-                          variant="outline"
-                        >
-                          {tCommon('ward')} {project.wardNumber}
-                        </Badge>
+                        <HStack gap="2" flexWrap="wrap">
+                          {project.workCode ? (
+                            <Badge bg="#E4F3FF" color="#075A95" size="sm">
+                              {project.workCode}
+                            </Badge>
+                          ) : null}
+                          <Badge
+                            bg="action.primary.subtle"
+                            color="action.primary"
+                            borderColor="primary.200"
+                            variant="outline"
+                          >
+                            {tCommon('ward')} {project.wardNumber}
+                          </Badge>
+                        </HStack>
                         <StatusBadge
                           variant={statusInfo.semantic}
                           label={statusInfo.label[locale]}
@@ -223,13 +254,14 @@ export function ProjectListView() {
                       </Text>
                       <Text textStyle="bodySmall" color="fg.muted">
                         {project.location[locale]}
+                        {project.financialYear ? ` • FY ${project.financialYear}` : ''}
                       </Text>
 
                       <ProgressBar
                         value={project.progressPercent}
                         label={tProjects('progress')}
                         showPercentage
-                        status={project.status === 'COMPLETED' ? 'success' : 'info'}
+                        status={project.status === 'COMPLETED' || project.status === 'ARCHIVED' ? 'success' : 'info'}
                       />
 
                       <HStack justifyContent="space-between" flexWrap="wrap" gap="2">

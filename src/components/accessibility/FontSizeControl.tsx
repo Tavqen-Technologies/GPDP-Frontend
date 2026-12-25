@@ -1,7 +1,5 @@
-'use client';
-
 import { chakra, HStack } from '@chakra-ui/react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from '@/i18n/I18nContext';
 import { type FontSizePreference, usePreferenceStore } from '@/store';
 
 const FONT_SCALE_ORDER: readonly FontSizePreference[] = ['sm', 'md', 'lg', 'xl'];

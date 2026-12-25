@@ -1,5 +1,3 @@
-'use client';
-
 import { useActiveRole } from '@/store';
 import type { Permission } from '@/types';
 import {

@@ -1,5 +1,3 @@
-'use client';
-
 /**
  * Lightweight thematic SVG illustrations paired with PageHero across GPDP Citizen Portal modules.
  */

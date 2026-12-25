@@ -1,10 +1,8 @@
-'use client';
-
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Badge, HStack, Stack, Text } from '@chakra-ui/react';
-import { ArrowLeft, CheckCircle2, UserCheck } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useLocale, useTranslations } from 'next-intl';
+import { LuArrowLeft, LuCircleCheck, LuUserCheck } from 'react-icons/lu';
+import { useNavigate } from 'react-router-dom';
+import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -27,7 +25,7 @@ import { authService, type VerifyInvitationResponse } from '../services/auth.ser
 type InvitationFormValues = z.infer<typeof invitationCodeSchema>;
 
 export function OfficialInvitationFlow() {
-  const router = useRouter();
+  const navigate = useNavigate();
   const locale = useLocale() as AppLocale;
   const t = useTranslations();
   const tAuth = useTranslations('auth');
@@ -57,12 +55,12 @@ export function OfficialInvitationFlow() {
 
       if (payload.status === 'PENDING' && payload.user) {
         setPendingVerification(payload.user);
-        router.push(ROUTES.AUTH.ACCESS_PENDING);
+        navigate(ROUTES.AUTH.ACCESS_PENDING);
         return;
       }
 
       if (payload.status === 'DENIED') {
-        router.push(ROUTES.ACCESS_DENIED);
+        navigate(ROUTES.ACCESS_DENIED);
         return;
       }
 
@@ -78,7 +76,7 @@ export function OfficialInvitationFlow() {
 
   const handleProceed = (verifiedUser: MockUser) => {
     mockLogin({ user: verifiedUser });
-    router.push(getRoleDashboard(verifiedUser.role));
+    navigate(getRoleDashboard(verifiedUser.role));
   };
 
   const showDevPresets = process.env.NODE_ENV !== 'production' && !environment.isProduction;
@@ -90,8 +88,8 @@ export function OfficialInvitationFlow() {
         <AppButton
           size="sm"
           variant="ghost"
-          startIcon={<ArrowLeft size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
-          onClick={() => router.push(ROUTES.AUTH.LOGIN)}
+          startIcon={<LuArrowLeft size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+          onClick={() => navigate(ROUTES.AUTH.LOGIN)}
         >
           {t('common.back')}
         </AppButton>
@@ -111,7 +109,7 @@ export function OfficialInvitationFlow() {
         <BaseCard>
           <Stack gap="3">
             <HStack gap="2">
-              <CheckCircle2
+              <LuCircleCheck
                 size={ICON_SIZES.md}
                 strokeWidth={ICON_STROKE_WIDTH}
                 aria-hidden="true"
@@ -151,7 +149,7 @@ export function OfficialInvitationFlow() {
               size="lg"
               fullWidth
               loading={isSubmitting}
-              startIcon={<UserCheck size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
+              startIcon={<LuUserCheck size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             >
               {tAuth('verifyInvitation')}
             </AppButton>

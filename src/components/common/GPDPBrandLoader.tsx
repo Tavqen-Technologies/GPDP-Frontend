@@ -1,8 +1,6 @@
-'use client';
-
 import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
-import { Landmark } from 'lucide-react';
-import { useLocale } from 'next-intl';
+import { LuLandmark } from 'react-icons/lu';
+import { useLocale } from '@/i18n/I18nContext';
 import { AUTH_HEADER_GRADIENT_STYLE, ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 
 export interface GPDPBrandLoaderProps {
@@ -125,10 +123,10 @@ export function GPDPBrandLoader({
             }}
           >
             <Box display={{ base: 'none', md: 'inline-flex' }}>
-              <Landmark size={34} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+              <LuLandmark size={34} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
             </Box>
             <Box display={{ base: 'inline-flex', md: 'none' }}>
-              <Landmark size={26} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+              <LuLandmark size={26} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
             </Box>
           </Flex>
         </Flex>

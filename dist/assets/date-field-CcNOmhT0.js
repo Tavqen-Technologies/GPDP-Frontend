@@ -1,0 +1,1 @@
+import{r}from"./rolldown-runtime-BLXQ4ufn.js";import{m as n,t}from"./vendor-react-Bz7NYCDX.js";import{t as e}from"./text-field-BV2rsxQw.js";var i=r(n()),a=t(),o=i.forwardRef(function(r,n){return a.jsx(e,{ref:n,type:`date`,...r})});export{o as t};

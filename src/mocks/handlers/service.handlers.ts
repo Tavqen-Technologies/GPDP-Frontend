@@ -22,7 +22,10 @@ export const serviceHandlers = [
     }
 
     const db = getMockDb();
-    const result = applyListQuery(db.services, request.url, {
+    const approvedServices = db.services.filter(
+      (s) => (s.verificationStatus === 'VERIFIED' || s.verificationStatus === 'APPROVED') && s.isActive !== false,
+    );
+    const result = applyListQuery(approvedServices, request.url, {
       getSearchText: (s) =>
         `${s.businessName} ${s.ownerName} ${s.description.hi} ${s.description.en} ${s.area.hi} ${s.area.en} ${s.category}`,
       filterPredicate: (s, params) => {
@@ -43,7 +46,12 @@ export const serviceHandlers = [
     if (simulated) return simulated;
 
     const db = getMockDb();
-    const service = db.services.find((s) => s.id === getParamId(params));
+    const service = db.services.find(
+      (s) =>
+        s.id === getParamId(params) &&
+        (s.verificationStatus === 'VERIFIED' || s.verificationStatus === 'APPROVED') &&
+        s.isActive !== false,
+    );
     if (!service) {
       return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
     }

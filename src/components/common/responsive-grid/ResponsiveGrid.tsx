@@ -1,5 +1,3 @@
-'use client';
-
 import { SimpleGrid, type SimpleGridProps } from '@chakra-ui/react';
 import type { ReactNode } from 'react';
 

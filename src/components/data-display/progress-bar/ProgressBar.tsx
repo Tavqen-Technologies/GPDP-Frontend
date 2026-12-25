@@ -1,5 +1,3 @@
-'use client';
-
 import { HStack, Progress, Stack, Text } from '@chakra-ui/react';
 import type { SemanticStatusTone } from '@/theme';
 import type { ProgressBarProps } from './ProgressBar.types';

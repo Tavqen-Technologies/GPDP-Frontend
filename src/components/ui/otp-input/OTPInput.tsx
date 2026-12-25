@@ -1,5 +1,3 @@
-'use client';
-
 import { chakra, HStack, useSlotRecipe } from '@chakra-ui/react';
 import { useId, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { FormField } from '@/components/forms/form-field';

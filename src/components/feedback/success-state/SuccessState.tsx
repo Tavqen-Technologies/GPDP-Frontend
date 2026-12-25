@@ -1,7 +1,5 @@
-'use client';
-
 import { Box, Heading, HStack, Stack, Text } from '@chakra-ui/react';
-import { CheckCircle2 } from 'lucide-react';
+import { LuCircleCheck } from 'react-icons/lu';
 import type { ReactNode } from 'react';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 
@@ -31,7 +29,7 @@ export function SuccessState({
     >
       <Stack align="center" gap={3} maxW="md" mx="auto">
         <Box color="status.success.fg" aria-hidden="true">
-          <CheckCircle2 size={ICON_SIZES.xl} strokeWidth={ICON_STROKE_WIDTH} />
+          <LuCircleCheck size={ICON_SIZES.xl} strokeWidth={ICON_STROKE_WIDTH} />
         </Box>
         <Heading as="h3" textStyle="heading4" color="status.success.fg">
           {title}

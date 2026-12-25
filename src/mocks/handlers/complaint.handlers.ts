@@ -68,11 +68,16 @@ export const complaintHandlers = [
       title?: string;
       description?: string;
       category?: Complaint['category'];
+      categoryId?: string;
       wardNumber?: string;
+      wardId?: string;
       locality?: string;
+      location?: string;
       landmark?: string;
       gpsCoordinates?: { lat: number; lng: number };
       images?: string[];
+      mediaIds?: string[];
+      clientDraftId?: string;
       isConfidential?: boolean;
       behalfOfName?: string;
       behalfOfMobile?: string;
@@ -89,10 +94,25 @@ export const complaintHandlers = [
     }
 
     const db = getMockDb();
+    const todayPrefix = new Date().toISOString().slice(0, 10);
+    const todaysCount = db.complaints.filter(
+      (c) => c.citizenId === actor.id && c.createdAt.startsWith(todayPrefix),
+    ).length;
+    if (todaysCount >= 10) {
+      return jsonError(429, 'RATE_LIMITED', 'complaints.dailyLimitError');
+    }
+
+    if ((body.images?.length ?? 0) > 5 || (body.mediaIds?.length ?? 0) > 5) {
+      return jsonError(422, 'VALIDATION_ERROR', 'errors.api.validation', {
+        images: ['validation.tooManyFiles'],
+      });
+    }
+
     const seq = db.complaints.length + 101;
     const now = new Date().toISOString();
     const id = `cmp-${seq}`;
     const ticketNumber = `CMP-2026-${String(seq).padStart(5, '0')}`;
+    const resolvedWard = body.wardNumber ?? actor.wardNumber ?? '01';
 
     const created: Complaint = {
       id,
@@ -103,12 +123,16 @@ export const complaintHandlers = [
         : actor.fullName || 'नागरिक',
       title,
       description,
-      category: body.category ?? 'CONSTRUCTION_OTHER',
-      wardNumber: body.wardNumber ?? actor.wardNumber ?? '01',
-      locality: body.locality?.trim() || undefined,
+      category: body.category ?? (body.categoryId as Complaint['category']) ?? 'CONSTRUCTION_OTHER',
+      categoryId: body.categoryId ?? body.category,
+      wardNumber: resolvedWard,
+      wardId: body.wardId ?? `ward-${resolvedWard.padStart(2, '0')}`,
+      locality: (body.locality ?? body.location)?.trim() || undefined,
       landmark: body.landmark?.trim() || undefined,
       gpsCoordinates: body.gpsCoordinates,
-      images: body.images?.slice(0, 3),
+      images: body.images?.slice(0, 5),
+      mediaIds: body.mediaIds?.slice(0, 5),
+      clientDraftId: body.clientDraftId,
       isConfidential: Boolean(body.isConfidential),
       behalfOf: body.behalfOfName
         ? {
@@ -317,6 +341,68 @@ export const complaintHandlers = [
       targetRoute: `/complaints/${complaint.id}`,
     });
 
+    return jsonOk(complaint);
+  }),
+
+  /**
+   * Backend-documented /me/complaints* aliases & 1-5 star feedback endpoint
+   */
+  http.get(apiPattern(API_ENDPOINTS.ME.COMPLAINTS), async ({ request }) => {
+    const actor = resolveRequestUser(request);
+    if (!actor) return jsonError(401, 'UNAUTHORIZED', 'errors.api.unauthorized');
+    const db = getMockDb();
+    const own = db.complaints.filter((c) => c.citizenId === actor.id);
+    const result = applyListQuery(own, request.url, {
+      getSearchText: (c) => `${c.ticketNumber} ${c.title} ${c.description} ${c.wardNumber}`,
+      filterPredicate: (c, params) => {
+        const status = params.get('status');
+        if (status && c.status !== status) return false;
+        const category = params.get('category');
+        if (category && c.category !== category) return false;
+        return true;
+      },
+      getSortValue: (c) => c.createdAt,
+    });
+    return jsonOk(result);
+  }),
+
+  http.get(apiPattern('/me/complaints/:id'), async ({ request, params }) => {
+    const actor = resolveRequestUser(request);
+    if (!actor) return jsonError(401, 'UNAUTHORIZED', 'errors.api.unauthorized');
+    const db = getMockDb();
+    const complaint = db.complaints.find((item) => item.id === getParamId(params));
+    if (!complaint) return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
+    if (actor.role === USER_ROLES.CITIZEN && complaint.citizenId !== actor.id) {
+      return jsonError(403, 'FORBIDDEN', 'errors.api.forbidden');
+    }
+    return jsonOk(complaint);
+  }),
+
+  http.post(apiPattern('/me/complaints/:id/feedback'), async ({ request, params }) => {
+    const simulated = await applySimulationMode(resolveSimulationMode(request.url));
+    if (simulated) return simulated;
+
+    const actor = resolveRequestUser(request);
+    if (!actor) return jsonError(401, 'UNAUTHORIZED', 'errors.api.unauthorized');
+
+    const db = getMockDb();
+    const complaint = db.complaints.find((item) => item.id === getParamId(params));
+    if (!complaint) return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
+    if (actor.role === USER_ROLES.CITIZEN && complaint.citizenId !== actor.id) {
+      return jsonError(403, 'FORBIDDEN', 'errors.api.forbidden');
+    }
+
+    const body = (await request.json().catch(() => ({}))) as { rating?: number; comment?: string };
+    const rating = Number(body.rating ?? 0);
+    if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
+      return jsonError(422, 'VALIDATION_ERROR', 'errors.api.validation', {
+        rating: ['validation.required'],
+      });
+    }
+
+    complaint.feedbackRating = rating;
+    complaint.feedbackComment = body.comment?.trim() || undefined;
+    complaint.updatedAt = new Date().toISOString();
     return jsonOk(complaint);
   }),
 ];

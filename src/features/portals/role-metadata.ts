@@ -65,6 +65,7 @@ export const PORTAL_ROLE_METADATA: Record<PortalRoleSlug, PortalRoleMeta> = {
       { id: 'schemes', flowId: 'SC06', moduleSlug: 'schemes', labelHi: 'योजनाएं', labelEn: 'Schemes', iconKey: 'schemes' },
       { id: 'services', flowId: 'SC07', moduleSlug: 'services', labelHi: 'व्यवसाय व सेवा', labelEn: 'Service Directory', iconKey: 'services' },
       { id: 'reports', flowId: 'SC08', moduleSlug: 'reports', labelHi: 'रिपोर्ट', labelEn: 'Reports', iconKey: 'reports' },
+      { id: 'users', flowId: 'SC-USR', moduleSlug: 'users', labelHi: 'कर्मचारी व व्यवसाय खाते', labelEn: 'User Management', iconKey: 'users' },
       { id: 'notifications', flowId: 'SC-NTF', moduleSlug: 'notifications', labelHi: 'अधिसूचनाएं', labelEn: 'Notifications', iconKey: 'notifications' },
       { id: 'profile', flowId: 'SC09', moduleSlug: 'profile', labelHi: 'मेरी प्रोफ़ाइल', labelEn: 'Profile', iconKey: 'profile' },
       { id: 'settings', flowId: 'SC10', moduleSlug: 'settings', labelHi: 'सेटिंग्स', labelEn: 'Settings', iconKey: 'settings' },
@@ -231,6 +232,7 @@ export const PORTAL_ROLE_METADATA: Record<PortalRoleSlug, PortalRoleMeta> = {
       { id: 'issues', flowId: 'G06', moduleSlug: 'issues', labelHi: 'कार्यस्थल समस्याएं', labelEn: 'Site Issues', iconKey: 'issues' },
       { id: 'corrections', flowId: 'G07', moduleSlug: 'corrections', labelHi: 'सुधार अनुरोध', labelEn: 'Corrections', iconKey: 'corrections' },
       { id: 'reports', flowId: 'G08', moduleSlug: 'reports', labelHi: 'मनरेगा रिपोर्ट', labelEn: 'Reports', iconKey: 'reports' },
+      { id: 'users', flowId: 'G-USR', moduleSlug: 'users', labelHi: 'मेट खाता प्रबंधन', labelEn: 'Mate Management', iconKey: 'users' },
       { id: 'notifications', flowId: 'G-NTF', moduleSlug: 'notifications', labelHi: 'अधिसूचनाएं', labelEn: 'Notifications', iconKey: 'notifications' },
       { id: 'profile', flowId: 'G09', moduleSlug: 'profile', labelHi: 'मेरी प्रोफ़ाइल', labelEn: 'Profile', iconKey: 'profile' },
       { id: 'settings', flowId: 'G10', moduleSlug: 'settings', labelHi: 'सेटिंग्स', labelEn: 'Settings', iconKey: 'settings' },
@@ -322,6 +324,7 @@ export const PORTAL_ROLE_METADATA: Record<PortalRoleSlug, PortalRoleMeta> = {
     navItems: makeNav(ROUTES.ADMIN.ROOT, [
       { id: 'dashboard', flowId: 'A00', moduleSlug: 'dashboard', labelHi: 'डैशबोर्ड', labelEn: 'Dashboard', iconKey: 'dashboard' },
       { id: 'users', flowId: 'A01', moduleSlug: 'users', labelHi: 'उपयोगकर्ता खाते', labelEn: 'Accounts', iconKey: 'users' },
+      { id: 'panchayats', flowId: 'A-PAN', moduleSlug: 'panchayats', labelHi: 'ग्राम पंचायतें', labelEn: 'Panchayats', iconKey: 'villages' },
       { id: 'roles', flowId: 'A02', moduleSlug: 'roles', labelHi: 'भूमिका अनुमतियां', labelEn: 'Role Permissions', iconKey: 'roles' },
       { id: 'villages', flowId: 'A03', moduleSlug: 'villages', labelHi: 'ग्राम सेटिंग्स', labelEn: 'Village Settings', iconKey: 'villages' },
       { id: 'modules', flowId: 'A04', moduleSlug: 'modules', labelHi: 'मॉड्यूल नियंत्रण', labelEn: 'Module Settings', iconKey: 'modules' },

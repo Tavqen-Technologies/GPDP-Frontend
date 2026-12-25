@@ -1,8 +1,7 @@
-'use client';
-
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 import { API_CONFIG } from '@/config/api.config';
 import { environment } from '@/config/environment';
+import { hydrateIdentityMockDb } from './data/users';
 import { initBrowserMocks } from './index';
 
 const MockReadyContext = createContext<boolean>(true);
@@ -12,20 +11,18 @@ export function useMocksReady(): boolean {
 }
 
 /**
- * Initializes MSW in the browser before mock-dependent queries execute,
- * while rendering identically on server and client initial pass to avoid hydration mismatches.
+ * Initializes MSW and hydrates the persistent mock identity DB in the browser
+ * before dependent queries or auth restoration execute.
  */
 export function MockProvider({ children }: { children: ReactNode }) {
-  const mocksActive =
-    API_CONFIG.enableMocks &&
-    (!environment.isProduction || process.env.NEXT_PUBLIC_ENABLE_MOCKS === 'true');
+  const mocksActive = API_CONFIG.enableMocks && environment.isMockMode;
   const [ready, setReady] = useState(!mocksActive);
 
   useEffect(() => {
     if (!mocksActive) return;
 
     let cancelled = false;
-    void initBrowserMocks()
+    void Promise.all([initBrowserMocks(), hydrateIdentityMockDb()])
       .catch(() => {
         // Degrade safely without crashing the shell if service worker is unsupported
       })
