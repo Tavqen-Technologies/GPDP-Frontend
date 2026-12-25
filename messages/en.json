@@ -163,7 +163,7 @@
     "changeMobile": "Change Mobile Number",
     "resendOtp": "Resend OTP",
     "resendIn": "Resend in ({seconds}s)",
-    "invalidOtpError": "Invalid OTP entered. Use 123456 in demo mode.",
+    "invalidOtpError": "Invalid OTP entered. Please verify and try again.",
     "otpExpiredError": "This OTP has expired. Please request a new OTP.",
     "fullNameLabel": "Full Name",
     "fullNamePlaceholder": "Enter your full name",
@@ -204,7 +204,7 @@
     "signInOfficial": "Secure Login",
     "noRoleDropdownNote": "Your role and assigned Gram Panchayat are automatically identified from your account.",
     "activateAccountLink": "Activate New Account",
-    "newCitizenRegister": "Register Now",
+    "newCitizenRegister": "New Citizen? Register Now",
     "businessOrLoginIdLabel": "Registered Mobile Number or Login ID",
     "invalidCredentialsError": "Invalid User ID, email, or password. Please verify and try again.",
     "tooManyAttemptsError": "Too many failed login attempts. Login is temporarily locked for 2 minutes.",
@@ -216,7 +216,7 @@
     "duplicateMobileError": "This mobile number is already associated with an active account.",
     "duplicateEmailError": "This email address is already associated with an active account.",
     "passwordMismatchError": "Passwords do not match.",
-    "officialPortalOnlyError": "Citizen accounts must sign in using the Citizen Login tab."
+    "officialPortalOnlyError": "Citizen accounts must sign in using Citizen Login."
   },
   "citizen": {
     "allServices": "All Services",

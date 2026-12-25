@@ -77,8 +77,8 @@ export function UserDetailModal({
         <Stack gap="4">
           <HStack justifyContent="space-between" alignItems="center">
             <HStack gap="2.5">
-              <LuUserCheck size={20} color="#075A95" />
-              <Text as="h2" textStyle="heading4" color="#191D20">
+              <LuUserCheck size={20} color="#0F3D6E" />
+              <Text as="h2" textStyle="heading4" color="#111827">
                 {locale === 'hi' ? 'उपयोगकर्ता खाता विवरण एवं लॉग' : 'User Account Details & Activity'}
               </Text>
             </HStack>
@@ -88,42 +88,42 @@ export function UserDetailModal({
           </HStack>
 
           {detailQuery.isLoading ? (
-            <Text color="#566779">{locale === 'hi' ? 'लोड हो रहा है...' : 'Loading...'}</Text>
+            <Text color="#64748B">{locale === 'hi' ? 'लोड हो रहा है...' : 'Loading...'}</Text>
           ) : !user ? (
             <AppAlert status="error" title="Error" description={locale === 'hi' ? 'डेटा उपलब्ध नहीं' : 'Unable to load account details'} />
           ) : (
             <Stack gap="4">
               {errMsg ? <AppAlert status="error" title="Error" description={errMsg} /> : null}
 
-              <Box bg="#F6FAFD" p="4" borderRadius="14px" borderWidth="1px" borderColor="#D7E1EB">
+              <Box bg="#EBF2F9" p="4" borderRadius="14px" borderWidth="1px" borderColor="#DCE5EE">
                 <SimpleGrid columns={{ base: 1, sm: 2 }} gap="3">
                   <Stack gap="0.5">
-                    <Text fontSize="xs" color="#566779">{locale === 'hi' ? 'पूरा नाम' : 'Full Name'}</Text>
-                    <Text fontWeight="700" color="#191D20">{user.fullName}</Text>
+                    <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'पूरा नाम' : 'Full Name'}</Text>
+                    <Text fontWeight="700" color="#111827">{user.fullName}</Text>
                   </Stack>
                   <Stack gap="0.5">
-                    <Text fontSize="xs" color="#566779">{locale === 'hi' ? 'लॉगिन आईडी' : 'Login ID'}</Text>
-                    <Badge bg="#DFE8FF" color="#174D88" alignSelf="flex-start" px="2.5" borderRadius="full">
+                    <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'लॉगिन आईडी' : 'Login ID'}</Text>
+                    <Badge bg="#EBF2F9" color="#0F3D6E" alignSelf="flex-start" px="2.5" borderRadius="full">
                       {user.loginId}
                     </Badge>
                   </Stack>
                   <Stack gap="0.5">
-                    <Text fontSize="xs" color="#566779">{locale === 'hi' ? 'भूमिका' : 'Role'}</Text>
-                    <Text fontWeight="600" color="#23374B">{ROLES_CONFIG[user.role].displayName[locale]}</Text>
+                    <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'भूमिका' : 'Role'}</Text>
+                    <Text fontWeight="600" color="#0F3D6E">{ROLES_CONFIG[user.role].displayName[locale]}</Text>
                   </Stack>
                   <Stack gap="0.5">
-                    <Text fontSize="xs" color="#566779">{locale === 'hi' ? 'ग्राम पंचायत' : 'Panchayat'}</Text>
-                    <Text fontWeight="600" color="#23374B">{user.villageName} ({user.panchayatId})</Text>
+                    <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'ग्राम पंचायत' : 'Panchayat'}</Text>
+                    <Text fontWeight="600" color="#0F3D6E">{user.villageName} ({user.panchayatId})</Text>
                   </Stack>
                   <Stack gap="0.5">
-                    <Text fontSize="xs" color="#566779">{locale === 'hi' ? 'स्थिति' : 'Status'}</Text>
-                    <Badge alignSelf="flex-start" bg="#E4F3FF" color="#075A95" px="2.5" borderRadius="full">
+                    <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'स्थिति' : 'Status'}</Text>
+                    <Badge alignSelf="flex-start" bg="#EBF2F9" color="#0F3D6E" px="2.5" borderRadius="full">
                       {user.status}
                     </Badge>
                   </Stack>
                   <Stack gap="0.5">
-                    <Text fontSize="xs" color="#566779">{locale === 'hi' ? 'मोबाइल / ईमेल' : 'Contact'}</Text>
-                    <Text fontSize="sm" color="#344553">
+                    <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'मोबाइल / ईमेल' : 'Contact'}</Text>
+                    <Text fontSize="sm" color="#111827">
                       {user.maskedMobile} {user.email ? `• ${user.email}` : ''}
                     </Text>
                   </Stack>
@@ -148,7 +148,7 @@ export function UserDetailModal({
               ) : null}
 
               {editing ? (
-                <Stack gap="3" p="3.5" borderWidth="1px" borderColor="#D7E1EB" borderRadius="14px">
+                <Stack gap="3" p="3.5" borderWidth="1px" borderColor="#DCE5EE" borderRadius="14px">
                   <SimpleGrid columns={{ base: 1, sm: 3 }} gap="3">
                     <TextField
                       name="edit-fullname"
@@ -182,14 +182,14 @@ export function UserDetailModal({
 
               <Stack gap="2">
                 <HStack gap="2">
-                  <LuShield size={16} color="#075A95" />
-                  <Text fontSize="sm" fontWeight="700" color="#191D20">
+                  <LuShield size={16} color="#0F3D6E" />
+                  <Text fontSize="sm" fontWeight="700" color="#111827">
                     {locale === 'hi' ? 'प्रदत्त अनुमतियाँ' : 'Assigned Permissions'} ({user.permissions.length})
                   </Text>
                 </HStack>
                 <HStack gap="1.5" flexWrap="wrap">
                   {user.permissions.slice(0, 14).map((p) => (
-                    <Badge key={p} bg="#F1E8FF" color="#6838A2" px="2" py="0.5" borderRadius="full" fontSize="2xs">
+                    <Badge key={p} bg="#EBF2F9" color="#0F3D6E" px="2" py="0.5" borderRadius="full" fontSize="2xs">
                       {p}
                     </Badge>
                   ))}
@@ -198,24 +198,24 @@ export function UserDetailModal({
 
               <Stack gap="2">
                 <HStack gap="2">
-                  <LuActivity size={16} color="#075A95" />
-                  <Text fontSize="sm" fontWeight="700" color="#191D20">
+                  <LuActivity size={16} color="#0F3D6E" />
+                  <Text fontSize="sm" fontWeight="700" color="#111827">
                     {locale === 'hi' ? 'खाता गतिविधि लॉग' : 'Account Activity Logs'}
                   </Text>
                 </HStack>
                 {logs.length === 0 ? (
-                  <Text fontSize="xs" color="#566779">
+                  <Text fontSize="xs" color="#64748B">
                     {locale === 'hi' ? 'कोई गतिविधि लॉग उपलब्ध नहीं है।' : 'No recent activity recorded.'}
                   </Text>
                 ) : (
                   <Stack gap="2" maxH="200px" overflowY="auto">
                     {logs.map((log) => (
-                      <Box key={log.id} p="2.5" borderRadius="10px" borderWidth="1px" borderColor="#E6EDF4" bg="#FFFFFF">
+                      <Box key={log.id} p="2.5" borderRadius="10px" borderWidth="1px" borderColor="#E7EDF3" bg="#FFFFFF">
                         <HStack justifyContent="space-between" gap="2" flexWrap="wrap">
-                          <Badge bg="#E4F3FF" color="#075A95" fontSize="2xs">{log.action}</Badge>
-                          <Text fontSize="2xs" color="#566779">{new Date(log.timestamp).toLocaleString()}</Text>
+                          <Badge bg="#EBF2F9" color="#0F3D6E" fontSize="2xs">{log.action}</Badge>
+                          <Text fontSize="2xs" color="#64748B">{new Date(log.timestamp).toLocaleString()}</Text>
                         </HStack>
-                        <Text fontSize="xs" color="#344553" mt="1">{log.details}</Text>
+                        <Text fontSize="xs" color="#111827" mt="1">{log.details}</Text>
                       </Box>
                     ))}
                   </Stack>

@@ -8,13 +8,13 @@ export type SarpanchBadgeTone =
   'pending' | 'approved' | 'inProgress' | 'completed' | 'rejected' | 'returned' | 'info';
 
 const BADGE_STYLES: Record<SarpanchBadgeTone, { bg: string; color: string; border: string }> = {
-  pending: { bg: '#FFF1DE', color: '#924400', border: '#F5C98E' },
-  approved: { bg: '#E4F6EB', color: '#19663D', border: '#A7DFBE' },
-  inProgress: { bg: '#E4F3FF', color: '#075A95', border: '#B4D9F7' },
-  completed: { bg: '#E4F6EB', color: '#19663D', border: '#A7DFBE' },
-  rejected: { bg: '#FFE8EE', color: '#AE1633', border: '#F5B5C2' },
-  returned: { bg: '#FFEDD5', color: '#C2410C', border: '#FED7AA' },
-  info: { bg: '#F1E8FF', color: '#6838A2', border: '#DDD6FE' },
+  pending: { bg: '#FFF5EB', color: '#E65100', border: '#F5C496' },
+  approved: { bg: '#ECF7EA', color: '#138808', border: '#B5DFB1' },
+  inProgress: { bg: '#EBF2F9', color: '#0F3D6E', border: '#BDD0E4' },
+  completed: { bg: '#ECF7EA', color: '#138808', border: '#B5DFB1' },
+  rejected: { bg: '#FEE2E2', color: '#B91C1C', border: '#FCA5A5' },
+  returned: { bg: '#FFF2E6', color: '#E65100', border: '#F5C496' },
+  info: { bg: '#EBF2F9', color: '#0F3D6E', border: '#DCE5EE' },
 };
 
 function renderBadgeIcon(tone: SarpanchBadgeTone) {
@@ -85,7 +85,7 @@ export function SarpanchStatCard({
       overflow="hidden"
       bg="#FFFFFF"
       borderWidth="1px"
-      borderColor="#E6EDF4"
+      borderColor="#E7EDF3"
       borderRadius="18px"
       boxShadow={JIVNARA_SHADOWS.cardAndKpi}
       p={{ base: '14px', md: '20px' }}
@@ -96,7 +96,7 @@ export function SarpanchStatCard({
       transition="box-shadow 180ms ease, border-color 180ms ease"
       style={{ backgroundImage: kpiStyle.gradient }}
       _hover={{
-        borderColor: href ? '#075A95' : '#D7E1EB',
+        borderColor: href ? '#0F3D6E' : '#DCE5EE',
         boxShadow: JIVNARA_SHADOWS.menuAndHover,
       }}
     >
@@ -126,13 +126,13 @@ export function SarpanchStatCard({
           {icon}
         </Flex>
         <Stack gap="0.5" minW="0">
-          <Text fontSize="0.875rem" fontWeight="600" color="#566779" lineHeight="1.35">
+          <Text fontSize="0.875rem" fontWeight="600" color="#64748B" lineHeight="1.35">
             {label}
           </Text>
           <Text
             fontSize={{ base: '1.625rem', md: '2rem' }}
             fontWeight="700"
-            color="#191D20"
+            color="#111827"
             lineHeight="1.2"
           >
             {value}
@@ -165,7 +165,7 @@ export function SarpanchAlertStrip({
       ? { bg: '#FFE8EE', border: '#F5B5C2', color: '#AE1633' }
       : tone === 'warning'
         ? { bg: '#FFF1DE', border: '#F5C98E', color: '#924400' }
-        : { bg: '#E4F3FF', border: '#B4D9F7', color: '#075A95' };
+        : { bg: '#EBF2F9', border: '#B4D9F7', color: '#0F3D6E' };
 
   return (
     <HStack
@@ -214,23 +214,23 @@ export function SarpanchVillageIllustration() {
     >
       <svg viewBox="0 0 240 130" width="100%" height="100%" fill="none">
         {/* Soft Sun / Halo */}
-        <circle cx="182" cy="36" r="18" fill="#FFD8BE" />
-        <circle cx="182" cy="36" r="11" fill="#FFAB76" />
+        <circle cx="182" cy="36" r="18" fill="#FFF2E6" />
+        <circle cx="182" cy="36" r="11" fill="#FF7A00" />
         {/* Soft Cloud Shapes */}
-        <rect x="26" y="22" width="54" height="16" rx="8" fill="#FFFFFF" fillOpacity="0.8" />
-        <rect x="115" y="18" width="42" height="12" rx="6" fill="#FFFFFF" fillOpacity="0.7" />
+        <rect x="26" y="22" width="54" height="16" rx="8" fill="#FFFFFF" fillOpacity="0.85" />
+        <rect x="115" y="18" width="42" height="12" rx="6" fill="#FFFFFF" fillOpacity="0.75" />
         {/* Hills / Horizon */}
         <path
           d="M8 112C35 90 78 92 115 108C152 90 198 88 232 112"
-          stroke="#C4B5FD"
+          stroke="#138808"
           strokeWidth="2.5"
           strokeLinecap="round"
         />
         {/* Trees */}
-        <circle cx="38" cy="82" r="14" fill="#EDE0FF" stroke="#5288E8" strokeWidth="2" />
-        <line x1="38" y1="90" x2="38" y2="112" stroke="#5288E8" strokeWidth="2" />
-        <circle cx="204" cy="86" r="12" fill="#CDEFFF" stroke="#5288E8" strokeWidth="2" />
-        <line x1="204" y1="92" x2="204" y2="112" stroke="#5288E8" strokeWidth="2" />
+        <circle cx="38" cy="82" r="14" fill="#ECF7EA" stroke="#138808" strokeWidth="2" />
+        <line x1="38" y1="90" x2="38" y2="112" stroke="#138808" strokeWidth="2" />
+        <circle cx="204" cy="86" r="12" fill="#ECF7EA" stroke="#138808" strokeWidth="2" />
+        <line x1="204" y1="92" x2="204" y2="112" stroke="#138808" strokeWidth="2" />
         {/* Panchayat Bhavan Main Structure */}
         <rect
           x="74"
@@ -239,14 +239,14 @@ export function SarpanchVillageIllustration() {
           height="54"
           rx="6"
           fill="#FFFFFF"
-          stroke="#3768C9"
+          stroke="#0F3D6E"
           strokeWidth="2"
         />
         {/* Roof & Pediment */}
         <path
           d="M66 58L120 34L174 58H66Z"
-          fill="#E3EDFF"
-          stroke="#3768C9"
+          fill="#EBF2F9"
+          stroke="#0F3D6E"
           strokeWidth="2"
           strokeLinejoin="round"
         />
@@ -257,8 +257,8 @@ export function SarpanchVillageIllustration() {
           width="12"
           height="22"
           rx="3"
-          fill="#CDEFFF"
-          stroke="#5288E8"
+          fill="#EBF2F9"
+          stroke="#0F3D6E"
           strokeWidth="1.5"
         />
         <rect
@@ -267,8 +267,8 @@ export function SarpanchVillageIllustration() {
           width="12"
           height="22"
           rx="3"
-          fill="#EDE0FF"
-          stroke="#5288E8"
+          fill="#FFF5EB"
+          stroke="#E65100"
           strokeWidth="1.5"
         />
         <path

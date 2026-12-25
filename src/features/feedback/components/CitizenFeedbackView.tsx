@@ -167,7 +167,7 @@ export function CitizenFeedbackView() {
               : 'Share feedback, community suggestions, or contact messages and track official replies.'
           }
           iconKey="feedback"
-          gradient="linear-gradient(120deg, #E0F2FE, #EDE9FE, #F6FAFD)"
+          gradient="linear-gradient(120deg, #EBF2F9, #FDFBF7, #FFF5EB)"
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: locale === 'hi' ? 'फीडबैक व सुझाव' : 'Citizen Feedback' },
@@ -252,9 +252,9 @@ export function CitizenFeedbackView() {
                 <Box
                   p="3.5"
                   borderRadius="md"
-                  bg="#F6FAFD"
+                  bg="#EBF2F9"
                   borderWidth="1px"
-                  borderColor="#D7E1EB"
+                  borderColor="#DCE5EE"
                 >
                   <Stack gap="2">
                     <SwitchField
@@ -268,7 +268,7 @@ export function CitizenFeedbackView() {
                       onCheckedChange={setHideIdentity}
                     />
                     <HStack gap="2" alignItems="flex-start">
-                      <LuEyeOff size={15} color="#566779" style={{ marginTop: '2px', flexShrink: 0 }} />
+                      <LuEyeOff size={15} color="#64748B" style={{ marginTop: '2px', flexShrink: 0 }} />
                       <Text textStyle="caption" color="fg.muted">
                         {locale === 'hi'
                           ? 'यह विकल्प सक्षम करने पर जहां संभव हो अधिकारियों को आपकी पहचान छुपाई जाती है, जबकि यह प्रविष्टि आपके नागरिक खाते से संबद्ध रहती है।'
@@ -334,10 +334,10 @@ export function CitizenFeedbackView() {
                     <Stack gap="2.5">
                       <Flex justifyContent="space-between" flexWrap="wrap" gap="2">
                         <HStack gap="2" flexWrap="wrap">
-                          <Badge bg="#E4F3FF" color="#075A95">
+                          <Badge bg="#EBF2F9" color="#0F3D6E">
                             {item.trackingCode}
                           </Badge>
-                          <Badge bg="#EDE9FE" color="#6D28D9">
+                          <Badge bg="#FFF2E6" color="#E65100">
                             {FEEDBACK_KIND_LABELS[item.kind][locale]}
                           </Badge>
                           {item.hideIdentity ? (
@@ -375,7 +375,7 @@ export function CitizenFeedbackView() {
                           borderWidth="1px"
                           borderColor="#A7F3D0"
                         >
-                          <Text textStyle="caption" fontWeight="bold" color="#19663D">
+                          <Text textStyle="caption" fontWeight="bold" color="#138808">
                             {locale === 'hi' ? 'आधिकारिक उत्तर:' : 'Official Response:'}{' '}
                             {item.responses[0]!.authorName}
                           </Text>
@@ -434,7 +434,7 @@ export function CitizenFeedbackView() {
                   </Text>
                 ) : (
                   detailItem.responses.map((rep) => (
-                    <Box key={rep.id} p="3" borderRadius="md" bg="#F6FAFD" borderWidth="1px">
+                    <Box key={rep.id} p="3" borderRadius="md" bg="#EBF2F9" borderWidth="1px">
                       <Text textStyle="caption" fontWeight="bold">
                         {rep.authorName} • {formatDate(rep.createdAt, { locale, includeTime: true })}
                       </Text>

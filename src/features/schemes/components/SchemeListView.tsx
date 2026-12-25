@@ -172,9 +172,9 @@ export function SchemeListView() {
                   py="1"
                   borderRadius="full"
                   borderWidth="1px"
-                  borderColor={selectedLevel === lvl.id ? '#075A95' : '#D7E1EB'}
-                  bg={selectedLevel === lvl.id ? '#075A95' : '#FFFFFF'}
-                  color={selectedLevel === lvl.id ? '#FFFFFF' : '#344553'}
+                  borderColor={selectedLevel === lvl.id ? '#0F3D6E' : '#DCE5EE'}
+                  bg={selectedLevel === lvl.id ? '#0F3D6E' : '#FFFFFF'}
+                  color={selectedLevel === lvl.id ? '#FFFFFF' : '#111827'}
                   fontSize="xs"
                   fontWeight="semibold"
                 >
@@ -196,14 +196,14 @@ export function SchemeListView() {
                 minH="9"
                 borderRadius="12px"
                 borderWidth="1px"
-                borderColor={selectedCategory === '' ? '#5288E8' : '#D7E1EB'}
-                bg={selectedCategory === '' ? '#DFE8FF' : '#FFFFFF'}
-                color={selectedCategory === '' ? '#174D88' : '#344553'}
+                borderColor={selectedCategory === '' ? '#5288E8' : '#DCE5EE'}
+                bg={selectedCategory === '' ? '#EBF2F9' : '#FFFFFF'}
+                color={selectedCategory === '' ? '#0F3D6E' : '#111827'}
                 fontSize="sm"
                 fontWeight="semibold"
                 _hover={{
-                  bg: selectedCategory === '' ? '#DFE8FF' : '#F6FAFD',
-                  color: selectedCategory === '' ? '#174D88' : '#075A95',
+                  bg: selectedCategory === '' ? '#EBF2F9' : '#EBF2F9',
+                  color: selectedCategory === '' ? '#0F3D6E' : '#0F3D6E',
                 }}
               >
                 {tCommon('all')}
@@ -225,14 +225,14 @@ export function SchemeListView() {
                     minH="9"
                     borderRadius="12px"
                     borderWidth="1px"
-                    borderColor={active ? '#5288E8' : '#D7E1EB'}
-                    bg={active ? '#DFE8FF' : '#FFFFFF'}
-                    color={active ? '#174D88' : '#344553'}
+                    borderColor={active ? '#5288E8' : '#DCE5EE'}
+                    bg={active ? '#EBF2F9' : '#FFFFFF'}
+                    color={active ? '#0F3D6E' : '#111827'}
                     fontSize="sm"
                     fontWeight="medium"
                     _hover={{
-                      bg: active ? '#DFE8FF' : '#F6FAFD',
-                      color: active ? '#174D88' : '#075A95',
+                      bg: active ? '#EBF2F9' : '#EBF2F9',
+                      color: active ? '#0F3D6E' : '#0F3D6E',
                     }}
                   >
                     {SCHEME_CATEGORY_LABELS[key][locale]}

@@ -492,7 +492,7 @@ export function ComplaintRegistrationView() {
                     value={selectedImages}
                     onChange={setSelectedImages}
                   />
-                  <Text fontSize="xs" color="#566779" mt="2">
+                  <Text fontSize="xs" color="#64748B" mt="2">
                     {locale === 'hi'
                       ? 'अधिकतम 5 फ़ाइलें संलग्न करें (दैनिक सीमा: 10 शिकायतें/दिन)।'
                       : 'Attach up to 5 files per complaint (Limit: 10 complaints/day).'}

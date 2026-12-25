@@ -15,6 +15,7 @@ import { useAuthStore } from '@/store';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale } from '@/types';
 import { getDashboardRoute } from '@/utils/authorization';
+import { sanitizeRedirectPath } from '@/utils/routes';
 import { authService } from '../services/auth.service';
 
 const citizenPwdSchema = z.object({
@@ -63,7 +64,14 @@ export function CitizenPasswordLoginForm({
         onSuccess();
         return;
       }
-      navigate(redirectTo || getDashboardRoute(user.role));
+      const rawRedirect =
+        typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('redirect')
+          : null;
+      const target = rawRedirect
+        ? sanitizeRedirectPath(rawRedirect, ROUTES.CITIZEN.DASHBOARD)
+        : redirectTo || getDashboardRoute(user.role);
+      navigate(target, { replace: true });
     } catch (error) {
       if (error instanceof AppApiError) {
         setErrorMsg(t.has(error.messageKey) ? t(error.messageKey) : error.message);
@@ -86,7 +94,7 @@ export function CitizenPasswordLoginForm({
             placeholder={locale === 'hi' ? 'मोबाइल नंबर या ईमेल दर्ज करें' : 'Enter mobile number or email'}
             autoComplete="username"
             size="lg"
-            startElement={<LuSmartphone size={16} strokeWidth={ICON_STROKE_WIDTH} color="#566779" />}
+            startElement={<LuSmartphone size={16} strokeWidth={ICON_STROKE_WIDTH} color="#64748B" />}
             required
             error={errors.identifier?.message ? t(errors.identifier.message) : undefined}
             {...register('identifier')}
@@ -94,12 +102,12 @@ export function CitizenPasswordLoginForm({
 
           <Stack gap="1.5">
             <HStack justifyContent="space-between" alignItems="center">
-              <Text fontSize="sm" fontWeight="semibold" color="#23374B">
+              <Text fontSize="sm" fontWeight="semibold" color="#0F3D6E">
                 {tAuth('passwordLabel')} *
               </Text>
               <Link
                 to={ROUTES.AUTH.FORGOT_PASSWORD}
-                style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#075A95' }}
+                style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#0F3D6E' }}
               >
                 {tAuth('forgotPassword')}
               </Link>
@@ -110,13 +118,13 @@ export function CitizenPasswordLoginForm({
               placeholder={tAuth('passwordPlaceholder')}
               autoComplete="current-password"
               size="lg"
-              startElement={<LuLock size={16} strokeWidth={ICON_STROKE_WIDTH} color="#566779" />}
+              startElement={<LuLock size={16} strokeWidth={ICON_STROKE_WIDTH} color="#64748B" />}
               endElement={
                 <chakra.button
                   type="button"
                   aria-label={showPassword ? tAuth('hidePassword') : tAuth('showPassword')}
                   onClick={() => setShowPassword((prev) => !prev)}
-                  color="#566779"
+                  color="#64748B"
                   cursor="pointer"
                   display="inline-flex"
                   alignItems="center"

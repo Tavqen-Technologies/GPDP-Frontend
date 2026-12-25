@@ -64,7 +64,7 @@ export function DocumentLibraryView() {
               : 'Search, preview, and download official application forms, government orders, reports, and circulars.'
           }
           iconKey="documents"
-          gradient="linear-gradient(120deg, #E0F2FE, #EDE9FE, #F6FAFD)"
+          gradient="linear-gradient(120deg, #EBF2F9, #FDFBF7, #FFF5EB)"
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: locale === 'hi' ? 'दस्तावेज़ पुस्तकालय' : 'Document Library' },
@@ -134,7 +134,7 @@ export function DocumentLibraryView() {
                   <Stack gap="3" h="full" justifyContent="space-between">
                     <Stack gap="2">
                       <Flex justifyContent="space-between" flexWrap="wrap" gap="2">
-                        <Badge bg="#E4F3FF" color="#075A95">
+                        <Badge bg="#EBF2F9" color="#0F3D6E">
                           {DOCUMENT_CATEGORY_LABELS[doc.category][locale]}
                         </Badge>
                         <Text textStyle="caption" color="fg.muted">
@@ -143,7 +143,7 @@ export function DocumentLibraryView() {
                       </Flex>
 
                       <HStack gap="2" alignItems="flex-start">
-                        <LuFileText size={18} color="#075A95" style={{ flexShrink: 0, marginTop: '2px' }} />
+                        <LuFileText size={18} color="#0F3D6E" style={{ flexShrink: 0, marginTop: '2px' }} />
                         <Text as="h3" textStyle="heading4">
                           {doc.title[locale]}
                         </Text>

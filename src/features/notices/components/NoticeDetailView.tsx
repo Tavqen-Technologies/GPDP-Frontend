@@ -168,7 +168,7 @@ export function NoticeDetailView({ noticeId }: { noticeId: string }) {
               {(notice.wardNumber || notice.villageName || notice.expiresAt) ? (
                 <HStack gap="2" flexWrap="wrap">
                   {notice.villageName ? (
-                    <Badge bg="#E4F3FF" color="#075A95" size="sm" borderRadius="full" px="2.5">
+                    <Badge bg="#EBF2F9" color="#0F3D6E" size="sm" borderRadius="full" px="2.5">
                       {notice.villageName}
                     </Badge>
                   ) : null}

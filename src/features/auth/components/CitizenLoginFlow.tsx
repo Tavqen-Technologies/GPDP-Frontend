@@ -90,7 +90,7 @@ export function CitizenLoginFlow({
       typeof window !== 'undefined'
         ? new URLSearchParams(window.location.search).get('redirect')
         : null;
-    return sanitizeRedirectPath(rawRedirect, ROUTES.CITIZEN.ROOT);
+    return sanitizeRedirectPath(rawRedirect, ROUTES.CITIZEN.DASHBOARD);
   };
 
   const handleVerifyOtp = async () => {
@@ -104,21 +104,27 @@ export function CitizenLoginFlow({
     setIsVerifying(true);
     try {
       const response = await authService.verifyOtp({ mobile, otp });
-      const { user, isNewUser } = response.data;
-      mockLogin({ user });
+      const { user, isNewUser, sessionId, expiresAt, redirectTo } = response.data;
+      mockLogin({ user, role: user.role, sessionId, expiresAt });
       if (onSuccess) {
         onSuccess();
         return;
       }
-      const returnTarget = getReturnTarget();
+      const rawRedirect =
+        typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('redirect')
+          : null;
+      const returnTarget = rawRedirect
+        ? getReturnTarget()
+        : sanitizeRedirectPath(redirectTo, ROUTES.CITIZEN.DASHBOARD);
       if (isNewUser || !user.isProfileComplete) {
         const completeUrl =
-          returnTarget !== ROUTES.CITIZEN.ROOT
+          returnTarget !== ROUTES.CITIZEN.DASHBOARD
             ? `${ROUTES.AUTH.COMPLETE_PROFILE}?redirect=${encodeURIComponent(returnTarget)}`
             : ROUTES.AUTH.COMPLETE_PROFILE;
         navigate(completeUrl);
       } else {
-        navigate(returnTarget);
+        navigate(returnTarget, { replace: true });
       }
     } catch (error) {
       if (error instanceof AppApiError) {
@@ -180,9 +186,19 @@ export function CitizenLoginFlow({
           </Stack>
         </form>
       ) : (
-        <Stack gap="4">
-          <Box p="3" borderRadius="md" bg="#F6FAFD" borderWidth="1px" borderColor="#E6EDF4">
-            <Text textStyle="bodySmall" color="#344553" fontWeight="medium">
+        <Stack gap="3.5">
+          <Box
+            p="2.5"
+            borderRadius="12px"
+            bg="#EBF2F9"
+            borderWidth="1px"
+            borderColor="#DCE5EE"
+            textAlign="center"
+          >
+            <Text fontSize="xs" fontWeight="700" color="#0F3D6E">
+              {tAuth('verifyOtpTitle')}
+            </Text>
+            <Text textStyle="bodySmall" color="#111827" fontWeight="semibold">
               {tAuth('mobileLabel')}: {maskedMobile || `******${mobile.slice(-4)}`}
             </Text>
           </Box>

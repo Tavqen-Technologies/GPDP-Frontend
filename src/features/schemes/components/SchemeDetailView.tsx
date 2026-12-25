@@ -121,7 +121,7 @@ export function SchemeDetailView({ schemeId }: { schemeId: string }) {
                 {scheme.department[locale]}
               </Badge>
               {scheme.schemeLevel ? (
-                <Badge bg="#EDE9FE" color="#6D28D9" size="sm" borderRadius="full" px="2.5">
+                <Badge bg="#FFF2E6" color="#E65100" size="sm" borderRadius="full" px="2.5">
                   {scheme.schemeLevel === 'CENTRAL'
                     ? locale === 'hi'
                       ? 'केंद्र सरकार'

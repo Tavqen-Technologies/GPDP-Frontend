@@ -81,8 +81,8 @@ export function RoleNotificationsView({ roleSlug }: { roleSlug: PortalRoleSlug }
               key={item.id}
               p="4"
               borderWidth="1px"
-              borderColor={item.isRead ? '#E6EDF4' : '#075A95'}
-              bg={item.isRead ? '#FFFFFF' : '#E4F3FF'}
+              borderColor={item.isRead ? '#E7EDF3' : '#0F3D6E'}
+              bg={item.isRead ? '#FFFFFF' : '#EBF2F9'}
               borderRadius="14px"
               justifyContent="space-between"
               alignItems={{ base: 'flex-start', sm: 'center' }}
@@ -91,11 +91,11 @@ export function RoleNotificationsView({ roleSlug }: { roleSlug: PortalRoleSlug }
             >
               <Stack gap="1">
                 <HStack gap="2">
-                  <LuBell size={16} color="#075A95" />
-                  <Text fontWeight="700" color="#191D20">{item.title[locale]}</Text>
+                  <LuBell size={16} color="#0F3D6E" />
+                  <Text fontWeight="700" color="#111827">{item.title[locale]}</Text>
                   <PortalStatusBadge tone={item.isRead ? 'info' : 'pending'} label={item.isRead ? (locale === 'hi' ? 'पठित' : 'Read') : (locale === 'hi' ? 'नया' : 'New')} />
                 </HStack>
-                <Text fontSize="0.875rem" color="#344553">{item.message[locale]}</Text>
+                <Text fontSize="0.875rem" color="#111827">{item.message[locale]}</Text>
               </Stack>
               <HStack gap="2">
                 {!item.isRead ? (
@@ -103,7 +103,7 @@ export function RoleNotificationsView({ roleSlug }: { roleSlug: PortalRoleSlug }
                     {locale === 'hi' ? 'पठित' : 'Mark Read'}
                   </AppButton>
                 ) : null}
-                <Link to={item.targetHref} style={{ fontSize: '0.875rem', fontWeight: 700, color: '#075A95' }}>
+                <Link to={item.targetHref} style={{ fontSize: '0.875rem', fontWeight: 700, color: '#0F3D6E' }}>
                   {locale === 'hi' ? 'देखें →' : 'Open →'}
                 </Link>
               </HStack>
@@ -160,17 +160,17 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
       <PortalSectionCard title={locale === 'hi' ? `${meta.title.hi} आधिकारिक परिचय` : `${meta.title.en} Profile`}>
         <Stack gap="3">
           <HStack gap="2">
-            <LuShieldCheck size={18} color="#075A95" />
-            <Text fontWeight="700" color="#191D20">{p.fullName}</Text>
+            <LuShieldCheck size={18} color="#0F3D6E" />
+            <Text fontWeight="700" color="#111827">{p.fullName}</Text>
           </HStack>
-          <Text fontSize="0.875rem" color="#344553">{p.designation[locale]} • {p.villageName[locale]}</Text>
-          <Box p="3" bg="#F6FAFD" borderRadius="12px" borderWidth="1px" borderColor="#E6EDF4">
-            <Text fontSize="0.75rem" color="#566779">{locale === 'hi' ? 'संदर्भ / नियुक्ति कोड' : 'Reference Code'}</Text>
-            <Text fontWeight="700" color="#075A95">{p.employeeOrRefCode}</Text>
+          <Text fontSize="0.875rem" color="#111827">{p.designation[locale]} • {p.villageName[locale]}</Text>
+          <Box p="3" bg="#EBF2F9" borderRadius="12px" borderWidth="1px" borderColor="#E7EDF3">
+            <Text fontSize="0.75rem" color="#64748B">{locale === 'hi' ? 'संदर्भ / नियुक्ति कोड' : 'Reference Code'}</Text>
+            <Text fontWeight="700" color="#0F3D6E">{p.employeeOrRefCode}</Text>
           </Box>
-          <Box p="3" bg="#F6FAFD" borderRadius="12px" borderWidth="1px" borderColor="#E6EDF4">
-            <Text fontSize="0.75rem" color="#566779">{locale === 'hi' ? 'पंजीकृत मोबाइल / कार्यालय समय' : 'Mobile & Office Hours'}</Text>
-            <Text fontWeight="600" color="#191D20">{p.mobileMasked} • {p.officeHours}</Text>
+          <Box p="3" bg="#EBF2F9" borderRadius="12px" borderWidth="1px" borderColor="#E7EDF3">
+            <Text fontSize="0.75rem" color="#64748B">{locale === 'hi' ? 'पंजीकृत मोबाइल / कार्यालय समय' : 'Mobile & Office Hours'}</Text>
+            <Text fontWeight="600" color="#111827">{p.mobileMasked} • {p.officeHours}</Text>
           </Box>
         </Stack>
       </PortalSectionCard>
@@ -229,25 +229,25 @@ export function RoleSettingsView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
   return (
     <PortalSectionCard title={locale === 'hi' ? 'पोर्टल प्राथमिकताएं एवं सूचना सेटिंग्स' : 'Portal Preferences & Alert Settings'}>
       <Stack gap="4" maxW="520px">
-        <HStack justifyContent="space-between" p="3.5" bg="#F6FAFD" borderRadius="12px" borderWidth="1px" borderColor="#E6EDF4">
+        <HStack justifyContent="space-between" p="3.5" bg="#EBF2F9" borderRadius="12px" borderWidth="1px" borderColor="#E7EDF3">
           <HStack gap="2">
-            <LuSettings size={17} color="#075A95" />
-            <Text fontWeight="600" color="#191D20">{locale === 'hi' ? 'सघन तालिका दृश्य' : 'Compact Table Density'}</Text>
+            <LuSettings size={17} color="#0F3D6E" />
+            <Text fontWeight="600" color="#111827">{locale === 'hi' ? 'सघन तालिका दृश्य' : 'Compact Table Density'}</Text>
           </HStack>
           <AppButton size="sm" variant={s.compactDensity ? 'primary' : 'outline'} onClick={() => updateMutation.mutate({ compactDensity: !s.compactDensity })}>
             {s.compactDensity ? 'ON' : 'OFF'}
           </AppButton>
         </HStack>
 
-        <HStack justifyContent="space-between" p="3.5" bg="#F6FAFD" borderRadius="12px" borderWidth="1px" borderColor="#E6EDF4">
-          <Text fontWeight="600" color="#191D20">{locale === 'hi' ? 'कार्यप्रवाह ईमेल अलर्ट' : 'Workflow Email Alerts'}</Text>
+        <HStack justifyContent="space-between" p="3.5" bg="#EBF2F9" borderRadius="12px" borderWidth="1px" borderColor="#E7EDF3">
+          <Text fontWeight="600" color="#111827">{locale === 'hi' ? 'कार्यप्रवाह ईमेल अलर्ट' : 'Workflow Email Alerts'}</Text>
           <AppButton size="sm" variant={s.emailAlerts ? 'primary' : 'outline'} onClick={() => updateMutation.mutate({ emailAlerts: !s.emailAlerts })}>
             {s.emailAlerts ? 'ON' : 'OFF'}
           </AppButton>
         </HStack>
 
-        <HStack justifyContent="space-between" p="3.5" bg="#F6FAFD" borderRadius="12px" borderWidth="1px" borderColor="#E6EDF4">
-          <Text fontWeight="600" color="#191D20">{locale === 'hi' ? 'SMS अनुस्मारक (सिम्युलेटेड)' : 'SMS Reminders (Simulated)'}</Text>
+        <HStack justifyContent="space-between" p="3.5" bg="#EBF2F9" borderRadius="12px" borderWidth="1px" borderColor="#E7EDF3">
+          <Text fontWeight="600" color="#111827">{locale === 'hi' ? 'SMS अनुस्मारक (सिम्युलेटेड)' : 'SMS Reminders (Simulated)'}</Text>
           <AppButton size="sm" variant={s.smsAlerts ? 'primary' : 'outline'} onClick={() => updateMutation.mutate({ smsAlerts: !s.smsAlerts })}>
             {s.smsAlerts ? 'ON' : 'OFF'}
           </AppButton>

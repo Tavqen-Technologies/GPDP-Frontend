@@ -7,10 +7,10 @@ export const cardSlotRecipe = defineSlotRecipe({
       display: 'flex',
       flexDirection: 'column',
       bg: '#FFFFFF',
-      color: '#344553',
+      color: '#111827',
       borderRadius: 'xl', // 18px
       borderWidth: '1px',
-      borderColor: '#E6EDF4',
+      borderColor: '#DCE5EE',
       overflow: 'hidden',
       transitionProperty: 'box-shadow, border-color, background-color',
       transitionDuration: 'normal',
@@ -38,11 +38,11 @@ export const cardSlotRecipe = defineSlotRecipe({
     title: {
       fontFamily: 'heading',
       fontWeight: '700',
-      color: '#191D20',
+      color: '#0F3D6E',
       lineHeight: '1.35',
     },
     description: {
-      color: '#566779',
+      color: '#64748B',
       fontSize: 'sm',
       lineHeight: '1.55',
     },
@@ -66,40 +66,40 @@ export const cardSlotRecipe = defineSlotRecipe({
       elevated: {
         root: {
           bg: '#FFFFFF',
-          borderColor: '#E6EDF4',
+          borderColor: '#DCE5EE',
           boxShadow: 'card',
         },
       },
       outline: {
         root: {
           bg: '#FFFFFF',
-          borderColor: '#E6EDF4',
+          borderColor: '#DCE5EE',
           boxShadow: 'card',
         },
       },
       subtle: {
         root: {
-          bg: '#F6FAFD',
-          borderColor: '#D7E1EB',
+          bg: '#EBF2F9',
+          borderColor: '#DCE5EE',
           boxShadow: 'none',
         },
       },
       interactive: {
         root: {
           bg: '#FFFFFF',
-          borderColor: '#E6EDF4',
+          borderColor: '#DCE5EE',
           boxShadow: 'card',
           cursor: 'pointer',
           _hover: {
-            borderColor: '#075A95',
+            borderColor: '#0F3D6E',
             boxShadow: 'cardHover',
           },
           _focusVisible: {
-            outline: '3px solid #1263AC',
+            outline: '3px solid #0F3D6E',
             outlineOffset: '3px',
           },
           _active: {
-            bg: '#F6FAFD',
+            bg: '#EBF2F9',
           },
         },
       },

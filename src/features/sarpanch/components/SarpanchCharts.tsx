@@ -42,7 +42,7 @@ export function SarpanchComplaintsBarChart({
               h="full"
               gap="1.5"
             >
-              <Text fontSize="0.75rem" fontWeight="700" color="#27364D" lineHeight="1.2">
+              <Text fontSize="0.75rem" fontWeight="700" color="#0F3D6E" lineHeight="1.2">
                 {point.open}
               </Text>
               <Box
@@ -50,9 +50,9 @@ export function SarpanchComplaintsBarChart({
                 maxW={{ base: '28px', md: '44px' }}
                 h={`${heightPercent}%`}
                 borderTopRadius="8px"
-                bg="#075A95"
+                bg="#0F3D6E"
                 transition="height 220ms ease, background 150ms ease"
-                _hover={{ bg: '#064979' }}
+                _hover={{ bg: '#0B2E54' }}
                 title={`${point.label[locale]}: ${point.open}`}
               />
             </Flex>
@@ -86,8 +86,8 @@ export function SarpanchComplaintsBarChart({
 
       <HStack justifyContent="center" gap="4" pt="3">
         <HStack gap="1.5">
-          <Box w="10px" h="10px" borderRadius="3px" bg="#075A95" />
-          <Text fontSize="0.75rem" fontWeight="600" color="#344553">
+          <Box w="10px" h="10px" borderRadius="3px" bg="#0F3D6E" />
+          <Text fontSize="0.75rem" fontWeight="600" color="#111827">
             {locale === 'hi' ? 'मासिक खुली शिकायतें' : 'Monthly Open Complaints'}
           </Text>
         </HStack>
@@ -118,13 +118,13 @@ export function SarpanchBudgetDonutChart({
     <Stack gap="4" alignItems="center" justifyContent="center" py="2">
       <Box position="relative" w="148px" h="148px" role="img" aria-label={`${clamped}%`}>
         <svg viewBox="0 0 130 130" width="148" height="148">
-          <circle cx="65" cy="65" r={radius} fill="none" stroke="#E4F3FF" strokeWidth="16" />
+          <circle cx="65" cy="65" r={radius} fill="none" stroke="#EBF2F9" strokeWidth="16" />
           <circle
             cx="65"
             cy="65"
             r={radius}
             fill="none"
-            stroke="#075A95"
+            stroke="#0F3D6E"
             strokeWidth="16"
             strokeDasharray={`${dashLength} ${circumference - dashLength}`}
             strokeDashoffset={circumference * 0.25}
@@ -132,7 +132,7 @@ export function SarpanchBudgetDonutChart({
           />
         </svg>
         <Flex position="absolute" inset="0" alignItems="center" justifyContent="center">
-          <Text fontSize="1.5rem" fontWeight="700" color="#191D20">
+          <Text fontSize="1.5rem" fontWeight="700" color="#111827">
             {clamped}%
           </Text>
         </Flex>
@@ -143,10 +143,10 @@ export function SarpanchBudgetDonutChart({
           px="3"
           py="1"
           borderRadius="full"
-          bg="#DFE8FF"
-          color="#174D88"
+          bg="#EBF2F9"
+          color="#0F3D6E"
           borderWidth="1px"
-          borderColor="#D7E1EB"
+          borderColor="#DCE5EE"
           fontSize="0.8125rem"
           fontWeight="600"
         >
@@ -188,10 +188,10 @@ export function SarpanchProgressBar({
   return (
     <Stack gap="1.5">
       <Flex alignItems="center" justifyContent="space-between" gap="2">
-        <Text fontSize="0.875rem" fontWeight="semibold" color="#27364D" lineHeight="1.45">
+        <Text fontSize="0.875rem" fontWeight="semibold" color="#0F3D6E" lineHeight="1.45">
           {label}
         </Text>
-        <Text fontSize="0.875rem" fontWeight="700" color={delayed ? '#C2410C' : '#2855AB'}>
+        <Text fontSize="0.875rem" fontWeight="700" color={delayed ? '#C2410C' : '#0F3D6E'}>
           {clamped}%
         </Text>
       </Flex>

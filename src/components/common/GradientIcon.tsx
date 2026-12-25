@@ -61,7 +61,7 @@ export function GradientIcon({
       <Text
         fontSize="0.875rem"
         fontWeight="600"
-        color="#23374B"
+        color="#0F3D6E"
         lineHeight="1.35"
         textAlign="center"
       >

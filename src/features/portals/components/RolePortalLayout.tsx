@@ -5,11 +5,15 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { FontSizeControl, LanguageSwitcher, SkipToContent } from '@/components/accessibility';
+import { BrandLogo } from '@/components/common/BrandLogo';
 import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
 import { AppDrawer } from '@/components/feedback/drawer';
 import { NotificationBellButton, ProfileMenu } from '@/components/layouts/shared/LayoutControls';
 import { APP_CONFIG } from '@/config/app.config';
 import { getGpdpIconMeta } from '@/config/icon.config';
+import { ROUTES } from '@/config/routes.config';
+import { API_ENDPOINTS } from '@/services/api/endpoints';
+import { apiPost } from '@/services/api/request';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { useMocksReady } from '@/mocks/MockProvider';
 import { useAuthStore, useUiStore } from '@/store';
@@ -25,7 +29,7 @@ function renderNavIcon(iconKey: PortalNavItemConfig['iconKey'], active: boolean)
     <IconComp
       size={20}
       strokeWidth={ICON_STROKE_WIDTH}
-      color={active ? '#174D88' : '#566779'}
+      color={active ? '#E65100' : '#0F3D6E'}
       aria-hidden="true"
     />
   );
@@ -75,9 +79,10 @@ export function RolePortalLayout({
     ) ?? sidebarItems[0];
 
   const handleConfirmLogout = () => {
+    void apiPost(API_ENDPOINTS.AUTH.LOGOUT).catch(() => undefined);
     clearSession();
     setLogoutOpen(false);
-    navigate(meta.rootRoute, { replace: true });
+    navigate(ROUTES.AUTH.LOGIN, { replace: true });
   };
 
   return (
@@ -85,9 +90,9 @@ export function RolePortalLayout({
       h={{ base: 'auto', lg: '100dvh' }}
       minH="100dvh"
       w="full"
-      bg="#FFFFFF"
+      bg="#FDFBF7"
       overflow={{ base: 'visible', lg: 'hidden' }}
-      data-portal="sarpanch"
+      data-portal={roleSlug}
     >
       <SkipToContent targetId="main-content" />
 
@@ -101,7 +106,7 @@ export function RolePortalLayout({
         flexShrink={0}
         bg="#FFFFFF"
         borderRightWidth="1px"
-        borderColor="#E6EDF4"
+        borderColor="#E7EDF3"
         transition="width 180ms ease"
       >
         <Flex
@@ -111,29 +116,21 @@ export function RolePortalLayout({
           justifyContent={isSidebarOpen ? 'flex-start' : 'center'}
           gap="3"
           borderBottomWidth="1px"
-          borderColor="#E6EDF4"
+          borderColor="#E7EDF3"
           flexShrink={0}
         >
-          <Flex
-            w="38px"
-            h="38px"
+          <BrandLogo
+            size="38px"
             borderRadius="12px"
-            bg="#E4F3FF"
-            borderWidth="1px"
-            borderColor="#D7E1EB"
-            color="#075A95"
-            alignItems="center"
-            justifyContent="center"
-            flexShrink={0}
-          >
-            {renderNavIcon('dashboard', true)}
-          </Flex>
+            borderColor="#DCE5EE"
+            decorative
+          />
           {isSidebarOpen ? (
             <Stack gap="0" minW="0" flex="1">
-              <Text fontSize="0.9375rem" fontWeight="700" color="#191D20" lineHeight="1.3">
+              <Text fontSize="0.9375rem" fontWeight="700" color="#111827" lineHeight="1.3">
                 {meta.portalName[locale]}
               </Text>
-              <Text fontSize="0.72rem" color="#566779" lineHeight="1.3">
+              <Text fontSize="0.72rem" color="#64748B" lineHeight="1.3">
                 {tApp('shortName')} • {APP_CONFIG.activeVillage.name[locale]}
               </Text>
             </Stack>
@@ -162,9 +159,9 @@ export function RolePortalLayout({
                     borderRadius: '12px',
                     fontSize: '0.92rem',
                     fontWeight: isActive ? 700 : 500,
-                    background: isActive ? '#DFE8FF' : 'transparent',
-                    color: isActive ? '#174D88' : '#344553',
-                    borderLeft: isActive && isSidebarOpen ? '3px solid #075A95' : 'none',
+                    background: isActive ? '#FFF2E6' : 'transparent',
+                    color: isActive ? '#E65100' : '#0F3D6E',
+                    borderLeft: isActive && isSidebarOpen ? '3px solid #E65100' : 'none',
                     textDecoration: 'none',
                   }}
                 >
@@ -182,7 +179,7 @@ export function RolePortalLayout({
                   <Tooltip.Root key={item.id} positioning={{ placement: 'right' }}>
                     <Tooltip.Trigger asChild>{linkNode}</Tooltip.Trigger>
                     <Tooltip.Positioner>
-                      <Tooltip.Content bg="#27364D" color="#FFFFFF" px="2.5" py="1" borderRadius="6px">
+                      <Tooltip.Content bg="#0F3D6E" color="#FFFFFF" px="2.5" py="1" borderRadius="6px">
                         {label}
                       </Tooltip.Content>
                     </Tooltip.Positioner>
@@ -230,7 +227,7 @@ export function RolePortalLayout({
           as="header"
           bg="#FFFFFF"
           borderBottomWidth="1px"
-          borderColor="#E6EDF4"
+          borderColor="#E7EDF3"
           boxShadow={JIVNARA_SHADOWS.searchAndButton}
           h={{ base: '60px', lg: '70px' }}
           flexShrink={0}
@@ -253,9 +250,9 @@ export function RolePortalLayout({
                     alignItems: 'center',
                     justifyContent: 'center',
                     borderRadius: '12px',
-                    border: '1px solid #D7E1EB',
-                    background: '#F6FAFD',
-                    color: '#075A95',
+                    border: '1px solid #DCE5EE',
+                    background: '#EBF2F9',
+                    color: '#0F3D6E',
                     cursor: 'pointer',
                   }}
                 >
@@ -275,9 +272,9 @@ export function RolePortalLayout({
                     alignItems: 'center',
                     justifyContent: 'center',
                     borderRadius: '12px',
-                    border: '1px solid #D7E1EB',
-                    background: '#F6FAFD',
-                    color: '#075A95',
+                    border: '1px solid #DCE5EE',
+                    background: '#EBF2F9',
+                    color: '#0F3D6E',
                     cursor: 'pointer',
                   }}
                 >
@@ -291,14 +288,14 @@ export function RolePortalLayout({
 
               <Stack gap="0" minW="0">
                 <HStack gap="2" alignItems="center" minW="0">
-                  <Text fontSize={{ base: '0.95rem', md: '1.125rem' }} fontWeight="700" color="#191D20" lineHeight="1.35">
+                  <Text fontSize={{ base: '0.95rem', md: '1.125rem' }} fontWeight="700" color="#0F3D6E" lineHeight="1.35">
                     {locale === 'hi' ? activeNavItem?.labelHi : activeNavItem?.labelEn}
                   </Text>
-                  <Badge display={{ base: 'none', md: 'inline-flex' }} bg="#DFE8FF" color="#174D88" borderRadius="full" px="2.5" py="0.5" fontSize="0.72rem" fontWeight="700">
+                  <Badge display={{ base: 'none', md: 'inline-flex' }} bg="#FFF2E6" color="#E65100" borderRadius="full" px="2.5" py="0.5" fontSize="0.72rem" fontWeight="700">
                     {meta.title[locale]}
                   </Badge>
                 </HStack>
-                <Text display={{ base: 'none', sm: 'block' }} fontSize="0.75rem" color="#566779">
+                <Text display={{ base: 'none', sm: 'block' }} fontSize="0.75rem" color="#64748B">
                   {meta.portalName[locale]} / {locale === 'hi' ? activeNavItem?.labelHi : activeNavItem?.labelEn}
                 </Text>
               </Stack>
@@ -346,7 +343,7 @@ export function RolePortalLayout({
             {children ?? <Outlet />}
           </Box>
 
-          <Box bg="#F6FAFD" borderTopWidth="1px" borderColor="#D7E1EB" px={{ base: '4', md: '6' }} py="4" pb={{ base: '84px', lg: '4' }}>
+          <Box bg="#EBF2F9" borderTopWidth="1px" borderColor="#DCE5EE" px={{ base: '4', md: '6' }} py="4" pb={{ base: '84px', lg: '4' }}>
             <Flex
               maxW="1320px"
               mx="auto"
@@ -355,13 +352,13 @@ export function RolePortalLayout({
               gap="2"
               flexWrap="wrap"
               fontSize="0.8125rem"
-              color="#566779"
+              color="#64748B"
             >
               <Text>
                 © {new Date().getFullYear()} {tApp('name')} • {meta.portalName[locale]}
               </Text>
               <Text>
-                Designed &amp; Developed by <strong style={{ color: '#075A95' }}>TAVQEN Technologies</strong>
+                Designed &amp; Developed by <strong style={{ color: '#0F3D6E' }}>TAVQEN Technologies</strong>
               </Text>
             </Flex>
           </Box>
@@ -390,8 +387,8 @@ export function RolePortalLayout({
                   padding: '8px 12px',
                   borderRadius: '10px',
                   fontWeight: isActive ? 700 : 500,
-                  background: isActive ? '#E3EDFF' : 'transparent',
-                  color: isActive ? '#2855AB' : '#334155',
+                  background: isActive ? '#FFF2E6' : 'transparent',
+                  color: isActive ? '#E65100' : '#0F3D6E',
                   textDecoration: 'none',
                 }}
               >
@@ -439,7 +436,7 @@ export function RolePortalLayout({
         insetX="0"
         bg="#FFFFFFEB"
         borderTopWidth="1px"
-        borderColor="#E6EDF4"
+        borderColor="#E7EDF3"
         boxShadow={JIVNARA_SHADOWS.bottomNav}
         style={TRANSLUCENT_SURFACES.stickyNav}
         zIndex="30"
@@ -462,8 +459,8 @@ export function RolePortalLayout({
                   flex: 1,
                   minHeight: '52px',
                   borderRadius: '12px',
-                  background: isActive ? '#DFE8FF' : 'transparent',
-                  color: isActive ? '#174D88' : '#566779',
+                  background: isActive ? '#EBF2F9' : 'transparent',
+                  color: isActive ? '#0F3D6E' : '#64748B',
                   textDecoration: 'none',
                 }}
               >

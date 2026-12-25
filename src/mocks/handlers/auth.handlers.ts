@@ -694,9 +694,17 @@ export const authHandlers = [
     }
 
     if (matchedIdentityUser && matchedIdentityUser.role === USER_ROLES.CITIZEN) {
+      const session = createUserSession(matchedIdentityUser);
       db.users[matchedIdentityUser.id] = { ...matchedIdentityUser };
       db.activeUserId = matchedIdentityUser.id;
-      return jsonOk({ user: sanitizeUserForClient(matchedIdentityUser), isNewUser: false });
+      persistIdentityMockDb();
+      return jsonOk({
+        user: sanitizeUserForClient(matchedIdentityUser),
+        isNewUser: false,
+        sessionId: session.sessionId,
+        expiresAt: session.expiresAt,
+        redirectTo: ROLE_DASHBOARD_MAP[USER_ROLES.CITIZEN],
+      });
     }
 
     // Citizen flow
@@ -717,12 +725,35 @@ export const authHandlers = [
       db.users[newCitizenId] = newUser;
       db.savedNoticeIdsByUser[newCitizenId] = db.savedNoticeIdsByUser[newCitizenId] ?? [];
       db.activeUserId = newCitizenId;
-      return jsonOk({ user: newUser, isNewUser: !newUser.isProfileComplete });
+      return jsonOk({
+        user: newUser,
+        isNewUser: !newUser.isProfileComplete,
+        redirectTo: ROLE_DASHBOARD_MAP[USER_ROLES.CITIZEN],
+      });
+    }
+
+    const identityCitizen = findIdentityUserById('usr-demo-citizen-001');
+    if (identityCitizen) {
+      const session = createUserSession(identityCitizen);
+      db.users[identityCitizen.id] = { ...identityCitizen };
+      db.activeUserId = identityCitizen.id;
+      persistIdentityMockDb();
+      return jsonOk({
+        user: sanitizeUserForClient(identityCitizen),
+        isNewUser: false,
+        sessionId: session.sessionId,
+        expiresAt: session.expiresAt,
+        redirectTo: ROLE_DASHBOARD_MAP[USER_ROLES.CITIZEN],
+      });
     }
 
     const existingCitizen = db.users['usr-demo-citizen-001']!;
     db.activeUserId = existingCitizen.id;
-    return jsonOk({ user: existingCitizen, isNewUser: false });
+    return jsonOk({
+      user: existingCitizen,
+      isNewUser: false,
+      redirectTo: ROLE_DASHBOARD_MAP[USER_ROLES.CITIZEN],
+    });
   }),
 
   http.post(apiPattern(API_ENDPOINTS.AUTH.COMPLETE_PROFILE), async ({ request }) => {
@@ -1021,6 +1052,6 @@ export const authHandlers = [
 ];
 
 const ROUTES_FALLBACK = {
-  CITIZEN_HOME: '/',
+  CITIZEN_HOME: '/citizen/dashboard',
   BUSINESS_PENDING: '/business/pending-verification',
 } as const;

@@ -10,35 +10,35 @@ export const tableSlotRecipe = defineSlotRecipe({
       bg: '#FFFFFF',
     },
     header: {
-      bg: '#E4F3FF',
+      bg: '#EBF2F9',
     },
     columnHeader: {
       fontFamily: 'heading',
       fontWeight: '700',
-      color: '#23374B',
+      color: '#0F3D6E',
       borderBottomWidth: '1px',
-      borderColor: '#D7E1EB',
+      borderColor: '#DCE5EE',
       whiteSpace: 'nowrap',
       textAlign: 'start',
     },
     row: {
       borderBottomWidth: '1px',
-      borderColor: '#E6EDF4',
+      borderColor: '#E7EDF3',
       transitionProperty: 'background-color',
       transitionDuration: 'fast',
       _selected: {
-        bg: '#DFE8FF',
+        bg: '#FFF2E6',
       },
     },
     cell: {
-      color: '#344553',
+      color: '#111827',
       verticalAlign: 'middle',
       lineHeight: '1.55',
     },
     footer: {
-      bg: '#F6FAFD',
+      bg: '#EBF2F9',
       borderTopWidth: '1px',
-      borderColor: '#D7E1EB',
+      borderColor: '#DCE5EE',
       fontWeight: '600',
     },
   },
@@ -47,7 +47,7 @@ export const tableSlotRecipe = defineSlotRecipe({
       true: {
         body: {
           '& tr:hover': {
-            bg: '#F6FAFD',
+            bg: '#FFF5EB',
           },
         },
       },
@@ -56,7 +56,7 @@ export const tableSlotRecipe = defineSlotRecipe({
       true: {
         body: {
           '& tr:nth-of-type(even)': {
-            bg: '#F6FAFD',
+            bg: '#FDFBF7',
           },
         },
       },
@@ -70,7 +70,7 @@ export const tableSlotRecipe = defineSlotRecipe({
       outline: {
         root: {
           borderWidth: '1px',
-          borderColor: '#E6EDF4',
+          borderColor: '#DCE5EE',
           borderRadius: 'xl',
         },
       },

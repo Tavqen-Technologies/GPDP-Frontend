@@ -90,7 +90,7 @@ export function SearchBar({
           transform="translateY(-50%)"
           zIndex={1}
           display="inline-flex"
-          color="#075A95"
+          color="#0F3D6E"
           pointerEvents="none"
           aria-hidden="true"
         >
@@ -108,12 +108,12 @@ export function SearchBar({
           minW={0}
           bg={embedded ? 'transparent' : '#FFFFFF'}
           borderWidth={embedded ? '0px' : '1px'}
-          borderColor={embedded ? 'transparent' : '#D7E1EB'}
-          color="#191D20"
+          borderColor={embedded ? 'transparent' : '#DCE5EE'}
+          color="#111827"
           borderRadius={embedded ? '10px' : '14px'}
           boxShadow={embedded ? 'none' : JIVNARA_SHADOWS.searchAndButton}
           _focusVisible={embedded ? { outline: 'none' } : undefined}
-          _placeholder={{ color: '#566779', opacity: 1 }}
+          _placeholder={{ color: '#64748B', opacity: 1 }}
           ps={10}
           pe={currentValue || loading ? 12 : 3.5}
           onChange={(e) => setSearchValue(e.target.value)}

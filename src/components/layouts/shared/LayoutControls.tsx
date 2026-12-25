@@ -1,7 +1,8 @@
 import { Badge, Box, Flex, HStack, Menu, Portal, Stack, Text } from '@chakra-ui/react';
-import { LuBell, LuChevronDown, LuLandmark, LuLogOut, LuSettings, LuUser } from 'react-icons/lu';
+import { LuBell, LuChevronDown, LuLogOut, LuSettings, LuUser } from 'react-icons/lu';
 import { Link } from 'react-router-dom';
 import { useTranslations } from '@/i18n/I18nContext';
+import { BrandLogo } from '@/components/common/BrandLogo';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { AppIconButton } from '@/components/ui/icon-button';
 import { ICON_SIZES, ICON_STROKE_WIDTH, JIVNARA_SHADOWS, TRANSLUCENT_SURFACES } from '@/theme';
@@ -24,24 +25,11 @@ export function BrandMark({
   return (
     <Box asChild display="inline-flex" alignItems="center" gap="2.5" textDecoration="none" minW="0">
       <Link to={href}>
-        <Flex
-          w={compact ? '36px' : { base: '36px', xl: '40px' }}
-          h={compact ? '36px' : { base: '36px', xl: '40px' }}
+        <BrandLogo
+          size={compact ? '36px' : { base: '36px', xl: '40px' }}
           borderRadius="lg"
-          bg="action.primary.subtle"
-          borderWidth="1px"
-          borderColor="border.strong"
-          color="action.primary"
-          alignItems="center"
-          justifyContent="center"
-          flexShrink={0}
-        >
-          <LuLandmark
-            size={compact ? ICON_SIZES.sm : ICON_SIZES.md}
-            strokeWidth={ICON_STROKE_WIDTH}
-            aria-hidden="true"
-          />
-        </Flex>
+          decorative
+        />
         <Stack gap="0" minW="0">
           {shortTitle ? (
             <>
@@ -176,16 +164,16 @@ export function NotificationBellButton({
         h={{ base: '36px', md: '38px' }}
         overflow="visible"
         borderRadius="12px"
-        bg="#FFFFFFB8"
+        bg="#FFFFFF"
         borderWidth="1px"
-        borderColor="#D7E1EB"
-        color="#191D20"
+        borderColor="#DCE5EE"
+        color="#0F3D6E"
         transition="all 150ms ease"
         style={TRANSLUCENT_SURFACES.headerControl}
         _hover={{
-          bg: '#F6FAFD',
-          borderColor: '#075A95',
-          color: '#075A95',
+          bg: '#FFF2E6',
+          borderColor: '#E65100',
+          color: '#E65100',
         }}
       >
         <Link to={href} aria-label={label}>
@@ -288,7 +276,7 @@ export function ProfileMenu({
             data-portal={portalTheme}
             bg="#FFFFFF"
             borderWidth="1px"
-            borderColor="#E6EDF4"
+            borderColor="#E7EDF3"
             borderRadius="14px"
             boxShadow={JIVNARA_SHADOWS.menuAndHover}
             p="1.5"
@@ -391,13 +379,13 @@ export function NavItemRow({
       borderRadius="12px"
       textDecoration="none"
       fontWeight={isActive ? 'bold' : 'medium'}
-      bg={isActive ? '#DFE8FF' : 'transparent'}
-      color={isActive ? '#174D88' : '#344553'}
+      bg={isActive ? '#FFF2E6' : 'transparent'}
+      color={isActive ? '#E65100' : '#0F3D6E'}
       borderWidth={isActive ? '1px' : '0px'}
-      borderColor={isActive ? '#075A95' : 'transparent'}
+      borderColor={isActive ? '#F5C496' : 'transparent'}
       _hover={{
-        bg: isActive ? '#DFE8FF' : '#F6FAFD',
-        color: isActive ? '#174D88' : '#075A95',
+        bg: isActive ? '#FFF2E6' : '#EBF2F9',
+        color: isActive ? '#E65100' : '#0F3D6E',
       }}
       title={collapsed ? label : undefined}
       aria-current={isActive ? 'page' : undefined}

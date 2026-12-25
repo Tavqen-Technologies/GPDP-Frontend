@@ -105,7 +105,7 @@ export function CitizenEditProfileView() {
             { label: tProfile('editProfile') },
           ]}
           iconKey="profile"
-          gradient="linear-gradient(120deg, #E4F3FF, #E8ECFF, #F1E8FF)"
+          gradient="linear-gradient(120deg, #EBF2F9, #FDFBF7, #FFF5EB)"
           backButton={{ label: tCommon('back'), fallbackHref: ROUTES.CITIZEN.PROFILE }}
         />
 

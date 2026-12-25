@@ -210,7 +210,7 @@ export function AnnouncementTickerBar({
             whiteSpace="nowrap"
             textDecoration="none"
             _hover={{ bg: '#FEE2E2' }}
-            _focusVisible={{ outline: '3px solid #1263AC', outlineOffset: '3px' }}
+            _focusVisible={{ outline: '3px solid #0F3D6E', outlineOffset: '3px' }}
           >
             <Link to={ROUTES.CITIZEN.NOTICES}>{tCommon('viewAll')}</Link>
           </Box>
@@ -238,7 +238,7 @@ function TickerNoticeItem({
         fontSize="0.9375rem"
         textDecoration="none"
         _hover={{ textDecoration: 'underline' }}
-        _focusVisible={{ outline: '3px solid #1263AC', outlineOffset: '3px' }}
+        _focusVisible={{ outline: '3px solid #0F3D6E', outlineOffset: '3px' }}
       >
         <Link
           to={ROUTES.CITIZEN.NOTICE_DETAIL(notice.id)}
@@ -282,7 +282,7 @@ function TickerControlButton({
       cursor="pointer"
       transition="background-color 150ms ease"
       _hover={{ bg: '#FEE2E2' }}
-      _focusVisible={{ outline: '3px solid #1263AC', outlineOffset: '3px' }}
+      _focusVisible={{ outline: '3px solid #0F3D6E', outlineOffset: '3px' }}
     >
       <button type="button" aria-label={label} onClick={onClick}>
         {icon}

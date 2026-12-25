@@ -81,7 +81,7 @@ export function OfficialPasswordLoginForm() {
             placeholder={tAuth('loginIdOrEmailPlaceholder')}
             autoComplete="username"
             size="lg"
-            startElement={<LuUser size={16} strokeWidth={ICON_STROKE_WIDTH} color="#566779" />}
+            startElement={<LuUser size={16} strokeWidth={ICON_STROKE_WIDTH} color="#64748B" />}
             required
             error={errors.identifier?.message ? t(errors.identifier.message) : undefined}
             {...register('identifier')}
@@ -89,12 +89,12 @@ export function OfficialPasswordLoginForm() {
 
           <Stack gap="1.5">
             <HStack justifyContent="space-between" alignItems="center">
-              <Text fontSize="sm" fontWeight="semibold" color="#23374B">
+              <Text fontSize="sm" fontWeight="semibold" color="#0F3D6E">
                 {tAuth('passwordLabel')} *
               </Text>
               <Link
                 to={ROUTES.AUTH.FORGOT_PASSWORD}
-                style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#075A95' }}
+                style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#0F3D6E' }}
               >
                 {tAuth('forgotPassword')}
               </Link>
@@ -105,13 +105,13 @@ export function OfficialPasswordLoginForm() {
               placeholder={tAuth('passwordPlaceholder')}
               autoComplete="current-password"
               size="lg"
-              startElement={<LuLock size={16} strokeWidth={ICON_STROKE_WIDTH} color="#566779" />}
+              startElement={<LuLock size={16} strokeWidth={ICON_STROKE_WIDTH} color="#64748B" />}
               endElement={
                 <chakra.button
                   type="button"
                   aria-label={showPassword ? tAuth('hidePassword') : tAuth('showPassword')}
                   onClick={() => setShowPassword((prev) => !prev)}
-                  color="#566779"
+                  color="#64748B"
                   cursor="pointer"
                   display="inline-flex"
                   alignItems="center"

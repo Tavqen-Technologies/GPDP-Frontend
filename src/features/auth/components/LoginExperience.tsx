@@ -1,8 +1,9 @@
-import { Box, chakra, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
-import { LuBuilding2, LuLandmark, LuShieldCheck, LuUser, LuUserPlus } from 'react-icons/lu';
+import { chakra, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
+import { LuBuilding2, LuShieldCheck, LuUser, LuUserPlus } from 'react-icons/lu';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslations } from '@/i18n/I18nContext';
 import { useEffect, useState } from 'react';
+import { BrandLogo } from '@/components/common/BrandLogo';
 import { AppButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
 import { useAuthStore } from '@/store';
@@ -46,31 +47,23 @@ export function LoginExperience({
     <Stack gap="5">
       {/* Section 5: Compact Centered Card Header */}
       <Stack gap="2" alignItems="center" textAlign="center">
-        <Box
-          w="48px"
-          h="48px"
+        <BrandLogo
+          size="52px"
           borderRadius="14px"
-          bg="#E4F3FF"
-          color="#075A95"
-          display="inline-flex"
-          alignItems="center"
-          justifyContent="center"
-          borderWidth="1px"
-          borderColor="#D7E1EB"
-        >
-          <LuLandmark size={24} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
-        </Box>
+          borderColor="#DCE5EE"
+          decorative
+        />
         <Stack gap="0.5">
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.5rem' }}
             fontWeight="700"
-            color="#191D20"
+            color="#0F3D6E"
             lineHeight="1.3"
           >
             {tAuth('welcomeHeading')}
           </Text>
-          <Text fontSize="0.875rem" color="#566779" lineHeight="1.5">
+          <Text fontSize="0.875rem" color="#64748B" lineHeight="1.5">
             {tAuth('welcomeSubtitle')}
           </Text>
         </Stack>
@@ -80,11 +73,11 @@ export function LoginExperience({
       <SimpleGrid
         columns={2}
         gap="1.5"
-        bg="#F6FAFD"
+        bg="#EBF2F9"
         p="1.5"
         borderRadius="14px"
         borderWidth="1px"
-        borderColor="#D7E1EB"
+        borderColor="#DCE5EE"
         role="tablist"
         aria-label={tAuth('selectLoginType')}
       >
@@ -115,7 +108,7 @@ export function LoginExperience({
           <HStack
             gap="0"
             borderBottomWidth="1px"
-            borderColor="#E6EDF4"
+            borderColor="#E7EDF3"
             role="tablist"
             aria-label={tAuth('citizenLogin')}
           >
@@ -138,13 +131,13 @@ export function LoginExperience({
                   px="2"
                   fontSize="0.875rem"
                   fontWeight={active ? '700' : '600'}
-                  color={active ? '#075A95' : '#566779'}
+                  color={active ? '#E65100' : '#0F3D6E'}
                   borderBottomWidth="2px"
-                  borderColor={active ? '#075A95' : 'transparent'}
+                  borderColor={active ? '#E65100' : 'transparent'}
                   mb="-1px"
                   cursor="pointer"
                   transition="all 150ms ease"
-                  _hover={{ color: '#075A95' }}
+                  _hover={{ color: '#E65100' }}
                 >
                   {method.label}
                 </chakra.button>
@@ -160,7 +153,7 @@ export function LoginExperience({
 
           {/* Section 7C: Clean Registration Link */}
           <HStack justifyContent="center" alignItems="center" flexWrap="wrap" gap="1.5" pt="1">
-            <Text fontSize="0.875rem" color="#566779">
+            <Text fontSize="0.875rem" color="#64748B">
               {tAuth('registerLead')}
             </Text>
             <Link
@@ -171,7 +164,7 @@ export function LoginExperience({
                 gap: '5px',
                 fontSize: '0.875rem',
                 fontWeight: 700,
-                color: '#075A95',
+                color: '#0F3D6E',
               }}
             >
               <LuUserPlus size={15} strokeWidth={ICON_STROKE_WIDTH} />
@@ -188,17 +181,17 @@ export function LoginExperience({
         gap="0.5"
         pt="3.5"
         borderTopWidth="1px"
-        borderColor="#E6EDF4"
+        borderColor="#E7EDF3"
         alignItems="center"
         textAlign="center"
       >
-        <HStack gap="1.5" color="#075A95">
+        <HStack gap="1.5" color="#0F3D6E">
           <LuShieldCheck size={15} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
-          <Text fontSize="0.75rem" fontWeight="700" color="#23374B">
+          <Text fontSize="0.75rem" fontWeight="700" color="#0F3D6E">
             {tAuth('secureAuthTitle')}
           </Text>
         </HStack>
-        <Text fontSize="0.75rem" color="#566779">
+        <Text fontSize="0.75rem" color="#64748B">
           {tAuth('poweredByTavqen')}
         </Text>
       </Stack>

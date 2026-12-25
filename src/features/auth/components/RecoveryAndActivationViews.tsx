@@ -1,8 +1,9 @@
 import { Stack, Text, HStack } from '@chakra-ui/react';
-import { LuArrowLeft, LuCircleCheck, LuKeyRound, LuLock, LuSend } from 'react-icons/lu';
-import { Link, useNavigate } from 'react-router-dom';
+import { LuCircleCheck, LuKeyRound, LuLock, LuSend } from 'react-icons/lu';
+import { useNavigate } from 'react-router-dom';
 import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
+import { BrandLogo } from '@/components/common/BrandLogo';
 import { AppAlert } from '@/components/feedback/alert';
 import { TextField } from '@/components/forms/text-field';
 import { AppButton } from '@/components/ui/button';
@@ -44,38 +45,36 @@ export function ForgotPasswordView() {
   };
 
   return (
-    <Stack gap="4">
-      <HStack justifyContent="space-between" alignItems="center">
-        <Text as="h2" textStyle="heading3">
+    <Stack gap="3.5">
+      <Stack gap="1.5" alignItems="center" textAlign="center">
+        <BrandLogo size="clamp(48px, 7.5dvh, 72px)" borderRadius="16px" borderColor="#DCE5EE" decorative />
+        <Text as="h1" fontSize={{ base: '1.25rem', md: '1.45rem' }} fontWeight="700" color="#0F3D6E">
           {locale === 'hi' ? 'पासवर्ड पुनर्प्राप्ति' : 'Forgot Password'}
         </Text>
-        <Link to={ROUTES.AUTH.LOGIN} style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.875rem', fontWeight: 600, color: '#075A95' }}>
-          <LuArrowLeft size={14} />
-          <span>{tAuth('backToLogin')}</span>
-        </Link>
-      </HStack>
-
-      <Text textStyle="bodySmall" color="fg.muted">
-        {locale === 'hi'
-          ? 'अपनी लॉगिन आईडी, ईमेल या पंजीकृत मोबाइल नंबर दर्ज करें। सत्यापन OTP भेजा जाएगा।'
-          : 'Enter your Login ID, email, or registered mobile number to receive a simulated verification OTP.'}
-      </Text>
+        <Text textStyle="bodySmall" color="#64748B">
+          {locale === 'hi'
+            ? 'अपनी लॉगिन आईडी, ईमेल या पंजीकृत मोबाइल नंबर दर्ज करें।'
+            : 'Enter your Login ID, email, or registered mobile number to receive a verification OTP.'}
+        </Text>
+      </Stack>
 
       {errorMsg ? <AppAlert status="error" title={t('errors.genericTitle')} description={errorMsg} /> : null}
 
       {sentInfo ? (
-        <Stack gap="4">
+        <Stack gap="3.5">
           <AppAlert
             status="success"
             title={locale === 'hi' ? 'सत्यापन कोड भेजा गया' : 'Verification OTP Sent'}
             description={
               locale === 'hi'
-                ? `${sentInfo.maskedMobile} पर सिम्युलेटेड OTP (123456) भेजा गया है।`
-                : `Simulated reset OTP (123456) sent to ${sentInfo.maskedMobile}.`
+                ? `${sentInfo.maskedMobile} पर सत्यापन OTP भेजा गया है।`
+                : `Verification OTP sent to ${sentInfo.maskedMobile}.`
             }
           />
           <AppButton
             variant="primary"
+            size="lg"
+            fullWidth
             onClick={() =>
               navigate(
                 `${ROUTES.AUTH.RESET_PASSWORD}?identifier=${encodeURIComponent(sentInfo.loginId || identifier)}`,
@@ -87,7 +86,7 @@ export function ForgotPasswordView() {
         </Stack>
       ) : (
         <form onSubmit={handleSubmit} noValidate>
-          <Stack gap="4">
+          <Stack gap="3.5">
             <TextField
               name="forgot-identifier"
               label={tAuth('loginIdOrEmailLabel')}
@@ -99,6 +98,8 @@ export function ForgotPasswordView() {
             <AppButton
               type="submit"
               variant="primary"
+              size="lg"
+              fullWidth
               loading={busy}
               startIcon={<LuSend size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} />}
             >
@@ -159,7 +160,7 @@ export function ResetPasswordView({ initialIdentifier = '' }: { initialIdentifie
   if (done) {
     return (
       <Stack gap="4">
-        <HStack gap="2" color="#19663D">
+        <HStack gap="2" color="#138808">
           <LuCircleCheck size={24} />
           <Text as="h2" textStyle="heading3">
             {locale === 'hi' ? 'पासवर्ड सफलतापूर्वक बदला गया' : 'Password Reset Successful'}
@@ -173,10 +174,13 @@ export function ResetPasswordView({ initialIdentifier = '' }: { initialIdentifie
   }
 
   return (
-    <Stack gap="4">
-      <Text as="h2" textStyle="heading3">
-        {locale === 'hi' ? 'नया पासवर्ड सेट करें' : 'Reset Password'}
-      </Text>
+    <Stack gap="3.5">
+      <Stack gap="1.5" alignItems="center" textAlign="center">
+        <BrandLogo size="clamp(48px, 7.5dvh, 72px)" borderRadius="16px" borderColor="#DCE5EE" decorative />
+        <Text as="h1" fontSize={{ base: '1.25rem', md: '1.45rem' }} fontWeight="700" color="#0F3D6E">
+          {locale === 'hi' ? 'नया पासवर्ड सेट करें' : 'Reset Password'}
+        </Text>
+      </Stack>
       {errorMsg ? <AppAlert status="error" title={t('errors.genericTitle')} description={errorMsg} /> : null}
       <form onSubmit={handleSubmit} noValidate>
         <Stack gap="3.5">
@@ -187,7 +191,7 @@ export function ResetPasswordView({ initialIdentifier = '' }: { initialIdentifie
             onChange={(e) => setIdentifier(e.target.value)}
             required
           />
-          <OTPInput label={tAuth('otpLabel')} value={otp} onChange={setOtp} helperText={tAuth('mockOtpNotice')} required />
+          <OTPInput label={tAuth('otpLabel')} value={otp} onChange={setOtp} required />
           <TextField
             name="reset-new-password"
             type="password"
@@ -274,26 +278,13 @@ export function ActivateAccountView({ initialLoginId = '' }: { initialLoginId?: 
   };
 
   return (
-    <Stack gap="4">
-      <HStack justifyContent="space-between" alignItems="center">
-        <Text as="h2" textStyle="heading3">
+    <Stack gap="3.5">
+      <Stack gap="1.5" alignItems="center" textAlign="center">
+        <BrandLogo size="clamp(48px, 7.5dvh, 72px)" borderRadius="16px" borderColor="#DCE5EE" decorative />
+        <Text as="h1" fontSize={{ base: '1.25rem', md: '1.45rem' }} fontWeight="700" color="#0F3D6E">
           {tAuth('activateAccountLink')}
         </Text>
-        <Link to={ROUTES.AUTH.LOGIN} style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.875rem', fontWeight: 600, color: '#075A95' }}>
-          <LuArrowLeft size={14} />
-          <span>{tAuth('backToLogin')}</span>
-        </Link>
-      </HStack>
-
-      <AppAlert
-        status="info"
-        title={locale === 'hi' ? 'खाता सक्रियण प्रक्रिया' : 'Official Account Activation'}
-        description={
-          locale === 'hi'
-            ? 'प्राधिकृत अधिकारी द्वारा बनाई गई लॉगिन आईडी, सिम्युलेटेड OTP (123456) और अपना व्यक्तिगत पासवर्ड दर्ज कर खाता सक्रिय करें।'
-            : 'Verify your assigned Login ID with simulated OTP (123456) and set your personal password to activate your account.'
-        }
-      />
+      </Stack>
 
       {errorMsg ? <AppAlert status="error" title={t('errors.genericTitle')} description={errorMsg} /> : null}
 
@@ -307,7 +298,7 @@ export function ActivateAccountView({ initialLoginId = '' }: { initialLoginId?: 
             onChange={(e) => setLoginId(e.target.value)}
             required
           />
-          <OTPInput label={tAuth('otpLabel')} value={otp} onChange={setOtp} helperText={tAuth('mockOtpNotice')} required />
+          <OTPInput label={tAuth('otpLabel')} value={otp} onChange={setOtp} required />
           <TextField
             name="activate-new-password"
             type="password"

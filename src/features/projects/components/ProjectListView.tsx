@@ -143,21 +143,21 @@ export function ProjectListView() {
             items.length > 0 ? (
               <SimpleGrid columns={{ base: 2, md: 4 }} gap="3" pt="1">
                 {[
-                  { label: locale === 'hi' ? 'कुल कार्य' : 'Total Works', value: pagination?.totalItems ?? items.length, bg: '#FFFFFFD9', color: '#075A95' },
+                  { label: locale === 'hi' ? 'कुल कार्य' : 'Total Works', value: pagination?.totalItems ?? items.length, bg: '#FFFFFFD9', color: '#0F3D6E' },
                   { label: locale === 'hi' ? 'सक्रिय / प्रगति पर' : 'Active / In Progress', value: activeCount, bg: '#FFF7ED', color: '#C2410C' },
-                  { label: locale === 'hi' ? 'पूर्ण कार्य' : 'Completed', value: completedCount, bg: '#ECFDF5', color: '#19663D' },
+                  { label: locale === 'hi' ? 'पूर्ण कार्य' : 'Completed', value: completedCount, bg: '#ECFDF5', color: '#138808' },
                   { label: locale === 'hi' ? 'स्वीकृत राशि' : 'Approved Budget', value: formatCurrency(totalBudget), bg: '#EFF6FF', color: '#1D4ED8' },
                 ].map((stat) => (
                   <Box
                     key={stat.label}
                     bg={stat.bg}
                     borderWidth="1px"
-                    borderColor="#D7E1EB"
+                    borderColor="#DCE5EE"
                     borderRadius="14px"
                     px="3.5"
                     py="2.5"
                   >
-                    <Text fontSize="0.75rem" fontWeight="600" color="#566779">
+                    <Text fontSize="0.75rem" fontWeight="600" color="#64748B">
                       {stat.label}
                     </Text>
                     <Text fontSize="1.25rem" fontWeight="700" color={stat.color}>
@@ -229,7 +229,7 @@ export function ProjectListView() {
                       <Flex justifyContent="space-between" flexWrap="wrap" gap="2">
                         <HStack gap="2" flexWrap="wrap">
                           {project.workCode ? (
-                            <Badge bg="#E4F3FF" color="#075A95" size="sm">
+                            <Badge bg="#EBF2F9" color="#0F3D6E" size="sm">
                               {project.workCode}
                             </Badge>
                           ) : null}

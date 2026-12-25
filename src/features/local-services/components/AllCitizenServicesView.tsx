@@ -51,7 +51,7 @@ export function AllCitizenServicesView() {
               : 'All Gram Panchayat digital services, transparency records, and citizen tools in one organized directory.'
           }
           iconKey="localServices"
-          gradient="linear-gradient(120deg, #E4F3FF, #EDE9FE, #F6FAFD)"
+          gradient="linear-gradient(120deg, #EBF2F9, #FDFBF7, #FFF5EB)"
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: locale === 'hi' ? 'सभी सेवाएं' : 'All Services' },
@@ -113,16 +113,16 @@ export function AllCitizenServicesView() {
                       <HStack justifyContent="space-between" alignItems="flex-start" gap="2">
                         <KPIIcon iconKey={srv.iconKey} size={46} iconSize={24} />
                         {catMeta ? (
-                          <Badge bg="#E4F3FF" color="#075A95" borderRadius="full" px="2.5" size="sm">
+                          <Badge bg="#EBF2F9" color="#0F3D6E" borderRadius="full" px="2.5" size="sm">
                             {catMeta.label[locale]}
                           </Badge>
                         ) : null}
                       </HStack>
 
-                      <Text as="h3" fontSize="1.0625rem" fontWeight="700" color="#191D20">
+                      <Text as="h3" fontSize="1.0625rem" fontWeight="700" color="#111827">
                         {srv.title[locale]}
                       </Text>
-                      <Text fontSize="0.875rem" color="#344553" lineHeight="1.55">
+                      <Text fontSize="0.875rem" color="#111827" lineHeight="1.55">
                         {srv.description[locale]}
                       </Text>
                     </Stack>
@@ -134,9 +134,9 @@ export function AllCitizenServicesView() {
                       gap="1.5"
                       fontSize="0.875rem"
                       fontWeight="700"
-                      color="#075A95"
+                      color="#0F3D6E"
                       textDecoration="none"
-                      _hover={{ textDecoration: 'underline', color: '#064979' }}
+                      _hover={{ textDecoration: 'underline', color: '#0B2E54' }}
                     >
                       <Link
                         to={srv.href}

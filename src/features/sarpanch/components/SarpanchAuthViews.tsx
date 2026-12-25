@@ -53,7 +53,7 @@ export function SarpanchAuthShell({
       <SkipToContent targetId="main-content" />
 
       {/* Clean White Header */}
-      <Box as="header" bg="#FFFFFF" borderBottomWidth="1px" borderColor="#E6EDF4">
+      <Box as="header" bg="#FFFFFF" borderBottomWidth="1px" borderColor="#E7EDF3">
         <ResponsiveContainer py={0}>
           <Flex
             minH="66px"
@@ -92,19 +92,19 @@ export function SarpanchAuthShell({
       >
         <Box w="full" maxW="520px">
           <Stack gap="1.5" mb="5">
-            <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
+            <Text fontSize="0.8125rem" fontWeight="600" color="#0F3D6E">
               GPDP / {breadcrumbLabel}
             </Text>
             <Text
               as="h1"
               fontSize={{ base: '1.5rem', md: '1.875rem' }}
               fontWeight="700"
-              color="#191D20"
+              color="#111827"
               lineHeight="1.35"
             >
               {title}
             </Text>
-            <Text fontSize="0.9375rem" color="#344553">
+            <Text fontSize="0.9375rem" color="#111827">
               {subtitle}
             </Text>
           </Stack>
@@ -112,7 +112,7 @@ export function SarpanchAuthShell({
           <Box
             bg="#FFFFFF"
             borderWidth="1px"
-            borderColor="#E6EDF4"
+            borderColor="#E7EDF3"
             borderRadius="18px"
             boxShadow={JIVNARA_SHADOWS.cardAndKpi}
             p={{ base: 5, md: 7 }}
@@ -125,18 +125,18 @@ export function SarpanchAuthShell({
       <Box
         as="footer"
         borderTopWidth="1px"
-        borderColor="#E6EDF4"
-        bg="#F6FAFD"
+        borderColor="#E7EDF3"
+        bg="#EBF2F9"
         py="3.5"
       >
         <ResponsiveContainer py={0}>
           <Flex justifyContent="space-between" alignItems="center" gap="2" flexWrap="wrap">
-            <Text fontSize="0.8125rem" fontWeight="600" color="#191D20">
+            <Text fontSize="0.8125rem" fontWeight="600" color="#111827">
               © {currentYear} GPDP | {locale === 'hi' ? 'सरपंच पोर्टल' : 'Sarpanch Portal'}
             </Text>
-            <Text fontSize="0.8125rem" color="#344553">
+            <Text fontSize="0.8125rem" color="#111827">
               Developed by{' '}
-              <Box asChild color="#075A95" fontWeight="700">
+              <Box asChild color="#0F3D6E" fontWeight="700">
                 <a href={APP_CONFIG.vendorUrl} target="_blank" rel="noopener noreferrer">
                   {APP_CONFIG.vendor}
                 </a>
@@ -197,7 +197,7 @@ export function SarpanchSelectRoleView() {
       }
     >
       <Stack gap="4">
-        <Text fontSize="1.125rem" fontWeight="700" color="#191D20">
+        <Text fontSize="1.125rem" fontWeight="700" color="#111827">
           {locale === 'hi' ? 'आपकी पंचायत' : 'Your Panchayat'}
         </Text>
 
@@ -209,19 +209,19 @@ export function SarpanchSelectRoleView() {
 
         <BaseCard>
           <Stack gap="1">
-            <Text fontSize="0.8125rem" fontWeight="600" color="#566779">
+            <Text fontSize="0.8125rem" fontWeight="600" color="#64748B">
               {locale === 'hi' ? 'अधिकृत भूमिका' : 'Authorized Role'}
             </Text>
             <HStack justifyContent="space-between" alignItems="center">
-              <Text fontSize="1rem" fontWeight="700" color="#191D20">
+              <Text fontSize="1rem" fontWeight="700" color="#111827">
                 {locale === 'hi' ? 'सरपंच • चयनित' : 'Sarpanch • Selected'}
               </Text>
-              <LuCircleCheck size={18} color="#075A95" strokeWidth={ICON_STROKE_WIDTH} />
+              <LuCircleCheck size={18} color="#0F3D6E" strokeWidth={ICON_STROKE_WIDTH} />
             </HStack>
           </Stack>
         </BaseCard>
 
-        <Text fontSize="0.8125rem" color="#566779">
+        <Text fontSize="0.8125rem" color="#64748B">
           {locale === 'hi'
             ? 'एक से अधिक भूमिकाएँ मिलने पर केवल अधिकृत भूमिकाएँ यहाँ दिखेंगी।'
             : 'If multiple official roles are assigned, only authorized roles appear here.'}
@@ -276,7 +276,7 @@ export function SarpanchPendingView() {
       <Stack gap="4">
         <HStack gap="2">
           <LuClock size={18} color="#924400" strokeWidth={ICON_STROKE_WIDTH} />
-          <Text fontSize="1.125rem" fontWeight="700" color="#191D20">
+          <Text fontSize="1.125rem" fontWeight="700" color="#111827">
             {locale === 'hi' ? 'सत्यापन लंबित' : 'Verification Pending'}
           </Text>
         </HStack>
@@ -287,11 +287,11 @@ export function SarpanchPendingView() {
             : 'Dashboard access will unlock once verification is confirmed.'}
         </SarpanchAlertStrip>
 
-        <Box p="3.5" borderRadius="14px" bg="#F6FAFD" borderWidth="1px" borderColor="#E6EDF4">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#566779" mb="1">
+        <Box p="3.5" borderRadius="14px" bg="#EBF2F9" borderWidth="1px" borderColor="#E7EDF3">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#64748B" mb="1">
             {locale === 'hi' ? 'समीक्षा का कारण' : 'Review Reason'}
           </Text>
-          <Text fontSize="0.9375rem" color="#191D20">
+          <Text fontSize="0.9375rem" color="#111827">
             {locale === 'hi'
               ? 'आमंत्रण और नियुक्ति के विवरण की जाँच करें।'
               : 'Verify invitation and appointment details with Panchayat administration.'}

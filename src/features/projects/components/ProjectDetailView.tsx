@@ -164,7 +164,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
           <BaseCard>
             <HStack justifyContent="space-between" flexWrap="wrap" gap="3">
               <HStack gap="2.5">
-                <LuMapPin size={18} color="#075A95" />
+                <LuMapPin size={18} color="#0F3D6E" />
                 <Stack gap="0">
                   <Text textStyle="label" fontWeight="bold">
                     {locale === 'hi' ? 'सार्वजनिक कार्य स्थल निर्देशांक' : 'Public Site Location Coordinates'}
@@ -202,7 +202,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
                     borderRadius="md"
                     borderWidth="1px"
                     borderColor="border.default"
-                    bg="#F6FAFD"
+                    bg="#EBF2F9"
                   >
                     <Text textStyle="caption" fontWeight="bold" color="action.primary">
                       {formatDate(upd.date, { locale })}
@@ -292,7 +292,7 @@ export function ProjectDetailView({ projectId }: { projectId: string }) {
                           style={{ width: '100%', height: '180px', objectFit: 'cover' }}
                         />
                         <Stack p="2.5" gap="1">
-                          <Badge alignSelf="flex-start" bg="#E4F3FF" color="#075A95" size="xs">
+                          <Badge alignSelf="flex-start" bg="#EBF2F9" color="#0F3D6E" size="xs">
                             {item.phase}
                           </Badge>
                           <Text textStyle="caption" color="fg.muted">

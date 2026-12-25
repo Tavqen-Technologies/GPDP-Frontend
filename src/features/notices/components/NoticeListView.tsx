@@ -310,14 +310,14 @@ export function NoticeListView() {
                 minH="9"
                 borderRadius="12px"
                 borderWidth="1px"
-                borderColor={selectedCategory === '' ? '#5288E8' : '#D7E1EB'}
-                bg={selectedCategory === '' ? '#DFE8FF' : '#FFFFFF'}
-                color={selectedCategory === '' ? '#174D88' : '#344553'}
+                borderColor={selectedCategory === '' ? '#5288E8' : '#DCE5EE'}
+                bg={selectedCategory === '' ? '#EBF2F9' : '#FFFFFF'}
+                color={selectedCategory === '' ? '#0F3D6E' : '#111827'}
                 fontSize="sm"
                 fontWeight="semibold"
                 _hover={{
-                  bg: selectedCategory === '' ? '#DFE8FF' : '#F6FAFD',
-                  color: selectedCategory === '' ? '#174D88' : '#075A95',
+                  bg: selectedCategory === '' ? '#EBF2F9' : '#EBF2F9',
+                  color: selectedCategory === '' ? '#0F3D6E' : '#0F3D6E',
                 }}
               >
                 {tCommon('all')}
@@ -339,14 +339,14 @@ export function NoticeListView() {
                     minH="9"
                     borderRadius="12px"
                     borderWidth="1px"
-                    borderColor={active ? '#5288E8' : '#D7E1EB'}
-                    bg={active ? '#DFE8FF' : '#FFFFFF'}
-                    color={active ? '#174D88' : '#344553'}
+                    borderColor={active ? '#5288E8' : '#DCE5EE'}
+                    bg={active ? '#EBF2F9' : '#FFFFFF'}
+                    color={active ? '#0F3D6E' : '#111827'}
                     fontSize="sm"
                     fontWeight="medium"
                     _hover={{
-                      bg: active ? '#DFE8FF' : '#F6FAFD',
-                      color: active ? '#174D88' : '#075A95',
+                      bg: active ? '#EBF2F9' : '#EBF2F9',
+                      color: active ? '#0F3D6E' : '#0F3D6E',
                     }}
                   >
                     {NOTICE_CATEGORY_LABELS[key][locale]}

@@ -24,12 +24,12 @@ export function DemoPortalView() {
 
   if (environment.isProduction) {
     return (
-      <Flex minH="100vh" alignItems="center" justifyContent="center" bg="#F6FAFD" p="6">
-        <Box maxW="440px" w="full" bg="#FFFFFF" p="6" borderRadius="18px" borderWidth="1px" borderColor="#E6EDF4" boxShadow={JIVNARA_SHADOWS.cardAndKpi}>
+      <Flex minH="100vh" alignItems="center" justifyContent="center" bg="#EBF2F9" p="6">
+        <Box maxW="440px" w="full" bg="#FFFFFF" p="6" borderRadius="18px" borderWidth="1px" borderColor="#E7EDF3" boxShadow={JIVNARA_SHADOWS.cardAndKpi}>
           <Stack gap="4">
             <HStack gap="2" color="#AE1633">
               <LuLock size={20} />
-              <Text fontWeight="700" color="#191D20">
+              <Text fontWeight="700" color="#111827">
                 {locale === 'hi' ? 'प्रोडक्शन मोड में डेमो पोर्टल बंद है' : 'Demo Switcher Disabled in Production'}
               </Text>
             </HStack>
@@ -51,7 +51,7 @@ export function DemoPortalView() {
     >
       <SkipToContent targetId="main-content" />
 
-      <Box as="header" bg="#FFFFFF" borderBottomWidth="1px" borderColor="#E6EDF4">
+      <Box as="header" bg="#FFFFFF" borderBottomWidth="1px" borderColor="#E7EDF3">
         <ResponsiveContainer py={0}>
           <Flex minH="68px" alignItems="center" justifyContent="space-between" gap="3" flexWrap="wrap">
             <BrandMark
@@ -84,12 +84,12 @@ export function DemoPortalView() {
             <Flex justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="3">
               <Stack gap="1">
                 <HStack gap="2">
-                  <LuUsers size={22} color="#075A95" />
-                  <Text as="h1" fontSize={{ base: '1.35rem', md: '1.75rem' }} fontWeight="700" color="#191D20">
+                  <LuUsers size={22} color="#0F3D6E" />
+                  <Text as="h1" fontSize={{ base: '1.35rem', md: '1.75rem' }} fontWeight="700" color="#111827">
                     {locale === 'hi' ? 'GPDP 11-भूमिका डिजिटल कार्यक्षेत्र चयन' : 'GPDP 11-Role Portal Hub (/demo)'}
                   </Text>
                 </HStack>
-                <Text fontSize="0.9375rem" color="#344553">
+                <Text fontSize="0.9375rem" color="#111827">
                   {locale === 'hi'
                     ? 'प्रत्येक भूमिका का अलग लॉगिन पृष्ठ खोलें या परीक्षण सत्र से सीधा डैशबोर्ड पर प्रवेश करें।'
                     : 'Open any role login route or quick-switch into its authenticated dashboard session.'}
@@ -106,7 +106,7 @@ export function DemoPortalView() {
                   key={item.role}
                   bg="#FFFFFF"
                   borderWidth="1px"
-                  borderColor="#E6EDF4"
+                  borderColor="#E7EDF3"
                   borderRadius="18px"
                   p="5"
                   boxShadow={JIVNARA_SHADOWS.cardAndKpi}
@@ -117,18 +117,18 @@ export function DemoPortalView() {
                 >
                   <Stack gap="2">
                     <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                      <Badge bg="#DFE8FF" color="#174D88" borderRadius="full" px="2.5" py="0.5" fontWeight="700">
+                      <Badge bg="#EBF2F9" color="#0F3D6E" borderRadius="full" px="2.5" py="0.5" fontWeight="700">
                         {item.role}
                       </Badge>
-                      <LuShieldCheck size={17} color="#075A95" />
+                      <LuShieldCheck size={17} color="#0F3D6E" />
                     </HStack>
-                    <Text fontSize="1.125rem" fontWeight="700" color="#191D20">
+                    <Text fontSize="1.125rem" fontWeight="700" color="#111827">
                       {locale === 'hi' ? item.titleHi : item.titleEn}
                     </Text>
-                    <Text fontSize="0.875rem" color="#344553" lineHeight="1.5">
+                    <Text fontSize="0.875rem" color="#111827" lineHeight="1.5">
                       {locale === 'hi' ? item.subtitleHi : item.subtitleEn}
                     </Text>
-                    <Text fontSize="0.75rem" color="#075A95" fontWeight="600" bg="#E4F3FF" p="2" borderRadius="10px">
+                    <Text fontSize="0.75rem" color="#0F3D6E" fontWeight="600" bg="#EBF2F9" p="2" borderRadius="10px">
                       {locale === 'hi' ? item.credentialHintHi : item.credentialHintEn}
                     </Text>
                   </Stack>
@@ -154,8 +154,8 @@ export function DemoPortalView() {
                       style={{
                         padding: '6px 12px',
                         borderRadius: '10px',
-                        border: '1px solid #D7E1EB',
-                        color: '#075A95',
+                        border: '1px solid #DCE5EE',
+                        color: '#0F3D6E',
                         fontSize: '0.8125rem',
                         fontWeight: 600,
                         textDecoration: 'none',

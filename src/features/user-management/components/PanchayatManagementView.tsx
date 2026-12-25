@@ -102,7 +102,7 @@ export function PanchayatManagementView() {
             }}
           >
             <Stack gap="3.5">
-              <Text fontWeight="700" color="#191D20">
+              <Text fontWeight="700" color="#111827">
                 {locale === 'hi' ? 'नई ग्राम पंचायत एवं सरपंच प्रारंभिक खाता' : 'New Panchayat & Initial Sarpanch Provisioning'}
               </Text>
               {errMsg ? <AppAlert status="error" title="Error" description={errMsg} /> : null}
@@ -157,27 +157,27 @@ export function PanchayatManagementView() {
               <Stack gap="3">
                 <Flex justifyContent="space-between" alignItems="center">
                   <HStack gap="2">
-                    <LuBuilding2 size={18} color="#075A95" />
-                    <Badge bg="#DFE8FF" color="#174D88" borderRadius="full" px="2.5">
+                    <LuBuilding2 size={18} color="#0F3D6E" />
+                    <Badge bg="#EBF2F9" color="#0F3D6E" borderRadius="full" px="2.5">
                       {p.code}
                     </Badge>
                   </HStack>
-                  <Badge bg="#E4F6EB" color="#19663D" borderRadius="full" px="2.5">
+                  <Badge bg="#E4F6EB" color="#138808" borderRadius="full" px="2.5">
                     {p.status}
                   </Badge>
                 </Flex>
                 <Stack gap="0.5">
-                  <Text fontWeight="700" color="#191D20">{p.name[locale]}</Text>
-                  <Text fontSize="sm" color="#566779">
+                  <Text fontWeight="700" color="#111827">{p.name[locale]}</Text>
+                  <Text fontSize="sm" color="#64748B">
                     {p.block[locale]}, {p.district[locale]}, {p.state[locale]}
                   </Text>
                 </Stack>
-                <Box p="2.5" bg="#F6FAFD" borderRadius="10px">
-                  <HStack justifyContent="space-between" fontSize="xs" color="#344553">
+                <Box p="2.5" bg="#EBF2F9" borderRadius="10px">
+                  <HStack justifyContent="space-between" fontSize="xs" color="#111827">
                     <span>{locale === 'hi' ? 'कुल वार्ड:' : 'Total Wards:'}</span>
                     <strong>{p.totalWards}</strong>
                   </HStack>
-                  <HStack justifyContent="space-between" fontSize="xs" color="#19663D" mt="1">
+                  <HStack justifyContent="space-between" fontSize="xs" color="#138808" mt="1">
                     <HStack gap="1">
                       <LuShieldCheck size={13} />
                       <span>{locale === 'hi' ? 'डेटा पृथक्करण सक्रिय' : 'Tenant Isolation Active'}</span>

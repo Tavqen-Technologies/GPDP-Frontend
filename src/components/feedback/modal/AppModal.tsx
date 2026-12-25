@@ -36,7 +36,7 @@ export function AppModal({
             bg="#FFFFFF"
             borderRadius="18px"
             borderWidth="1px"
-            borderColor="#E6EDF4"
+            borderColor="#E7EDF3"
             boxShadow={JIVNARA_SHADOWS.dialog}
             maxH="90vh"
           >

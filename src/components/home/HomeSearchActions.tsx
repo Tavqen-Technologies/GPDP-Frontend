@@ -59,10 +59,10 @@ export function HomeSearchActions({
           flex="1"
           minW="0"
           bg="#FFFFFF"
-          color="#191D20"
+          color="#111827"
           borderRadius="14px"
           borderWidth="1px"
-          borderColor="#D7E1EB"
+          borderColor="#DCE5EE"
           minH={{ base: '54px', md: '62px' }}
           px={{ base: '2', md: '3' }}
           py="1.5"
@@ -133,7 +133,7 @@ export function HomeSearchActions({
           borderRadius="14px"
           p="4"
           borderWidth="1px"
-          borderColor="#D7E1EB"
+          borderColor="#DCE5EE"
           boxShadow={JIVNARA_SHADOWS.searchAndButton}
         >
           {!hasAnySearchResults ? (

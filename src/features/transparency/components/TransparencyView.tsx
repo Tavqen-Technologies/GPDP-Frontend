@@ -129,7 +129,7 @@ export function TransparencyView() {
               : 'Transparent view of Gram Panchayat fund receipts, budget allocations, expenditures, and project balances.'
           }
           iconKey="transparency"
-          gradient="linear-gradient(120deg, #E4F3FF, #EDE9FE, #F6FAFD)"
+          gradient="linear-gradient(120deg, #EBF2F9, #FDFBF7, #FFF5EB)"
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: locale === 'hi' ? 'वित्तीय पारदर्शिता' : 'Financial Transparency' },
@@ -222,7 +222,7 @@ export function TransparencyView() {
                             <Box
                               w={{ base: '16px', md: '24px' }}
                               h={`${recH}px`}
-                              bg="#075A95"
+                              bg="#0F3D6E"
                               borderTopRadius="6px"
                               title={formatDecimalInr(point.receivedDecimal, locale)}
                             />
@@ -243,7 +243,7 @@ export function TransparencyView() {
                   </SimpleGrid>
                   <HStack gap="4" justifyContent="center" pt="1">
                     <HStack gap="1.5">
-                      <Box w="10px" h="10px" borderRadius="2px" bg="#075A95" />
+                      <Box w="10px" h="10px" borderRadius="2px" bg="#0F3D6E" />
                       <Text fontSize="xs">{locale === 'hi' ? 'प्राप्ति' : 'Received'}</Text>
                     </HStack>
                     <HStack gap="1.5">
@@ -344,10 +344,10 @@ export function TransparencyView() {
                     <BaseCard key={proj.projectId}>
                       <Stack gap="3">
                         <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                          <Badge bg="#E4F3FF" color="#075A95">
+                          <Badge bg="#EBF2F9" color="#0F3D6E">
                             {proj.workCode}
                           </Badge>
-                          <Text textStyle="caption" fontWeight="bold" color="#075A95">
+                          <Text textStyle="caption" fontWeight="bold" color="#0F3D6E">
                             {proj.utilizationPercent}% {locale === 'hi' ? 'उपयोग' : 'Utilized'}
                           </Text>
                         </HStack>
@@ -396,7 +396,7 @@ export function TransparencyView() {
                     <BaseCard key={doc.id}>
                       <Flex justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="3">
                         <HStack gap="3">
-                          <LuFileText size={20} color="#075A95" />
+                          <LuFileText size={20} color="#0F3D6E" />
                           <Stack gap="0.5">
                             <Text textStyle="label" fontWeight="bold">
                               {doc.title[locale]}
@@ -438,7 +438,7 @@ export function TransparencyView() {
                     <Stack gap="2.5">
                       <Flex justifyContent="space-between" alignItems="flex-start" flexWrap="wrap" gap="2">
                         <HStack gap="2" flexWrap="wrap">
-                          <Badge bg="#E4F3FF" color="#075A95">
+                          <Badge bg="#EBF2F9" color="#0F3D6E">
                             {entry.entryNumber}
                           </Badge>
                           <StatusBadge
@@ -462,7 +462,7 @@ export function TransparencyView() {
                         <Text
                           fontSize="lg"
                           fontWeight="bold"
-                          color={entry.isReversal ? '#B91C1C' : '#191D20'}
+                          color={entry.isReversal ? '#B91C1C' : '#111827'}
                         >
                           {formatDecimalInr(entry.amountDecimal, locale, true)}
                         </Text>
@@ -511,16 +511,16 @@ export function TransparencyView() {
             )}
 
             <HStack
-              bg="#F6FAFD"
+              bg="#EBF2F9"
               borderWidth="1px"
-              borderColor="#D7E1EB"
+              borderColor="#DCE5EE"
               borderRadius="lg"
               px="4"
               py="3"
               gap="2"
             >
-              <LuInfo size={16} color="#075A95" />
-              <Text fontSize="xs" color="#344553">
+              <LuInfo size={16} color="#0F3D6E" />
+              <Text fontSize="xs" color="#111827">
                 {locale === 'hi'
                   ? 'सिस्टम में दर्ज वित्तीय जानकारी। केवल सार्वजनिक रूप से स्वीकृत विवरण प्रदर्शित किए गए हैं।'
                   : 'Financial information as recorded in the system. Only publicly authorized ledger entries are displayed.'}

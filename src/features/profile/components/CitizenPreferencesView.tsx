@@ -91,7 +91,7 @@ export function CitizenPreferencesView() {
           compact
           title={tProfile('preferencesTitle')}
           iconKey="settings"
-          gradient="linear-gradient(120deg, #E4F3FF, #E8ECFF, #F1E8FF)"
+          gradient="linear-gradient(120deg, #EBF2F9, #FDFBF7, #FFF5EB)"
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tProfile('title'), href: ROUTES.CITIZEN.PROFILE },
@@ -260,8 +260,9 @@ export function CitizenPreferencesView() {
           cancelLabel={tCommon('cancel')}
           danger
           onConfirm={() => {
+            void apiPost(API_ENDPOINTS.AUTH.LOGOUT).catch(() => undefined);
             logout();
-            navigate(ROUTES.AUTH.LOGIN);
+            navigate(ROUTES.AUTH.LOGIN, { replace: true });
           }}
         />
 

@@ -161,7 +161,7 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
           title={complaint.title}
           subtitle={`${tCmp('trackingId')}: ${complaint.ticketNumber}`}
           iconKey="trackComplaints"
-          gradient="linear-gradient(120deg, #DBEAFE, #EDE9FE, #F5F3FF)"
+          gradient="linear-gradient(120deg, #EBF2F9, #FDFBF7, #FFF5EB)"
           illustration={<TrackingTimelineIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
@@ -291,7 +291,7 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
                     </AppButton>
                   </HStack>
 
-                  <Text fontSize="xs" color="#566779">
+                  <Text fontSize="xs" color="#64748B">
                     {locale === 'hi'
                       ? 'समाधान के 15 दिनों के भीतर पुनः खोलने का अनुरोध किया जा सकता है। पुष्टि न होने पर 7 दिनों में स्वतः बंद।'
                       : 'Reopen eligible within 15 days of resolution • Auto-closes after 7 days if unconfirmed.'}
@@ -328,24 +328,24 @@ export function ComplaintDetailView({ complaintId }: { complaintId: string }) {
                   ) : null}
 
                   {/* 1-5 Star Feedback Rating (C10) */}
-                  <Box pt="3" borderTopWidth="1px" borderColor="#E6EDF4">
+                  <Box pt="3" borderTopWidth="1px" borderColor="#E7EDF3">
                     {complaint.feedbackRating ? (
-                      <HStack gap="2" color="#19663D">
-                        <LuStar size={16} fill="#19663D" />
+                      <HStack gap="2" color="#138808">
+                        <LuStar size={16} fill="#138808" />
                         <Text fontSize="sm" fontWeight="700">
                           {locale === 'hi'
                             ? `आपकी रेटिंग: ${complaint.feedbackRating}/5`
                             : `Your Rating: ${complaint.feedbackRating}/5`}
                         </Text>
                         {complaint.feedbackComment ? (
-                          <Text fontSize="xs" color="#566779">
+                          <Text fontSize="xs" color="#64748B">
                             — {complaint.feedbackComment}
                           </Text>
                         ) : null}
                       </HStack>
                     ) : (
                       <Stack gap="2.5">
-                        <Text fontSize="sm" fontWeight="700" color="#191D20">
+                        <Text fontSize="sm" fontWeight="700" color="#111827">
                           {locale === 'hi' ? 'समाधान गुणवत्ता रेटिंग (1-5)' : 'Rate Resolution Quality (1-5)'}
                         </Text>
                         <HStack gap="1.5">
