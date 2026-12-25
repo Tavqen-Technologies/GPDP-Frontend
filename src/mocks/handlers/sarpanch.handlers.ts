@@ -9,8 +9,15 @@ import type {
   SarpanchReportTableRow,
 } from '@/features/sarpanch/types';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
-import { getMockDb } from '../data/mock-db';
+import { USER_ROLES } from '@/types';
+import { getMockDb, resolveRequestUser } from '../data/mock-db';
 import { applySimulationMode, resolveSimulationMode } from '../fixtures/simulation';
+import {
+  deleteStoredRepresentativePhoto,
+  getStoredRepresentativePhoto,
+  saveStoredRepresentativePhoto,
+  validateAndEncodeUploadedPhoto,
+} from '../persistence/profile-photo-store';
 import { apiPattern, getParamId, jsonError, jsonOk } from '../utils/mock-helpers';
 
 const CITIZEN_SEEDED_TICKET_SET = new Set(['CMP-2026-00101', 'CMP-2026-00102']);
@@ -792,11 +799,17 @@ export const sarpanchHandlers = [
 
   http.get(apiPattern(API_ENDPOINTS.SARPANCH.PROFILE), async () => {
     const db = getSarpanchMockDb();
-    return jsonOk(db.profile);
+    const citizenDb = getMockDb();
+    const storedPhoto = getStoredRepresentativePhoto(citizenDb.village.id, USER_ROLES.SARPANCH);
+    return jsonOk({
+      ...db.profile,
+      profileImageUrl: storedPhoto ?? db.profile.profileImageUrl ?? null,
+    });
   }),
 
   http.patch(apiPattern(API_ENDPOINTS.SARPANCH.PROFILE), async ({ request }) => {
     const db = getSarpanchMockDb();
+    const citizenDb = getMockDb();
     const body = (await request.json().catch(() => ({}))) as Partial<
       typeof db.profile.notifications
     >;
@@ -804,6 +817,79 @@ export const sarpanchHandlers = [
       ...db.profile.notifications,
       ...body,
     };
-    return jsonOk(db.profile);
+    const storedPhoto = getStoredRepresentativePhoto(citizenDb.village.id, USER_ROLES.SARPANCH);
+    return jsonOk({
+      ...db.profile,
+      profileImageUrl: storedPhoto ?? db.profile.profileImageUrl ?? null,
+    });
+  }),
+
+  http.post(apiPattern(API_ENDPOINTS.SARPANCH.PROFILE_PHOTO), async ({ request }) => {
+    const actor = resolveRequestUser(request);
+    if (
+      actor &&
+      actor.role !== USER_ROLES.SARPANCH &&
+      actor.role !== USER_ROLES.TAVQEN_ADMIN
+    ) {
+      return jsonError(403, 'FORBIDDEN', 'errors.api.forbidden');
+    }
+
+    const formData = await request.formData().catch(() => null);
+    const file = formData?.get('photo');
+    if (!(file instanceof File)) {
+      return jsonError(422, 'VALIDATION_ERROR', 'errors.api.validation', {
+        photo: ['validation.required'],
+      });
+    }
+
+    const validated = await validateAndEncodeUploadedPhoto(file);
+    if (!validated.ok) {
+      const errorKey =
+        validated.error === 'FILE_TOO_LARGE'
+          ? 'validation.fileTooLarge'
+          : 'validation.unsupportedFileType';
+      return jsonError(422, 'VALIDATION_ERROR', errorKey, { photo: [errorKey] });
+    }
+
+    const db = getSarpanchMockDb();
+    const citizenDb = getMockDb();
+    await saveStoredRepresentativePhoto({
+      villageId: citizenDb.village.id,
+      role: USER_ROLES.SARPANCH,
+      profileImageUrl: validated.dataUrl,
+      mimeType: validated.mimeType,
+      fileSizeBytes: validated.fileSizeBytes,
+      updatedBy: actor?.id ?? 'usr-demo-sarpanch-001',
+    });
+
+    db.profile.profileImageUrl = validated.dataUrl;
+    const member = citizenDb.members.find((m) => m.role === USER_ROLES.SARPANCH);
+    if (member) {
+      member.profileImageUrl = validated.dataUrl;
+    }
+
+    return jsonOk({ ...db.profile });
+  }),
+
+  http.delete(apiPattern(API_ENDPOINTS.SARPANCH.PROFILE_PHOTO), async ({ request }) => {
+    const actor = resolveRequestUser(request);
+    if (
+      actor &&
+      actor.role !== USER_ROLES.SARPANCH &&
+      actor.role !== USER_ROLES.TAVQEN_ADMIN
+    ) {
+      return jsonError(403, 'FORBIDDEN', 'errors.api.forbidden');
+    }
+
+    const db = getSarpanchMockDb();
+    const citizenDb = getMockDb();
+    await deleteStoredRepresentativePhoto(citizenDb.village.id, USER_ROLES.SARPANCH);
+    db.profile.profileImageUrl = null;
+    const member = citizenDb.members.find((m) => m.role === USER_ROLES.SARPANCH);
+    if (member) {
+      member.profileImageUrl = null;
+    }
+
+    return jsonOk({ ...db.profile });
   }),
 ];

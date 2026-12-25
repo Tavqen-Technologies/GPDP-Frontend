@@ -1,7 +1,9 @@
-import { Box, chakra, HStack, Stack, Text } from '@chakra-ui/react';
-import { useEffect, useRef, useState } from 'react';
-import { LuPause, LuPlay } from 'react-icons/lu';
+import { Box, chakra, Grid, HStack, Stack, Text } from '@chakra-ui/react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { LuChevronLeft, LuChevronRight, LuPause, LuPlay } from 'react-icons/lu';
+import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { usePreferenceStore } from '@/store';
+import { ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale } from '@/types';
 
 export interface BannerSlide {
@@ -41,9 +43,15 @@ const CAROUSEL_IMAGES: readonly BannerSlide[] = [
 export interface HeroCarouselProps {
   locale: AppLocale;
   autoPlayIntervalMs?: number;
+  /** Optional left-column hero content (welcome heading, search bar, CTAs). */
+  leftContent?: ReactNode;
 }
 
-export function HeroCarousel({ locale, autoPlayIntervalMs = 5000 }: HeroCarouselProps) {
+export function HeroCarousel({
+  locale,
+  autoPlayIntervalMs = 5000,
+  leftContent,
+}: HeroCarouselProps) {
   const reducedMotionPref = usePreferenceStore((state) => state.reducedMotion);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -94,9 +102,8 @@ export function HeroCarousel({ locale, autoPlayIntervalMs = 5000 }: HeroCarousel
     setActiveIndex((prev) => (prev + 1) % totalSlides);
   };
 
-  return (
+  const carouselBox = (
     <Box
-      as="section"
       aria-roledescription="carousel"
       aria-label={
         locale === 'hi'
@@ -104,7 +111,6 @@ export function HeroCarousel({ locale, autoPlayIntervalMs = 5000 }: HeroCarousel
           : 'Umarwada Gram Panchayat Banner Carousel'
       }
       w="full"
-      bg="#FDFBF7"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onFocusCapture={() => setIsFocused(true)}
@@ -129,17 +135,19 @@ export function HeroCarousel({ locale, autoPlayIntervalMs = 5000 }: HeroCarousel
         }
       }}
     >
-      <Stack gap="2" w="full">
-        {/* Image-Only Viewport (zero overlays, zero cropping, natural 3:2 aspect ratio) */}
+      <Stack gap="2.5" w="full">
+        {/* Rounded responsive image frame preserving natural aspect ratio without cropping */}
         <Box
           position="relative"
           w="full"
           overflow="hidden"
-          bg="#FDFBF7"
-          borderBottomWidth="1px"
-          borderColor="#DCE5EE"
+          bg="#FFFFFF"
+          borderRadius="12px"
+          borderWidth="1px"
+          borderColor="#E2E8F0"
+          boxShadow="0 8px 24px rgba(18, 54, 91, 0.08)"
           tabIndex={0}
-          _focusVisible={{ outline: '3px solid #0F3D6E', outlineOffset: '-3px' }}
+          _focusVisible={{ outline: '3px solid #12365B', outlineOffset: '2px' }}
           onTouchStart={(event) => {
             touchStartX.current = event.touches[0]?.clientX ?? null;
             touchStartY.current = event.touches[0]?.clientY ?? null;
@@ -163,18 +171,26 @@ export function HeroCarousel({ locale, autoPlayIntervalMs = 5000 }: HeroCarousel
             w="full"
             style={{
               transform: `translate3d(-${safeIndex * 100}%, 0, 0)`,
-              transition: reduceMotion ? 'none' : 'transform 600ms cubic-bezier(0.22, 1, 0.36, 1)',
+              transition: reduceMotion ? 'none' : 'transform 560ms cubic-bezier(0.22, 1, 0.36, 1)',
             }}
           >
             {CAROUSEL_IMAGES.map((slide, index) => (
-              <Box key={slide.id} minW="100%" w="100%" flexShrink={0}>
+              <Box
+                key={slide.id}
+                minW="100%"
+                w="100%"
+                flexShrink={0}
+                bg="#FAF9F3"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+              >
                 <chakra.img
                   src={slide.src}
                   alt={slide.alt}
                   w="100%"
                   h="auto"
-                  maxH={{ lg: '680px', xl: '740px', '2xl': '820px' }}
-                  mx="auto"
+                  maxH={{ base: '340px', md: '420px', lg: '460px' }}
                   display="block"
                   objectFit="contain"
                   loading="eager"
@@ -187,10 +203,32 @@ export function HeroCarousel({ locale, autoPlayIntervalMs = 5000 }: HeroCarousel
           </Box>
         </Box>
 
-        {/* Minimal Indicators & Accessible Pause/Play Control Outside the Image */}
-        <HStack justifyContent="center" alignItems="center" gap="3" py="1" px="4">
+        {/* Clean Controls Bar Outside Image (Prev, Indicators, Pause/Play, Next) */}
+        <HStack justifyContent="center" alignItems="center" gap="2.5" py="0.5">
+          <chakra.button
+            type="button"
+            aria-label={locale === 'hi' ? 'पिछली स्लाइड' : 'Previous slide'}
+            onClick={goPrev}
+            display="inline-flex"
+            alignItems="center"
+            justifyContent="center"
+            w="28px"
+            h="28px"
+            borderRadius="full"
+            borderWidth="1px"
+            borderColor="#E2E8F0"
+            bg="#FFFFFF"
+            color="#12365B"
+            cursor="pointer"
+            transition="all 150ms ease"
+            _hover={{ bg: '#FFF3E5', color: '#E87919', borderColor: '#E87919' }}
+            _focusVisible={{ outline: '2px solid #12365B', outlineOffset: '2px' }}
+          >
+            <LuChevronLeft size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          </chakra.button>
+
           <HStack
-            gap="2"
+            gap="1.5"
             role="tablist"
             aria-label={locale === 'hi' ? 'बैनर स्लाइड संकेतक' : 'Banner slide indicators'}
           >
@@ -204,19 +242,41 @@ export function HeroCarousel({ locale, autoPlayIntervalMs = 5000 }: HeroCarousel
                   aria-selected={active}
                   aria-label={`${locale === 'hi' ? 'बैनर' : 'Banner'} ${idx + 1}`}
                   onClick={() => setActiveIndex(idx)}
-                  h="8px"
-                  w={active ? '24px' : '8px'}
+                  h="7px"
+                  w={active ? '22px' : '7px'}
                   borderRadius="full"
-                  bg={active ? '#E65100' : '#0F3D6E'}
-                  opacity={active ? 1 : 0.28}
+                  bg={active ? '#E87919' : '#12365B'}
+                  opacity={active ? 1 : 0.25}
                   cursor="pointer"
                   transition="width 240ms ease, opacity 200ms ease, background-color 200ms ease"
-                  _hover={{ opacity: active ? 1 : 0.6 }}
-                  _focusVisible={{ outline: '2px solid #0F3D6E', outlineOffset: '2px' }}
+                  _hover={{ opacity: active ? 1 : 0.55 }}
+                  _focusVisible={{ outline: '2px solid #12365B', outlineOffset: '2px' }}
                 />
               );
             })}
           </HStack>
+
+          <chakra.button
+            type="button"
+            aria-label={locale === 'hi' ? 'अगली स्लाइड' : 'Next slide'}
+            onClick={goNext}
+            display="inline-flex"
+            alignItems="center"
+            justifyContent="center"
+            w="28px"
+            h="28px"
+            borderRadius="full"
+            borderWidth="1px"
+            borderColor="#E2E8F0"
+            bg="#FFFFFF"
+            color="#12365B"
+            cursor="pointer"
+            transition="all 150ms ease"
+            _hover={{ bg: '#FFF3E5', color: '#E87919', borderColor: '#E87919' }}
+            _focusVisible={{ outline: '2px solid #12365B', outlineOffset: '2px' }}
+          >
+            <LuChevronRight size={14} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+          </chakra.button>
 
           <chakra.button
             type="button"
@@ -238,12 +298,13 @@ export function HeroCarousel({ locale, autoPlayIntervalMs = 5000 }: HeroCarousel
             h="28px"
             borderRadius="full"
             borderWidth="1px"
-            borderColor="#DCE5EE"
-            bg={isPaused ? '#FFF2E6' : '#FFFFFF'}
-            color={isPaused ? '#E65100' : '#0F3D6E'}
+            borderColor="#E2E8F0"
+            bg={isPaused ? '#FFF3E5' : '#FFFFFF'}
+            color={isPaused ? '#E87919' : '#12365B'}
             cursor="pointer"
-            _hover={{ bg: '#FFF2E6', color: '#E65100', borderColor: '#E65100' }}
-            _focusVisible={{ outline: '2px solid #0F3D6E', outlineOffset: '2px' }}
+            transition="all 150ms ease"
+            _hover={{ bg: '#FFF3E5', color: '#E87919', borderColor: '#E87919' }}
+            _focusVisible={{ outline: '2px solid #12365B', outlineOffset: '2px' }}
           >
             {isPaused ? <LuPlay size={13} aria-hidden="true" /> : <LuPause size={13} aria-hidden="true" />}
           </chakra.button>
@@ -253,6 +314,38 @@ export function HeroCarousel({ locale, autoPlayIntervalMs = 5000 }: HeroCarousel
       <Text srOnly aria-live={effectivelyPaused ? 'polite' : 'off'}>
         {CAROUSEL_IMAGES[safeIndex]?.alt}
       </Text>
+    </Box>
+  );
+
+  if (!leftContent) {
+    return (
+      <Box as="section" w="full" py={{ base: 3, md: 5 }}>
+        <ResponsiveContainer py={0}>{carouselBox}</ResponsiveContainer>
+      </Box>
+    );
+  }
+
+  return (
+    <Box
+      as="section"
+      w="full"
+      pt={{ base: 5, md: 8, lg: 10 }}
+      pb={{ base: 4, md: 6, lg: 7 }}
+      position="relative"
+      zIndex={1}
+    >
+      <ResponsiveContainer py={0}>
+        <Grid
+          templateColumns={{ base: '1fr', lg: 'minmax(0, 1.05fr) minmax(0, 1fr)' }}
+          gap={{ base: 6, lg: 10 }}
+          alignItems="center"
+        >
+          <Box minW="0" className="gpdp-hero-enter">
+            {leftContent}
+          </Box>
+          <Box minW="0">{carouselBox}</Box>
+        </Grid>
+      </ResponsiveContainer>
     </Box>
   );
 }

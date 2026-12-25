@@ -239,6 +239,7 @@ export interface SarpanchProfileState {
   maskedMobile: string;
   officerCode: string;
   invitationCode: string;
+  profileImageUrl?: string | null;
   notifications: {
     pendingApprovals: boolean;
     complaintsSla: boolean;

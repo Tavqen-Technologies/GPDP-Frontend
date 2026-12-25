@@ -1,5 +1,5 @@
 import { API_ENDPOINTS } from '@/services/api/endpoints';
-import { apiGet, apiPatch, apiPost } from '@/services/api/request';
+import { apiDelete, apiGet, apiPatch, apiPost, apiUpload } from '@/services/api/request';
 import type { ApiResponse } from '@/services/api/types';
 import type { Permission, UserRole } from '@/types';
 import type {
@@ -113,6 +113,18 @@ export const portalService = {
     payload: { fullName?: string; email?: string; officeHours?: string },
   ): Promise<{ profile: PortalProfileState }> =>
     unwrap(apiPatch(API_ENDPOINTS.PORTALS.PROFILE(roleSlug), payload)),
+
+  uploadProfilePhoto: async (
+    roleSlug: PortalRoleSlug,
+    file: File,
+  ): Promise<{ profile: PortalProfileState }> => {
+    const formData = new FormData();
+    formData.append('photo', file);
+    return unwrap(apiUpload(API_ENDPOINTS.PORTALS.PROFILE_PHOTO(roleSlug), formData));
+  },
+
+  removeProfilePhoto: async (roleSlug: PortalRoleSlug): Promise<{ profile: PortalProfileState }> =>
+    unwrap(apiDelete(API_ENDPOINTS.PORTALS.PROFILE_PHOTO(roleSlug))),
 
   getSettings: async (roleSlug: PortalRoleSlug): Promise<{ settings: PortalSettingsState }> =>
     unwrap(apiGet(API_ENDPOINTS.PORTALS.SETTINGS(roleSlug))),

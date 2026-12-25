@@ -64,12 +64,13 @@ export function AnnouncementTickerBar({
       as="section"
       aria-label={tCitizen('importantAnnouncement')}
       className="gpdp-ticker-wrapper"
-      bg="#FFF1F2"
+      bg="#FFF3E5"
       borderWidth="1px"
-      borderColor="#FECACA"
-      borderRadius="14px"
+      borderColor="#F5D0AD"
+      borderRadius="12px"
       px={{ base: '3', md: '4' }}
       py={{ base: '2.5', md: '2.5' }}
+      boxShadow="0 1px 4px rgba(232, 121, 25, 0.08)"
       role="region"
     >
       <Flex
@@ -78,11 +79,11 @@ export function AnnouncementTickerBar({
         direction={{ base: 'column', md: 'row' }}
         gap={{ base: '2.5', md: '3' }}
       >
-        {/* Left: Red Rounded Label Badge */}
+        {/* Left: Warm Saffron Label Badge */}
         <HStack justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="2" minW="0" flexShrink={0}>
           <HStack
             gap="1.5"
-            bg="#DC2626"
+            bg="#E87919"
             color="#FFFFFF"
             px={{ base: '2.5', md: '3' }}
             py="1.5"
@@ -129,7 +130,7 @@ export function AnnouncementTickerBar({
             <Box
               asChild
               display="block"
-              color="#B91C1C"
+              color="#7C3A06"
               fontWeight="600"
               fontSize="0.875rem"
               lineHeight="1.55"
@@ -203,14 +204,14 @@ export function AnnouncementTickerBar({
             borderRadius="full"
             bg="#FFFFFF"
             borderWidth="1px"
-            borderColor="#FECACA"
-            color="#B91C1C"
+            borderColor="#F5D0AD"
+            color="#9A4205"
             fontSize="0.75rem"
             fontWeight="700"
             whiteSpace="nowrap"
             textDecoration="none"
-            _hover={{ bg: '#FEE2E2' }}
-            _focusVisible={{ outline: '3px solid #0F3D6E', outlineOffset: '3px' }}
+            _hover={{ bg: '#FDE8D0', borderColor: '#E87919' }}
+            _focusVisible={{ outline: '3px solid #12365B', outlineOffset: '3px' }}
           >
             <Link to={ROUTES.CITIZEN.NOTICES}>{tCommon('viewAll')}</Link>
           </Box>
@@ -233,12 +234,12 @@ function TickerNoticeItem({
     <HStack gap="3" pe="8" whiteSpace="nowrap" flexShrink={0}>
       <Box
         asChild
-        color="#B91C1C"
+        color="#7C3A06"
         fontWeight="600"
         fontSize="0.9375rem"
         textDecoration="none"
         _hover={{ textDecoration: 'underline' }}
-        _focusVisible={{ outline: '3px solid #0F3D6E', outlineOffset: '3px' }}
+        _focusVisible={{ outline: '3px solid #12365B', outlineOffset: '3px' }}
       >
         <Link
           to={ROUTES.CITIZEN.NOTICE_DETAIL(notice.id)}
@@ -247,10 +248,10 @@ function TickerNoticeItem({
           {notice.title[locale]}
         </Link>
       </Box>
-      <Text fontSize="0.8125rem" color="#991B1B" opacity={0.8}>
+      <Text fontSize="0.8125rem" color="#9A4205" opacity={0.85}>
         ({formatDate(notice.publishedAt, { locale })})
       </Text>
-      <Text color="#DC2626" opacity={0.5} aria-hidden="true">
+      <Text color="#E87919" opacity={0.65} aria-hidden="true">
         •
       </Text>
     </HStack>
@@ -277,12 +278,12 @@ function TickerControlButton({
       borderRadius="full"
       bg="#FFFFFF"
       borderWidth="1px"
-      borderColor="#FECACA"
-      color="#B91C1C"
+      borderColor="#F5D0AD"
+      color="#9A4205"
       cursor="pointer"
-      transition="background-color 150ms ease"
-      _hover={{ bg: '#FEE2E2' }}
-      _focusVisible={{ outline: '3px solid #0F3D6E', outlineOffset: '3px' }}
+      transition="background-color 150ms ease, border-color 150ms ease"
+      _hover={{ bg: '#FDE8D0', borderColor: '#E87919' }}
+      _focusVisible={{ outline: '3px solid #12365B', outlineOffset: '3px' }}
     >
       <button type="button" aria-label={label} onClick={onClick}>
         {icon}

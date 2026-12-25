@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useContext, useEffect, useState } from '
 import { API_CONFIG } from '@/config/api.config';
 import { environment } from '@/config/environment';
 import { hydrateIdentityMockDb } from './data/users';
+import { hydrateProfilePhotoStore } from './persistence/profile-photo-store';
 import { initBrowserMocks } from './index';
 
 const MockReadyContext = createContext<boolean>(true);
@@ -22,7 +23,7 @@ export function MockProvider({ children }: { children: ReactNode }) {
     if (!mocksActive) return;
 
     let cancelled = false;
-    void Promise.all([initBrowserMocks(), hydrateIdentityMockDb()])
+    void Promise.all([initBrowserMocks(), hydrateIdentityMockDb(), hydrateProfilePhotoStore()])
       .catch(() => {
         // Degrade safely without crashing the shell if service worker is unsupported
       })

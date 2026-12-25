@@ -1,5 +1,5 @@
 import { API_ENDPOINTS } from '@/services/api/endpoints';
-import { apiGet, apiPatch, apiPost } from '@/services/api/request';
+import { apiDelete, apiGet, apiPatch, apiPost, apiUpload } from '@/services/api/request';
 import type { ApiResponse } from '@/services/api/types';
 import type {
   SarpanchActivityItem,
@@ -233,4 +233,13 @@ export const sarpanchService = {
 
   updateProfilePreferences: (payload: Partial<SarpanchProfileState['notifications']>) =>
     unwrap(apiPatch<SarpanchProfileState>(API_ENDPOINTS.SARPANCH.PROFILE, payload)),
+
+  uploadProfilePhoto: (file: File) => {
+    const formData = new FormData();
+    formData.append('photo', file);
+    return unwrap(apiUpload<SarpanchProfileState>(API_ENDPOINTS.SARPANCH.PROFILE_PHOTO, formData));
+  },
+
+  removeProfilePhoto: () =>
+    unwrap(apiDelete<SarpanchProfileState>(API_ENDPOINTS.SARPANCH.PROFILE_PHOTO)),
 };

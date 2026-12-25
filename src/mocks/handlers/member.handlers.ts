@@ -2,6 +2,7 @@ import { http } from 'msw';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { getMockDb } from '../data/mock-db';
 import { applySimulationMode, resolveSimulationMode } from '../fixtures/simulation';
+import { enrichMemberWithStoredPhoto } from '../persistence/profile-photo-store';
 import {
   apiPattern,
   applyListQuery,
@@ -22,7 +23,10 @@ export const memberHandlers = [
     }
 
     const db = getMockDb();
-    const result = applyListQuery(db.members, request.url, {
+    const result = applyListQuery(
+      db.members.map((m) => enrichMemberWithStoredPhoto(db.village.id, m)),
+      request.url,
+      {
       getSearchText: (item) =>
         `${item.fullName} ${item.designation.hi} ${item.designation.en} ${item.wardNumber ?? ''}`,
       filterPredicate: (item, params) => {
@@ -47,6 +51,6 @@ export const memberHandlers = [
       return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
     }
 
-    return jsonOk(member);
+    return jsonOk(enrichMemberWithStoredPhoto(db.village.id, member));
   }),
 ];

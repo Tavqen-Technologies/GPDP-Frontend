@@ -109,13 +109,21 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
         as="header"
         bg="#FFFFFF"
         borderBottomWidth="1px"
-        borderColor="#E7EDF3"
-        boxShadow={JIVNARA_SHADOWS.searchAndButton}
+        borderColor="#E2E8F0"
+        boxShadow="0 1px 3px rgba(18, 54, 91, 0.06)"
         position="sticky"
         top="0"
         zIndex="sticky"
-        style={TRANSLUCENT_SURFACES.stickyNav}
       >
+        <Box
+          h="3px"
+          w="full"
+          aria-hidden="true"
+          style={{
+            background:
+              'linear-gradient(90deg, #E87919 0%, #E87919 33.3%, #FFFFFF 33.3%, #FFFFFF 66.6%, #27833B 66.6%, #27833B 100%)',
+          }}
+        />
         <ResponsiveContainer py={0}>
           {/* Desktop Navbar (Single-line even under accessibility font scaling) */}
           <Flex
@@ -167,13 +175,13 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
                       xl: 'clamp(13.5px, 0.88rem, 15px)',
                       '2xl': 'clamp(14px, 0.92rem, 15.5px)',
                     }}
-                    fontWeight={active ? 'bold' : 'medium'}
-                    bg={active ? '#FFF2E6' : 'transparent'}
-                    color={active ? '#E65100' : '#0F3D6E'}
-                    borderWidth={active ? '1px' : '0px'}
-                    borderColor={active ? '#F5C496' : 'transparent'}
+                    fontWeight={active ? '700' : '600'}
+                    bg={active ? '#FFF3E5' : 'transparent'}
+                    color={active ? '#C9610D' : '#12365B'}
+                    borderBottomWidth="2px"
+                    borderBottomColor={active ? '#E87919' : 'transparent'}
                     transition="all 150ms ease"
-                    _hover={{ bg: active ? '#FFF2E6' : '#EBF2F9', color: active ? '#E65100' : '#0F3D6E' }}
+                    _hover={{ bg: active ? '#FFF3E5' : '#EAF2F8', color: active ? '#C9610D' : '#12365B' }}
                     aria-current={active ? 'page' : undefined}
                   >
                     <Link to={item.href}>{label}</Link>
@@ -278,14 +286,15 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
         </ResponsiveContainer>
       </Box>
 
-      {/* Main Content (Zero top gap on homepage so image carousel sits flush under navbar) */}
+      {/* Main Content (Zero top/bottom gap on homepage so warm wave background meets navbar & footer seamlessly) */}
       <Box
         as="main"
         id="main-content"
         tabIndex={-1}
         flex="1"
+        bg={pathname === ROUTES.CITIZEN.ROOT ? '#FAF9F3' : undefined}
         pt={pathname === ROUTES.CITIZEN.ROOT ? '0' : { base: 4, md: 6, lg: 7 }}
-        pb={{ base: 4, md: 6, lg: 7 }}
+        pb={pathname === ROUTES.CITIZEN.ROOT ? '0' : { base: 4, md: 6, lg: 7 }}
       >
         {children ?? <Outlet />}
       </Box>

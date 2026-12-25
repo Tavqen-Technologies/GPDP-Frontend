@@ -6,6 +6,8 @@ import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { ErrorState } from '@/components/feedback/error-state';
+import { ProfilePhotoUploader } from '@/components/common/ProfilePhotoUploader';
+import { RepresentativeAvatar } from '@/components/common/RepresentativeAvatar';
 import {
   FormSkeleton,
   NotificationsSkeleton,
@@ -135,7 +137,35 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
     mutationFn: () => portalService.updateProfile(roleSlug, { fullName: fullName || undefined, email: email || undefined, officeHours: officeHours || undefined }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug) });
+      void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
       appToaster.create({ type: 'success', title: locale === 'hi' ? 'प्रोफ़ाइल अद्यतन हुई।' : 'Profile updated.' });
+    },
+  });
+
+  const uploadPhotoMutation = useMutation({
+    mutationFn: (file: File) => portalService.uploadProfilePhoto(roleSlug, file),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug) });
+      void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
+      appToaster.create({
+        type: 'success',
+        title: locale === 'hi' ? 'प्रोफ़ाइल फ़ोटो अपडेट हो गई।' : 'Profile photo updated.',
+      });
+    },
+  });
+
+  const removePhotoMutation = useMutation({
+    mutationFn: () => portalService.removeProfilePhoto(roleSlug),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug) });
+      void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
+      appToaster.create({
+        type: 'success',
+        title: locale === 'hi' ? 'प्रोफ़ाइल फ़ोटो हटा दी गई।' : 'Profile photo removed.',
+      });
     },
   });
 
@@ -158,12 +188,39 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
   return (
     <Grid templateColumns={{ base: '1fr', lg: '1fr 1fr' }} gap="5">
       <PortalSectionCard title={locale === 'hi' ? `${meta.title.hi} आधिकारिक परिचय` : `${meta.title.en} Profile`}>
-        <Stack gap="3">
-          <HStack gap="2">
-            <LuShieldCheck size={18} color="#0F3D6E" />
-            <Text fontWeight="700" color="#111827">{p.fullName}</Text>
+        <Stack gap="3.5">
+          <HStack gap="3" alignItems="center">
+            <RepresentativeAvatar
+              src={p.profileImageUrl}
+              name={p.fullName}
+              size="56px"
+              borderColor="#E2E8F0"
+            />
+            <Stack gap="0.5" minW="0">
+              <HStack gap="1.5">
+                <LuShieldCheck size={16} color="#12365B" />
+                <Text fontWeight="700" color="#111827">{p.fullName}</Text>
+              </HStack>
+              <Text fontSize="0.875rem" color="#667085">{p.designation[locale]} • {p.villageName[locale]}</Text>
+            </Stack>
           </HStack>
-          <Text fontSize="0.875rem" color="#111827">{p.designation[locale]} • {p.villageName[locale]}</Text>
+
+          {(roleSlug === 'sachiv' || roleSlug === 'sahayak-sachiv') ? (
+            <ProfilePhotoUploader
+              locale={locale}
+              name={p.fullName}
+              currentPhotoUrl={p.profileImageUrl}
+              isUploading={uploadPhotoMutation.isPending}
+              isRemoving={removePhotoMutation.isPending}
+              onUpload={async (file) => {
+                await uploadPhotoMutation.mutateAsync(file);
+              }}
+              onRemove={async () => {
+                await removePhotoMutation.mutateAsync();
+              }}
+            />
+          ) : null}
+
           <Box p="3" bg="#EBF2F9" borderRadius="12px" borderWidth="1px" borderColor="#E7EDF3">
             <Text fontSize="0.75rem" color="#64748B">{locale === 'hi' ? 'संदर्भ / नियुक्ति कोड' : 'Reference Code'}</Text>
             <Text fontWeight="700" color="#0F3D6E">{p.employeeOrRefCode}</Text>

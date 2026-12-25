@@ -196,6 +196,7 @@ export const API_ENDPOINTS = {
     NOTIFICATION_READ: (id: string) => `/sarpanch/notifications/${encodeSegment(id)}/read`,
     NOTIFICATIONS_READ_ALL: '/sarpanch/notifications/read-all',
     PROFILE: '/sarpanch/profile',
+    PROFILE_PHOTO: '/sarpanch/profile/photo',
     SETTINGS: '/sarpanch/settings',
   },
   PORTALS: {
@@ -212,6 +213,7 @@ export const API_ENDPOINTS = {
     NOTIFICATIONS_READ_ALL: (roleSlug: string) =>
       `/portals/${encodeSegment(roleSlug)}/notifications/read-all`,
     PROFILE: (roleSlug: string) => `/portals/${encodeSegment(roleSlug)}/profile`,
+    PROFILE_PHOTO: (roleSlug: string) => `/portals/${encodeSegment(roleSlug)}/profile/photo`,
     SETTINGS: (roleSlug: string) => `/portals/${encodeSegment(roleSlug)}/settings`,
   },
 } as const;

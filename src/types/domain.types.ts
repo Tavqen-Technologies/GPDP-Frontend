@@ -113,6 +113,7 @@ export interface PanchayatMember {
   publicDeskContact: string;
   responsibilities: LocalizedText[];
   avatarInitials: string;
+  profileImageUrl?: string | null;
   bio: LocalizedText;
 }
 
