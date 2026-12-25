@@ -66,7 +66,7 @@ export function GramSabhaDetailView({ meetingId }: { meetingId: string }) {
           title={meeting.title[locale]}
           subtitle={meeting.venue[locale]}
           iconKey="gramSabha"
-          gradient="linear-gradient(120deg, #EDE9FE, #FCE7F3, #F5F3FF)"
+          gradient="linear-gradient(120deg, #EBF2F9, #FDFBF7, #FFF5EB)"
           illustration={<GramSabhaMeetingIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
@@ -174,12 +174,12 @@ export function GramSabhaDetailView({ meetingId }: { meetingId: string }) {
               <HStack
                 p="3"
                 borderRadius="md"
-                bg="#F6FAFD"
+                bg="#EBF2F9"
                 borderWidth="1px"
-                borderColor="#D7E1EB"
+                borderColor="#DCE5EE"
                 gap="2.5"
               >
-                <LuUsers size={18} color="#075A95" />
+                <LuUsers size={18} color="#0F3D6E" />
                 <Text textStyle="bodySmall" fontWeight="semibold">
                   {locale === 'hi'
                     ? `सकल उपस्थिति संख्या: ${meeting.attendanceCount} नागरिक`
@@ -270,12 +270,12 @@ export function GramSabhaDetailView({ meetingId }: { meetingId: string }) {
                         borderRadius="md"
                         borderWidth="1px"
                         borderColor="border.default"
-                        bg="#F6FAFD"
+                        bg="#EBF2F9"
                       >
                         <Stack gap="2">
                           <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
                             <HStack gap="2">
-                              <LuCircleCheck size={16} color="#19663D" />
+                              <LuCircleCheck size={16} color="#138808" />
                               <Text textStyle="label" fontWeight="bold">
                                 {res.title[locale]}
                               </Text>
@@ -298,7 +298,7 @@ export function GramSabhaDetailView({ meetingId }: { meetingId: string }) {
                           </Text>
                           {res.votesFor !== undefined ? (
                             <HStack gap="3" flexWrap="wrap" pt="1">
-                              <Badge bg="#E4F6EB" color="#19663D">
+                              <Badge bg="#E4F6EB" color="#138808">
                                 {locale === 'hi' ? 'पक्ष में:' : 'For:'} {res.votesFor}
                               </Badge>
                               <Badge bg="#FEE2E2" color="#B91C1C">

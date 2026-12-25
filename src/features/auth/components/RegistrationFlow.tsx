@@ -2,11 +2,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Badge, Box, chakra, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import { LuArrowLeft, LuArrowRight, LuBriefcase, LuCircleCheck, LuEye, LuEyeOff, LuKeyRound, LuMail, LuSend, LuUserPlus } from 'react-icons/lu';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { Suspense, useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { BrandLogo } from '@/components/common/BrandLogo';
 import { AppAlert } from '@/components/feedback/alert';
 import { MobileNumberField } from '@/components/forms/mobile-number-field';
 import { SelectField } from '@/components/forms/select-field';
@@ -278,7 +279,7 @@ function RegistrationFlowInner() {
   if (businessSubmitted) {
     return (
       <Stack gap="4">
-        <HStack gap="2" color="#19663D">
+        <HStack gap="2" color="#138808">
           <LuCircleCheck size={24} strokeWidth={ICON_STROKE_WIDTH} />
           <Text as="h2" textStyle="heading3">
             {locale === 'hi' ? 'व्यवसाय पंजीकरण जमा किया गया' : 'Business Registration Submitted'}
@@ -312,37 +313,24 @@ function RegistrationFlowInner() {
   ];
 
   return (
-    <Stack gap="4">
-      <HStack justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="2">
+    <Stack gap="3">
+      <Stack gap="1.5" alignItems="center" textAlign="center">
+        <BrandLogo size="clamp(44px, 6.5dvh, 64px)" borderRadius="14px" borderColor="#DCE5EE" decorative />
         <Stack gap="0.5">
-          <Text as="h2" textStyle="heading3">
+          <Text as="h1" fontSize={{ base: '1.25rem', md: '1.45rem' }} fontWeight="700" color="#0F3D6E">
             {regType === 'BUSINESS_OWNER'
               ? locale === 'hi'
                 ? 'व्यवसाय स्वामी पंजीकरण'
                 : 'Business Owner Registration'
               : tAuth('registerCitizenAction')}
           </Text>
-          <Text textStyle="bodySmall" color="fg.muted">
+          <Text textStyle="bodySmall" color="#64748B">
             {locale === 'hi'
-              ? 'सरल 3 चरणों में अपना पंचायत नागरिक खाता बनाएं।'
-              : 'Complete your citizen registration in 3 simple steps.'}
+              ? 'सरल 3 चरणों में अपना पंचायत खाता बनाएं।'
+              : 'Complete registration in 3 simple steps.'}
           </Text>
         </Stack>
-        <Link
-          to={ROUTES.AUTH.LOGIN}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            fontSize: '0.875rem',
-            fontWeight: 600,
-            color: '#075A95',
-          }}
-        >
-          <LuArrowLeft size={15} />
-          <span>{tAuth('backToLogin')}</span>
-        </Link>
-      </HStack>
+      </Stack>
 
       {/* 3-Step Visual Progress Indicator */}
       <SimpleGrid columns={3} gap="2">
@@ -355,20 +343,20 @@ function RegistrationFlowInner() {
               p="2.5"
               borderRadius="12px"
               borderWidth="1px"
-              borderColor={isCurrent ? '#075A95' : isDone ? '#19663D' : '#D7E1EB'}
-              bg={isCurrent ? '#E4F3FF' : isDone ? '#E4F6EB' : '#F6FAFD'}
+              borderColor={isCurrent ? '#0F3D6E' : isDone ? '#138808' : '#DCE5EE'}
+              bg={isCurrent ? '#EBF2F9' : isDone ? '#E4F6EB' : '#EBF2F9'}
               textAlign="center"
             >
               <Badge
-                bg={isCurrent ? '#075A95' : isDone ? '#19663D' : '#D7E1EB'}
-                color={isCurrent || isDone ? '#FFFFFF' : '#344553'}
+                bg={isCurrent ? '#0F3D6E' : isDone ? '#138808' : '#DCE5EE'}
+                color={isCurrent || isDone ? '#FFFFFF' : '#111827'}
                 borderRadius="full"
                 size="sm"
                 mb="1"
               >
                 {item.num}
               </Badge>
-              <Text fontSize="xs" fontWeight="700" color="#191D20">
+              <Text fontSize="xs" fontWeight="700" color="#111827">
                 {locale === 'hi' ? item.hi : item.en}
               </Text>
             </Box>
@@ -376,7 +364,7 @@ function RegistrationFlowInner() {
         })}
       </SimpleGrid>
 
-      <HStack gap="2" bg="#F6FAFD" p="1" borderRadius="12px" borderWidth="1px" borderColor="#D7E1EB">
+      <HStack gap="2" bg="#EBF2F9" p="1" borderRadius="12px" borderWidth="1px" borderColor="#DCE5EE">
         <Box flex="1">
           <AppButton
             type="button"
@@ -622,7 +610,7 @@ function RegistrationFlowInner() {
                     position="absolute"
                     right="12px"
                     top="36px"
-                    color="#566779"
+                    color="#64748B"
                     cursor="pointer"
                     p="1"
                   >
@@ -640,10 +628,10 @@ function RegistrationFlowInner() {
               </SimpleGrid>
 
               <SimpleGrid columns={{ base: 1, md: 2 }} gap="3">
-                <Box bg="#F6FAFD" p="3.5" borderRadius="14px" borderWidth="1px" borderColor="#D7E1EB">
+                <Box bg="#EBF2F9" p="3.5" borderRadius="14px" borderWidth="1px" borderColor="#DCE5EE">
                   <Stack gap="3">
                     <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                      <Text fontSize="sm" fontWeight="700" color="#191D20">
+                      <Text fontSize="sm" fontWeight="700" color="#111827">
                         {locale === 'hi' ? 'मोबाइल OTP सत्यापन' : 'Mobile OTP Verification'}
                       </Text>
                       <AppButton
@@ -668,10 +656,10 @@ function RegistrationFlowInner() {
                   </Stack>
                 </Box>
 
-                <Box bg="#F6FAFD" p="3.5" borderRadius="14px" borderWidth="1px" borderColor="#D7E1EB">
+                <Box bg="#EBF2F9" p="3.5" borderRadius="14px" borderWidth="1px" borderColor="#DCE5EE">
                   <Stack gap="3">
                     <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                      <Text fontSize="sm" fontWeight="700" color="#191D20">
+                      <Text fontSize="sm" fontWeight="700" color="#111827">
                         {locale === 'hi' ? 'ईमेल OTP सत्यापन' : 'Email OTP Verification'}
                       </Text>
                       <AppButton
@@ -696,7 +684,7 @@ function RegistrationFlowInner() {
                 </Box>
               </SimpleGrid>
 
-              <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.875rem', color: '#344553' }}>
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', fontSize: '0.875rem', color: '#111827' }}>
                 <input type="checkbox" {...register('consentAccepted')} style={{ marginTop: '4px' }} />
                 <span>
                   {locale === 'hi'

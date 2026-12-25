@@ -8,6 +8,7 @@ export const textStyles = defineTextStyles({
       fontWeight: '700',
       lineHeight: '1.35',
       letterSpacing: '-0.015em',
+      color: 'fg.secondary',
     },
   },
   heading1: {
@@ -16,6 +17,7 @@ export const textStyles = defineTextStyles({
       fontSize: { base: '1.625rem', md: '2rem' }, // 26px–32px
       fontWeight: '700',
       lineHeight: '1.35',
+      color: 'fg.secondary',
     },
   },
   heading2: {
@@ -24,6 +26,7 @@ export const textStyles = defineTextStyles({
       fontSize: { base: '1.25rem', md: '1.375rem' }, // 20px–22px
       fontWeight: '700',
       lineHeight: '1.35',
+      color: 'fg.secondary',
     },
   },
   heading3: {
@@ -32,6 +35,7 @@ export const textStyles = defineTextStyles({
       fontSize: '1.25rem', // 20px
       fontWeight: '700',
       lineHeight: '1.35',
+      color: 'fg.secondary',
     },
   },
   heading4: {
@@ -40,6 +44,7 @@ export const textStyles = defineTextStyles({
       fontSize: '1.125rem', // 18px
       fontWeight: '700',
       lineHeight: '1.35',
+      color: 'fg.secondary',
     },
   },
   heading5: {
@@ -48,6 +53,7 @@ export const textStyles = defineTextStyles({
       fontSize: '1rem', // 16px
       fontWeight: '700',
       lineHeight: '1.35',
+      color: 'fg.secondary',
     },
   },
   heading6: {
@@ -56,6 +62,7 @@ export const textStyles = defineTextStyles({
       fontSize: '0.875rem', // 14px
       fontWeight: '700',
       lineHeight: '1.35',
+      color: 'fg.secondary',
     },
   },
   kpiValue: {

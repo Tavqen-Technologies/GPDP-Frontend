@@ -109,7 +109,7 @@ export function GramSabhaSuggestionView({ meetingId }: { meetingId: string }) {
           title={tGram('submitSuggestionTitle')}
           subtitle={meetingQuery.data?.data.title[locale]}
           iconKey="gramSabha"
-          gradient="linear-gradient(120deg, #EDE9FE, #FCE7F3, #F5F3FF)"
+          gradient="linear-gradient(120deg, #EBF2F9, #FDFBF7, #FFF5EB)"
           illustration={<GramSabhaMeetingIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
@@ -173,14 +173,14 @@ export function GramSabhaSuggestionView({ meetingId }: { meetingId: string }) {
                               py="2"
                               borderRadius="12px"
                               borderWidth="1.5px"
-                              borderColor={active ? '#5288E8' : '#D7E1EB'}
-                              bg={active ? '#DFE8FF' : '#FFFFFF'}
-                              color={active ? '#174D88' : '#344553'}
+                              borderColor={active ? '#5288E8' : '#DCE5EE'}
+                              bg={active ? '#EBF2F9' : '#FFFFFF'}
+                              color={active ? '#0F3D6E' : '#111827'}
                               fontSize="sm"
                               fontWeight="semibold"
                               _hover={{
-                                bg: active ? '#DFE8FF' : '#F6FAFD',
-                                color: active ? '#174D88' : '#075A95',
+                                bg: active ? '#EBF2F9' : '#EBF2F9',
+                                color: active ? '#0F3D6E' : '#0F3D6E',
                               }}
                             >
                               {label}

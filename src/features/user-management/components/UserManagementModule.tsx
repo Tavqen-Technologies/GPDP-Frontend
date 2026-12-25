@@ -34,13 +34,13 @@ import { AddUserModal } from './AddUserModal';
 import { UserDetailModal } from './UserDetailModal';
 
 const STATUS_BADGE_MAP: Record<AccountStatus, { bg: string; fg: string; hi: string; en: string }> = {
-  ACTIVE: { bg: '#E4F6EB', fg: '#19663D', hi: 'सक्रिय', en: 'Active' },
-  PENDING_ACTIVATION: { bg: '#FFF1DE', fg: '#924400', hi: 'सक्रियण लंबित', en: 'Pending Activation' },
-  PENDING_VERIFICATION: { bg: '#DFE8FF', fg: '#174D88', hi: 'सत्यापन लंबित', en: 'Pending Verification' },
-  INACTIVE: { bg: '#EDF1F5', fg: '#566779', hi: 'निष्क्रिय', en: 'Inactive' },
-  SUSPENDED: { bg: '#FFE8EE', fg: '#AE1633', hi: 'निलंबित', en: 'Suspended' },
-  REJECTED: { bg: '#FFE8EE', fg: '#AE1633', hi: 'अस्वीकृत', en: 'Rejected' },
-  ARCHIVED: { bg: '#F1E8FF', fg: '#6838A2', hi: 'संग्रहीत', en: 'Archived' },
+  ACTIVE: { bg: '#ECF7EA', fg: '#138808', hi: 'सक्रिय', en: 'Active' },
+  PENDING_ACTIVATION: { bg: '#FFF5EB', fg: '#E65100', hi: 'सक्रियण लंबित', en: 'Pending Activation' },
+  PENDING_VERIFICATION: { bg: '#EBF2F9', fg: '#0F3D6E', hi: 'सत्यापन लंबित', en: 'Pending Verification' },
+  INACTIVE: { bg: '#E7EDF3', fg: '#64748B', hi: 'निष्क्रिय', en: 'Inactive' },
+  SUSPENDED: { bg: '#FEE2E2', fg: '#B91C1C', hi: 'निलंबित', en: 'Suspended' },
+  REJECTED: { bg: '#FEE2E2', fg: '#B91C1C', hi: 'अस्वीकृत', en: 'Rejected' },
+  ARCHIVED: { bg: '#FFF2E6', fg: '#E65100', hi: 'संग्रहीत', en: 'Archived' },
 };
 
 export function UserManagementModule({
@@ -377,7 +377,7 @@ export function UserManagementModule({
                   <Box overflowX="auto">
                   <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                     <thead>
-                      <tr style={{ backgroundColor: '#E4F3FF', color: '#191D20' }}>
+                      <tr style={{ backgroundColor: '#EBF2F9', color: '#111827' }}>
                         <th style={{ textAlign: 'left', padding: '12px 14px', fontSize: '0.8125rem' }}>
                           {locale === 'hi' ? 'नाम व लॉगिन आईडी' : 'User & Login ID'}
                         </th>
@@ -412,22 +412,22 @@ export function UserManagementModule({
                             { id: u.id, role: u.role, panchayatId: u.panchayatId },
                           );
                         return (
-                          <tr key={u.id} style={{ borderBottom: '1px solid #E6EDF4' }}>
+                          <tr key={u.id} style={{ borderBottom: '1px solid #E7EDF3' }}>
                             <td style={{ padding: '12px 14px' }}>
-                              <Text fontWeight="700" color="#191D20">{u.fullName}</Text>
-                              <Badge bg="#DFE8FF" color="#174D88" borderRadius="full" px="2" fontSize="2xs" mt="0.5">
+                              <Text fontWeight="700" color="#111827">{u.fullName}</Text>
+                              <Badge bg="#EBF2F9" color="#0F3D6E" borderRadius="full" px="2" fontSize="2xs" mt="0.5">
                                 {u.loginId}
                               </Badge>
                             </td>
                             <td style={{ padding: '12px 14px' }}>
-                              <Text fontSize="sm" fontWeight="600" color="#23374B">
+                              <Text fontSize="sm" fontWeight="600" color="#0F3D6E">
                                 {ROLES_CONFIG[u.role].displayName[locale]}
                               </Text>
-                              <Text fontSize="xs" color="#566779">
+                              <Text fontSize="xs" color="#64748B">
                                 {u.villageName} ({u.panchayatId})
                               </Text>
                             </td>
-                            <td style={{ padding: '12px 14px', fontSize: '0.875rem', color: '#344553' }}>
+                            <td style={{ padding: '12px 14px', fontSize: '0.875rem', color: '#111827' }}>
                               {u.maskedMobile}
                             </td>
                             <td style={{ padding: '12px 14px' }}>
@@ -435,7 +435,7 @@ export function UserManagementModule({
                                 {locale === 'hi' ? badge.hi : badge.en}
                               </Badge>
                             </td>
-                            <td style={{ padding: '12px 14px', fontSize: '0.75rem', color: '#566779' }}>
+                            <td style={{ padding: '12px 14px', fontSize: '0.75rem', color: '#64748B' }}>
                               <Text>{u.createdByName ?? '-'}</Text>
                               <Text>{u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleDateString() : (locale === 'hi' ? 'कभी नहीं' : 'Never')}</Text>
                             </td>
@@ -519,8 +519,8 @@ export function UserManagementModule({
                       <Stack gap="2.5">
                         <Flex justifyContent="space-between" alignItems="flex-start" gap="2">
                           <Stack gap="0.5">
-                            <Text fontWeight="700" color="#191D20">{u.fullName}</Text>
-                            <Badge bg="#DFE8FF" color="#174D88" alignSelf="flex-start" borderRadius="full" px="2" fontSize="2xs">
+                            <Text fontWeight="700" color="#111827">{u.fullName}</Text>
+                            <Badge bg="#EBF2F9" color="#0F3D6E" alignSelf="flex-start" borderRadius="full" px="2" fontSize="2xs">
                               {u.loginId}
                             </Badge>
                           </Stack>
@@ -529,7 +529,7 @@ export function UserManagementModule({
                           </Badge>
                         </Flex>
 
-                        <Text fontSize="xs" color="#566779">
+                        <Text fontSize="xs" color="#64748B">
                           {ROLES_CONFIG[u.role].displayName[locale]} • {u.villageName} • {u.maskedMobile}
                         </Text>
 
@@ -582,7 +582,7 @@ export function UserManagementModule({
                 <BaseCard key={biz.id}>
                   <Stack gap="3">
                     <Flex justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="2">
-                      <Badge bg="#DFE8FF" color="#174D88" borderRadius="full" px="2.5">
+                      <Badge bg="#EBF2F9" color="#0F3D6E" borderRadius="full" px="2.5">
                         {biz.loginId}
                       </Badge>
                       <Badge
@@ -595,7 +595,7 @@ export function UserManagementModule({
                         }
                         color={
                           biz.status === 'APPROVED'
-                            ? '#19663D'
+                            ? '#138808'
                             : biz.status === 'REJECTED'
                               ? '#AE1633'
                               : '#924400'
@@ -608,11 +608,11 @@ export function UserManagementModule({
                     </Flex>
 
                     <Stack gap="0.5">
-                      <Text fontWeight="700" color="#191D20">{biz.businessName}</Text>
-                      <Text fontSize="sm" color="#344553">
+                      <Text fontWeight="700" color="#111827">{biz.businessName}</Text>
+                      <Text fontSize="sm" color="#111827">
                         {biz.ownerName} • {biz.category} • {locale === 'hi' ? `वार्ड ${biz.wardNumber}` : `Ward ${biz.wardNumber}`}
                       </Text>
-                      <Text fontSize="xs" color="#566779">{biz.address}</Text>
+                      <Text fontSize="xs" color="#64748B">{biz.address}</Text>
                     </Stack>
 
                     {biz.rejectionReason ? (
@@ -652,8 +652,8 @@ export function UserManagementModule({
         <BaseCard>
           <Stack gap="3">
             <HStack gap="2">
-              <LuShieldAlert size={18} color="#075A95" />
-              <Text fontWeight="700" color="#191D20">
+              <LuShieldAlert size={18} color="#0F3D6E" />
+              <Text fontWeight="700" color="#111827">
                 {locale === 'hi' ? 'सुरक्षा एवं खाता गतिविधि ऑडिट लॉग' : 'Security & Account Activity Audit Logs'}
               </Text>
             </HStack>
@@ -664,24 +664,24 @@ export function UserManagementModule({
             ) : (
               <Stack gap="2">
                 {(logsQuery.data?.data.items ?? []).map((log) => (
-                  <Box key={log.id} p="3" borderRadius="12px" borderWidth="1px" borderColor="#E6EDF4" bg="#F6FAFD">
+                  <Box key={log.id} p="3" borderRadius="12px" borderWidth="1px" borderColor="#E7EDF3" bg="#EBF2F9">
                     <Flex justifyContent="space-between" flexWrap="wrap" gap="2">
                       <HStack gap="2">
-                        <Badge bg="#DFE8FF" color="#174D88" fontSize="2xs">{log.action}</Badge>
+                        <Badge bg="#EBF2F9" color="#0F3D6E" fontSize="2xs">{log.action}</Badge>
                         <Badge
                           bg={log.result === 'SUCCESS' ? '#E4F6EB' : '#FFE8EE'}
-                          color={log.result === 'SUCCESS' ? '#19663D' : '#AE1633'}
+                          color={log.result === 'SUCCESS' ? '#138808' : '#AE1633'}
                           fontSize="2xs"
                         >
                           {log.result}
                         </Badge>
                       </HStack>
-                      <Text fontSize="xs" color="#566779">
+                      <Text fontSize="xs" color="#64748B">
                         {new Date(log.timestamp).toLocaleString()}
                       </Text>
                     </Flex>
-                    <Text fontSize="sm" color="#191D20" mt="1">{log.details}</Text>
-                    <Text fontSize="xs" color="#566779">
+                    <Text fontSize="sm" color="#111827" mt="1">{log.details}</Text>
+                    <Text fontSize="xs" color="#64748B">
                       {log.actorLoginId} • {log.panchayatId}
                     </Text>
                   </Box>
@@ -764,10 +764,10 @@ export function UserManagementModule({
           <Box maxW="460px" w="full">
           <BaseCard>
             <Stack gap="3.5">
-              <Text fontWeight="700" color="#191D20">
+              <Text fontWeight="700" color="#111827">
                 {locale === 'hi' ? 'व्यवसाय अस्वीकृति का कारण' : 'Reject Business Registration'}
               </Text>
-              <Text fontSize="sm" color="#566779">{rejectTarget.businessName}</Text>
+              <Text fontSize="sm" color="#64748B">{rejectTarget.businessName}</Text>
               <TextField
                 name="reject-reason"
                 label={locale === 'hi' ? 'कारण लिखें (अनिवार्य)' : 'Rejection Reason (Required)'}

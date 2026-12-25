@@ -19,7 +19,7 @@ export interface DashboardStatCardProps {
 /**
  * Standardized KPI Statistics Card matching Jivnara_UI_Guide.docx (Page 1 & Page 4):
  * - 140deg gradient fading light tint into #FFFFFF at 72%
- * - 18px radius, 1px solid #E6EDF4 border, subtle decorative corner arc
+ * - 18px radius, 1px solid #E7EDF3 border, subtle decorative corner arc
  * - Rounded pastel icon tile (48px) + metric title + 32px bold KPI value
  */
 export function DashboardStatCard({
@@ -39,7 +39,7 @@ export function DashboardStatCard({
       <Box
         borderRadius="18px"
         borderWidth="1px"
-        borderColor="#E6EDF4"
+        borderColor="#E7EDF3"
         bg="#FFFFFF"
         p={{ base: '14px', md: '20px' }}
         boxShadow={JIVNARA_SHADOWS.cardAndKpi}
@@ -62,14 +62,14 @@ export function DashboardStatCard({
       overflow="hidden"
       borderRadius="18px"
       borderWidth="1px"
-      borderColor="#E6EDF4"
+      borderColor="#E7EDF3"
       p={{ base: '14px', md: '20px' }}
       boxShadow={JIVNARA_SHADOWS.cardAndKpi}
       transition="transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease"
       _hover={
         href
           ? {
-              borderColor: '#075A95',
+              borderColor: '#0F3D6E',
               boxShadow: JIVNARA_SHADOWS.menuAndHover,
               transform: 'translateY(-1px)',
             }
@@ -116,7 +116,7 @@ export function DashboardStatCard({
           <Text
             fontSize={{ base: '0.8125rem', md: '0.875rem' }}
             fontWeight="600"
-            color="#566779"
+            color="#64748B"
             lineHeight="1.35"
           >
             {title}
@@ -124,7 +124,7 @@ export function DashboardStatCard({
           <Text
             fontSize={{ base: '1.625rem', md: '2rem' }}
             fontWeight="700"
-            color="#191D20"
+            color="#111827"
             lineHeight="1.2"
           >
             {value}

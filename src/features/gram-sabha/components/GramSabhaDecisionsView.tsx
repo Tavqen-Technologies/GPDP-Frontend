@@ -60,7 +60,7 @@ export function GramSabhaDecisionsView() {
               : 'Passed resolutions, assigned committees, and work progress transparency.'
           }
           iconKey="gramSabha"
-          gradient="linear-gradient(120deg, #EDE9FE, #FCE7F3, #F5F3FF)"
+          gradient="linear-gradient(120deg, #EBF2F9, #FDFBF7, #FFF5EB)"
           illustration={<GramSabhaMeetingIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },

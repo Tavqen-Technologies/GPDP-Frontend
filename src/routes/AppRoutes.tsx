@@ -137,9 +137,25 @@ const ForgotPasswordView = lazyNamed(
   () => import('@/features/auth/components/RecoveryAndActivationViews'),
   'ForgotPasswordView',
 );
-const LoginExperience = lazyNamed<{ initialFlow?: 'CITIZEN' | 'OFFICIAL' }>(
-  () => import('@/features/auth/components/LoginExperience'),
-  'LoginExperience',
+const EntryGateRedirect = lazyNamed(
+  () => import('@/features/auth/components/EntryGateRedirect'),
+  'EntryGateRedirect',
+);
+const LanguageSelectionView = lazyNamed(
+  () => import('@/features/auth/components/LanguageSelectionView'),
+  'LanguageSelectionView',
+);
+const UserTypeSelectionView = lazyNamed(
+  () => import('@/features/auth/components/UserTypeSelectionView'),
+  'UserTypeSelectionView',
+);
+const CitizenLoginView = lazyNamed(
+  () => import('@/features/auth/components/CitizenLoginView'),
+  'CitizenLoginView',
+);
+const OfficialLoginView = lazyNamed(
+  () => import('@/features/auth/components/OfficialLoginView'),
+  'OfficialLoginView',
 );
 const RegistrationFlow = lazyNamed(
   () => import('@/features/auth/components/RegistrationFlow'),
@@ -322,7 +338,10 @@ const LayoutPreview = lazyNamed(
 
 function LegacyCitizenRedirect() {
   const { pathname, search } = useLocation();
-  const stripped = pathname.replace(/^\/citizen(?=\/|$)/, '') || '/';
+  if (pathname === '/citizen' || pathname === '/citizen/') {
+    return <Navigate to={`${ROUTES.CITIZEN.DASHBOARD}${search}`} replace />;
+  }
+  const stripped = pathname.replace(/^\/citizen(?=\/|$)/, '') || ROUTES.CITIZEN.DASHBOARD;
   return <Navigate to={`${stripped}${search}`} replace />;
 }
 
@@ -552,9 +571,26 @@ export function AppRoutes() {
   return (
     <Suspense fallback={<GPDPBrandLoader fullScreen />}>
       <Routes>
-        {/* Citizen Portal (Public + Guarded Citizen Routes inside CitizenLayout) */}
+        {/* Root Entry Gate: Language Selection -> User Type Selection -> Login -> Authorized Dashboard */}
+        <Route path="/" element={<EntryGateRedirect />} />
+
+        {/* Citizen Portal (Authenticated Citizen Dashboard + Sub-Modules inside CitizenLayout) */}
         <Route element={<CitizenLayout />}>
-          <Route index element={<CitizenHomepageView />} />
+          {/* Guarded Citizen Pages (including /citizen/dashboard) */}
+          <Route element={<CitizenPageShell />}>
+            <Route path="/citizen/dashboard" element={<CitizenHomepageView />} />
+            <Route path="/complaints" element={<MyComplaintsView />} />
+            <Route path="/complaints/new" element={<ComplaintRegistrationView />} />
+            <Route path="/complaints/:id" element={<ParamComplaintDetail />} />
+            <Route path="/complaints/:id/receipt" element={<ParamComplaintReceipt />} />
+            <Route path="/feedback" element={<CitizenFeedbackView />} />
+            <Route path="/gram-sabha/:id/suggestion" element={<ParamGramSabhaSuggestion />} />
+            <Route path="/notifications" element={<NotificationCenterView />} />
+            <Route path="/preferences" element={<CitizenPreferencesView />} />
+            <Route path="/profile" element={<CitizenProfileView />} />
+            <Route path="/profile/edit" element={<CitizenEditProfileView />} />
+          </Route>
+
           <Route path="/services" element={<AllCitizenServicesView />} />
           <Route path="/documents" element={<DocumentLibraryView />} />
           <Route path="/facilities" element={<FacilitiesDirectoryView />} />
@@ -573,31 +609,20 @@ export function AppRoutes() {
           <Route path="/schemes/:id" element={<ParamSchemeDetail />} />
           <Route path="/transparency" element={<TransparencyView />} />
           <Route path="/village-profile" element={<VillageProfileView />} />
-
-          {/* Guarded Citizen Pages */}
-          <Route element={<CitizenPageShell />}>
-            <Route path="/complaints" element={<MyComplaintsView />} />
-            <Route path="/complaints/new" element={<ComplaintRegistrationView />} />
-            <Route path="/complaints/:id" element={<ParamComplaintDetail />} />
-            <Route path="/complaints/:id/receipt" element={<ParamComplaintReceipt />} />
-            <Route path="/feedback" element={<CitizenFeedbackView />} />
-            <Route path="/gram-sabha/:id/suggestion" element={<ParamGramSabhaSuggestion />} />
-            <Route path="/notifications" element={<NotificationCenterView />} />
-            <Route path="/preferences" element={<CitizenPreferencesView />} />
-            <Route path="/profile" element={<CitizenProfileView />} />
-            <Route path="/profile/edit" element={<CitizenEditProfileView />} />
-          </Route>
         </Route>
 
         {/* Legacy /citizen Redirects */}
-        <Route path="/citizen" element={<LegacyCitizenRedirect />} />
+        <Route path="/citizen" element={<Navigate to={ROUTES.CITIZEN.DASHBOARD} replace />} />
         <Route path="/citizen/*" element={<LegacyCitizenRedirect />} />
 
-        {/* Centralized Authentication Routes */}
+        {/* Centralized Authentication & Entry Flow Routes */}
         <Route element={<AuthLayout />}>
-          <Route path="/login" element={<LoginExperience />} />
+          <Route path="/language" element={<LanguageSelectionView />} />
+          <Route path="/login" element={<UserTypeSelectionView />} />
+          <Route path="/login/citizen" element={<CitizenLoginView />} />
+          <Route path="/login/official" element={<OfficialLoginView />} />
           <Route path="/register" element={<RegistrationFlow />} />
-          <Route path="/verify-otp" element={<LoginExperience initialFlow="CITIZEN" />} />
+          <Route path="/verify-otp" element={<CitizenLoginView />} />
           <Route path="/forgot-password" element={<ForgotPasswordView />} />
           <Route path="/reset-password" element={<ResetPasswordRoute />} />
           <Route path="/activate-account" element={<ActivateAccountRoute />} />

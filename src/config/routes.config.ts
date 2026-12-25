@@ -10,7 +10,10 @@ export const ROUTES = {
   ACCESS_DENIED: '/access-denied',
   SESSION_EXPIRED: '/session-expired',
   AUTH: {
+    LANGUAGE: '/language',
     LOGIN: '/login',
+    CITIZEN_LOGIN: '/login/citizen',
+    OFFICIAL_LOGIN: '/login/official',
     REGISTER: '/register',
     FORGOT_PASSWORD: '/forgot-password',
     RESET_PASSWORD: '/reset-password',
@@ -22,7 +25,8 @@ export const ROUTES = {
     ACCESS_PENDING: '/access-pending',
   },
   CITIZEN: {
-    ROOT: '/',
+    ROOT: '/citizen/dashboard',
+    DASHBOARD: '/citizen/dashboard',
     SERVICES: '/services',
     COMPLAINTS: '/complaints',
     COMPLAINT_NEW: '/complaints/new',
@@ -309,7 +313,10 @@ export const PUBLIC_ROUTES: readonly string[] = [
   ROUTES.UNAUTHORIZED,
   ROUTES.ACCESS_DENIED,
   ROUTES.SESSION_EXPIRED,
+  ROUTES.AUTH.LANGUAGE,
   ROUTES.AUTH.LOGIN,
+  ROUTES.AUTH.CITIZEN_LOGIN,
+  ROUTES.AUTH.OFFICIAL_LOGIN,
   ROUTES.AUTH.REGISTER,
   ROUTES.AUTH.FORGOT_PASSWORD,
   ROUTES.AUTH.RESET_PASSWORD,
@@ -352,6 +359,7 @@ const CITIZEN_PUBLIC_PATTERNS: readonly RegExp[] = [
 ];
 
 const CITIZEN_PROTECTED_PATTERNS: readonly RegExp[] = [
+  /^\/citizen\/dashboard(?:\/.*)?$/,
   /^\/complaints(?:\/.*)?$/,
   /^\/feedback(?:\/.*)?$/,
   /^\/notifications(?:\/.*)?$/,

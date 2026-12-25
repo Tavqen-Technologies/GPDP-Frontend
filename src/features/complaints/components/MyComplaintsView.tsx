@@ -175,7 +175,7 @@ export function MyComplaintsView() {
               : 'Track registered grievances, official updates, and resolution timeline history.'
           }
           iconKey="trackComplaints"
-          gradient="linear-gradient(120deg, #DBEAFE, #EDE9FE, #F5F3FF)"
+          gradient="linear-gradient(120deg, #EBF2F9, #FDFBF7, #FFF5EB)"
           illustration={<TrackingTimelineIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
@@ -193,21 +193,21 @@ export function MyComplaintsView() {
           stats={
             <SimpleGrid columns={{ base: 2, md: 4 }} gap="3" pt="1">
               {[
-                { label: locale === 'hi' ? 'कुल शिकायतें' : 'Total Complaints', value: totalComplaints, bg: '#FFFFFFD9', color: '#075A95' },
+                { label: locale === 'hi' ? 'कुल शिकायतें' : 'Total Complaints', value: totalComplaints, bg: '#FFFFFFD9', color: '#0F3D6E' },
                 { label: locale === 'hi' ? 'लंबित' : 'Pending', value: pendingCount, bg: '#FFF7ED', color: '#924400' },
                 { label: locale === 'hi' ? 'कार्य प्रगति पर' : 'In Progress', value: inProgressCount, bg: '#EFF6FF', color: '#1D4ED8' },
-                { label: locale === 'hi' ? 'समाधान पूर्ण' : 'Resolved', value: resolvedCount, bg: '#ECFDF5', color: '#19663D' },
+                { label: locale === 'hi' ? 'समाधान पूर्ण' : 'Resolved', value: resolvedCount, bg: '#ECFDF5', color: '#138808' },
               ].map((stat) => (
                 <Box
                   key={stat.label}
                   bg={stat.bg}
                   borderWidth="1px"
-                  borderColor="#D7E1EB"
+                  borderColor="#DCE5EE"
                   borderRadius="14px"
                   px="3.5"
                   py="2.5"
                 >
-                  <Text fontSize="0.75rem" fontWeight="600" color="#566779">
+                  <Text fontSize="0.75rem" fontWeight="600" color="#64748B">
                     {stat.label}
                   </Text>
                   <Text fontSize="1.375rem" fontWeight="700" color={stat.color}>
@@ -238,15 +238,15 @@ export function MyComplaintsView() {
                   minH="9"
                   borderRadius="12px"
                   borderWidth="1px"
-                  borderColor={active ? '#5288E8' : '#D7E1EB'}
-                  bg={active ? '#DFE8FF' : '#FFFFFF'}
-                  color={active ? '#174D88' : '#344553'}
+                  borderColor={active ? '#5288E8' : '#DCE5EE'}
+                  bg={active ? '#EBF2F9' : '#FFFFFF'}
+                  color={active ? '#0F3D6E' : '#111827'}
                   fontSize="sm"
                   fontWeight="semibold"
                   transition="all 150ms ease"
                   _hover={{
-                    bg: active ? '#DFE8FF' : '#F6FAFD',
-                    color: active ? '#174D88' : '#075A95',
+                    bg: active ? '#EBF2F9' : '#EBF2F9',
+                    color: active ? '#0F3D6E' : '#0F3D6E',
                   }}
                 >
                   {chip[locale]}

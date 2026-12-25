@@ -34,7 +34,7 @@ export function AppTabs({
       width="full"
     >
       <Box overflowX="auto">
-        <Tabs.List flexWrap="nowrap" minW="max-content" gap="1.5" borderColor="#E6EDF4">
+        <Tabs.List flexWrap="nowrap" minW="max-content" gap="1.5" borderColor="#E7EDF3">
           {items.map((item) => (
             <Tabs.Trigger
               key={item.value}
@@ -45,16 +45,16 @@ export function AppTabs({
               px="4"
               borderRadius="12px"
               fontWeight="600"
-              color="#344553"
+              color="#111827"
               _hover={{
-                bg: '#F6FAFD',
-                color: '#075A95',
+                bg: '#EBF2F9',
+                color: '#0F3D6E',
               }}
               _selected={{
-                bg: '#DFE8FF',
-                color: '#174D88',
+                bg: '#EBF2F9',
+                color: '#0F3D6E',
                 borderWidth: '1px',
-                borderColor: '#075A95',
+                borderColor: '#0F3D6E',
               }}
             >
               {item.label}

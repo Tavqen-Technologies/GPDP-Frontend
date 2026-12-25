@@ -72,7 +72,7 @@ export const MobileNumberField = forwardRef<HTMLInputElement, MobileNumberFieldP
               flexShrink={0}
               aria-hidden="true"
             >
-              <LuSmartphone size={15} strokeWidth={ICON_STROKE_WIDTH} color="#566779" />
+              <LuSmartphone size={15} strokeWidth={ICON_STROKE_WIDTH} color="#64748B" />
               <Text textStyle="bodyMedium" fontWeight="semibold" color="fg.muted">
                 +91
               </Text>

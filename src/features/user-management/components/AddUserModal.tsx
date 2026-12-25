@@ -225,8 +225,8 @@ export function AddUserModal({
           <Stack gap="4">
             <HStack justifyContent="space-between" alignItems="center">
               <HStack gap="2.5">
-                <LuUserPlus size={20} strokeWidth={ICON_STROKE_WIDTH} color="#075A95" />
-                <Text as="h2" textStyle="heading4" color="#191D20">
+                <LuUserPlus size={20} strokeWidth={ICON_STROKE_WIDTH} color="#0F3D6E" />
+                <Text as="h2" textStyle="heading4" color="#111827">
                   {actor.role === USER_ROLES.GRS
                     ? locale === 'hi'
                       ? 'नया मेट जोड़ें'
@@ -261,14 +261,14 @@ export function AddUserModal({
                   }
                 />
 
-                <Box bg="#F6FAFD" p="4" borderRadius="14px" borderWidth="1px" borderColor="#D7E1EB">
+                <Box bg="#EBF2F9" p="4" borderRadius="14px" borderWidth="1px" borderColor="#DCE5EE">
                   <Stack gap="2.5">
                     <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                      <Text fontSize="xs" fontWeight="700" color="#566779">
+                      <Text fontSize="xs" fontWeight="700" color="#64748B">
                         {locale === 'hi' ? 'जनित यूज़र आईडी' : 'Generated User ID'}
                       </Text>
                       <HStack gap="2">
-                        <Badge bg="#DFE8FF" color="#174D88" px="3" py="1" borderRadius="full" fontSize="sm">
+                        <Badge bg="#EBF2F9" color="#0F3D6E" px="3" py="1" borderRadius="full" fontSize="sm">
                           {createdResult.user.loginId}
                         </Badge>
                         <AppButton
@@ -285,12 +285,12 @@ export function AddUserModal({
                     </HStack>
 
                     <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                      <Text fontSize="xs" fontWeight="700" color="#566779">
+                      <Text fontSize="xs" fontWeight="700" color="#64748B">
                         {locale === 'hi' ? 'खाता स्थिति' : 'Account Status'}
                       </Text>
                       <Badge
                         bg={createdResult.user.status === 'ACTIVE' ? '#E4F6EB' : '#FFF1DE'}
-                        color={createdResult.user.status === 'ACTIVE' ? '#19663D' : '#924400'}
+                        color={createdResult.user.status === 'ACTIVE' ? '#138808' : '#924400'}
                         px="2.5"
                         py="0.5"
                         borderRadius="full"
@@ -301,10 +301,10 @@ export function AddUserModal({
 
                     {createdResult.activationToken ? (
                       <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                        <Text fontSize="xs" fontWeight="700" color="#566779">
+                        <Text fontSize="xs" fontWeight="700" color="#64748B">
                           {locale === 'hi' ? 'सक्रियण टोकन' : 'Simulated Activation Token'}
                         </Text>
-                        <Text fontSize="xs" fontWeight="700" color="#075A95">
+                        <Text fontSize="xs" fontWeight="700" color="#0F3D6E">
                           {createdResult.activationToken}
                         </Text>
                       </HStack>
@@ -370,15 +370,15 @@ export function AddUserModal({
                     />
                   ) : null}
 
-                  <Box bg="#E4F3FF" borderRadius="12px" p="3" borderWidth="1px" borderColor="#BCE0FD">
+                  <Box bg="#EBF2F9" borderRadius="12px" p="3" borderWidth="1px" borderColor="#BCE0FD">
                     <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
                       <HStack gap="2">
-                        <LuKeyRound size={16} color="#075A95" />
-                        <Text fontSize="xs" fontWeight="700" color="#075A95">
+                        <LuKeyRound size={16} color="#0F3D6E" />
+                        <Text fontSize="xs" fontWeight="700" color="#0F3D6E">
                           {locale === 'hi' ? 'स्वतः जनित यूज़र आईडी:' : 'Auto-Generated User ID:'}
                         </Text>
                       </HStack>
-                      <Badge bg="#FFFFFF" color="#075A95" px="3" py="1" borderRadius="full" fontWeight="700">
+                      <Badge bg="#FFFFFF" color="#0F3D6E" px="3" py="1" borderRadius="full" fontWeight="700">
                         {previewUserId}
                       </Badge>
                     </HStack>
@@ -511,7 +511,7 @@ export function AddUserModal({
                         position="absolute"
                         right="10px"
                         top="36px"
-                        color="#566779"
+                        color="#64748B"
                         cursor="pointer"
                         p="1"
                       >

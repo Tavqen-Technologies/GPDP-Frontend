@@ -42,18 +42,18 @@ export function SarpanchGramSabhaMeetingsView() {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="flex-end" gap="4" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#0F3D6E">
             GPDP / {locale === 'hi' ? 'ग्राम सभा' : 'Gram Sabha'}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#191D20"
+            color="#111827"
           >
             {locale === 'hi' ? 'ग्राम सभा बैठकें' : 'Gram Sabha Meetings'}
           </Text>
-          <Text fontSize="0.9375rem" color="#344553">
+          <Text fontSize="0.9375rem" color="#111827">
             {locale === 'hi'
               ? 'आगामी बैठक कार्यसूची की समीक्षा करें और पिछली बैठकों के निर्णय व जिम्मेदारियाँ जांचें।'
               : 'Review upcoming draft agendas and monitor action owners from past meetings.'}
@@ -80,12 +80,12 @@ export function SarpanchGramSabhaMeetingsView() {
               type="button"
               size="sm"
               variant="outline"
-              bg={isSelected ? '#DFE8FF' : '#FFFFFF'}
-              color={isSelected ? '#174D88' : '#344553'}
-              borderColor={isSelected ? '#075A95' : '#D7E1EB'}
+              bg={isSelected ? '#EBF2F9' : '#FFFFFF'}
+              color={isSelected ? '#0F3D6E' : '#111827'}
+              borderColor={isSelected ? '#0F3D6E' : '#DCE5EE'}
               _hover={{
-                bg: isSelected ? '#DFE8FF' : '#F6FAFD',
-                color: isSelected ? '#174D88' : '#075A95',
+                bg: isSelected ? '#EBF2F9' : '#EBF2F9',
+                color: isSelected ? '#0F3D6E' : '#0F3D6E',
               }}
               onClick={() => setTab(item.key)}
             >
@@ -106,11 +106,11 @@ export function SarpanchGramSabhaMeetingsView() {
 
       <Stack gap="4">
         {meetings.map((meeting) => (
-          <BaseCard key={meeting.id} bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
+          <BaseCard key={meeting.id} bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
             <Flex justifyContent="space-between" alignItems="center" gap="4" flexWrap="wrap">
               <Stack gap="1.5" flex="1" minW="0">
                 <HStack gap="2" flexWrap="wrap">
-                  <Text fontSize="0.8125rem" fontWeight="700" color="#075A95">
+                  <Text fontSize="0.8125rem" fontWeight="700" color="#0F3D6E">
                     {meeting.code}
                   </Text>
                   <SarpanchStatusBadge
@@ -126,14 +126,14 @@ export function SarpanchGramSabhaMeetingsView() {
                     }
                   />
                 </HStack>
-                <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#111827">
                   {meeting.title[locale]}
                 </Text>
-                <Text fontSize="0.875rem" color="#344553">
+                <Text fontSize="0.875rem" color="#111827">
                   {meeting.dateLabel[locale]} • {meeting.timeLabel[locale]} •{' '}
                   {meeting.venue[locale]}
                 </Text>
-                <Text fontSize="0.8125rem" color="#566779">
+                <Text fontSize="0.8125rem" color="#64748B">
                   {locale === 'hi'
                     ? `कार्यसूची विषय: ${meeting.agendaItems.length} • निर्णय: ${meeting.decisionsCount}`
                     : `Agenda topics: ${meeting.agendaItems.length} • Decisions: ${meeting.decisionsCount}`}
@@ -185,14 +185,14 @@ export function SarpanchGramSabhaDetailView({ id }: { id: string }) {
     <Stack gap="5">
       <Flex justifyContent="space-between" alignItems="center" gap="3" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#0F3D6E">
             GPDP / {locale === 'hi' ? 'ग्राम सभा' : 'Gram Sabha'} / {meeting?.code ?? id}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#191D20"
+            color="#111827"
           >
             {meeting?.title[locale] ?? (locale === 'hi' ? 'बैठक विवरण' : 'Meeting Overview')}
           </Text>
@@ -231,9 +231,9 @@ export function SarpanchGramSabhaDetailView({ id }: { id: string }) {
             </AppLinkButton>
           </HStack>
 
-          <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
+          <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
             <Stack gap="3">
-              <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
+              <Text fontSize="1.0625rem" fontWeight="700" color="#111827">
                 {locale === 'hi' ? 'शामिल कार्यसूची विषय' : 'Agenda Topics'}
               </Text>
               <Stack gap="2.5">
@@ -242,14 +242,14 @@ export function SarpanchGramSabhaDetailView({ id }: { id: string }) {
                     key={item.id}
                     p="3"
                     borderRadius="12px"
-                    bg="#F6FAFD"
+                    bg="#EBF2F9"
                     borderWidth="1px"
-                    borderColor="#E6EDF4"
+                    borderColor="#E7EDF3"
                   >
-                    <Text fontSize="0.9375rem" fontWeight="700" color="#191D20">
+                    <Text fontSize="0.9375rem" fontWeight="700" color="#111827">
                       {item.order}. {item.title[locale]}
                     </Text>
-                    <Text fontSize="0.8125rem" color="#566779">
+                    <Text fontSize="0.8125rem" color="#64748B">
                       {item.subtitle[locale]} •{' '}
                       {locale === 'hi' ? `वार्ड ${item.wardNumber}` : `Ward ${item.wardNumber}`} •{' '}
                       {item.durationMinutes} {locale === 'hi' ? 'मिनट' : 'mins'}
@@ -305,7 +305,7 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="center" gap="3" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#0F3D6E">
             GPDP / {locale === 'hi' ? 'ग्राम सभा' : 'Gram Sabha'} /{' '}
             {locale === 'hi' ? 'प्रारूप कार्यसूची' : 'Draft Agenda'}
           </Text>
@@ -313,7 +313,7 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#191D20"
+            color="#111827"
           >
             {locale === 'hi' ? 'प्रारूप कार्यसूची समीक्षा' : 'Draft Agenda Review'}
           </Text>
@@ -346,10 +346,10 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
           </SarpanchAlertStrip>
 
           <Grid templateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap="5">
-            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
+            <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
               <Stack gap="3.5">
                 <HStack justifyContent="space-between">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#111827">
                     {locale === 'hi' ? 'प्रस्तावित चर्चा बिंदु' : 'Proposed Discussion Points'}
                   </Text>
                   <SarpanchStatusBadge
@@ -364,12 +364,12 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
                       key={item.id}
                       p="3.5"
                       borderRadius="12px"
-                      bg="#F6FAFD"
+                      bg="#EBF2F9"
                       borderWidth="1px"
-                      borderColor="#E6EDF4"
+                      borderColor="#E7EDF3"
                     >
                       <Flex justifyContent="space-between" alignItems="center" gap="2" mb="1">
-                        <Text fontSize="0.9375rem" fontWeight="700" color="#191D20">
+                        <Text fontSize="0.9375rem" fontWeight="700" color="#111827">
                           {item.order}. {item.title[locale]}
                         </Text>
                         <SarpanchStatusBadge
@@ -377,7 +377,7 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
                           label={`${item.durationMinutes} ${locale === 'hi' ? 'मिनट' : 'min'}`}
                         />
                       </Flex>
-                      <Text fontSize="0.8125rem" color="#566779">
+                      <Text fontSize="0.8125rem" color="#64748B">
                         {item.subtitle[locale]} •{' '}
                         {locale === 'hi' ? `वार्ड ${item.wardNumber}` : `Ward ${item.wardNumber}`}
                       </Text>
@@ -387,9 +387,9 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
               </Stack>
             </BaseCard>
 
-            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
+            <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
               <Stack gap="3.5">
-                <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#111827">
                   {locale === 'hi' ? 'चर्चा का नया विषय जोड़ें' : 'Add Agenda Topic'}
                 </Text>
                 <TextField
@@ -485,7 +485,7 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="center" gap="3" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#0F3D6E">
             GPDP / {locale === 'hi' ? 'ग्राम सभा' : 'Gram Sabha'} /{' '}
             {locale === 'hi' ? 'कार्यवाही व जिम्मेदारियाँ' : 'Minutes & Action Owners'}
           </Text>
@@ -493,7 +493,7 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#191D20"
+            color="#111827"
           >
             {locale === 'hi' ? 'कार्यवाही और जिम्मेदार अधिकारी' : 'Minutes & Action Owners'}
           </Text>
@@ -562,9 +562,9 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
           </Grid>
 
           <Grid templateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap="5">
-            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
+            <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
               <Stack gap="3.5">
-                <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#111827">
                   {locale === 'hi' ? 'निर्णय एवं क्रियान्वयन स्थिति' : 'Decisions & Action Status'}
                 </Text>
                 <Stack gap="2.5">
@@ -573,19 +573,19 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
                       key={owner.id}
                       p="3.5"
                       borderRadius="12px"
-                      bg="#F6FAFD"
+                      bg="#EBF2F9"
                       borderWidth="1px"
-                      borderColor="#E6EDF4"
+                      borderColor="#E7EDF3"
                       justifyContent="space-between"
                       alignItems="center"
                       gap="3"
                       flexWrap="wrap"
                     >
                       <Stack gap="0.5">
-                        <Text fontSize="0.9375rem" fontWeight="700" color="#191D20">
+                        <Text fontSize="0.9375rem" fontWeight="700" color="#111827">
                           {owner.title[locale]}
                         </Text>
-                        <Text fontSize="0.8125rem" color="#566779">
+                        <Text fontSize="0.8125rem" color="#64748B">
                           {owner.owner[locale]} • {owner.dueLabel[locale]}
                         </Text>
                       </Stack>
@@ -617,9 +617,9 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
               </Stack>
             </BaseCard>
 
-            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
+            <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
               <Stack gap="3.5">
-                <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#111827">
                   {locale === 'hi' ? 'कार्यवाही पुष्टि एवं टिप्पणी' : 'Confirm Minutes / Remark'}
                 </Text>
                 <TextareaField
@@ -660,11 +660,11 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
                         key={entry.id}
                         p="2.5"
                         borderRadius="12px"
-                        bg="#E4F3FF"
+                        bg="#EBF2F9"
                         borderWidth="1px"
-                        borderColor="#D7E1EB"
+                        borderColor="#DCE5EE"
                       >
-                        <Text fontSize="0.8125rem" color="#191D20">
+                        <Text fontSize="0.8125rem" color="#111827">
                           {entry.message}
                         </Text>
                       </Box>

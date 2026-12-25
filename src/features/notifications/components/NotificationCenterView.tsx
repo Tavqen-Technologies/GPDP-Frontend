@@ -99,7 +99,7 @@ export function NotificationCenterView() {
               : 'Personal updates for complaints, Gram Sabha suggestions, and official notices.'
           }
           iconKey="notifications"
-          gradient="linear-gradient(120deg, #FCE7F3, #EDE9FE, #F5F3FF)"
+          gradient="linear-gradient(120deg, #FFF5EB, #FDFBF7, #EBF2F9)"
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tNotif('title') },
@@ -132,9 +132,9 @@ export function NotificationCenterView() {
             minH="9"
             borderRadius="12px"
             borderWidth="1px"
-            borderColor={readTab === 'ALL' && selectedCategory === '' ? '#5288E8' : '#D7E1EB'}
-            bg={readTab === 'ALL' && selectedCategory === '' ? '#DFE8FF' : '#FFFFFF'}
-            color={readTab === 'ALL' && selectedCategory === '' ? '#174D88' : '#344553'}
+            borderColor={readTab === 'ALL' && selectedCategory === '' ? '#5288E8' : '#DCE5EE'}
+            bg={readTab === 'ALL' && selectedCategory === '' ? '#EBF2F9' : '#FFFFFF'}
+            color={readTab === 'ALL' && selectedCategory === '' ? '#0F3D6E' : '#111827'}
             fontSize="sm"
             fontWeight="semibold"
           >
@@ -154,9 +154,9 @@ export function NotificationCenterView() {
             minH="9"
             borderRadius="12px"
             borderWidth="1px"
-            borderColor={readTab === 'UNREAD' ? '#5288E8' : '#D7E1EB'}
-            bg={readTab === 'UNREAD' ? '#DFE8FF' : '#FFFFFF'}
-            color={readTab === 'UNREAD' ? '#174D88' : '#344553'}
+            borderColor={readTab === 'UNREAD' ? '#5288E8' : '#DCE5EE'}
+            bg={readTab === 'UNREAD' ? '#EBF2F9' : '#FFFFFF'}
+            color={readTab === 'UNREAD' ? '#0F3D6E' : '#111827'}
             fontSize="sm"
             fontWeight="medium"
           >
@@ -176,9 +176,9 @@ export function NotificationCenterView() {
             minH="9"
             borderRadius="12px"
             borderWidth="1px"
-            borderColor={readTab === 'READ' ? '#5288E8' : '#D7E1EB'}
-            bg={readTab === 'READ' ? '#DFE8FF' : '#FFFFFF'}
-            color={readTab === 'READ' ? '#174D88' : '#344553'}
+            borderColor={readTab === 'READ' ? '#5288E8' : '#DCE5EE'}
+            bg={readTab === 'READ' ? '#EBF2F9' : '#FFFFFF'}
+            color={readTab === 'READ' ? '#0F3D6E' : '#111827'}
             fontSize="sm"
             fontWeight="medium"
           >
@@ -202,9 +202,9 @@ export function NotificationCenterView() {
                 minH="9"
                 borderRadius="12px"
                 borderWidth="1px"
-                borderColor={active ? '#5288E8' : '#D7E1EB'}
-                bg={active ? '#DFE8FF' : '#FFFFFF'}
-                color={active ? '#174D88' : '#344553'}
+                borderColor={active ? '#5288E8' : '#DCE5EE'}
+                bg={active ? '#EBF2F9' : '#FFFFFF'}
+                color={active ? '#0F3D6E' : '#111827'}
                 fontSize="sm"
                 fontWeight="medium"
               >

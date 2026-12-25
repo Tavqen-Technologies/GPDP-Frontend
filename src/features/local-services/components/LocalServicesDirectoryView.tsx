@@ -28,18 +28,18 @@ const SERVICE_CAT_META: Record<
   LocalServiceCategory,
   { icon: typeof LuZap; bg: string; fg: string }
 > = {
-  ELECTRICIAN: { icon: LuZap, bg: '#FEF9C3', fg: '#854D0E' },
-  PLUMBER: { icon: LuWrench, bg: '#CFFAFE', fg: '#036985' },
-  MECHANIC: { icon: LuSettings, bg: '#EDE9FE', fg: '#6D28D9' },
-  CARPENTER: { icon: LuHammer, bg: '#FFF1DE', fg: '#924400' },
-  PAINTER: { icon: LuPaintbrush, bg: '#FCE7F3', fg: '#BE185D' },
-  MASON: { icon: LuConstruction, bg: '#FFEDD5', fg: '#C2410C' },
-  GROCERY: { icon: LuShoppingBag, bg: '#CCFBF1', fg: '#0F766E' },
-  MEDICAL: { icon: LuPill, bg: '#DCFCE7', fg: '#15803D' },
-  AGRI_SERVICES: { icon: LuSprout, bg: '#E4F6EB', fg: '#19663D' },
-  TRACTOR: { icon: LuTractor, bg: '#E4F3FF', fg: '#075A95' },
-  REPAIR: { icon: LuWrench, bg: '#DBEAFE', fg: '#1D4ED8' },
-  OTHER: { icon: LuBriefcase, bg: '#F1E8FF', fg: '#6838A2' },
+  ELECTRICIAN: { icon: LuZap, bg: '#FFF5EB', fg: '#E65100' },
+  PLUMBER: { icon: LuWrench, bg: '#EBF2F9', fg: '#0F3D6E' },
+  MECHANIC: { icon: LuSettings, bg: '#EBF2F9', fg: '#0F3D6E' },
+  CARPENTER: { icon: LuHammer, bg: '#FFF5EB', fg: '#E65100' },
+  PAINTER: { icon: LuPaintbrush, bg: '#FFF2E6', fg: '#E65100' },
+  MASON: { icon: LuConstruction, bg: '#FFF2E6', fg: '#E65100' },
+  GROCERY: { icon: LuShoppingBag, bg: '#ECF7EA', fg: '#138808' },
+  MEDICAL: { icon: LuPill, bg: '#ECF7EA', fg: '#138808' },
+  AGRI_SERVICES: { icon: LuSprout, bg: '#ECF7EA', fg: '#138808' },
+  TRACTOR: { icon: LuTractor, bg: '#EBF2F9', fg: '#0F3D6E' },
+  REPAIR: { icon: LuWrench, bg: '#EBF2F9', fg: '#0F3D6E' },
+  OTHER: { icon: LuBriefcase, bg: '#EBF2F9', fg: '#0F3D6E' },
 };
 
 const WARD_OPTIONS = (locale: AppLocale) =>
@@ -221,7 +221,7 @@ export function LocalServicesDirectoryView() {
                         />
                       </HStack>
 
-                      <Badge bg="#E4F6EB" color="#19663D" alignSelf="flex-start" size="xs" borderRadius="full" px="2">
+                      <Badge bg="#E4F6EB" color="#138808" alignSelf="flex-start" size="xs" borderRadius="full" px="2">
                         {locale === 'hi' ? 'सचिव द्वारा सत्यापित' : 'Sachiv Verified'}
                       </Badge>
 

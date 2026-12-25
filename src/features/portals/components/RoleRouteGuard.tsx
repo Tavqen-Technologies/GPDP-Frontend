@@ -3,7 +3,7 @@ import { useLocale } from '@/i18n/I18nContext';
 import { type ReactNode, useEffect } from 'react';
 import { GPDPBrandLoader } from '@/components/common/GPDPBrandLoader';
 import { ROUTES } from '@/config/routes.config';
-import { useAuthStore } from '@/store';
+import { useAuthStore, usePreferenceStore } from '@/store';
 import type { AppLocale } from '@/types';
 import { isPermissionActiveInAdminMatrix } from '../data/cross-role-mock-db';
 import { getPortalMetaBySlug } from '../role-metadata';
@@ -12,7 +12,7 @@ import { PortalAlertStrip } from './PortalPrimitives';
 
 /**
  * Protects role-scoped routes and validates:
- * 1) authInitialized + Authenticated status (otherwise redirects cleanly to /login)
+ * 1) authInitialized + Authenticated status (otherwise redirects cleanly to /language or /login)
  * 2) Active role matches target portal (otherwise redirects to /unauthorized)
  * 3) Admin permission matrix allows module access
  */
@@ -29,12 +29,14 @@ export function RoleRouteGuard({
   const status = useAuthStore((state) => state.status);
   const authInitialized = useAuthStore((state) => state.authInitialized);
   const activeRole = useAuthStore((state) => state.activeRole);
+  const hasSelectedLanguage = usePreferenceStore((state) => state.hasSelectedLanguage);
+  const prefHydrated = usePreferenceStore((state) => state.hydrated);
   const meta = getPortalMetaBySlug(roleSlug);
 
   const isAllowed = authInitialized && status === 'authenticated' && activeRole === meta.role;
 
   useEffect(() => {
-    if (!authInitialized) return;
+    if (!authInitialized || !prefHydrated) return;
 
     if (status === 'pending_verification') {
       navigate(meta.pendingRoute, { replace: true });
@@ -42,14 +44,23 @@ export function RoleRouteGuard({
     }
 
     if (status === 'unauthenticated' || !activeRole) {
-      navigate(ROUTES.AUTH.LOGIN, { replace: true });
+      navigate(hasSelectedLanguage ? ROUTES.AUTH.LOGIN : ROUTES.AUTH.LANGUAGE, { replace: true });
       return;
     }
 
     if (activeRole !== meta.role) {
       navigate(ROUTES.UNAUTHORIZED, { replace: true });
     }
-  }, [activeRole, authInitialized, meta.pendingRoute, meta.role, navigate, status]);
+  }, [
+    activeRole,
+    authInitialized,
+    hasSelectedLanguage,
+    meta.pendingRoute,
+    meta.role,
+    navigate,
+    prefHydrated,
+    status,
+  ]);
 
   if (!isAllowed) {
     return (

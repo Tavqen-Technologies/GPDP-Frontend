@@ -23,7 +23,6 @@ import {
   getComplaintStatusMeta,
 } from '@/constants/citizen.constants';
 import { ROUTES } from '@/config/routes.config';
-import { getHeroSlides } from '@/data/heroSlides';
 import { CitizenLoginModal } from '@/features/auth';
 import { useCitizenAuthGuard, useDebounce } from '@/hooks';
 import { QUERY_KEYS } from '@/lib/query-keys';
@@ -125,7 +124,6 @@ export function CitizenHomepageView() {
   const data = dashboardQuery.data.data;
   const village = data.village;
   const searchResults = searchQuery.data?.data;
-  const heroSlides = getHeroSlides(village);
 
   const allQuickServices: Array<{
     id: string;
@@ -243,7 +241,7 @@ export function CitizenHomepageView() {
       id: 'families',
       value: formatNumber(village.families),
       label: locale === 'hi' ? 'परिवार' : 'Families',
-      tone: 'purple',
+      tone: 'amber',
       iconKey: 'gramSabha',
     },
     {
@@ -270,14 +268,12 @@ export function CitizenHomepageView() {
   ];
 
   return (
-    <ResponsiveContainer>
-      <Stack gap={{ base: 4, md: 5 }}>
-        {/* Section A: Full-Width Photographic Hero Carousel */}
-        <HeroCarousel
-          slides={heroSlides}
-          locale={locale}
-          onProtectedAction={requireAuth}
-        />
+    <Box w="full">
+      {/* Section A: Full-Width Image-Only Banner Carousel immediately below navbar */}
+      <HeroCarousel locale={locale} />
+
+      <ResponsiveContainer py={{ base: 4, md: 5 }}>
+        <Stack gap={{ base: 4, md: 5 }}>
 
         {/* Section B: Persistent Search Bar & Primary Quick Action Buttons */}
         <HomeSearchActions
@@ -304,10 +300,10 @@ export function CitizenHomepageView() {
             {user ? (
               <HStack justifyContent="space-between" flexWrap="wrap" gap="2" px="1">
                 <Badge
-                  bg="#F6FAFD"
-                  color="#172B4D"
+                  bg="#EBF2F9"
+                  color="#0F3D6E"
                   borderWidth="1px"
-                  borderColor="#D7E1EB"
+                  borderColor="#DCE5EE"
                   size="sm"
                   borderRadius="full"
                   px="3"
@@ -343,7 +339,7 @@ export function CitizenHomepageView() {
               <DashboardStatCard
                 title={locale === 'hi' ? 'अपठित अधिसूचनाएं' : 'Unread Notifications'}
                 value={formatNumber(data.summary.unreadNotificationsCount)}
-                tone="purple"
+                tone="amber"
                 iconKey="notifications"
                 href={ROUTES.CITIZEN.NOTIFICATIONS}
               />
@@ -359,7 +355,7 @@ export function CitizenHomepageView() {
           bg="#FFFFFF"
           borderRadius="18px"
           borderWidth="1px"
-          borderColor="#E6EDF4"
+          borderColor="#DCE5EE"
           p={{ base: '14px', md: '20px' }}
           boxShadow={JIVNARA_SHADOWS.cardAndKpi}
         >
@@ -372,9 +368,9 @@ export function CitizenHomepageView() {
                   asChild
                   fontSize="sm"
                   fontWeight="700"
-                  color="#075A95"
+                  color="#0F3D6E"
                   textDecoration="none"
-                  _hover={{ textDecoration: 'underline', color: '#064979' }}
+                  _hover={{ textDecoration: 'underline', color: '#E65100' }}
                 >
                   <Link to={ROUTES.CITIZEN.SERVICES}>
                     {tCitizen('allServices')} →
@@ -400,11 +396,11 @@ export function CitizenHomepageView() {
                   textDecoration="none"
                   transition="background-color 150ms ease, transform 150ms ease"
                   _hover={{
-                    bg: '#F6FAFD',
+                    bg: '#EBF2F9',
                     transform: 'translateY(-2px)',
                   }}
                   _focusVisible={{
-                    outline: '3px solid #1263AC',
+                    outline: '3px solid #0F3D6E',
                     outlineOffset: '3px',
                   }}
                 >
@@ -438,7 +434,7 @@ export function CitizenHomepageView() {
             overflow="hidden"
             borderRadius="18px"
             borderWidth="1px"
-            borderColor="#E6EDF4"
+            borderColor="#E7EDF3"
             p={{ base: '16px', md: '24px' }}
             boxShadow={JIVNARA_SHADOWS.cardAndKpi}
             display="flex"
@@ -446,7 +442,7 @@ export function CitizenHomepageView() {
             justifyContent="space-between"
             style={{
               background:
-                'linear-gradient(135deg, #E4F3FF 0%, #F6FAFD 55%, #E4F6EB 100%)',
+                'linear-gradient(135deg, #EBF2F9 0%, #EBF2F9 55%, #E4F6EB 100%)',
             }}
           >
             {/* Village & Panchayat Bhawan Illustration */}
@@ -466,12 +462,12 @@ export function CitizenHomepageView() {
                 <rect x="50" y="86" width="4" height="16" fill="#7C5A3C" />
                 <circle cx="194" cy="68" r="18" fill="#287744" />
                 <rect x="191" y="84" width="5" height="18" fill="#7C5A3C" />
-                <rect x="86" y="54" width="92" height="50" rx="3" fill="#FFFFFF" stroke="#075A95" strokeWidth="1.5" />
-                <path d="M78 54L132 30L186 54H78Z" fill="#075A95" />
-                <rect x="104" y="42" width="56" height="10" rx="2" fill="#E4F3FF" />
-                <rect x="122" y="76" width="20" height="28" rx="1.5" fill="#1E1E69" />
-                <rect x="96" y="66" width="16" height="14" rx="1.5" fill="#A9DDFB" />
-                <rect x="152" y="66" width="16" height="14" rx="1.5" fill="#A9DDFB" />
+                <rect x="86" y="54" width="92" height="50" rx="3" fill="#FFFFFF" stroke="#0F3D6E" strokeWidth="1.5" />
+                <path d="M78 54L132 30L186 54H78Z" fill="#0F3D6E" />
+                <rect x="104" y="42" width="56" height="10" rx="2" fill="#EBF2F9" />
+                <rect x="122" y="76" width="20" height="28" rx="1.5" fill="#0F3D6E" />
+                <rect x="96" y="66" width="16" height="14" rx="1.5" fill="#EBF2F9" />
+                <rect x="152" y="66" width="16" height="14" rx="1.5" fill="#EBF2F9" />
               </svg>
             </Box>
 
@@ -479,10 +475,10 @@ export function CitizenHomepageView() {
               <HStack gap="2.5">
                 <KPIIcon iconKey="gramSabha" size={44} iconSize={22} />
                 <Stack gap="0">
-                  <Text as="h2" fontSize="1.25rem" fontWeight="700" color="#191D20" lineHeight="1.35">
+                  <Text as="h2" fontSize="1.25rem" fontWeight="700" color="#111827" lineHeight="1.35">
                     {tCitizen('upcomingGramSabha')}
                   </Text>
-                  <Text fontSize="0.75rem" fontWeight="700" color="#075A95">
+                  <Text fontSize="0.75rem" fontWeight="700" color="#0F3D6E">
                     {locale === 'hi' ? 'आगामी बैठक' : 'Upcoming Meeting'}
                   </Text>
                 </Stack>
@@ -490,24 +486,24 @@ export function CitizenHomepageView() {
 
               {data.upcomingMeeting ? (
                 <Stack gap="2">
-                  <Text fontSize="1rem" fontWeight="700" color="#1E1E69">
+                  <Text fontSize="1rem" fontWeight="700" color="#0F3D6E">
                     {formatDate(data.upcomingMeeting.scheduledAt, { locale })} •{' '}
                     {formatTime(data.upcomingMeeting.scheduledAt, { locale })}
                   </Text>
-                  <Text fontSize="0.875rem" color="#344553" lineHeight="1.5">
+                  <Text fontSize="0.875rem" color="#111827" lineHeight="1.5">
                     {data.upcomingMeeting.venue[locale]}
                   </Text>
                   <Box
                     bg="#FFFFFFEB"
                     borderRadius="12px"
                     borderWidth="1px"
-                    borderColor="#D7E1EB"
+                    borderColor="#DCE5EE"
                     p="3"
                   >
-                    <Text fontSize="0.75rem" fontWeight="700" color="#23374B" mb="1">
+                    <Text fontSize="0.75rem" fontWeight="700" color="#0F3D6E" mb="1">
                       {locale === 'hi' ? 'चर्चा के मुख्य विषय' : 'Key Agenda Topics'}
                     </Text>
-                    <Text fontSize="0.875rem" color="#344553" lineHeight="1.5">
+                    <Text fontSize="0.875rem" color="#111827" lineHeight="1.5">
                       {data.upcomingMeeting.agenda[locale]}
                     </Text>
                   </Box>
@@ -553,7 +549,7 @@ export function CitizenHomepageView() {
               <Flex alignItems="center" justifyContent="space-between" gap="2">
                 <HStack gap="2.5">
                   <KPIIcon iconKey="notices" size={44} iconSize={22} />
-                  <Text as="h2" fontSize="1.25rem" fontWeight="700" color="#191D20">
+                  <Text as="h2" fontSize="1.25rem" fontWeight="700" color="#111827">
                     {tCitizen('latestNotices')}
                   </Text>
                 </HStack>
@@ -564,9 +560,9 @@ export function CitizenHomepageView() {
                   gap="1"
                   fontSize="0.875rem"
                   fontWeight="700"
-                  color="#075A95"
+                  color="#0F3D6E"
                   textDecoration="none"
-                  _hover={{ textDecoration: 'underline', color: '#064979' }}
+                  _hover={{ textDecoration: 'underline', color: '#0B2E54' }}
                 >
                   <Link to={ROUTES.CITIZEN.NOTICES}>
                     <span>{tCommon('viewAll')}</span>
@@ -667,26 +663,26 @@ export function CitizenHomepageView() {
                     <Stack gap="2.5">
                       <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
                         <Badge
-                          bg="#E4F3FF"
-                          color="#075A95"
+                          bg="#EBF2F9"
+                          color="#0F3D6E"
                           borderRadius="full"
                           px="2.5"
                           size="sm"
                         >
                           {statusMeta.label[locale]}
                         </Badge>
-                        <Text fontSize="xs" fontWeight="700" color="#19663D">
+                        <Text fontSize="xs" fontWeight="700" color="#138808">
                           {project.progressPercent}% {locale === 'hi' ? 'पूर्ण' : 'Complete'}
                         </Text>
                       </HStack>
                       <Text as="h3" textStyle="heading4">
                         {project.title[locale]}
                       </Text>
-                      <Box h="8px" w="full" bg="#E6EDF4" borderRadius="full" overflow="hidden">
+                      <Box h="8px" w="full" bg="#E7EDF3" borderRadius="full" overflow="hidden">
                         <Box
                           h="full"
                           w={`${Math.min(100, Math.max(0, project.progressPercent))}%`}
-                          bg="#075A95"
+                          bg="#0F3D6E"
                           borderRadius="full"
                         />
                       </Box>
@@ -740,19 +736,19 @@ export function CitizenHomepageView() {
                   <BaseCard key={cmp.id}>
                     <Stack gap="2">
                       <HStack justifyContent="space-between" gap="2">
-                        <Text fontSize="xs" fontWeight="700" color="#075A95">
+                        <Text fontSize="xs" fontWeight="700" color="#0F3D6E">
                           {cmp.ticketNumber}
                         </Text>
-                        <Badge bg="#E4F3FF" color="#075A95" size="sm" borderRadius="full" px="2">
+                        <Badge bg="#EBF2F9" color="#0F3D6E" size="sm" borderRadius="full" px="2">
                           {cmpStatus.label[locale]}
                         </Badge>
                       </HStack>
-                      <Text fontSize="sm" fontWeight="700" color="#191D20">
+                      <Text fontSize="sm" fontWeight="700" color="#111827">
                         {cmp.title}
                       </Text>
                       <Link
                         to={ROUTES.CITIZEN.COMPLAINT_DETAIL(cmp.id)}
-                        style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#075A95' }}
+                        style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#0F3D6E' }}
                       >
                         {locale === 'hi' ? 'स्थिति ट्रैक करें →' : 'Track Complaint →'}
                       </Link>
@@ -856,9 +852,9 @@ export function CitizenHomepageView() {
                 asChild
                 fontSize="sm"
                 fontWeight="700"
-                color="#075A95"
+                color="#0F3D6E"
                 textDecoration="none"
-                _hover={{ textDecoration: 'underline', color: '#064979' }}
+                _hover={{ textDecoration: 'underline', color: '#0B2E54' }}
               >
                 <Link to={ROUTES.CITIZEN.VILLAGE_PROFILE}>{tNav('villageProfile')} →</Link>
               </Box>
@@ -1027,10 +1023,10 @@ export function CitizenHomepageView() {
                 <Stack gap="3" h="full" justifyContent="space-between">
                   <Stack gap="2.5">
                     <KPIIcon iconKey={srv.key} size={46} iconSize={24} />
-                    <Text as="h3" fontSize="1.125rem" fontWeight="700" color="#191D20">
+                    <Text as="h3" fontSize="1.125rem" fontWeight="700" color="#111827">
                       {srv.title}
                     </Text>
-                    <Text fontSize="0.9375rem" color="#344553" lineHeight="1.55">
+                    <Text fontSize="0.9375rem" color="#111827" lineHeight="1.55">
                       {srv.desc}
                     </Text>
                   </Stack>
@@ -1041,9 +1037,9 @@ export function CitizenHomepageView() {
                     gap="1"
                     fontSize="0.875rem"
                     fontWeight="700"
-                    color="#075A95"
+                    color="#0F3D6E"
                     textDecoration="none"
-                    _hover={{ textDecoration: 'underline', color: '#064979' }}
+                    _hover={{ textDecoration: 'underline', color: '#0B2E54' }}
                   >
                     <Link to={srv.href}>
                       <span>{srv.cta}</span>
@@ -1056,9 +1052,10 @@ export function CitizenHomepageView() {
           </SimpleGrid>
         </Stack>
       </Stack>
+      </ResponsiveContainer>
 
       <CitizenLoginModal {...modalProps} />
-    </ResponsiveContainer>
+    </Box>
   );
 }
 

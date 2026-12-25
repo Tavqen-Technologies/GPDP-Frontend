@@ -14,7 +14,7 @@ import { ROUTES } from '@/config/routes.config';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { useMocksReady } from '@/mocks/MockProvider';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
-import { apiGet } from '@/services/api/request';
+import { apiGet, apiPost } from '@/services/api/request';
 import type { PaginatedResponse } from '@/services/api/types';
 import { useAuthStore, useUiStore } from '@/store';
 import { ICON_SIZES, ICON_STROKE_WIDTH, JIVNARA_SHADOWS, TRANSLUCENT_SURFACES } from '@/theme';
@@ -85,12 +85,13 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
       );
 
   const handleConfirmLogout = () => {
+    void apiPost(API_ENDPOINTS.AUTH.LOGOUT).catch(() => undefined);
     logout();
     if (onLogout) {
       onLogout();
       return;
     }
-    navigate(ROUTES.HOME);
+    navigate(ROUTES.AUTH.LOGIN, { replace: true });
   };
 
   return (
@@ -108,7 +109,7 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
         as="header"
         bg="#FFFFFF"
         borderBottomWidth="1px"
-        borderColor="#E6EDF4"
+        borderColor="#E7EDF3"
         boxShadow={JIVNARA_SHADOWS.searchAndButton}
         position="sticky"
         top="0"
@@ -167,12 +168,12 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
                       '2xl': 'clamp(14px, 0.92rem, 15.5px)',
                     }}
                     fontWeight={active ? 'bold' : 'medium'}
-                    bg={active ? '#DFE8FF' : 'transparent'}
-                    color={active ? '#174D88' : '#344553'}
+                    bg={active ? '#FFF2E6' : 'transparent'}
+                    color={active ? '#E65100' : '#0F3D6E'}
                     borderWidth={active ? '1px' : '0px'}
-                    borderColor={active ? '#075A95' : 'transparent'}
+                    borderColor={active ? '#F5C496' : 'transparent'}
                     transition="all 150ms ease"
-                    _hover={{ bg: '#F6FAFD', color: '#075A95' }}
+                    _hover={{ bg: active ? '#FFF2E6' : '#EBF2F9', color: active ? '#E65100' : '#0F3D6E' }}
                     aria-current={active ? 'page' : undefined}
                   >
                     <Link to={item.href}>{label}</Link>
@@ -225,11 +226,11 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
                 borderRadius="12px"
                 bg="#FFFFFFB8"
                 borderWidth="1px"
-                borderColor="#D7E1EB"
-                color="#075A95"
+                borderColor="#DCE5EE"
+                color="#0F3D6E"
                 cursor="pointer"
                 transition="all 150ms ease"
-                _hover={{ bg: '#F6FAFD', borderColor: '#075A95' }}
+                _hover={{ bg: '#EBF2F9', borderColor: '#0F3D6E' }}
                 style={TRANSLUCENT_SURFACES.headerControl}
               >
                 <button
@@ -277,8 +278,15 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
         </ResponsiveContainer>
       </Box>
 
-      {/* Main Content (Single consistent fluid container padding) */}
-      <Box as="main" id="main-content" tabIndex={-1} flex="1" py={{ base: 4, md: 6, lg: 7 }}>
+      {/* Main Content (Zero top gap on homepage so image carousel sits flush under navbar) */}
+      <Box
+        as="main"
+        id="main-content"
+        tabIndex={-1}
+        flex="1"
+        pt={pathname === ROUTES.CITIZEN.ROOT ? '0' : { base: 4, md: 6, lg: 7 }}
+        pb={{ base: 4, md: 6, lg: 7 }}
+      >
         {children ?? <Outlet />}
       </Box>
 
@@ -296,7 +304,7 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
         minH="64px"
         bg="#FFFFFFEB"
         borderTopWidth="1px"
-        borderColor="#E6EDF4"
+        borderColor="#E7EDF3"
         boxShadow={JIVNARA_SHADOWS.bottomNav}
         style={TRANSLUCENT_SURFACES.stickyNav}
         px="1.5"
@@ -320,8 +328,8 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
           py="1"
           borderRadius="12px"
           textDecoration="none"
-          bg={isNavItemActive(pathname, ROUTES.CITIZEN.ROOT) ? '#DFE8FF' : 'transparent'}
-          color={isNavItemActive(pathname, ROUTES.CITIZEN.ROOT) ? '#174D88' : '#566779'}
+          bg={isNavItemActive(pathname, ROUTES.CITIZEN.ROOT) ? '#FFF2E6' : 'transparent'}
+          color={isNavItemActive(pathname, ROUTES.CITIZEN.ROOT) ? '#E65100' : '#0F3D6E'}
         >
           <Link to={ROUTES.CITIZEN.ROOT}>
             <LuHouse size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
@@ -343,8 +351,8 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
           py="1"
           borderRadius="12px"
           textDecoration="none"
-          bg={isNavItemActive(pathname, ROUTES.CITIZEN.COMPLAINTS) ? '#DFE8FF' : 'transparent'}
-          color={isNavItemActive(pathname, ROUTES.CITIZEN.COMPLAINTS) ? '#174D88' : '#566779'}
+          bg={isNavItemActive(pathname, ROUTES.CITIZEN.COMPLAINTS) ? '#FFF2E6' : 'transparent'}
+          color={isNavItemActive(pathname, ROUTES.CITIZEN.COMPLAINTS) ? '#E65100' : '#0F3D6E'}
         >
           <Link to={ROUTES.CITIZEN.COMPLAINTS}>
             <LuMessageSquareWarning size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
@@ -366,8 +374,8 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
           py="1"
           borderRadius="12px"
           textDecoration="none"
-          bg={isNavItemActive(pathname, ROUTES.CITIZEN.NOTICES) ? '#DFE8FF' : 'transparent'}
-          color={isNavItemActive(pathname, ROUTES.CITIZEN.NOTICES) ? '#174D88' : '#566779'}
+          bg={isNavItemActive(pathname, ROUTES.CITIZEN.NOTICES) ? '#FFF2E6' : 'transparent'}
+          color={isNavItemActive(pathname, ROUTES.CITIZEN.NOTICES) ? '#E65100' : '#0F3D6E'}
         >
           <Link to={ROUTES.CITIZEN.NOTICES}>
             <LuMegaphone size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
@@ -389,8 +397,8 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
           py="1"
           borderRadius="12px"
           textDecoration="none"
-          bg={isNavItemActive(pathname, ROUTES.CITIZEN.GRAM_SABHA) ? '#DFE8FF' : 'transparent'}
-          color={isNavItemActive(pathname, ROUTES.CITIZEN.GRAM_SABHA) ? '#174D88' : '#566779'}
+          bg={isNavItemActive(pathname, ROUTES.CITIZEN.GRAM_SABHA) ? '#FFF2E6' : 'transparent'}
+          color={isNavItemActive(pathname, ROUTES.CITIZEN.GRAM_SABHA) ? '#E65100' : '#0F3D6E'}
         >
           <Link to={ROUTES.CITIZEN.GRAM_SABHA}>
             <LuUsers size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
@@ -413,8 +421,8 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
           py="1"
           borderRadius="12px"
           textDecoration="none"
-          bg={isNavItemActive(pathname, ROUTES.CITIZEN.NOTIFICATIONS) ? '#DFE8FF' : 'transparent'}
-          color={isNavItemActive(pathname, ROUTES.CITIZEN.NOTIFICATIONS) ? '#174D88' : '#566779'}
+          bg={isNavItemActive(pathname, ROUTES.CITIZEN.NOTIFICATIONS) ? '#FFF2E6' : 'transparent'}
+          color={isNavItemActive(pathname, ROUTES.CITIZEN.NOTIFICATIONS) ? '#E65100' : '#0F3D6E'}
         >
           <Link to={ROUTES.CITIZEN.NOTIFICATIONS}>
             <LuBell size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />

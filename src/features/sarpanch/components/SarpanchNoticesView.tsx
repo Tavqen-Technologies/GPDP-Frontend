@@ -62,18 +62,18 @@ export function SarpanchNoticesListView() {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="flex-end" gap="4" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#0F3D6E">
             GPDP / {locale === 'hi' ? 'सूचना समीक्षा' : 'Notice Review'}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#191D20"
+            color="#111827"
           >
             {locale === 'hi' ? 'सूचना समीक्षा और प्रारूप' : 'Notice Review & Drafts'}
           </Text>
-          <Text fontSize="0.9375rem" color="#344553">
+          <Text fontSize="0.9375rem" color="#111827">
             {locale === 'hi'
               ? 'नागरिक सूचना पटल पर प्रकाशन से पहले मसौदा सूचनाओं की जाँच व सुधार सुझाव भेजें।'
               : 'Review draft citizen notices prepared by Sachiv before public release.'}
@@ -114,12 +114,12 @@ export function SarpanchNoticesListView() {
               type="button"
               size="sm"
               variant="outline"
-              bg={isSelected ? '#DFE8FF' : '#FFFFFF'}
-              color={isSelected ? '#174D88' : '#344553'}
-              borderColor={isSelected ? '#075A95' : '#D7E1EB'}
+              bg={isSelected ? '#EBF2F9' : '#FFFFFF'}
+              color={isSelected ? '#0F3D6E' : '#111827'}
+              borderColor={isSelected ? '#0F3D6E' : '#DCE5EE'}
               _hover={{
-                bg: isSelected ? '#DFE8FF' : '#F6FAFD',
-                color: isSelected ? '#174D88' : '#075A95',
+                bg: isSelected ? '#EBF2F9' : '#EBF2F9',
+                color: isSelected ? '#0F3D6E' : '#0F3D6E',
               }}
               onClick={() => setTab(item.key)}
             >
@@ -183,45 +183,45 @@ export function SarpanchNoticesListView() {
               overflowX="auto"
               bg="#FFFFFF"
               borderWidth="1px"
-              borderColor="#E6EDF4"
+              borderColor="#E7EDF3"
               borderRadius="18px"
               boxShadow={JIVNARA_SHADOWS.cardAndKpi}
             >
               <Table.Root size="md" interactive>
-                <Table.Header bg="#E4F3FF">
-                  <Table.Row bg="#E4F3FF">
-                    <Table.ColumnHeader ps="5" color="#191D20" fontWeight="700">
+                <Table.Header bg="#EBF2F9">
+                  <Table.Row bg="#EBF2F9">
+                    <Table.ColumnHeader ps="5" color="#111827" fontWeight="700">
                       {locale === 'hi' ? 'कोड' : 'Code'}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader color="#191D20" fontWeight="700">
+                    <Table.ColumnHeader color="#111827" fontWeight="700">
                       {locale === 'hi' ? 'सूचना शीर्षक' : 'Notice Title'}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader color="#191D20" fontWeight="700">
+                    <Table.ColumnHeader color="#111827" fontWeight="700">
                       {locale === 'hi' ? 'वार्ड / तिथि' : 'Ward / Date'}
                     </Table.ColumnHeader>
-                    <Table.ColumnHeader color="#191D20" fontWeight="700">{locale === 'hi' ? 'स्थिति' : 'Status'}</Table.ColumnHeader>
-                    <Table.ColumnHeader textAlign="end" pe="5" color="#191D20" fontWeight="700">
+                    <Table.ColumnHeader color="#111827" fontWeight="700">{locale === 'hi' ? 'स्थिति' : 'Status'}</Table.ColumnHeader>
+                    <Table.ColumnHeader textAlign="end" pe="5" color="#111827" fontWeight="700">
                       {locale === 'hi' ? 'कार्रवाई' : 'Action'}
                     </Table.ColumnHeader>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>
                   {items.map((notice) => (
-                    <Table.Row key={notice.id} _hover={{ bg: '#F6FAFD' }} borderColor="#E6EDF4">
-                      <Table.Cell ps="5" fontWeight="700" color="#075A95">
+                    <Table.Row key={notice.id} _hover={{ bg: '#EBF2F9' }} borderColor="#E7EDF3">
+                      <Table.Cell ps="5" fontWeight="700" color="#0F3D6E">
                         {notice.code}
                       </Table.Cell>
                       <Table.Cell>
                         <Stack gap="0.5">
-                          <Text fontWeight="600" color="#191D20" fontSize="0.9375rem">
+                          <Text fontWeight="600" color="#111827" fontSize="0.9375rem">
                             {notice.title[locale]}
                           </Text>
-                          <Text fontSize="0.8125rem" color="#566779">
+                          <Text fontSize="0.8125rem" color="#64748B">
                             {notice.categoryLabel[locale]}
                           </Text>
                         </Stack>
                       </Table.Cell>
-                      <Table.Cell color="#344553">
+                      <Table.Cell color="#111827">
                         {notice.wardLabel[locale]} • {notice.dateLabel[locale]}
                       </Table.Cell>
                       <Table.Cell>
@@ -248,11 +248,11 @@ export function SarpanchNoticesListView() {
             {/* Mobile Cards */}
             <Stack gap="3.5" display={{ base: 'flex', lg: 'none' }}>
               {items.map((notice) => (
-                <BaseCard key={notice.id} bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
+                <BaseCard key={notice.id} bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
                   <Flex justifyContent="space-between" alignItems="center" gap="4" flexWrap="wrap">
                     <Stack gap="1.5" flex="1" minW="0">
                       <HStack gap="2" flexWrap="wrap">
-                        <Text fontSize="0.8125rem" fontWeight="700" color="#075A95">
+                        <Text fontSize="0.8125rem" fontWeight="700" color="#0F3D6E">
                           {notice.code}
                         </Text>
                         <SarpanchStatusBadge
@@ -261,10 +261,10 @@ export function SarpanchNoticesListView() {
                         />
                         <SarpanchStatusBadge tone="info" label={notice.categoryLabel[locale]} />
                       </HStack>
-                      <Text fontSize="1rem" fontWeight="600" color="#191D20">
+                      <Text fontSize="1rem" fontWeight="600" color="#111827">
                         {notice.title[locale]}
                       </Text>
-                      <Text fontSize="0.875rem" color="#344553">
+                      <Text fontSize="0.875rem" color="#111827">
                         {notice.wardLabel[locale]} • {notice.dateLabel[locale]}
                       </Text>
                     </Stack>
@@ -342,14 +342,14 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="center" gap="3" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#0F3D6E">
             GPDP / {locale === 'hi' ? 'सूचना समीक्षा' : 'Notice Review'} / {notice?.code ?? id}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#191D20"
+            color="#111827"
           >
             {notice?.title[locale] ?? (locale === 'hi' ? 'सूचना प्रारूप' : 'Notice Draft')}
           </Text>
@@ -377,12 +377,12 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
         <>
           <Grid templateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap="5">
             {/* Left: Citizen-Facing Preview Box */}
-            <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
+            <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
               <Stack gap="4">
                 <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
                   <HStack gap="2">
-                    <LuFileText size={18} color="#075A95" strokeWidth={ICON_STROKE_WIDTH} />
-                    <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
+                    <LuFileText size={18} color="#0F3D6E" strokeWidth={ICON_STROKE_WIDTH} />
+                    <Text fontSize="1.0625rem" fontWeight="700" color="#111827">
                       {locale === 'hi' ? 'नागरिक पोर्टल पूर्वावलोकन' : 'Citizen-Facing Preview'}
                     </Text>
                   </HStack>
@@ -395,16 +395,16 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
                 <Box
                   p="4.5"
                   borderRadius="14px"
-                  bg="#F6FAFD"
+                  bg="#EBF2F9"
                   borderWidth="1px"
-                  borderColor="#D7E1EB"
+                  borderColor="#DCE5EE"
                 >
                   <Stack gap="2.5">
                     <SarpanchStatusBadge tone="info" label={notice.categoryLabel[locale]} />
-                    <Text fontSize="1.125rem" fontWeight="700" color="#191D20">
+                    <Text fontSize="1.125rem" fontWeight="700" color="#111827">
                       {notice.title[locale]}
                     </Text>
-                    <Text fontSize="0.9375rem" color="#344553" lineHeight="1.65">
+                    <Text fontSize="0.9375rem" color="#111827" lineHeight="1.65">
                       {notice.citizenPreviewBody[locale]}
                     </Text>
                   </Stack>
@@ -414,42 +414,42 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
                   <Box
                     p="3"
                     borderRadius="12px"
-                    bg="#F6FAFD"
+                    bg="#EBF2F9"
                     borderWidth="1px"
-                    borderColor="#E6EDF4"
+                    borderColor="#E7EDF3"
                   >
-                    <Text fontSize="0.75rem" color="#566779">
+                    <Text fontSize="0.75rem" color="#64748B">
                       {locale === 'hi' ? 'जारी तिथि' : 'Issue Date'}
                     </Text>
-                    <Text fontSize="0.875rem" fontWeight="700" color="#191D20">
+                    <Text fontSize="0.875rem" fontWeight="700" color="#111827">
                       {notice.issueDateLabel[locale]}
                     </Text>
                   </Box>
                   <Box
                     p="3"
                     borderRadius="12px"
-                    bg="#F6FAFD"
+                    bg="#EBF2F9"
                     borderWidth="1px"
-                    borderColor="#E6EDF4"
+                    borderColor="#E7EDF3"
                   >
-                    <Text fontSize="0.75rem" color="#566779">
+                    <Text fontSize="0.75rem" color="#64748B">
                       {locale === 'hi' ? 'प्रभावी अवधि' : 'Duration'}
                     </Text>
-                    <Text fontSize="0.875rem" fontWeight="700" color="#191D20">
+                    <Text fontSize="0.875rem" fontWeight="700" color="#111827">
                       {notice.durationLabel[locale]}
                     </Text>
                   </Box>
                   <Box
                     p="3"
                     borderRadius="12px"
-                    bg="#F6FAFD"
+                    bg="#EBF2F9"
                     borderWidth="1px"
-                    borderColor="#E6EDF4"
+                    borderColor="#E7EDF3"
                   >
-                    <Text fontSize="0.75rem" color="#566779">
+                    <Text fontSize="0.75rem" color="#64748B">
                       {locale === 'hi' ? 'प्रभावित क्षेत्र' : 'Affected Area'}
                     </Text>
-                    <Text fontSize="0.875rem" fontWeight="700" color="#191D20">
+                    <Text fontSize="0.875rem" fontWeight="700" color="#111827">
                       {notice.affectedArea[locale]}
                     </Text>
                   </Box>
@@ -459,9 +459,9 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
 
             {/* Right: Corrections & Complete Action */}
             <Stack gap="5">
-              <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
+              <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
                 <Stack gap="3.5">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#111827">
                     {locale === 'hi' ? 'सुधार या समीक्षा पूर्ण करें' : 'Corrections or Complete Review'}
                   </Text>
                   <TextareaField
@@ -502,9 +502,9 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
               </BaseCard>
 
               {notice.suggestions.length > 0 ? (
-                <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
+                <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
                   <Stack gap="2.5">
-                    <Text fontSize="1rem" fontWeight="700" color="#191D20">
+                    <Text fontSize="1rem" fontWeight="700" color="#111827">
                       {locale === 'hi' ? 'समीक्षा इतिहास' : 'Review Log'}
                     </Text>
                     {notice.suggestions.map((sg) => (
@@ -512,11 +512,11 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
                         key={sg.id}
                         p="3"
                         borderRadius="12px"
-                        bg="#F6FAFD"
+                        bg="#EBF2F9"
                         borderWidth="1px"
-                        borderColor="#E6EDF4"
+                        borderColor="#E7EDF3"
                       >
-                        <Text fontSize="0.875rem" color="#191D20">
+                        <Text fontSize="0.875rem" color="#111827">
                           {sg.text}
                         </Text>
                       </Box>

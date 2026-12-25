@@ -72,7 +72,7 @@ export function BusinessUnifiedLoginForm() {
       <HStack justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="2">
         <HStack gap="2">
           <LuBriefcase size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} color="#0F766E" />
-          <Text fontWeight="700" color="#191D20">
+          <Text fontWeight="700" color="#111827">
             {tAuth('businessLogin')}
           </Text>
         </HStack>
@@ -81,7 +81,7 @@ export function BusinessUnifiedLoginForm() {
         </Badge>
       </HStack>
 
-      <HStack gap="2" bg="#F6FAFD" p="1" borderRadius="12px" borderWidth="1px" borderColor="#D7E1EB">
+      <HStack gap="2" bg="#EBF2F9" p="1" borderRadius="12px" borderWidth="1px" borderColor="#DCE5EE">
         <Box flex="1">
           <AppButton
             type="button"
@@ -140,7 +140,7 @@ export function BusinessUnifiedLoginForm() {
                 position="absolute"
                 right="12px"
                 top="36px"
-                color="#566779"
+                color="#64748B"
                 cursor="pointer"
               >
                 {showPassword ? <LuEyeOff size={18} /> : <LuEye size={18} />}
@@ -160,7 +160,7 @@ export function BusinessUnifiedLoginForm() {
         </form>
       )}
 
-      <HStack justifyContent="space-between" flexWrap="wrap" gap="2" pt="1" borderTopWidth="1px" borderColor="#E6EDF4">
+      <HStack justifyContent="space-between" flexWrap="wrap" gap="2" pt="1" borderTopWidth="1px" borderColor="#E7EDF3">
         <AppLinkButton
           href={`${ROUTES.AUTH.REGISTER}?type=business`}
           variant="outline"
@@ -171,7 +171,7 @@ export function BusinessUnifiedLoginForm() {
         </AppLinkButton>
         <Link
           to={ROUTES.AUTH.FORGOT_PASSWORD}
-          style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#075A95' }}
+          style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#0F3D6E' }}
         >
           {tAuth('forgotPassword')}
         </Link>

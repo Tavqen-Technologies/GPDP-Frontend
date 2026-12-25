@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { clearUserQueryCache } from '@/lib/query-client';
+import { savePersistedActiveSessionId } from '@/mocks/persistence/identity-persistence';
 import type { AuthStatus, MockLoginPayload, MockUser, UserRole } from '@/types';
 
 interface AuthState {
@@ -71,10 +72,12 @@ export const useAuthStore = create<AuthState>((set) => ({
     ),
   logout: () => {
     clearUserQueryCache();
+    void savePersistedActiveSessionId(null);
     set({ ...INITIAL_AUTH_STATE, authInitialized: true });
   },
   clearSession: () => {
     clearUserQueryCache();
+    void savePersistedActiveSessionId(null);
     set({ ...INITIAL_AUTH_STATE, authInitialized: true });
   },
 }));

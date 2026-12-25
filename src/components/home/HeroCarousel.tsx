@@ -1,25 +1,49 @@
-import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
-import { LuArrowRight, LuChevronLeft, LuChevronRight, LuPause, LuPlay } from 'react-icons/lu';
-import { Link } from 'react-router-dom';
+import { Box, chakra, HStack, Stack, Text } from '@chakra-ui/react';
 import { useEffect, useRef, useState } from 'react';
+import { LuPause, LuPlay } from 'react-icons/lu';
 import { usePreferenceStore } from '@/store';
-import { JIVNARA_SHADOWS } from '@/theme';
 import type { AppLocale } from '@/types';
-import type { HeroSlide } from '@/types/heroCarousel';
+
+export interface BannerSlide {
+  id: number;
+  src: string;
+  alt: string;
+}
+
+const CAROUSEL_IMAGES: readonly BannerSlide[] = [
+  {
+    id: 1,
+    src: '/images/carousel/banner-1.jpeg',
+    alt: 'Digital Gram Panchayat Umarwada — Gram Panchayat Development Plan (GPDP) participatory Gram Sabha meeting and community development pillars banner',
+  },
+  {
+    id: 2,
+    src: '/images/carousel/banner-2.jpeg',
+    alt: 'GPDP Umarwada Gram Panchayat — Holistic and sustainable village development goals including clean water, roads, education, health, and livelihoods banner',
+  },
+  {
+    id: 3,
+    src: '/images/carousel/banner-3.jpeg',
+    alt: 'Gram Panchayat Development Plan Umarwada — Village Panchayat Bhawan infrastructure, paved roads, solar streetlights, and civic priorities banner',
+  },
+  {
+    id: 4,
+    src: '/images/carousel/banner-4.jpeg',
+    alt: 'GPDP Umarwada Balaghat — Inclusive participation of villagers, women, youth, and farmers in village development planning banner',
+  },
+  {
+    id: 5,
+    src: '/images/carousel/banner-5.jpeg',
+    alt: 'Digital Gram Panchayat Umarwada — Collective community dialogue outside Panchayat Bhawan on infrastructure, agriculture, welfare, and public services banner',
+  },
+];
 
 export interface HeroCarouselProps {
-  slides: readonly HeroSlide[];
   locale: AppLocale;
-  onProtectedAction: (href: string, label: string) => void;
   autoPlayIntervalMs?: number;
 }
 
-export function HeroCarousel({
-  slides,
-  locale,
-  onProtectedAction,
-  autoPlayIntervalMs = 5000,
-}: HeroCarouselProps) {
+export function HeroCarousel({ locale, autoPlayIntervalMs = 5000 }: HeroCarouselProps) {
   const reducedMotionPref = usePreferenceStore((state) => state.reducedMotion);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
@@ -27,9 +51,13 @@ export function HeroCarousel({
   const [isFocused, setIsFocused] = useState(false);
   const [isTabHidden, setIsTabHidden] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
   const touchStartX = useRef<number | null>(null);
-  const totalSlides = slides.length;
-  const safeIndex = totalSlides > 0 ? activeIndex % totalSlides : 0;
+  const touchStartY = useRef<number | null>(null);
+
+  const totalSlides = CAROUSEL_IMAGES.length;
+  const safeIndex = activeIndex % totalSlides;
+  const reduceMotion = reducedMotionPref || prefersReducedMotion;
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -42,16 +70,13 @@ export function HeroCarousel({
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
-    const handleVisibility = () => {
-      setIsTabHidden(document.hidden);
-    };
+    const handleVisibility = () => setIsTabHidden(document.hidden);
     handleVisibility();
     document.addEventListener('visibilitychange', handleVisibility);
     return () => document.removeEventListener('visibilitychange', handleVisibility);
   }, []);
 
-  const effectivelyPaused =
-    isPaused || isHovered || isFocused || isTabHidden || reducedMotionPref || prefersReducedMotion;
+  const effectivelyPaused = isPaused || isHovered || isFocused || isTabHidden || reduceMotion;
 
   useEffect(() => {
     if (effectivelyPaused || totalSlides <= 1) return;
@@ -61,10 +86,6 @@ export function HeroCarousel({
     return () => window.clearInterval(timer);
   }, [autoPlayIntervalMs, effectivelyPaused, totalSlides]);
 
-  if (totalSlides === 0) {
-    return null;
-  }
-
   const goPrev = () => {
     setActiveIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
   };
@@ -73,380 +94,164 @@ export function HeroCarousel({
     setActiveIndex((prev) => (prev + 1) % totalSlides);
   };
 
-  const handleScrollToServices = (targetHref: string) => {
-    if (typeof document === 'undefined') return;
-    const id = targetHref.startsWith('#') ? targetHref.slice(1) : targetHref;
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: reducedMotionPref || prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
-    }
-  };
-
-  const currentSlide = slides[safeIndex]!;
-
   return (
     <Box
       as="section"
       aria-roledescription="carousel"
-      aria-label={locale === 'hi' ? 'ग्राम पंचायत मुख्य सेवा बैनर' : 'Gram Panchayat Featured Banners'}
-      position="relative"
+      aria-label={
+        locale === 'hi'
+          ? 'उमरवाड़ा ग्राम पंचायत मुख्य बैनर कैरोसेल'
+          : 'Umarwada Gram Panchayat Banner Carousel'
+      }
       w="full"
-      h={{ base: '275px', sm: '300px', md: '330px', lg: '400px', xl: '416px' }}
-      borderRadius={{ base: '12px', md: '14px', lg: '18px' }}
-      overflow="hidden"
-      bg="#071C38"
-      boxShadow={JIVNARA_SHADOWS.cardAndKpi}
-      tabIndex={0}
+      bg="#FDFBF7"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      onFocus={() => setIsFocused(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+      onFocusCapture={() => setIsFocused(true)}
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
           setIsFocused(false);
         }
       }}
-      onKeyDown={(e) => {
-        if (e.key === 'ArrowLeft') {
-          e.preventDefault();
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault();
           goPrev();
-        } else if (e.key === 'ArrowRight') {
-          e.preventDefault();
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault();
           goNext();
+        } else if (event.key === 'Home') {
+          event.preventDefault();
+          setActiveIndex(0);
+        } else if (event.key === 'End') {
+          event.preventDefault();
+          setActiveIndex(totalSlides - 1);
         }
-      }}
-      onTouchStart={(e) => {
-        touchStartX.current = e.touches[0]?.clientX ?? null;
-      }}
-      onTouchEnd={(e) => {
-        const startX = touchStartX.current;
-        const endX = e.changedTouches[0]?.clientX;
-        touchStartX.current = null;
-        if (startX == null || endX == null) return;
-        const delta = endX - startX;
-        if (Math.abs(delta) >= 45) {
-          if (delta > 0) goPrev();
-          else goNext();
-        }
-      }}
-      _focusVisible={{
-        outline: '3px solid #1263AC',
-        outlineOffset: '3px',
       }}
     >
-      {/* Background Photo Slides Layer */}
-      {slides.map((slide, idx) => {
-        const isActive = idx === safeIndex;
-        return (
-          <Box
-            key={slide.id}
-            position="absolute"
-            inset="0"
-            opacity={isActive ? 1 : 0}
-            zIndex={isActive ? 1 : 0}
-            pointerEvents={isActive ? 'auto' : 'none'}
-            transition={reducedMotionPref || prefersReducedMotion ? 'none' : 'opacity 450ms ease'}
-            aria-hidden={!isActive}
-          >
-            <img
-              src={slide.image}
-              alt={slide.alt[locale]}
-              loading="eager"
-              style={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                objectPosition: 'center center',
-              }}
-            />
-
-            {/* Left-to-Right Navy Gradient Overlay */}
-            <Box
-              position="absolute"
-              inset="0"
-              style={{
-                background:
-                  'linear-gradient(90deg, rgba(7, 28, 56, 0.84) 0%, rgba(7, 28, 56, 0.62) 38%, rgba(7, 28, 56, 0.22) 72%, rgba(7, 28, 56, 0.06) 100%)',
-              }}
-            />
-
-            {/* Left Content Overlay */}
-            <Flex
-              position="relative"
-              zIndex={2}
-              h="full"
-              alignItems="center"
-              pl={{ base: '52px', sm: '56px', md: '62px', lg: '68px' }}
-              pr={{ base: '52px', sm: '56px', md: '62px', lg: '68px' }}
-              py={{ base: '16px', md: '24px' }}
-            >
-              <Stack gap={{ base: '2', md: '3' }} maxW="560px" alignItems="flex-start">
-                {slide.badgeLabel ? (
-                  <Text
-                    fontSize={{ base: '0.75rem', md: '0.8125rem' }}
-                    fontWeight="600"
-                    color="#E2E8F0"
-                    letterSpacing="0.02em"
-                    bg="rgba(255, 255, 255, 0.14)"
-                    borderWidth="1px"
-                    borderColor="rgba(255, 255, 255, 0.24)"
-                    px="3"
-                    py="0.5"
-                    borderRadius="full"
-                  >
-                    {slide.badgeLabel[locale]}
-                  </Text>
-                ) : null}
-
-                <Text
-                  as={idx === 0 ? 'h1' : 'h2'}
-                  fontSize={{ base: '1.375rem', sm: '1.625rem', md: '2rem', lg: '2.625rem', xl: '2.875rem' }}
-                  fontWeight="700"
-                  color="#FFFFFF"
-                  lineHeight="1.16"
-                >
-                  {slide.title[locale]}
-                </Text>
-
-                <Text
-                  fontSize={{ base: '0.8125rem', sm: '0.9375rem', md: '1rem', lg: '1.125rem' }}
-                  color="#F1F5F9"
-                  lineHeight="1.48"
-                  maxW="520px"
-                  lineClamp={{ base: 2, md: 3 }}
-                >
-                  {slide.description[locale]}
-                </Text>
-
-                <Box pt={{ base: '0.5', md: '1' }}>
-                  {slide.actionType === 'scroll' ? (
-                    <Flex
-                      as="button"
-                      // @ts-expect-error Chakra Flex supports native button type
-                      type="button"
-                      onClick={() => handleScrollToServices(slide.ctaLink)}
-                      display="inline-flex"
-                      alignItems="center"
-                      gap="2"
-                      bg="#1464C0"
-                      color="#FFFFFF"
-                      px={{ base: '4', md: '5' }}
-                      h={{ base: '40px', md: '46px', lg: '48px' }}
-                      borderRadius="10px"
-                      fontSize={{ base: '0.875rem', md: '0.9375rem' }}
-                      fontWeight="600"
-                      cursor="pointer"
-                      transition="background-color 150ms ease, transform 150ms ease"
-                      _hover={{ bg: '#0E52A0', transform: 'translateY(-1px)' }}
-                      _focusVisible={{ outline: '3px solid #FFFFFF', outlineOffset: '2px' }}
-                    >
-                      <span>{slide.ctaText[locale]}</span>
-                      <LuArrowRight size={17} aria-hidden="true" />
-                    </Flex>
-                  ) : slide.actionType === 'authGuard' ? (
-                    <Flex
-                      as="button"
-                      // @ts-expect-error Chakra Flex supports native button type
-                      type="button"
-                      onClick={() => onProtectedAction(slide.ctaLink, slide.ctaText[locale])}
-                      display="inline-flex"
-                      alignItems="center"
-                      gap="2"
-                      bg="#1464C0"
-                      color="#FFFFFF"
-                      px={{ base: '4', md: '5' }}
-                      h={{ base: '40px', md: '46px', lg: '48px' }}
-                      borderRadius="10px"
-                      fontSize={{ base: '0.875rem', md: '0.9375rem' }}
-                      fontWeight="600"
-                      cursor="pointer"
-                      transition="background-color 150ms ease, transform 150ms ease"
-                      _hover={{ bg: '#0E52A0', transform: 'translateY(-1px)' }}
-                      _focusVisible={{ outline: '3px solid #FFFFFF', outlineOffset: '2px' }}
-                    >
-                      <span>{slide.ctaText[locale]}</span>
-                      <LuArrowRight size={17} aria-hidden="true" />
-                    </Flex>
-                  ) : (
-                    <Flex
-                      asChild
-                      display="inline-flex"
-                      alignItems="center"
-                      gap="2"
-                      bg="#1464C0"
-                      color="#FFFFFF"
-                      px={{ base: '4', md: '5' }}
-                      h={{ base: '40px', md: '46px', lg: '48px' }}
-                      borderRadius="10px"
-                      fontSize={{ base: '0.875rem', md: '0.9375rem' }}
-                      fontWeight="600"
-                      textDecoration="none"
-                      transition="background-color 150ms ease, transform 150ms ease"
-                      _hover={{ bg: '#0E52A0', transform: 'translateY(-1px)' }}
-                      _focusVisible={{ outline: '3px solid #FFFFFF', outlineOffset: '2px' }}
-                    >
-                      <Link to={slide.ctaLink}>
-                        <span>{slide.ctaText[locale]}</span>
-                        <LuArrowRight size={17} aria-hidden="true" />
-                      </Link>
-                    </Flex>
-                  )}
-                </Box>
-              </Stack>
-            </Flex>
-          </Box>
-        );
-      })}
-
-      {/* Pause / Play Control (Top Right) */}
-      <Flex
-        as="button"
-        // @ts-expect-error Chakra Flex supports native button type
-        type="button"
-        onClick={() => setIsPaused((prev) => !prev)}
-        aria-label={
-          isPaused
-            ? locale === 'hi'
-              ? 'स्लाइडशो चलाएं'
-              : 'Resume slideshow'
-            : locale === 'hi'
-              ? 'स्लाइडशो रोकें'
-              : 'Pause slideshow'
-        }
-        aria-pressed={isPaused}
-        position="absolute"
-        top={{ base: '10px', md: '14px' }}
-        right={{ base: '10px', md: '14px' }}
-        zIndex={4}
-        w="38px"
-        h="38px"
-        borderRadius="full"
-        bg="rgba(7, 28, 56, 0.56)"
-        color="#FFFFFF"
-        borderWidth="1px"
-        borderColor="rgba(255, 255, 255, 0.28)"
-        alignItems="center"
-        justifyContent="center"
-        cursor="pointer"
-        _hover={{ bg: 'rgba(7, 28, 56, 0.8)' }}
-        _focusVisible={{ outline: '2px solid #FFFFFF', outlineOffset: '2px' }}
-      >
-        {isPaused ? (
-          <LuPlay size={16} aria-hidden="true" />
-        ) : (
-          <LuPause size={16} aria-hidden="true" />
-        )}
-      </Flex>
-
-      {/* Vertically Centered Left / Right Arrows (min 44x44px touch target) */}
-      {totalSlides > 1 ? (
-        <>
-          <Flex
-            as="button"
-            // @ts-expect-error Chakra Flex supports native button type
-            type="button"
-            onClick={goPrev}
-            aria-label={locale === 'hi' ? 'पिछली स्लाइड' : 'Previous slide'}
-            position="absolute"
-            left={{ base: '6px', md: '12px' }}
-            top="50%"
-            transform="translateY(-50%)"
-            zIndex={4}
-            minW="44px"
-            minH="44px"
-            w="44px"
-            h="44px"
-            borderRadius="full"
-            bg="rgba(7, 28, 56, 0.56)"
-            color="#FFFFFF"
-            borderWidth="1px"
-            borderColor="rgba(255, 255, 255, 0.28)"
-            alignItems="center"
-            justifyContent="center"
-            cursor="pointer"
-            _hover={{ bg: 'rgba(7, 28, 56, 0.82)' }}
-            _focusVisible={{ outline: '2px solid #FFFFFF', outlineOffset: '2px' }}
-          >
-            <LuChevronLeft size={20} aria-hidden="true" />
-          </Flex>
-
-          <Flex
-            as="button"
-            // @ts-expect-error Chakra Flex supports native button type
-            type="button"
-            onClick={goNext}
-            aria-label={locale === 'hi' ? 'अगली स्लाइड' : 'Next slide'}
-            position="absolute"
-            right={{ base: '6px', md: '12px' }}
-            top="50%"
-            transform="translateY(-50%)"
-            zIndex={4}
-            minW="44px"
-            minH="44px"
-            w="44px"
-            h="44px"
-            borderRadius="full"
-            bg="rgba(7, 28, 56, 0.56)"
-            color="#FFFFFF"
-            borderWidth="1px"
-            borderColor="rgba(255, 255, 255, 0.28)"
-            alignItems="center"
-            justifyContent="center"
-            cursor="pointer"
-            _hover={{ bg: 'rgba(7, 28, 56, 0.82)' }}
-            _focusVisible={{ outline: '2px solid #FFFFFF', outlineOffset: '2px' }}
-          >
-            <LuChevronRight size={20} aria-hidden="true" />
-          </Flex>
-        </>
-      ) : null}
-
-      {/* Bottom-Center Pagination Dots & Active Pill Indicator */}
-      {totalSlides > 1 ? (
-        <HStack
-          position="absolute"
-          bottom={{ base: '12px', md: '16px' }}
-          left="50%"
-          transform="translateX(-50%)"
-          zIndex={4}
-          gap="2"
-          bg="rgba(7, 28, 56, 0.42)"
-          px="3"
-          py="1.5"
-          borderRadius="full"
-          role="tablist"
-          aria-label={locale === 'hi' ? 'स्लाइड संकेतक' : 'Slide indicators'}
+      <Stack gap="2" w="full">
+        {/* Image-Only Viewport (zero overlays, zero cropping, natural 3:2 aspect ratio) */}
+        <Box
+          position="relative"
+          w="full"
+          overflow="hidden"
+          bg="#FDFBF7"
+          borderBottomWidth="1px"
+          borderColor="#DCE5EE"
+          tabIndex={0}
+          _focusVisible={{ outline: '3px solid #0F3D6E', outlineOffset: '-3px' }}
+          onTouchStart={(event) => {
+            touchStartX.current = event.touches[0]?.clientX ?? null;
+            touchStartY.current = event.touches[0]?.clientY ?? null;
+          }}
+          onTouchEnd={(event) => {
+            if (touchStartX.current === null || touchStartY.current === null) return;
+            const endX = event.changedTouches[0]?.clientX ?? touchStartX.current;
+            const endY = event.changedTouches[0]?.clientY ?? touchStartY.current;
+            const dx = touchStartX.current - endX;
+            const dy = Math.abs(touchStartY.current - endY);
+            touchStartX.current = null;
+            touchStartY.current = null;
+            if (Math.abs(dx) >= 36 && Math.abs(dx) > dy) {
+              if (dx > 0) goNext();
+              else goPrev();
+            }
+          }}
         >
-          {slides.map((slide, idx) => {
-            const active = idx === safeIndex;
-            return (
-              <Box
-                key={slide.id}
-                as="button"
-                // @ts-expect-error Chakra Box supports native button type
-                type="button"
-                role="tab"
-                aria-selected={active}
-                aria-label={`${locale === 'hi' ? 'स्लाइड' : 'Slide'} ${idx + 1}: ${slide.title[locale]}`}
-                onClick={() => setActiveIndex(idx)}
-                h="8px"
-                w={active ? '26px' : '8px'}
-                borderRadius="full"
-                bg={active ? '#FFFFFF' : 'rgba(255, 255, 255, 0.52)'}
-                cursor="pointer"
-                transition="width 250ms ease, background-color 200ms ease"
-                _hover={{ bg: active ? '#FFFFFF' : 'rgba(255, 255, 255, 0.82)' }}
-                _focusVisible={{ outline: '2px solid #FFFFFF', outlineOffset: '2px' }}
-              />
-            );
-          })}
-        </HStack>
-      ) : null}
+          <Box
+            display="flex"
+            w="full"
+            style={{
+              transform: `translate3d(-${safeIndex * 100}%, 0, 0)`,
+              transition: reduceMotion ? 'none' : 'transform 600ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+          >
+            {CAROUSEL_IMAGES.map((slide, index) => (
+              <Box key={slide.id} minW="100%" w="100%" flexShrink={0}>
+                <chakra.img
+                  src={slide.src}
+                  alt={slide.alt}
+                  w="100%"
+                  h="auto"
+                  maxH={{ lg: '680px', xl: '740px', '2xl': '820px' }}
+                  mx="auto"
+                  display="block"
+                  objectFit="contain"
+                  loading="eager"
+                  decoding={index === 0 ? 'sync' : 'async'}
+                  fetchPriority={index === 0 ? 'high' : 'auto'}
+                  draggable={false}
+                />
+              </Box>
+            ))}
+          </Box>
+        </Box>
 
-      {/* Non-noisy polite live region when user interacts manually */}
+        {/* Minimal Indicators & Accessible Pause/Play Control Outside the Image */}
+        <HStack justifyContent="center" alignItems="center" gap="3" py="1" px="4">
+          <HStack
+            gap="2"
+            role="tablist"
+            aria-label={locale === 'hi' ? 'बैनर स्लाइड संकेतक' : 'Banner slide indicators'}
+          >
+            {CAROUSEL_IMAGES.map((slide, idx) => {
+              const active = idx === safeIndex;
+              return (
+                <chakra.button
+                  key={slide.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-label={`${locale === 'hi' ? 'बैनर' : 'Banner'} ${idx + 1}`}
+                  onClick={() => setActiveIndex(idx)}
+                  h="8px"
+                  w={active ? '24px' : '8px'}
+                  borderRadius="full"
+                  bg={active ? '#E65100' : '#0F3D6E'}
+                  opacity={active ? 1 : 0.28}
+                  cursor="pointer"
+                  transition="width 240ms ease, opacity 200ms ease, background-color 200ms ease"
+                  _hover={{ opacity: active ? 1 : 0.6 }}
+                  _focusVisible={{ outline: '2px solid #0F3D6E', outlineOffset: '2px' }}
+                />
+              );
+            })}
+          </HStack>
+
+          <chakra.button
+            type="button"
+            aria-pressed={isPaused}
+            aria-label={
+              isPaused
+                ? locale === 'hi'
+                  ? 'स्लाइडशो चलाएं'
+                  : 'Play slideshow'
+                : locale === 'hi'
+                  ? 'स्लाइडशो रोकें'
+                  : 'Pause slideshow'
+            }
+            onClick={() => setIsPaused((prev) => !prev)}
+            display="inline-flex"
+            alignItems="center"
+            justifyContent="center"
+            w="28px"
+            h="28px"
+            borderRadius="full"
+            borderWidth="1px"
+            borderColor="#DCE5EE"
+            bg={isPaused ? '#FFF2E6' : '#FFFFFF'}
+            color={isPaused ? '#E65100' : '#0F3D6E'}
+            cursor="pointer"
+            _hover={{ bg: '#FFF2E6', color: '#E65100', borderColor: '#E65100' }}
+            _focusVisible={{ outline: '2px solid #0F3D6E', outlineOffset: '2px' }}
+          >
+            {isPaused ? <LuPlay size={13} aria-hidden="true" /> : <LuPause size={13} aria-hidden="true" />}
+          </chakra.button>
+        </HStack>
+      </Stack>
+
       <Text srOnly aria-live={effectivelyPaused ? 'polite' : 'off'}>
-        {currentSlide.title[locale]}
+        {CAROUSEL_IMAGES[safeIndex]?.alt}
       </Text>
     </Box>
   );

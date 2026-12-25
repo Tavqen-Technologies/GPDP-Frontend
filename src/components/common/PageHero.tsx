@@ -46,8 +46,8 @@ export function PageHero({
 }: PageHeroProps) {
   const iconMeta = iconKey ? getGpdpIconMeta(iconKey) : undefined;
   const IconComp = iconMeta?.icon;
-  const resolvedIconColor = iconColor ?? iconMeta?.palette.iconColor ?? '#075A95';
-  const resolvedIconBg = iconBg ?? iconMeta?.palette.tileBg ?? '#E4F3FF';
+  const resolvedIconColor = iconColor ?? iconMeta?.palette.iconColor ?? '#0F3D6E';
+  const resolvedIconBg = iconBg ?? iconMeta?.palette.tileBg ?? '#EBF2F9';
 
   const heroBgStyle = gradient
     ? { backgroundImage: gradient, backgroundRepeat: 'no-repeat' }
@@ -61,7 +61,7 @@ export function PageHero({
       overflow="hidden"
       borderRadius={{ base: '16px', md: '20px' }}
       borderWidth="1px"
-      borderColor="#E6EDF4"
+      borderColor="#E7EDF3"
       p={compact ? { base: '4', md: '5' } : { base: '4', md: '6' }}
       boxShadow={JIVNARA_SHADOWS.cardAndKpi}
       style={heroBgStyle}
@@ -91,7 +91,7 @@ export function PageHero({
                 py="1"
                 borderRadius="full"
                 borderWidth="1px"
-                borderColor="#D7E1EB"
+                borderColor="#DCE5EE"
                 fontSize="0.75rem"
                 fontWeight="700"
                 color={resolvedIconColor}
@@ -130,14 +130,14 @@ export function PageHero({
                   }
                   fontWeight="700"
                   lineHeight="1.35"
-                  color="#191D20"
+                  color="#111827"
                 >
                   {title}
                 </Heading>
                 {subtitle ? (
                   <Text
                     fontSize={compact ? '0.9375rem' : { base: '0.9375rem', md: '1rem' }}
-                    color="#344553"
+                    color="#111827"
                     lineHeight="1.55"
                     maxW="680px"
                   >

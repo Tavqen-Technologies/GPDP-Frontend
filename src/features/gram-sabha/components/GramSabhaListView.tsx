@@ -96,7 +96,7 @@ export function GramSabhaListView() {
               : 'Upcoming Gram Sabha meetings, previous sessions, and published public records (Timezone: Asia/Kolkata).'
           }
           iconKey="gramSabha"
-          gradient="linear-gradient(120deg, #EDE9FE, #FCE7F3, #F5F3FF)"
+          gradient="linear-gradient(120deg, #EBF2F9, #FDFBF7, #FFF5EB)"
           illustration={<GramSabhaMeetingIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
@@ -202,14 +202,14 @@ export function GramSabhaListView() {
               return (
                 <BaseCard
                   key={meeting.id}
-                  borderColor={isNearest ? '#075A95' : 'border.default'}
+                  borderColor={isNearest ? '#0F3D6E' : 'border.default'}
                 >
                   <Stack gap="4">
                     <Flex justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="2">
                       <HStack gap="2" flexWrap="wrap">
                         {isNearest ? (
                           <Badge
-                            bg="#075A95"
+                            bg="#0F3D6E"
                             color="#FFFFFF"
                             size="sm"
                             borderRadius="full"
@@ -277,7 +277,7 @@ export function GramSabhaListView() {
 
                     <SimpleGrid columns={{ base: 1, sm: 3 }} gap="3">
                       <HStack layerStyle="citizenGreenTile" gap="2.5">
-                        <LuCalendar size={18} color="#075A95" />
+                        <LuCalendar size={18} color="#0F3D6E" />
                         <Stack gap="0">
                           <Text fontSize="sm" fontWeight="bold" color="action.primary">
                             {formatDate(meeting.scheduledAt, { locale })}
@@ -289,7 +289,7 @@ export function GramSabhaListView() {
                       </HStack>
 
                       <HStack layerStyle="citizenGreenTile" gap="2.5">
-                        <LuClock size={18} color="#075A95" />
+                        <LuClock size={18} color="#0F3D6E" />
                         <Stack gap="0">
                           <Text fontSize="sm" fontWeight="bold" color="action.primary">
                             {formatTime(meeting.scheduledAt, { locale })} IST
@@ -301,7 +301,7 @@ export function GramSabhaListView() {
                       </HStack>
 
                       <HStack layerStyle="citizenGreenTile" gap="2.5">
-                        <LuMapPin size={18} color="#075A95" />
+                        <LuMapPin size={18} color="#0F3D6E" />
                         <Stack gap="0">
                           <Text fontSize="sm" fontWeight="bold" color="action.primary">
                             {meeting.venue[locale]}

@@ -1,8 +1,9 @@
 import { Box, chakra, HStack, Stack, Text } from '@chakra-ui/react';
-import { LuLandmark, LuUserPlus, LuX } from 'react-icons/lu';
+import { LuUserPlus, LuX } from 'react-icons/lu';
 import { Link } from 'react-router-dom';
 import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
+import { BrandLogo } from '@/components/common/BrandLogo';
 import { AppButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
 import { ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
@@ -60,37 +61,30 @@ export function CitizenLoginModal({
         bg="#FFFFFF"
         borderRadius="18px"
         borderWidth="1px"
-        borderColor="#E6EDF4"
+        borderColor="#E7EDF3"
         boxShadow={JIVNARA_SHADOWS.dialog}
         p={{ base: '20px', md: '26px' }}
       >
         <Stack gap="4">
           <HStack justifyContent="space-between" alignItems="flex-start" gap="3">
             <HStack gap="3">
-              <Box
-                w="42px"
-                h="42px"
+              <BrandLogo
+                size="44px"
                 borderRadius="12px"
-                bg="#E4F3FF"
-                color="#075A95"
-                display="inline-flex"
-                alignItems="center"
-                justifyContent="center"
-                flexShrink={0}
-              >
-                <LuLandmark size={20} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
-              </Box>
+                borderColor="#DCE5EE"
+                decorative
+              />
               <Stack gap="0.5">
                 <Text
                   id="citizen-login-modal-title"
                   as="h2"
                   fontSize="1.125rem"
                   fontWeight="700"
-                  color="#191D20"
+                  color="#0F3D6E"
                 >
                   {locale === 'hi' ? 'नागरिक लॉगिन' : 'Citizen Login'}
                 </Text>
-                <Text fontSize="0.8125rem" color="#566779" lineHeight="1.45">
+                <Text fontSize="0.8125rem" color="#64748B" lineHeight="1.45">
                   {contextMessage ||
                     (locale === 'hi'
                       ? 'इस नागरिक सेवा का उपयोग करने के लिए कृपया लॉगिन करें।'
@@ -103,18 +97,18 @@ export function CitizenLoginModal({
               type="button"
               onClick={onClose}
               aria-label={locale === 'hi' ? 'बंद करें' : 'Close'}
-              color="#566779"
+              color="#64748B"
               p="1.5"
               borderRadius="8px"
               cursor="pointer"
-              _hover={{ bg: '#F6FAFD', color: '#191D20' }}
+              _hover={{ bg: '#EBF2F9', color: '#111827' }}
             >
               <LuX size={18} />
             </chakra.button>
           </HStack>
 
           {/* Underline tabs for Mobile OTP | Password */}
-          <HStack gap="0" borderBottomWidth="1px" borderColor="#E6EDF4" role="tablist">
+          <HStack gap="0" borderBottomWidth="1px" borderColor="#E7EDF3" role="tablist">
             {(
               [
                 { id: 'OTP', label: tAuth('citizenOtpMethod') },
@@ -133,9 +127,9 @@ export function CitizenLoginModal({
                   py="2"
                   fontSize="0.875rem"
                   fontWeight={active ? '700' : '600'}
-                  color={active ? '#075A95' : '#566779'}
+                  color={active ? '#E65100' : '#0F3D6E'}
                   borderBottomWidth="2px"
-                  borderColor={active ? '#075A95' : 'transparent'}
+                  borderColor={active ? '#E65100' : 'transparent'}
                   mb="-1px"
                   cursor="pointer"
                 >
@@ -158,7 +152,7 @@ export function CitizenLoginModal({
             gap="2"
             pt="3"
             borderTopWidth="1px"
-            borderColor="#E6EDF4"
+            borderColor="#E7EDF3"
           >
             <Link
               to={registerHref}
@@ -168,7 +162,7 @@ export function CitizenLoginModal({
                 gap: '5px',
                 fontSize: '0.8125rem',
                 fontWeight: 700,
-                color: '#075A95',
+                color: '#0F3D6E',
               }}
             >
               <LuUserPlus size={14} strokeWidth={ICON_STROKE_WIDTH} />

@@ -139,7 +139,14 @@ export function OTPInput({
       disabled={disabled}
       readOnly={readOnly}
     >
-      <HStack role="group" aria-label={label ?? 'One-time password'} gap={2} flexWrap="wrap">
+      <HStack
+        role="group"
+        aria-label={label ?? 'One-time password'}
+        gap={{ base: '1.5', sm: '2' }}
+        justifyContent="center"
+        w="full"
+        flexWrap="nowrap"
+      >
         {name ? <input type="hidden" name={name} value={currentValue} /> : null}
         {digits.map((digit, index) => (
           <chakra.input
@@ -157,6 +164,11 @@ export function OTPInput({
             aria-label={`OTP digit ${index + 1} of ${length}`}
             aria-invalid={Boolean(error) || undefined}
             css={styles.input}
+            w={{ base: '38px', sm: '46px' }}
+            minW="0"
+            h={{ base: '42px', sm: '48px' }}
+            p="0"
+            flexShrink={1}
             onChange={(e) => handleDigitChange(index, e.target.value)}
             onKeyDown={(e) => handleKeyDown(index, e)}
             onPaste={(e) => handlePaste(index, e)}

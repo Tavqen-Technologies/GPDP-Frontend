@@ -1,15 +1,18 @@
 import { Badge, Box, Flex, HStack, Stack, Text, Tooltip } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { LuChartBar, LuBell, LuSquareCheck, LuFileWarning, LuHammer, LuLandmark, LuLayoutDashboard, LuLogOut, LuMapPin, LuMegaphone, LuMenu as MenuIcon, LuPanelLeftClose, LuPanelLeftOpen, LuUser, LuUsers, LuWallet } from 'react-icons/lu';
+import { LuChartBar, LuBell, LuSquareCheck, LuFileWarning, LuHammer, LuLayoutDashboard, LuLogOut, LuMapPin, LuMegaphone, LuMenu as MenuIcon, LuPanelLeftClose, LuPanelLeftOpen, LuUser, LuUsers, LuWallet } from 'react-icons/lu';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { FontSizeControl, LanguageSwitcher, SkipToContent } from '@/components/accessibility';
+import { BrandLogo } from '@/components/common/BrandLogo';
 import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
 import { AppDrawer } from '@/components/feedback/drawer';
 import { APP_CONFIG } from '@/config/app.config';
 import { ROUTES } from '@/config/routes.config';
 import { sarpanchService } from '@/features/sarpanch/services/sarpanch.service';
+import { API_ENDPOINTS } from '@/services/api/endpoints';
+import { apiPost } from '@/services/api/request';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { useMocksReady } from '@/mocks/MockProvider';
 import { useAuthStore, useUiStore } from '@/store';
@@ -197,8 +200,9 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
   const activeMeta = getActiveModuleMeta(pathname, locale);
 
   const handleConfirmLogout = () => {
+    void apiPost(API_ENDPOINTS.AUTH.LOGOUT).catch(() => undefined);
     logout();
-    navigate(ROUTES.SARPANCH.ROOT);
+    navigate(ROUTES.AUTH.LOGIN, { replace: true });
   };
 
   const renderSidebarLinks = (collapsed: boolean, onNavigate?: () => void) => (
@@ -221,19 +225,19 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
             minH="44px"
             borderRadius="12px"
             borderLeftWidth={active && !collapsed ? '3px' : '0px'}
-            borderLeftColor="#075A95"
-            bg={active ? '#DFE8FF' : 'transparent'}
-            color={active ? '#174D88' : '#344553'}
+            borderLeftColor="#E65100"
+            bg={active ? '#FFF2E6' : 'transparent'}
+            color={active ? '#E65100' : '#0F3D6E'}
             fontWeight={active ? '700' : '500'}
             fontSize="0.9375rem"
             textDecoration="none"
             transition="background 150ms ease, color 150ms ease"
-            _hover={{ bg: active ? '#DFE8FF' : '#F6FAFD', color: active ? '#174D88' : '#075A95' }}
+            _hover={{ bg: active ? '#FFF2E6' : '#EBF2F9', color: active ? '#E65100' : '#0F3D6E' }}
             aria-current={active ? 'page' : undefined}
           >
             <Link to={item.href} onClick={onNavigate} title={collapsed ? label : undefined}>
               <Box
-                color={active ? '#174D88' : '#566779'}
+                color={active ? '#E65100' : '#0F3D6E'}
                 flexShrink={0}
                 display="inline-flex"
                 alignItems="center"
@@ -269,7 +273,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
             <Tooltip.Trigger asChild>{linkElement}</Tooltip.Trigger>
             <Tooltip.Positioner>
               <Tooltip.Content
-                bg="#27364D"
+                bg="#0F3D6E"
                 color="#FFFFFF"
                 px="3"
                 py="1.5"
@@ -328,7 +332,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
         <Tooltip.Trigger asChild>{logoutBtn}</Tooltip.Trigger>
         <Tooltip.Positioner>
           <Tooltip.Content
-            bg="#27364D"
+            bg="#0F3D6E"
             color="#FFFFFF"
             px="3"
             py="1.5"
@@ -349,7 +353,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
       w="full"
       overflow="hidden"
       direction={{ base: 'column', lg: 'row' }}
-      bg="#FFFFFF"
+      bg="#FDFBF7"
       data-portal="sarpanch"
     >
       <SkipToContent targetId="main-content" />
@@ -364,7 +368,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
         flexShrink={0}
         bg="#FFFFFF"
         borderRightWidth="1px"
-        borderColor="#E6EDF4"
+        borderColor="#E7EDF3"
         overflow="hidden"
         transition="width 180ms ease"
         className="no-print"
@@ -377,7 +381,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
           alignItems="center"
           justifyContent={isSidebarOpen ? 'flex-start' : 'center'}
           borderBottomWidth="1px"
-          borderColor="#E6EDF4"
+          borderColor="#E7EDF3"
         >
           <Box
             asChild
@@ -388,26 +392,18 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
             minW="0"
           >
             <Link to={ROUTES.SARPANCH.DASHBOARD}>
-              <Flex
-                w="38px"
-                h="38px"
+              <BrandLogo
+                size="38px"
                 borderRadius="12px"
-                bg="#E4F3FF"
-                borderWidth="1px"
-                borderColor="#D7E1EB"
-                color="#075A95"
-                alignItems="center"
-                justifyContent="center"
-                flexShrink={0}
-              >
-                <LuLandmark size={19} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
-              </Flex>
+                borderColor="#DCE5EE"
+                decorative
+              />
               {isSidebarOpen ? (
                 <Stack gap="0" minW="0">
                   <Text
                     fontSize="0.9375rem"
                     fontWeight="700"
-                    color="#191D20"
+                    color="#111827"
                     lineHeight="1.35"
                     whiteSpace="nowrap"
                     overflow="hidden"
@@ -417,7 +413,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
                   </Text>
                   <Text
                     fontSize="0.75rem"
-                    color="#566779"
+                    color="#64748B"
                     lineHeight="1.35"
                     whiteSpace="nowrap"
                     overflow="hidden"
@@ -447,14 +443,14 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
               py="2"
               mb="3"
               borderRadius="12px"
-              bg="#F6FAFD"
+              bg="#EBF2F9"
               borderWidth="1px"
-              borderColor="#E6EDF4"
+              borderColor="#E7EDF3"
             >
-              <Text fontSize="0.8125rem" fontWeight="700" color="#191D20" truncate>
+              <Text fontSize="0.8125rem" fontWeight="700" color="#111827" truncate>
                 {village.name[locale]}
               </Text>
-              <Text fontSize="0.75rem" color="#566779" truncate>
+              <Text fontSize="0.75rem" color="#64748B" truncate>
                 {village.district[locale]}, {village.state[locale]}
               </Text>
             </Box>
@@ -483,7 +479,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
           flexShrink={0}
           bg="#FFFFFF"
           borderBottomWidth="1px"
-          borderColor="#E6EDF4"
+          borderColor="#E7EDF3"
           boxShadow={JIVNARA_SHADOWS.searchAndButton}
           zIndex="sticky"
           className="no-print"
@@ -506,10 +502,10 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
                 w="36px"
                 h="36px"
                 borderRadius="12px"
-                bg="#F6FAFD"
+                bg="#EBF2F9"
                 borderWidth="1px"
-                borderColor="#D7E1EB"
-                color="#075A95"
+                borderColor="#DCE5EE"
+                color="#0F3D6E"
                 cursor="pointer"
                 flexShrink={0}
               >
@@ -530,13 +526,13 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
                 w="36px"
                 h="36px"
                 borderRadius="12px"
-                bg="#F6FAFD"
+                bg="#EBF2F9"
                 borderWidth="1px"
-                borderColor="#D7E1EB"
-                color="#075A95"
+                borderColor="#DCE5EE"
+                color="#0F3D6E"
                 cursor="pointer"
                 flexShrink={0}
-                _hover={{ bg: '#DFE8FF' }}
+                _hover={{ bg: '#EBF2F9' }}
               >
                 <button
                   type="button"
@@ -556,7 +552,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
                   display={{ base: 'none', sm: 'block' }}
                   fontSize="0.75rem"
                   fontWeight="700"
-                  color="#075A95"
+                  color="#E65100"
                   lineHeight="1.3"
                   whiteSpace="nowrap"
                   overflow="hidden"
@@ -567,7 +563,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
                 <Text
                   fontSize={{ base: '1rem', md: '1.125rem' }}
                   fontWeight="700"
-                  color="#191D20"
+                  color="#0F3D6E"
                   lineHeight="1.4"
                   pt="1px"
                   whiteSpace="nowrap"
@@ -591,10 +587,10 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
               />
               <Badge
                 display={{ base: 'none', xl: 'inline-flex' }}
-                bg="#DFE8FF"
-                color="#174D88"
+                bg="#FFF2E6"
+                color="#E65100"
                 borderWidth="1px"
-                borderColor="#D7E1EB"
+                borderColor="#F5C496"
                 borderRadius="full"
                 px="3"
                 py="1"
@@ -644,9 +640,9 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
             as="footer"
             mt="auto"
             borderTopWidth="1px"
-            borderColor="#D7E1EB"
-            bg="#F6FAFD"
-            color="#566779"
+            borderColor="#DCE5EE"
+            bg="#EBF2F9"
+            color="#64748B"
             px={{ base: '16px', md: '20px', lg: '28px' }}
             py="3.5"
             className="no-print"
@@ -657,14 +653,14 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
               alignItems={{ base: 'flex-start', sm: 'center' }}
               gap="2"
             >
-              <Text fontSize="0.8125rem" fontWeight="700" color="#191D20">
+              <Text fontSize="0.8125rem" fontWeight="700" color="#111827">
                 © {currentYear} GPDP | {locale === 'hi' ? 'सरपंच पोर्टल' : 'Sarpanch Portal'}
               </Text>
-              <Text fontSize="0.8125rem" color="#566779">
+              <Text fontSize="0.8125rem" color="#64748B">
                 Developed by{' '}
                 <Box
                   asChild
-                  color="#075A95"
+                  color="#0F3D6E"
                   fontWeight="700"
                   textDecoration="none"
                   _hover={{ textDecoration: 'underline' }}
@@ -688,7 +684,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
         minH="60px"
         bg="#FFFFFFEB"
         borderTopWidth="1px"
-        borderColor="#E6EDF4"
+        borderColor="#E7EDF3"
         boxShadow={JIVNARA_SHADOWS.bottomNav}
         style={TRANSLUCENT_SURFACES.stickyNav}
         px="1.5"
@@ -738,8 +734,8 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
               py="1"
               borderRadius="12px"
               textDecoration="none"
-              bg={active ? '#DFE8FF' : 'transparent'}
-              color={active ? '#174D88' : '#566779'}
+              bg={active ? '#FFF2E6' : 'transparent'}
+              color={active ? '#E65100' : '#0F3D6E'}
             >
               <Link to={navItem.href}>
                 <IconComp size={18} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />

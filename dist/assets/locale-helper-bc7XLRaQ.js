@@ -1,1 +1,0 @@
-import{f as e}from"./theme-DlCuvd7u.js";import{o as t}from"./button-D6ipBI3P.js";function n(n){e.getState().setLocale(n),typeof document<`u`&&(document.documentElement.lang=n,document.cookie=`${t}=${n}; path=/; max-age=31536000; SameSite=Lax`)}export{n as t};

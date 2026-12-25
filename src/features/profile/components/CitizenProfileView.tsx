@@ -32,7 +32,7 @@ export function CitizenProfileView() {
           title={tProfile('title')}
           subtitle={`${village.name[locale]} • ${tCommon('ward')} ${user?.wardNumber ?? '01'}`}
           iconKey="profile"
-          gradient="linear-gradient(120deg, #E4F3FF, #E8ECFF, #F1E8FF)"
+          gradient="linear-gradient(120deg, #EBF2F9, #FDFBF7, #FFF5EB)"
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: tProfile('title') },

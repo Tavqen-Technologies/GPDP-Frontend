@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { type ReactNode, useEffect } from 'react';
 import { GPDPBrandLoader } from '@/components/common/GPDPBrandLoader';
 import { ROUTES } from '@/config/routes.config';
-import { useAuthStore } from '@/store';
+import { useAuthStore, usePreferenceStore } from '@/store';
 import type { UserRole } from '@/types';
 import { canAccessRoute } from '@/utils/permissions';
 import { sanitizeRedirectPath } from '@/utils/routes';
@@ -18,6 +18,8 @@ export function AuthRouteGuard({ requiredRole, children }: AuthRouteGuardProps) 
   const status = useAuthStore((state) => state.status);
   const authInitialized = useAuthStore((state) => state.authInitialized);
   const activeRole = useAuthStore((state) => state.activeRole);
+  const hasSelectedLanguage = usePreferenceStore((state) => state.hasSelectedLanguage);
+  const prefHydrated = usePreferenceStore((state) => state.hydrated);
 
   const isRoleAllowed =
     authInitialized &&
@@ -27,7 +29,7 @@ export function AuthRouteGuard({ requiredRole, children }: AuthRouteGuardProps) 
     canAccessRoute(activeRole, pathname);
 
   useEffect(() => {
-    if (!authInitialized) return;
+    if (!authInitialized || !prefHydrated) return;
 
     if (status === 'pending_verification') {
       navigate(ROUTES.AUTH.ACCESS_PENDING, { replace: true });
@@ -36,11 +38,12 @@ export function AuthRouteGuard({ requiredRole, children }: AuthRouteGuardProps) 
 
     if (status === 'unauthenticated' || !activeRole) {
       const search = typeof window !== 'undefined' ? window.location.search : '';
-      const intended = sanitizeRedirectPath(`${pathname}${search}`, ROUTES.CITIZEN.ROOT);
+      const intended = sanitizeRedirectPath(`${pathname}${search}`, ROUTES.CITIZEN.DASHBOARD);
+      const entryRoute = hasSelectedLanguage ? ROUTES.AUTH.LOGIN : ROUTES.AUTH.LANGUAGE;
       const loginHref =
         intended && intended !== ROUTES.HOME
-          ? `${ROUTES.AUTH.LOGIN}?redirect=${encodeURIComponent(intended)}`
-          : ROUTES.AUTH.LOGIN;
+          ? `${entryRoute}?redirect=${encodeURIComponent(intended)}`
+          : entryRoute;
       navigate(loginHref, { replace: true });
       return;
     }
@@ -48,7 +51,17 @@ export function AuthRouteGuard({ requiredRole, children }: AuthRouteGuardProps) 
     if (!isRoleAllowed) {
       navigate(ROUTES.UNAUTHORIZED, { replace: true });
     }
-  }, [activeRole, authInitialized, isRoleAllowed, pathname, requiredRole, navigate, status]);
+  }, [
+    activeRole,
+    authInitialized,
+    hasSelectedLanguage,
+    isRoleAllowed,
+    navigate,
+    pathname,
+    prefHydrated,
+    requiredRole,
+    status,
+  ]);
 
   if (!isRoleAllowed) {
     return <GPDPBrandLoader fullScreen />;

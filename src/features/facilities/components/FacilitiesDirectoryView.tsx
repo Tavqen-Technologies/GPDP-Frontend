@@ -60,7 +60,7 @@ export function FacilitiesDirectoryView() {
               : 'Public directory of Panchayat office, schools, healthcare, Anganwadi, utilities, and emergency contacts.'
           }
           iconKey="facilities"
-          gradient="linear-gradient(120deg, #E4F3FF, #DCFCE7, #F6FAFD)"
+          gradient="linear-gradient(120deg, #EBF2F9, #DCFCE7, #EBF2F9)"
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
             { label: locale === 'hi' ? 'सार्वजनिक सुविधाएं व संपर्क' : 'Facilities & Contacts' },
@@ -129,7 +129,7 @@ export function FacilitiesDirectoryView() {
                   <Stack gap="3" h="full" justifyContent="space-between">
                     <Stack gap="2">
                       <Flex justifyContent="space-between" flexWrap="wrap" gap="2">
-                        <Badge bg="#E4F3FF" color="#075A95">
+                        <Badge bg="#EBF2F9" color="#0F3D6E">
                           {FACILITY_CATEGORY_LABELS[fac.category][locale]}
                         </Badge>
                         {fac.wardNumber ? (
@@ -144,7 +144,7 @@ export function FacilitiesDirectoryView() {
                       </Text>
 
                       <HStack gap="2" alignItems="flex-start">
-                        <LuMapPin size={15} color="#566779" style={{ marginTop: '2px', flexShrink: 0 }} />
+                        <LuMapPin size={15} color="#64748B" style={{ marginTop: '2px', flexShrink: 0 }} />
                         <Text textStyle="bodySmall" color="fg.muted">
                           {fac.address[locale]}
                         </Text>
@@ -152,7 +152,7 @@ export function FacilitiesDirectoryView() {
 
                       {fac.hours ? (
                         <HStack gap="2">
-                          <LuClock size={15} color="#566779" />
+                          <LuClock size={15} color="#64748B" />
                           <Text textStyle="caption" color="fg.muted">
                             {fac.hours}
                           </Text>

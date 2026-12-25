@@ -48,7 +48,7 @@ export function RoleAuthShell({
     >
       <SkipToContent targetId="main-content" />
 
-      <Box as="header" bg="#FFFFFF" borderBottomWidth="1px" borderColor="#E6EDF4">
+      <Box as="header" bg="#FFFFFF" borderBottomWidth="1px" borderColor="#E7EDF3">
         <ResponsiveContainer py={0}>
           <Flex minH="66px" alignItems="center" justifyContent="space-between" gap="3" flexWrap="wrap">
             <BrandMark
@@ -70,46 +70,46 @@ export function RoleAuthShell({
 
       <Flex as="main" id="main-content" flex="1" alignItems="center" justifyContent="center" px="4" py={{ base: '6', md: '10' }}>
         <Box w="full" maxW="480px">
-          <HStack mb="3" gap="2" fontSize="0.8125rem" color="#566779" flexWrap="wrap">
-            <Link to={ROUTES.HOME} style={{ color: '#075A95', fontWeight: 600 }}>
+          <HStack mb="3" gap="2" fontSize="0.8125rem" color="#64748B" flexWrap="wrap">
+            <Link to={ROUTES.HOME} style={{ color: '#0F3D6E', fontWeight: 600 }}>
               {locale === 'hi' ? 'होम' : 'Home'}
             </Link>
             <span>/</span>
             <span>{meta.title[locale]}</span>
             <span>/</span>
-            <Text as="span" fontWeight="600" color="#191D20">
+            <Text as="span" fontWeight="600" color="#111827">
               {breadcrumbLabel}
             </Text>
           </HStack>
 
-          <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px" boxShadow={JIVNARA_SHADOWS.cardAndKpi}>
+          <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px" boxShadow={JIVNARA_SHADOWS.cardAndKpi}>
             <Stack gap="5" p={{ base: '5', md: '7' }}>
               <Stack gap="1.5">
                 <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                  <Badge bg="#DFE8FF" color="#174D88" borderRadius="full" px="3" py="1" fontSize="0.75rem" fontWeight="700">
+                  <Badge bg="#EBF2F9" color="#0F3D6E" borderRadius="full" px="3" py="1" fontSize="0.75rem" fontWeight="700">
                     {meta.title[locale]}
                   </Badge>
-                  <Badge bg="#E4F3FF" color="#075A95" borderRadius="full" px="2.5" py="1" fontSize="0.75rem">
+                  <Badge bg="#EBF2F9" color="#0F3D6E" borderRadius="full" px="2.5" py="1" fontSize="0.75rem">
                     {APP_CONFIG.activeVillage.name[locale]}
                   </Badge>
                 </HStack>
-                <Text as="h1" fontSize={{ base: '1.35rem', md: '1.55rem' }} fontWeight="700" color="#191D20" lineHeight="1.35">
+                <Text as="h1" fontSize={{ base: '1.35rem', md: '1.55rem' }} fontWeight="700" color="#111827" lineHeight="1.35">
                   {title}
                 </Text>
-                <Text fontSize="0.9375rem" color="#344553" lineHeight="1.55">
+                <Text fontSize="0.9375rem" color="#111827" lineHeight="1.55">
                   {subtitle}
                 </Text>
               </Stack>
 
               {children}
 
-              <Flex pt="3" borderTopWidth="1px" borderColor="#E6EDF4" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="2">
+              <Flex pt="3" borderTopWidth="1px" borderColor="#E7EDF3" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap="2">
                 <AppLinkButton href={ROUTES.HOME} variant="ghost" size="sm">
                   <LuArrowLeft size={16} strokeWidth={ICON_STROKE_WIDTH} />
                   {locale === 'hi' ? 'नागरिक पोर्टल पर लौटें' : 'Citizen Portal'}
                 </AppLinkButton>
                 {!environment.isProduction ? (
-                  <Link to={ROUTES.DEMO} style={{ fontSize: '0.8125rem', color: '#075A95', fontWeight: 600 }}>
+                  <Link to={ROUTES.DEMO} style={{ fontSize: '0.8125rem', color: '#0F3D6E', fontWeight: 600 }}>
                     {locale === 'hi' ? 'सभी 11 पोर्टल देखें (/demo)' : 'All 11 Portals (/demo)'}
                   </Link>
                 ) : null}
@@ -119,10 +119,10 @@ export function RoleAuthShell({
         </Box>
       </Flex>
 
-      <Box as="footer" py="4" px="4" textAlign="center" borderTopWidth="1px" borderColor="#E6EDF4" bg="#F6FAFD">
-        <Text fontSize="0.8125rem" color="#344553">
+      <Box as="footer" py="4" px="4" textAlign="center" borderTopWidth="1px" borderColor="#E7EDF3" bg="#EBF2F9">
+        <Text fontSize="0.8125rem" color="#111827">
           © {new Date().getFullYear()} {tApp('name')} • Designed &amp; Developed by{' '}
-          <strong style={{ color: '#075A95' }}>TAVQEN Technologies</strong>
+          <strong style={{ color: '#0F3D6E' }}>TAVQEN Technologies</strong>
         </Text>
       </Box>
     </Flex>
@@ -291,13 +291,13 @@ export function RoleSelectRoleView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
       subtitle={locale === 'hi' ? 'आगे बढ़ने के लिए अपनी सत्यापित भूमिका की पुष्टि करें।' : 'Confirm your verified role assignment.'}
     >
       <Stack gap="3">
-        <Box p="4" borderWidth="1px" borderColor="#075A95" bg="#DFE8FF" borderRadius="14px">
+        <Box p="4" borderWidth="1px" borderColor="#0F3D6E" bg="#EBF2F9" borderRadius="14px">
           <HStack justifyContent="space-between">
             <Stack gap="0.5">
-              <Text fontWeight="700" color="#191D20">{meta.title[locale]}</Text>
-              <Text fontSize="0.8125rem" color="#344553">{APP_CONFIG.activeVillage.name[locale]}</Text>
+              <Text fontWeight="700" color="#111827">{meta.title[locale]}</Text>
+              <Text fontSize="0.8125rem" color="#111827">{APP_CONFIG.activeVillage.name[locale]}</Text>
             </Stack>
-            <LuCircleCheck size={20} color="#075A95" />
+            <LuCircleCheck size={20} color="#0F3D6E" />
           </HStack>
         </Box>
         <AppButton

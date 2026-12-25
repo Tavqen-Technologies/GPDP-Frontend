@@ -76,7 +76,7 @@ export function RoleDashboardView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
       <Box
         borderRadius="18px"
         borderWidth="1px"
-        borderColor="#E6EDF4"
+        borderColor="#E7EDF3"
         p={{ base: '5', md: '6' }}
         boxShadow={JIVNARA_SHADOWS.cardAndKpi}
         style={HEADER_GRADIENT_STYLE}
@@ -95,21 +95,21 @@ export function RoleDashboardView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
               py="1"
               borderRadius="full"
               borderWidth="1px"
-              borderColor="#D7E1EB"
+              borderColor="#DCE5EE"
               fontSize="0.8125rem"
               fontWeight="700"
-              color="#075A95"
+              color="#0F3D6E"
               style={TRANSLUCENT_SURFACES.headerControl}
             >
               {meta.portalName[locale]} • {APP_CONFIG.activeVillage.name[locale]} ({APP_CONFIG.activeVillage.district[locale]})
               {meta.defaultScopeWard ? ` • ${locale === 'hi' ? `वार्ड ${meta.defaultScopeWard}` : `Ward ${meta.defaultScopeWard}`}` : ''}
             </Box>
-            <Text as="h1" fontSize={{ base: '1.625rem', md: '2rem' }} fontWeight="700" color="#191D20" lineHeight="1.35">
+            <Text as="h1" fontSize={{ base: '1.625rem', md: '2rem' }} fontWeight="700" color="#111827" lineHeight="1.35">
               {locale === 'hi'
                 ? `नमस्ते, ${user?.fullName ?? meta.title.hi}`
                 : `Welcome, ${user?.fullName ?? meta.title.en}`}
             </Text>
-            <Text fontSize="1rem" color="#344553" maxW="680px" lineHeight="1.55">
+            <Text fontSize="1rem" color="#111827" maxW="680px" lineHeight="1.55">
               {meta.responsibility[locale]}
             </Text>
           </Stack>
@@ -178,7 +178,7 @@ export function RoleDashboardView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
               p="2"
               borderRadius="12px"
               textDecoration="none"
-              _hover={{ bg: '#F6FAFD' }}
+              _hover={{ bg: '#EBF2F9' }}
             >
               <Link to={nav.href}>
                 <GradientIcon
@@ -231,9 +231,9 @@ export function RoleDashboardView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
                 key={item.id}
                 p="3.5"
                 borderWidth="1px"
-                borderColor="#E6EDF4"
+                borderColor="#E7EDF3"
                 borderRadius="12px"
-                bg="#F6FAFD"
+                bg="#EBF2F9"
                 alignItems={{ base: 'flex-start', sm: 'center' }}
                 justifyContent="space-between"
                 gap="3"
@@ -241,22 +241,22 @@ export function RoleDashboardView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
               >
                 <Stack gap="1" minW="0">
                   <HStack gap="2" flexWrap="wrap">
-                    <Text fontSize="0.75rem" fontWeight="700" color="#075A95">
+                    <Text fontSize="0.75rem" fontWeight="700" color="#0F3D6E">
                       {item.code}
                     </Text>
                     <PortalStatusBadge tone={item.statusTone} label={item.statusLabel[locale]} />
                   </HStack>
-                  <Text fontSize="0.9375rem" fontWeight="700" color="#191D20">
+                  <Text fontSize="0.9375rem" fontWeight="700" color="#111827">
                     {item.title[locale]}
                   </Text>
-                  <Text fontSize="0.8125rem" color="#566779">
+                  <Text fontSize="0.8125rem" color="#64748B">
                     {item.subtitle[locale]}
                   </Text>
                 </Stack>
                 <Link
                   to={`${meta.rootRoute}/${item.moduleSlug}/${item.id}`}
                   style={{
-                    color: '#075A95',
+                    color: '#0F3D6E',
                     fontSize: '0.875rem',
                     fontWeight: 700,
                     whiteSpace: 'nowrap',
@@ -306,22 +306,22 @@ export function RoleDashboardView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
               key={act.id}
               p="3.5"
               borderLeftWidth="3px"
-              borderLeftColor="#075A95"
-              bg="#F6FAFD"
+              borderLeftColor="#0F3D6E"
+              bg="#EBF2F9"
               borderRadius="12px"
               borderWidth="1px"
-              borderColor="#E6EDF4"
+              borderColor="#E7EDF3"
             >
               <HStack justifyContent="space-between" mb="1" gap="2" flexWrap="wrap">
-                <Text fontSize="0.875rem" fontWeight="700" color="#191D20">
+                <Text fontSize="0.875rem" fontWeight="700" color="#111827">
                   {act.title[locale]}
                 </Text>
                 <PortalStatusBadge tone={act.tone} label={act.roleSlug} />
               </HStack>
-              <Text fontSize="0.8125rem" color="#344553">
+              <Text fontSize="0.8125rem" color="#111827">
                 {act.description[locale]}
               </Text>
-              <Text fontSize="0.75rem" color="#566779" mt="1">
+              <Text fontSize="0.75rem" color="#64748B" mt="1">
                 {act.actorName} • {new Date(act.timestamp).toLocaleDateString(locale === 'hi' ? 'hi-IN' : 'en-IN')}
               </Text>
             </Box>

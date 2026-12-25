@@ -13,13 +13,13 @@ import type {
 } from '../types';
 
 const BADGE_STYLES: Record<PortalBadgeTone, { bg: string; color: string; border: string }> = {
-  pending: { bg: '#FFF1DE', color: '#924400', border: '#F5C98E' },
-  approved: { bg: '#E4F6EB', color: '#19663D', border: '#A7DFBE' },
-  inProgress: { bg: '#E4F3FF', color: '#075A95', border: '#B4D9F7' },
-  completed: { bg: '#E4F6EB', color: '#19663D', border: '#A7DFBE' },
-  rejected: { bg: '#FFE8EE', color: '#AE1633', border: '#F5B5C2' },
-  returned: { bg: '#FFEDD5', color: '#C2410C', border: '#FED7AA' },
-  info: { bg: '#F1E8FF', color: '#6838A2', border: '#DDD6FE' },
+  pending: { bg: '#FFF5EB', color: '#E65100', border: '#F5C496' },
+  approved: { bg: '#ECF7EA', color: '#138808', border: '#B5DFB1' },
+  inProgress: { bg: '#EBF2F9', color: '#0F3D6E', border: '#BDD0E4' },
+  completed: { bg: '#ECF7EA', color: '#138808', border: '#B5DFB1' },
+  rejected: { bg: '#FEE2E2', color: '#B91C1C', border: '#FCA5A5' },
+  returned: { bg: '#FFF2E6', color: '#E65100', border: '#F5C496' },
+  info: { bg: '#EBF2F9', color: '#0F3D6E', border: '#DCE5EE' },
 };
 
 const TONE_TO_KPI: Record<PortalStatCardData['tone'], KpiTone> = {
@@ -94,7 +94,7 @@ export function PortalStatCard({
       overflow="hidden"
       bg="#FFFFFF"
       borderWidth="1px"
-      borderColor="#E6EDF4"
+      borderColor="#E7EDF3"
       borderRadius="18px"
       boxShadow={JIVNARA_SHADOWS.cardAndKpi}
       p={{ base: '14px', md: '20px' }}
@@ -105,7 +105,7 @@ export function PortalStatCard({
       transition="box-shadow 180ms ease, border-color 180ms ease"
       style={{ backgroundImage: kpiStyle.gradient }}
       _hover={{
-        borderColor: href ? '#075A95' : '#D7E1EB',
+        borderColor: href ? '#0F3D6E' : '#DCE5EE',
         boxShadow: JIVNARA_SHADOWS.menuAndHover,
       }}
     >
@@ -135,10 +135,10 @@ export function PortalStatCard({
           {icon}
         </Flex>
         <Stack gap="0.5" minW="0">
-          <Text fontSize="0.875rem" fontWeight="600" color="#566779" lineHeight="1.35">
+          <Text fontSize="0.875rem" fontWeight="600" color="#64748B" lineHeight="1.35">
             {label}
           </Text>
-          <Text fontSize={{ base: '1.625rem', md: '2rem' }} fontWeight="700" color="#191D20" lineHeight="1.2">
+          <Text fontSize={{ base: '1.625rem', md: '2rem' }} fontWeight="700" color="#111827" lineHeight="1.2">
             {value}
           </Text>
         </Stack>
@@ -172,7 +172,7 @@ export function PortalSectionCard({
     <Box
       bg="#FFFFFF"
       borderWidth="1px"
-      borderColor="#E6EDF4"
+      borderColor="#E7EDF3"
       borderRadius="18px"
       boxShadow={JIVNARA_SHADOWS.cardAndKpi}
       p={{ base: '14px', md: '20px' }}
@@ -185,11 +185,11 @@ export function PortalSectionCard({
         mb="4"
       >
         <Stack gap="0.5" minW="0">
-          <Text fontSize="1.25rem" fontWeight="700" color="#191D20" lineHeight="1.35">
+          <Text fontSize="1.25rem" fontWeight="700" color="#111827" lineHeight="1.35">
             {title}
           </Text>
           {subtitle ? (
-            <Text fontSize="0.875rem" color="#566779" lineHeight="1.55">
+            <Text fontSize="0.875rem" color="#64748B" lineHeight="1.55">
               {subtitle}
             </Text>
           ) : null}
@@ -213,7 +213,7 @@ export function PortalAlertStrip({
       ? { bg: '#FFE8EE', border: '#F5B5C2', color: '#AE1633' }
       : tone === 'warning'
         ? { bg: '#FFF1DE', border: '#F5C98E', color: '#924400' }
-        : { bg: '#E4F3FF', border: '#B4D9F7', color: '#075A95' };
+        : { bg: '#EBF2F9', border: '#B4D9F7', color: '#0F3D6E' };
 
   return (
     <HStack
@@ -280,7 +280,7 @@ export function PortalBarChart({
               h="full"
               gap="1"
             >
-              <Text fontSize="0.72rem" fontWeight="700" color="#27364D">
+              <Text fontSize="0.72rem" fontWeight="700" color="#0F3D6E">
                 {point.primaryValue}
               </Text>
               <HStack alignItems="flex-end" gap="1" w="full" justifyContent="center" h="full">
@@ -288,14 +288,14 @@ export function PortalBarChart({
                   w={{ base: '12px', md: '18px' }}
                   h={`${h1}%`}
                   borderTopRadius="6px"
-                  bg="#075A95"
+                  bg="#0F3D6E"
                   title={`${point.label[locale]}: ${point.primaryValue}`}
                 />
                 <Box
                   w={{ base: '12px', md: '18px' }}
                   h={`${h2}%`}
                   borderTopRadius="6px"
-                  bg="#ACABF9"
+                  bg="#FF7A00"
                   title={`${point.label[locale]}: ${point.secondaryValue}`}
                 />
               </HStack>
@@ -322,14 +322,14 @@ export function PortalBarChart({
 
       <HStack justifyContent="center" gap="4" pt="3" flexWrap="wrap">
         <HStack gap="1.5">
-          <Box w="10px" h="10px" borderRadius="3px" bg="#075A95" />
-          <Text fontSize="0.75rem" fontWeight="600" color="#344553">
+          <Box w="10px" h="10px" borderRadius="3px" bg="#0F3D6E" />
+          <Text fontSize="0.75rem" fontWeight="600" color="#111827">
             {legendPrimary}
           </Text>
         </HStack>
         <HStack gap="1.5">
-          <Box w="10px" h="10px" borderRadius="3px" bg="#ACABF9" />
-          <Text fontSize="0.75rem" fontWeight="600" color="#344553">
+          <Box w="10px" h="10px" borderRadius="3px" bg="#FF7A00" />
+          <Text fontSize="0.75rem" fontWeight="600" color="#111827">
             {legendSecondary}
           </Text>
         </HStack>
@@ -383,7 +383,7 @@ export function PortalDonutChart({
           justifyContent="center"
           boxShadow="inset 0 1px 4px rgba(39, 54, 77, 0.08)"
         >
-          <Text fontSize="1.125rem" fontWeight="700" color="#27364D" lineHeight="1.2">
+          <Text fontSize="1.125rem" fontWeight="700" color="#0F3D6E" lineHeight="1.2">
             {total}
           </Text>
           <Text fontSize="0.72rem" color="#58677D" lineHeight="1.3">
@@ -401,7 +401,7 @@ export function PortalDonutChart({
                 {slice.label[locale]}
               </Text>
             </HStack>
-            <Text fontSize="0.875rem" color="#27364D" fontWeight="700">
+            <Text fontSize="0.875rem" color="#0F3D6E" fontWeight="700">
               {slice.value}
             </Text>
           </Flex>

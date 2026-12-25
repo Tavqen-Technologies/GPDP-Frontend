@@ -42,7 +42,7 @@ export function AppDrawer({
               }
             >
               <div>
-                <Drawer.Title textStyle="heading4" color={isCitizen ? '#27364D' : undefined}>
+                <Drawer.Title textStyle="heading4" color={isCitizen ? '#0F3D6E' : undefined}>
                   {title}
                 </Drawer.Title>
                 {description ? (

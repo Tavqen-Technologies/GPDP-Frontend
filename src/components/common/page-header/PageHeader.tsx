@@ -23,7 +23,7 @@ export function PageHeader({
     <Box
       borderRadius="18px"
       borderWidth="1px"
-      borderColor="#E6EDF4"
+      borderColor="#E7EDF3"
       p={{ base: '4', md: '5' }}
       boxShadow={JIVNARA_SHADOWS.cardAndKpi}
       style={HEADER_GRADIENT_STYLE}
@@ -49,12 +49,12 @@ export function PageHeader({
               fontSize={{ base: '1.625rem', md: '2rem' }}
               fontWeight="700"
               lineHeight="1.35"
-              color="#191D20"
+              color="#111827"
             >
               {title}
             </Heading>
             {description ? (
-              <Text fontSize="1rem" color="#344553" lineHeight="1.55">
+              <Text fontSize="1rem" color="#111827" lineHeight="1.55">
                 {description}
               </Text>
             ) : null}

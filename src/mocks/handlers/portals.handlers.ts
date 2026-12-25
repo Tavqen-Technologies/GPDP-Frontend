@@ -149,9 +149,9 @@ export const portalsHandlers = [
         { key: 'apr', label: { hi: 'अप्रै', en: 'Apr' }, primaryValue: allRecords.length + 12, secondaryValue: doneCount + 8 },
       ],
       statusBreakdown: [
-        { id: 'pending', label: { hi: 'लंबित / सुधार', en: 'Pending / Action' }, value: Math.max(pendingCount, 1), color: '#075A95' },
-        { id: 'inProgress', label: { hi: 'प्रगति पर', en: 'In Progress' }, value: Math.max(progressCount, 1), color: '#6838A2' },
-        { id: 'completed', label: { hi: 'पूर्ण / स्वीकृत', en: 'Completed / Approved' }, value: Math.max(doneCount, 1), color: '#19663D' },
+        { id: 'pending', label: { hi: 'लंबित / सुधार', en: 'Pending / Action' }, value: Math.max(pendingCount, 1), color: '#0F3D6E' },
+        { id: 'inProgress', label: { hi: 'प्रगति पर', en: 'In Progress' }, value: Math.max(progressCount, 1), color: '#E65100' },
+        { id: 'completed', label: { hi: 'पूर्ण / स्वीकृत', en: 'Completed / Approved' }, value: Math.max(doneCount, 1), color: '#138808' },
       ],
       priorityItems: allRecords.slice(0, 4),
       recentActivity: db.activities.slice(0, 6),

@@ -23,6 +23,9 @@ export interface SendOtpResponse {
 export interface VerifyOtpResponse {
   user: MockUser;
   isNewUser: boolean;
+  sessionId?: string;
+  expiresAt?: string;
+  redirectTo?: string;
 }
 
 export interface VerifyInvitationResponse {

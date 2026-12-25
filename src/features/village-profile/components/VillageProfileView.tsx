@@ -63,7 +63,7 @@ export function VillageProfileView() {
           }
           subtitle={`${village.name[locale]} • ${village.block[locale]}, ${village.district[locale]}, ${village.state[locale]}`}
           iconKey="villageProfile"
-          gradient="linear-gradient(120deg, #E4F3FF, #EDF2FF, #E4F6EB)"
+          gradient="linear-gradient(120deg, #EBF2F9, #FDFBF7, #FFF5EB)"
           illustration={<VillageLandscapeIllustration />}
           breadcrumb={[
             { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
@@ -73,18 +73,18 @@ export function VillageProfileView() {
 
         <SimpleGrid columns={{ base: 2, md: 3, lg: 6 }} gap="3">
           {[
-            { label: tVillage('population'), value: formatNumber(village.population), bg: '#E4F3FF', color: '#075A95' },
-            { label: tVillage('families'), value: formatNumber(village.families), bg: '#E4F6EB', color: '#19663D' },
-            { label: tVillage('wards'), value: formatNumber(village.totalWards), bg: '#F1E8FF', color: '#6838A2' },
-            { label: tVillage('literacyRate'), value: `${village.literacyRatePercent}%`, bg: '#FFF1DE', color: '#924400' },
-            { label: tVillage('schools'), value: formatNumber(village.schoolsCount), bg: '#DBEAFE', color: '#1D4ED8' },
-            { label: tVillage('anganwadi'), value: formatNumber(village.anganwadiCount), bg: '#FCE7F3', color: '#BE185D' },
+            { label: tVillage('population'), value: formatNumber(village.population), bg: '#EBF2F9', color: '#0F3D6E' },
+            { label: tVillage('families'), value: formatNumber(village.families), bg: '#ECF7EA', color: '#138808' },
+            { label: tVillage('wards'), value: formatNumber(village.totalWards), bg: '#FFF5EB', color: '#E65100' },
+            { label: tVillage('literacyRate'), value: `${village.literacyRatePercent}%`, bg: '#FFF2E6', color: '#E65100' },
+            { label: tVillage('schools'), value: formatNumber(village.schoolsCount), bg: '#EBF2F9', color: '#0F3D6E' },
+            { label: tVillage('anganwadi'), value: formatNumber(village.anganwadiCount), bg: '#ECF7EA', color: '#138808' },
           ].map((stat) => (
             <Box
               key={stat.label}
               bg={stat.bg}
               borderWidth="1px"
-              borderColor="#E6EDF4"
+              borderColor="#E7EDF3"
               borderRadius="16px"
               p="4"
               textAlign="center"
@@ -92,7 +92,7 @@ export function VillageProfileView() {
               <Text fontSize={{ base: 'lg', md: 'xl' }} fontWeight="700" color={stat.color}>
                 {stat.value}
               </Text>
-              <Text textStyle="caption" color="#344553" fontWeight="600" mt="1">
+              <Text textStyle="caption" color="#111827" fontWeight="600" mt="1">
                 {stat.label}
               </Text>
             </Box>

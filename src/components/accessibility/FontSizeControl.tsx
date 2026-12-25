@@ -72,7 +72,7 @@ export function FontSizeControl({ size = 'sm' }: FontSizeControlProps) {
         _disabled={{ opacity: 0.45, cursor: 'not-allowed' }}
         _hover={{
           bg: fontSize === 'sm' ? 'action.primary.hover' : '#E3EDFF',
-          color: fontSize === 'sm' ? '#FFFFFF' : '#2855AB',
+          color: fontSize === 'sm' ? '#FFFFFF' : '#0F3D6E',
         }}
       >
         अ-
@@ -96,7 +96,7 @@ export function FontSizeControl({ size = 'sm' }: FontSizeControlProps) {
         cursor="pointer"
         _hover={{
           bg: fontSize === 'md' ? 'action.primary.hover' : '#E3EDFF',
-          color: fontSize === 'md' ? '#FFFFFF' : '#2855AB',
+          color: fontSize === 'md' ? '#FFFFFF' : '#0F3D6E',
         }}
       >
         अ
@@ -121,7 +121,7 @@ export function FontSizeControl({ size = 'sm' }: FontSizeControlProps) {
         _disabled={{ opacity: 0.45, cursor: 'not-allowed' }}
         _hover={{
           bg: fontSize === 'lg' || fontSize === 'xl' ? 'action.primary.hover' : '#E3EDFF',
-          color: fontSize === 'lg' || fontSize === 'xl' ? '#FFFFFF' : '#2855AB',
+          color: fontSize === 'lg' || fontSize === 'xl' ? '#FFFFFF' : '#0F3D6E',
         }}
       >
         अ+

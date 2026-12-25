@@ -163,7 +163,7 @@
     "changeMobile": "मोबाइल नंबर बदलें",
     "resendOtp": "ओटीपी पुनः भेजें",
     "resendIn": "पुनः भेजें ({seconds}s)",
-    "invalidOtpError": "अमान्य ओटीपी दर्ज किया गया है। डेमो मोड में 123456 उपयोग करें।",
+    "invalidOtpError": "अमान्य ओटीपी दर्ज किया गया है। कृपया पुनः जांचें।",
     "otpExpiredError": "यह ओटीपी समाप्त हो गया है। कृपया नया ओटीपी अनुरोध करें।",
     "fullNameLabel": "पूरा नाम",
     "fullNamePlaceholder": "अपना पूरा नाम दर्ज करें",
@@ -204,7 +204,7 @@
     "signInOfficial": "सुरक्षित लॉगिन",
     "noRoleDropdownNote": "आपके खाते से आपकी भूमिका और ग्राम पंचायत की पहचान स्वतः की जाती है।",
     "activateAccountLink": "नया खाता सक्रिय करें",
-    "newCitizenRegister": "नया पंजीकरण करें",
+    "newCitizenRegister": "नए नागरिक हैं? पंजीकरण करें",
     "businessOrLoginIdLabel": "पंजीकृत मोबाइल नंबर या लॉगिन आईडी",
     "invalidCredentialsError": "यूज़र आईडी, ईमेल या पासवर्ड गलत है। कृपया पुनः जांचें।",
     "tooManyAttemptsError": "कई असफल प्रयासों के कारण लॉगिन अस्थायी रूप से रोका गया है। कृपया 2 मिनट बाद प्रयास करें।",
@@ -216,7 +216,7 @@
     "duplicateMobileError": "यह मोबाइल नंबर पहले से किसी सक्रिय खाते से जुड़ा है।",
     "duplicateEmailError": "यह ईमेल पता पहले से किसी सक्रिय खाते से जुड़ा है।",
     "passwordMismatchError": "दोनों पासवर्ड मेल नहीं खाते।",
-    "officialPortalOnlyError": "नागरिक खाते के लिए कृपया 'नागरिक' टैब का उपयोग करें।"
+    "officialPortalOnlyError": "नागरिक खाते के लिए कृपया नागरिक लॉगिन का उपयोग करें।"
   },
   "citizen": {
     "allServices": "सभी सेवाएं",

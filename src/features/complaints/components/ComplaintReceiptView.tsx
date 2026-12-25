@@ -80,7 +80,7 @@ export function ComplaintReceiptView({ complaintId }: { complaintId: string }) {
             subtitle={complaint.ticketNumber}
             iconKey="complaints"
             iconBg="#E4F6EB"
-            iconColor="#19663D"
+            iconColor="#138808"
             gradient="linear-gradient(140deg, #E4F6EB, #DCFCE7, #FFFFFF)"
             breadcrumb={[
               { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
@@ -112,7 +112,7 @@ export function ComplaintReceiptView({ complaintId }: { complaintId: string }) {
                 h="64px"
                 borderRadius="full"
                 bg="#DCFCE7"
-                color="#19663D"
+                color="#138808"
                 align="center"
                 justify="center"
                 borderWidth="2px"

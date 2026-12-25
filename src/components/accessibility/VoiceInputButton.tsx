@@ -165,15 +165,15 @@ export function VoiceInputButton({
         w="40px"
         h="40px"
         borderRadius="12px"
-        bg={isListening ? '#FFE8EE' : '#F6FAFD'}
+        bg={isListening ? '#FFE8EE' : '#EBF2F9'}
         borderWidth="1px"
-        borderColor={isListening ? '#AE1633' : '#D7E1EB'}
-        color={isListening ? '#AE1633' : '#075A95'}
+        borderColor={isListening ? '#AE1633' : '#DCE5EE'}
+        color={isListening ? '#AE1633' : '#0F3D6E'}
         flexShrink={0}
         cursor="pointer"
         transition="all 150ms ease"
-        _hover={{ bg: isListening ? '#FFE8EE' : '#DFE8FF', borderColor: '#075A95' }}
-        _focusVisible={{ outline: '3px solid #1263AC', outlineOffset: '3px' }}
+        _hover={{ bg: isListening ? '#FFE8EE' : '#EBF2F9', borderColor: '#0F3D6E' }}
+        _focusVisible={{ outline: '3px solid #0F3D6E', outlineOffset: '3px' }}
       >
         <button
           type="button"

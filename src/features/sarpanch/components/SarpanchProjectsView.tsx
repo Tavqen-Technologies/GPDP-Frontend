@@ -46,18 +46,18 @@ export function SarpanchProjectsListView() {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="flex-end" gap="4" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#0F3D6E">
             GPDP / {locale === 'hi' ? 'विकास कार्य' : 'Development Works'}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#191D20"
+            color="#111827"
           >
             {locale === 'hi' ? 'विकास कार्य और देरी समीक्षा' : 'Development Works & Delays'}
           </Text>
-          <Text fontSize="0.9375rem" color="#344553">
+          <Text fontSize="0.9375rem" color="#111827">
             {locale === 'hi'
               ? 'नियोजित बनाम वास्तविक प्रगति, मील के पत्थर और क्षेत्रीय साक्ष्य देखें।'
               : 'Track planned vs actual progress, delays, milestones, and field evidence.'}
@@ -146,12 +146,12 @@ export function SarpanchProjectsListView() {
               type="button"
               size="sm"
               variant="outline"
-              bg={isSelected ? '#DFE8FF' : '#FFFFFF'}
-              color={isSelected ? '#174D88' : '#344553'}
-              borderColor={isSelected ? '#075A95' : '#D7E1EB'}
+              bg={isSelected ? '#EBF2F9' : '#FFFFFF'}
+              color={isSelected ? '#0F3D6E' : '#111827'}
+              borderColor={isSelected ? '#0F3D6E' : '#DCE5EE'}
               _hover={{
-                bg: isSelected ? '#DFE8FF' : '#F6FAFD',
-                color: isSelected ? '#174D88' : '#075A95',
+                bg: isSelected ? '#EBF2F9' : '#EBF2F9',
+                color: isSelected ? '#0F3D6E' : '#0F3D6E',
               }}
               onClick={() => setTab(item.key)}
             >
@@ -181,12 +181,12 @@ export function SarpanchProjectsListView() {
         ) : (
           <Grid templateColumns={{ base: '1fr', lg: '1fr 1fr' }} gap="5">
             {items.map((project) => (
-              <BaseCard key={project.id} bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
+              <BaseCard key={project.id} bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
                 <Stack gap="3.5">
                   <Flex justifyContent="space-between" alignItems="flex-start" gap="2">
                     <Stack gap="0.5">
                       <HStack gap="2" flexWrap="wrap">
-                        <Text fontSize="0.8125rem" fontWeight="700" color="#075A95">
+                        <Text fontSize="0.8125rem" fontWeight="700" color="#0F3D6E">
                           {project.code}
                         </Text>
                         <SarpanchStatusBadge
@@ -212,10 +212,10 @@ export function SarpanchProjectsListView() {
                           }
                         />
                       </HStack>
-                      <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
+                      <Text fontSize="1.0625rem" fontWeight="700" color="#111827">
                         {project.title[locale]}
                       </Text>
-                      <Text fontSize="0.8125rem" color="#566779">
+                      <Text fontSize="0.8125rem" color="#64748B">
                         {locale === 'hi'
                           ? `वार्ड ${project.wardNumber}`
                           : `Ward ${project.wardNumber}`}{' '}
@@ -244,7 +244,7 @@ export function SarpanchProjectsListView() {
                     gap="2"
                     flexWrap="wrap"
                   >
-                    <Text fontSize="0.8125rem" color="#566779">
+                    <Text fontSize="0.8125rem" color="#64748B">
                       {project.nextReviewLabel[locale]}
                     </Text>
                     <AppLinkButton
@@ -303,14 +303,14 @@ export function SarpanchProjectDetailView({ id }: { id: string }) {
     <Stack gap={{ base: '5', md: '6' }}>
       <Flex justifyContent="space-between" alignItems="center" gap="3" flexWrap="wrap">
         <Stack gap="1">
-          <Text fontSize="0.8125rem" fontWeight="600" color="#075A95">
+          <Text fontSize="0.8125rem" fontWeight="600" color="#0F3D6E">
             GPDP / {locale === 'hi' ? 'विकास कार्य' : 'Projects'} / {project?.code ?? id}
           </Text>
           <Text
             as="h1"
             fontSize={{ base: '1.375rem', md: '1.75rem' }}
             fontWeight="700"
-            color="#191D20"
+            color="#111827"
           >
             {project?.title[locale] ??
               (locale === 'hi' ? 'परियोजना मील के पत्थर' : 'Project Milestones')}
@@ -374,9 +374,9 @@ export function SarpanchProjectDetailView({ id }: { id: string }) {
 
           <Grid templateColumns={{ base: '1fr', lg: '3fr 2fr' }} gap="5">
             <Stack gap="5">
-              <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
+              <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
                 <Stack gap="3.5">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#111827">
                     {locale === 'hi' ? 'परियोजना मील के पत्थर' : 'Project Milestones'}
                   </Text>
                   <Stack gap="2.5">
@@ -385,19 +385,19 @@ export function SarpanchProjectDetailView({ id }: { id: string }) {
                         key={ms.id}
                         p="3"
                         borderRadius="12px"
-                        bg="#F6FAFD"
+                        bg="#EBF2F9"
                         borderWidth="1px"
-                        borderColor="#E6EDF4"
+                        borderColor="#E7EDF3"
                         justifyContent="space-between"
                         alignItems="center"
                         gap="3"
                         flexWrap="wrap"
                       >
                         <Stack gap="0.5">
-                          <Text fontSize="0.9375rem" fontWeight="600" color="#191D20">
+                          <Text fontSize="0.9375rem" fontWeight="600" color="#111827">
                             {ms.title[locale]}
                           </Text>
-                          <Text fontSize="0.75rem" color="#566779">
+                          <Text fontSize="0.75rem" color="#64748B">
                             {ms.dateLabel[locale]}
                           </Text>
                         </Stack>
@@ -429,9 +429,9 @@ export function SarpanchProjectDetailView({ id }: { id: string }) {
                 </Stack>
               </BaseCard>
 
-              <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
+              <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
                 <Stack gap="3">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#111827">
                     {locale === 'hi' ? 'क्षेत्रीय साक्ष्य और फोटो' : 'Field Evidence & Photos'}
                   </Text>
                   <Stack gap="2.5">
@@ -440,19 +440,19 @@ export function SarpanchProjectDetailView({ id }: { id: string }) {
                         key={doc.id}
                         p="3"
                         borderRadius="12px"
-                        bg="#F6FAFD"
+                        bg="#EBF2F9"
                         borderWidth="1px"
-                        borderColor="#E6EDF4"
+                        borderColor="#E7EDF3"
                         justifyContent="space-between"
                         alignItems="center"
                       >
                         <HStack gap="2.5">
                           <LuFileText size={18} color="#1D4ED8" strokeWidth={ICON_STROKE_WIDTH} />
                           <Stack gap="0">
-                            <Text fontSize="0.875rem" fontWeight="600" color="#191D20">
+                            <Text fontSize="0.875rem" fontWeight="600" color="#111827">
                               {doc.title[locale]}
                             </Text>
-                            <Text fontSize="0.75rem" color="#566779">
+                            <Text fontSize="0.75rem" color="#64748B">
                               {doc.fileType} • {doc.sizeLabel}
                             </Text>
                           </Stack>
@@ -474,9 +474,9 @@ export function SarpanchProjectDetailView({ id }: { id: string }) {
             </Stack>
 
             <Stack gap="5">
-              <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
+              <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
                 <Stack gap="3.5">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#111827">
                     {locale === 'hi' ? 'देरी दर्ज करें या अपडेट माँगें' : 'Log Delay / Request Update'}
                   </Text>
                   <SelectField
@@ -522,13 +522,13 @@ export function SarpanchProjectDetailView({ id }: { id: string }) {
                 </Stack>
               </BaseCard>
 
-              <BaseCard bg="#FFFFFF" borderColor="#E6EDF4" borderRadius="18px">
+              <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
                 <Stack gap="3">
-                  <Text fontSize="1.0625rem" fontWeight="700" color="#191D20">
+                  <Text fontSize="1.0625rem" fontWeight="700" color="#111827">
                     {locale === 'hi' ? 'दर्ज टिप्पणियाँ' : 'Recorded Remarks'}
                   </Text>
                   {project.remarks.length === 0 ? (
-                    <Text fontSize="0.875rem" color="#566779">
+                    <Text fontSize="0.875rem" color="#64748B">
                       {locale === 'hi' ? 'अभी कोई टिप्पणी दर्ज नहीं है।' : 'No remarks recorded yet.'}
                     </Text>
                   ) : (
@@ -538,9 +538,9 @@ export function SarpanchProjectDetailView({ id }: { id: string }) {
                           key={rm.id}
                           p="3"
                           borderRadius="12px"
-                          bg="#F6FAFD"
+                          bg="#EBF2F9"
                           borderWidth="1px"
-                          borderColor="#E6EDF4"
+                          borderColor="#E7EDF3"
                         >
                           <HStack justifyContent="space-between" mb="1">
                             <SarpanchStatusBadge
@@ -555,11 +555,11 @@ export function SarpanchProjectDetailView({ id }: { id: string }) {
                                     : 'Update Request'
                               }
                             />
-                            <Text fontSize="0.75rem" color="#566779">
+                            <Text fontSize="0.75rem" color="#64748B">
                               {new Date(rm.createdAt).toLocaleDateString()}
                             </Text>
                           </HStack>
-                          <Text fontSize="0.875rem" color="#191D20">
+                          <Text fontSize="0.875rem" color="#111827">
                             {rm.text}
                           </Text>
                         </Box>
