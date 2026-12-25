@@ -1,4 +1,4 @@
-import { Avatar, Box, Flex, Grid, HStack, Stack, Text } from '@chakra-ui/react';
+import { Box, Flex, Grid, HStack, Stack, Text } from '@chakra-ui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LuLogOut, LuRotateCcw, LuSave } from 'react-icons/lu';
 import { useNavigate } from 'react-router-dom';
@@ -6,6 +6,8 @@ import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { FontSizeControl, LanguageSwitcher } from '@/components/accessibility';
 import { BaseCard } from '@/components/cards/base-card';
+import { ProfilePhotoUploader } from '@/components/common/ProfilePhotoUploader';
+import { RepresentativeAvatar } from '@/components/common/RepresentativeAvatar';
 import { ErrorState } from '@/components/feedback/error-state';
 import { CardSkeleton } from '@/components/feedback/skeletons';
 import { notify } from '@/components/feedback/toast';
@@ -53,6 +55,30 @@ export function SarpanchProfileView() {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.sarpanchProfile });
       notify.success({
         title: locale === 'hi' ? 'प्रोफ़ाइल प्राथमिकताएँ सहेजी गईं' : 'Preferences saved',
+      });
+    },
+  });
+
+  const uploadPhotoMutation = useMutation({
+    mutationFn: (file: File) => sarpanchService.uploadProfilePhoto(file),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.sarpanchProfile });
+      void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
+      notify.success({
+        title: locale === 'hi' ? 'प्रोफ़ाइल फ़ोटो अपडेट हो गई' : 'Profile photo updated',
+      });
+    },
+  });
+
+  const removePhotoMutation = useMutation({
+    mutationFn: () => sarpanchService.removeProfilePhoto(),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.sarpanchProfile });
+      void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
+      notify.success({
+        title: locale === 'hi' ? 'प्रोफ़ाइल फ़ोटो हटा दी गई' : 'Profile photo removed',
       });
     },
   });
@@ -106,9 +132,15 @@ export function SarpanchProfileView() {
           <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
             <Stack gap="4">
               <HStack gap="3.5" alignItems="center">
-                <Avatar.Root size="lg" bg="#0F3D6E" color="#FFFFFF">
-                  <Avatar.Fallback name={profile.fullName} />
-                </Avatar.Root>
+                <RepresentativeAvatar
+                  src={profile.profileImageUrl}
+                  name={profile.fullName}
+                  size="64px"
+                  bg="#12365B"
+                  color="#FFFFFF"
+                  borderColor="#E2E8F0"
+                  fontSize="1.125rem"
+                />
                 <Stack gap="0.5">
                   <Text fontSize="1.125rem" fontWeight="700" color="#111827">
                     {profile.fullName}
@@ -116,6 +148,20 @@ export function SarpanchProfileView() {
                   <SarpanchStatusBadge tone="approved" label={profile.designation[locale]} />
                 </Stack>
               </HStack>
+
+              <ProfilePhotoUploader
+                locale={locale}
+                name={profile.fullName}
+                currentPhotoUrl={profile.profileImageUrl}
+                isUploading={uploadPhotoMutation.isPending}
+                isRemoving={removePhotoMutation.isPending}
+                onUpload={async (file) => {
+                  await uploadPhotoMutation.mutateAsync(file);
+                }}
+                onRemove={async () => {
+                  await removePhotoMutation.mutateAsync();
+                }}
+              />
 
               <Stack
                 gap="2.5"

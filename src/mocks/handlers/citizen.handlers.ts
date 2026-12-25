@@ -3,6 +3,7 @@ import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { USER_ROLES } from '@/types';
 import { getMockDb, resolveRequestUser } from '../data/mock-db';
 import { applySimulationMode, resolveSimulationMode } from '../fixtures/simulation';
+import { enrichMemberWithStoredPhoto } from '../persistence/profile-photo-store';
 import { apiPattern, jsonError, jsonOk } from '../utils/mock-helpers';
 
 export const citizenHandlers = [
@@ -48,14 +49,16 @@ export const citizenHandlers = [
         .slice(0, 2),
       upcomingMeeting: db.meetings.find((m) => m.isPublished !== false && m.status === 'UPCOMING') ?? null,
       featuredSchemes: db.schemes.slice(0, 5),
-      keyRepresentatives: db.members.filter((m) =>
-        [USER_ROLES.SARPANCH, USER_ROLES.SACHIV, USER_ROLES.SAHAYAK_SACHIV].includes(
-          m.role as
-            | typeof USER_ROLES.SARPANCH
-            | typeof USER_ROLES.SACHIV
-            | typeof USER_ROLES.SAHAYAK_SACHIV,
-        ),
-      ),
+      keyRepresentatives: db.members
+        .filter((m) =>
+          [USER_ROLES.SARPANCH, USER_ROLES.SACHIV, USER_ROLES.SAHAYAK_SACHIV].includes(
+            m.role as
+              | typeof USER_ROLES.SARPANCH
+              | typeof USER_ROLES.SACHIV
+              | typeof USER_ROLES.SAHAYAK_SACHIV,
+          ),
+        )
+        .map((m) => enrichMemberWithStoredPhoto(db.village.id, m)),
     });
   }),
 

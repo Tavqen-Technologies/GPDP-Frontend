@@ -1,9 +1,10 @@
-import { Badge, Flex, HStack, Stack, Text } from '@chakra-ui/react';
+import { Badge, HStack, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
 import { LuCircleCheck, LuPhone } from 'react-icons/lu';
 import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
+import { RepresentativeAvatar } from '@/components/common/RepresentativeAvatar';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { KeyValueList } from '@/components/data-display/key-value-list';
 import { ErrorState } from '@/components/feedback/error-state';
@@ -69,19 +70,16 @@ export function MemberDetailView({ memberId }: { memberId: string }) {
         <BaseCard>
           <Stack gap="4">
             <HStack gap="4" flexWrap="wrap">
-              <Flex
-                w="16"
-                h="16"
-                borderRadius="full"
-                bg="citizen.pastelIndigoBg"
-                color="citizen.pastelIndigoFg"
-                fontSize="xl"
-                fontWeight="bold"
-                alignItems="center"
-                justifyContent="center"
-              >
-                {member.avatarInitials}
-              </Flex>
+              <RepresentativeAvatar
+                src={member.profileImageUrl}
+                name={member.fullName}
+                initials={member.avatarInitials}
+                size="72px"
+                bg="#EAF2F8"
+                color="#12365B"
+                borderColor="#E2E8F0"
+                fontSize="1.25rem"
+              />
               <Stack gap="1">
                 <Text as="h2" textStyle="heading3">
                   {member.fullName}

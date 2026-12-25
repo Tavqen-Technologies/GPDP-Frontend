@@ -1,10 +1,11 @@
 import { Badge, Box, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { LuCircleCheck, LuClock, LuInfo, LuPhone } from 'react-icons/lu';
+import { LuClock, LuInfo, LuPhone } from 'react-icons/lu';
 import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
+import { RepresentativeAvatar } from '@/components/common/RepresentativeAvatar';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { FilterBar, type FilterValues } from '@/components/data-display/filter-bar';
 import { Pagination } from '@/components/data-display/pagination';
@@ -187,19 +188,16 @@ export function MembersDirectoryView() {
                     <Stack gap="3" h="full" justifyContent="space-between">
                       <Stack gap="2.5">
                         <HStack gap="3" alignItems="flex-start">
-                          <Flex
-                            w="10"
-                            h="10"
-                            borderRadius="full"
-                            bg="citizen.pastelIndigoBg"
-                            color="citizen.pastelIndigoFg"
-                            alignItems="center"
-                            justifyContent="center"
-                            flexShrink={0}
-                            aria-hidden="true"
-                          >
-                            <LuCircleCheck size={20} strokeWidth={ICON_STROKE_WIDTH} />
-                          </Flex>
+                          <RepresentativeAvatar
+                            src={member.profileImageUrl}
+                            name={member.fullName}
+                            initials={member.avatarInitials}
+                            size="48px"
+                            bg="#EAF2F8"
+                            color="#12365B"
+                            borderColor="#E2E8F0"
+                            fontSize="0.9375rem"
+                          />
                           <Stack gap="0.5" minW="0" flex="1">
                             <HStack gap="2" flexWrap="wrap">
                               <Badge

@@ -17,6 +17,7 @@ export interface HomeSearchActionsProps {
   isSearching: boolean;
   searchResults?: CitizenSearchPayload;
   onProtectedAction: (href: string, label: string) => void;
+  variant?: 'default' | 'hero';
   SearchResultGroupComponent: React.ComponentType<{
     heading: string;
     items: Array<{ id: string; label: string; href: string }>;
@@ -31,8 +32,10 @@ export function HomeSearchActions({
   isSearching,
   searchResults,
   onProtectedAction,
+  variant = 'default',
   SearchResultGroupComponent,
 }: HomeSearchActionsProps) {
+  const isHero = variant === 'hero';
   const tCommon = useTranslations('common');
   const tNav = useTranslations('navigation');
   const tCitizen = useTranslations('citizen');
@@ -49,28 +52,30 @@ export function HomeSearchActions({
   return (
     <Stack gap="3">
       <Flex
-        direction={{ base: 'column', lg: 'row' }}
-        alignItems={{ base: 'stretch', lg: 'center' }}
-        gap={{ base: '3', lg: '3.5' }}
+        direction={isHero ? 'column' : { base: 'column', lg: 'row' }}
+        alignItems={isHero ? 'stretch' : { base: 'stretch', lg: 'center' }}
+        gap={{ base: '3', lg: isHero ? '3' : '3.5' }}
         w="full"
       >
-        {/* Full-Width / Flexible Search Bar (~62px height on desktop, wraps cleanly below 350px) */}
+        {/* Full-Width / Flexible Search Bar (~56px height in hero, wraps cleanly below 350px) */}
         <Flex
-          flex="1"
+          flex={isHero ? 'none' : '1'}
+          w={isHero ? 'full' : undefined}
           minW="0"
           bg="#FFFFFF"
-          color="#111827"
-          borderRadius="14px"
+          color="#172B3A"
+          borderRadius="12px"
           borderWidth="1px"
-          borderColor="#DCE5EE"
-          minH={{ base: '54px', md: '62px' }}
-          px={{ base: '2', md: '3' }}
+          borderColor="#E2E8F0"
+          minH={{ base: '50px', md: isHero ? '54px' : '62px' }}
+          px={{ base: '2', md: '2.5' }}
           py="1.5"
           alignItems="center"
           justifyContent="flex-end"
           flexWrap={{ base: 'wrap', sm: 'nowrap' }}
           gap="2"
-          boxShadow={JIVNARA_SHADOWS.searchAndButton}
+          boxShadow="0 2px 8px rgba(18, 54, 91, 0.06)"
+          _focusWithin={{ borderColor: '#12365B', boxShadow: '0 0 0 2px rgba(18, 54, 91, 0.12)' }}
         >
           <Box flex="1 1 135px" minW="0">
             <SearchBar
@@ -99,18 +104,32 @@ export function HomeSearchActions({
           </Box>
         </Flex>
 
-        {/* Quick Action Buttons: Horizontal row on Desktop, Equal-width 2-col on >=375px mobile (wraps cleanly at 320px) */}
+        {/* Quick Action Buttons */}
         <SimpleGrid
-          gridTemplateColumns={{ base: 'repeat(auto-fit, minmax(145px, 1fr))', lg: 'auto auto' }}
+          gridTemplateColumns={
+            isHero
+              ? { base: '1fr', sm: 'auto auto' }
+              : { base: 'repeat(auto-fit, minmax(145px, 1fr))', lg: 'auto auto' }
+          }
+          justifyContent={isHero ? 'flex-start' : undefined}
           gap="2.5"
           flexShrink={0}
-          w={{ base: 'full', lg: 'auto' }}
+          w={isHero ? { base: 'full', sm: 'fit-content' } : { base: 'full', lg: 'auto' }}
         >
           <AppButton
             variant="primary"
             size="md"
             startIcon={<LuFilePenLine size={18} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={() => onProtectedAction(ROUTES.CITIZEN.COMPLAINT_NEW, tNav('registerComplaint'))}
+            style={
+              isHero
+                ? {
+                    backgroundColor: '#E87919',
+                    borderColor: '#E87919',
+                    color: '#FFFFFF',
+                  }
+                : undefined
+            }
           >
             {tNav('registerComplaint')}
           </AppButton>
@@ -119,6 +138,15 @@ export function HomeSearchActions({
             size="md"
             startIcon={<LuClipboardList size={18} strokeWidth={ICON_STROKE_WIDTH} />}
             onClick={() => onProtectedAction(ROUTES.CITIZEN.COMPLAINTS, tNav('myComplaints'))}
+            style={
+              isHero
+                ? {
+                    backgroundColor: '#FFFFFF',
+                    borderColor: '#12365B',
+                    color: '#12365B',
+                  }
+                : undefined
+            }
           >
             {tNav('myComplaints')}
           </AppButton>

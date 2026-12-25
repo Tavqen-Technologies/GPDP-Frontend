@@ -165,6 +165,7 @@ export interface PortalProfileState {
   villageName: LocalizedText;
   districtName: LocalizedText;
   employeeOrRefCode: string;
+  profileImageUrl?: string | null;
   lastUpdatedAt: string;
 }
 

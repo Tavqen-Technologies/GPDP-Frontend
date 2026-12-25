@@ -1,6 +1,12 @@
 import { http } from 'msw';
-import { getMockDb } from '@/mocks/data/mock-db';
+import { getMockDb, resolveRequestUser } from '@/mocks/data/mock-db';
 import { applySimulationMode, resolveSimulationMode } from '@/mocks/fixtures/simulation';
+import {
+  deleteStoredRepresentativePhoto,
+  getStoredRepresentativePhoto,
+  saveStoredRepresentativePhoto,
+  validateAndEncodeUploadedPhoto,
+} from '@/mocks/persistence/profile-photo-store';
 import { apiPattern, getRouteParam, jsonError, jsonOk } from '@/mocks/utils/mock-helpers';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import type { Permission, UserRole } from '@/types';
@@ -564,7 +570,16 @@ export const portalsHandlers = [
     if (simulated) return simulated;
     const slug = getRouteParam(params, 'roleSlug', 0);
     if (!isValidRoleSlug(slug)) return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
-    return jsonOk({ profile: getCrossRoleMockDb().profiles[slug] });
+    const meta = getPortalMetaBySlug(slug);
+    const citizenDb = getMockDb();
+    const profile = getCrossRoleMockDb().profiles[slug];
+    const storedPhoto = getStoredRepresentativePhoto(citizenDb.village.id, meta.role);
+    return jsonOk({
+      profile: {
+        ...profile,
+        profileImageUrl: storedPhoto ?? profile.profileImageUrl ?? null,
+      },
+    });
   }),
 
   http.patch(apiPattern('/portals/:roleSlug/profile'), async ({ params, request }) => {
@@ -578,12 +593,113 @@ export const portalsHandlers = [
       officeHours?: string;
     };
     const db = getCrossRoleMockDb();
+    const citizenDb = getMockDb();
+    const meta = getPortalMetaBySlug(slug);
     const profile = db.profiles[slug];
     if (body.fullName && body.fullName.trim().length >= 2) profile.fullName = body.fullName.trim();
     if (body.email) profile.email = body.email.trim();
     if (body.officeHours) profile.officeHours = body.officeHours.trim();
     profile.lastUpdatedAt = new Date().toISOString();
-    return jsonOk({ profile });
+    const member = citizenDb.members.find((m) => m.role === meta.role);
+    if (member) {
+      member.fullName = profile.fullName;
+      member.officeHours = profile.officeHours;
+    }
+    const storedPhoto = getStoredRepresentativePhoto(citizenDb.village.id, meta.role);
+    return jsonOk({
+      profile: {
+        ...profile,
+        profileImageUrl: storedPhoto ?? profile.profileImageUrl ?? null,
+      },
+    });
+  }),
+
+  http.post(apiPattern('/portals/:roleSlug/profile/photo'), async ({ params, request }) => {
+    const simulated = await applySimulationMode(resolveSimulationMode(request.url));
+    if (simulated) return simulated;
+    const slug = getRouteParam(params, 'roleSlug', 0);
+    if (!isValidRoleSlug(slug)) return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
+
+    const meta = getPortalMetaBySlug(slug);
+    const actor = resolveRequestUser(request);
+    if (
+      actor &&
+      actor.role !== meta.role &&
+      actor.role !== USER_ROLES.TAVQEN_ADMIN &&
+      !(actor.role === USER_ROLES.SACHIV && meta.role === USER_ROLES.SAHAYAK_SACHIV)
+    ) {
+      return jsonError(403, 'FORBIDDEN', 'errors.api.forbidden');
+    }
+
+    const formData = await request.formData().catch(() => null);
+    const file = formData?.get('photo');
+    if (!(file instanceof File)) {
+      return jsonError(422, 'VALIDATION_ERROR', 'errors.api.validation', {
+        photo: ['validation.required'],
+      });
+    }
+
+    const validated = await validateAndEncodeUploadedPhoto(file);
+    if (!validated.ok) {
+      const errorKey =
+        validated.error === 'FILE_TOO_LARGE'
+          ? 'validation.fileTooLarge'
+          : 'validation.unsupportedFileType';
+      return jsonError(422, 'VALIDATION_ERROR', errorKey, { photo: [errorKey] });
+    }
+
+    const db = getCrossRoleMockDb();
+    const citizenDb = getMockDb();
+    await saveStoredRepresentativePhoto({
+      villageId: citizenDb.village.id,
+      role: meta.role,
+      profileImageUrl: validated.dataUrl,
+      mimeType: validated.mimeType,
+      fileSizeBytes: validated.fileSizeBytes,
+      updatedBy: actor?.id ?? `portal-${slug}`,
+    });
+
+    const profile = db.profiles[slug];
+    profile.profileImageUrl = validated.dataUrl;
+    profile.lastUpdatedAt = new Date().toISOString();
+    const member = citizenDb.members.find((m) => m.role === meta.role);
+    if (member) {
+      member.profileImageUrl = validated.dataUrl;
+    }
+
+    return jsonOk({ profile: { ...profile } });
+  }),
+
+  http.delete(apiPattern('/portals/:roleSlug/profile/photo'), async ({ params, request }) => {
+    const simulated = await applySimulationMode(resolveSimulationMode(request.url));
+    if (simulated) return simulated;
+    const slug = getRouteParam(params, 'roleSlug', 0);
+    if (!isValidRoleSlug(slug)) return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
+
+    const meta = getPortalMetaBySlug(slug);
+    const actor = resolveRequestUser(request);
+    if (
+      actor &&
+      actor.role !== meta.role &&
+      actor.role !== USER_ROLES.TAVQEN_ADMIN &&
+      !(actor.role === USER_ROLES.SACHIV && meta.role === USER_ROLES.SAHAYAK_SACHIV)
+    ) {
+      return jsonError(403, 'FORBIDDEN', 'errors.api.forbidden');
+    }
+
+    const db = getCrossRoleMockDb();
+    const citizenDb = getMockDb();
+    await deleteStoredRepresentativePhoto(citizenDb.village.id, meta.role);
+
+    const profile = db.profiles[slug];
+    profile.profileImageUrl = null;
+    profile.lastUpdatedAt = new Date().toISOString();
+    const member = citizenDb.members.find((m) => m.role === meta.role);
+    if (member) {
+      member.profileImageUrl = null;
+    }
+
+    return jsonOk({ profile: { ...profile } });
   }),
 
   http.get(apiPattern('/portals/:roleSlug/settings'), async ({ params, request }) => {

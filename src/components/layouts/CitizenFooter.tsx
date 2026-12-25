@@ -33,9 +33,9 @@ function FooterLinkList({
     <Box as="nav" aria-label={ariaLabel}>
       <Text
         as="h2"
-        fontSize={{ base: '1.0625rem', md: '1.125rem' }}
+        fontSize={{ base: '1rem', md: '1.0625rem' }}
         fontWeight="700"
-        color="#111827"
+        color="#12365B"
         mb="14px"
         lineHeight="1.35"
       >
@@ -46,14 +46,14 @@ function FooterLinkList({
           <Box
             key={`${item.href}-${item.label}`}
             asChild
-            fontSize="0.9375rem"
-            color="#111827"
+            fontSize="0.875rem"
+            color="#172B3A"
             fontWeight="500"
             textDecoration="none"
             lineHeight="1.55"
             w="fit-content"
             transition="color 150ms ease"
-            _hover={{ color: '#0F3D6E', textDecoration: 'underline' }}
+            _hover={{ color: '#E87919', textDecoration: 'underline' }}
             _focusVisible={FOOTER_LINK_FOCUS}
           >
             <Link to={item.href}>{item.label}</Link>
@@ -109,11 +109,11 @@ export function CitizenFooter() {
   return (
     <Box
       as="footer"
-      bg="#EBF2F9"
-      color="#111827"
+      bg="#EAF2F8"
+      color="#172B3A"
       borderTopWidth="1px"
-      borderColor="#DCE5EE"
-      pt={{ base: '24px', md: '44px' }}
+      borderColor="#D5E3F0"
+      pt={{ base: '28px', md: '44px' }}
       pb={{ base: '24px', md: '32px' }}
       mt="auto"
       className="no-print"
@@ -144,12 +144,12 @@ export function CitizenFooter() {
                   <Text
                     fontSize={{ base: '1.0625rem', md: '1.125rem' }}
                     fontWeight="700"
-                    color="#0F3D6E"
-                    lineHeight="1.45"
+                    color="#12365B"
+                    lineHeight="1.4"
                   >
                     {tApp('name')}
                   </Text>
-                  <Text fontSize="0.8125rem" color="#E65100" fontWeight="600" lineHeight="1.45">
+                  <Text fontSize="0.8125rem" color="#E87919" fontWeight="600" lineHeight="1.4">
                     {tApp('tagline')}
                   </Text>
                 </Stack>
@@ -196,11 +196,11 @@ export function CitizenFooter() {
             <Box>
               <Text
                 as="h2"
-                fontSize={{ base: '1.0625rem', md: '1.125rem' }}
+                fontSize={{ base: '1rem', md: '1.0625rem' }}
                 fontWeight="700"
-                color="#0F3D6E"
+                color="#12365B"
                 mb="14px"
-                lineHeight="1.45"
+                lineHeight="1.35"
               >
                 {tNav('contactUs')}
               </Text>
