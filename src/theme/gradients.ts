@@ -68,18 +68,18 @@ export const KPI_CARD_STYLES: Record<
 export const TRANSLUCENT_SURFACES = {
   headerControl: {
     backgroundColor: '#FFFFFFD9',
-    backdropFilter: 'blur(14px) saturate(125%)',
-    WebkitBackdropFilter: 'blur(14px) saturate(125%)',
+    backdropFilter: 'blur(0px) saturate(125%)',
+    WebkitBackdropFilter: 'blur(0px) saturate(125%)',
   },
   stickyNav: {
     backgroundColor: '#FFFFFFF2',
-    backdropFilter: 'blur(18px)',
-    WebkitBackdropFilter: 'blur(18px)',
+    backdropFilter: 'blur(0px)',
+    WebkitBackdropFilter: 'blur(0px)',
   },
   dialogBackdrop: {
     backgroundColor: '#0F3D6E52',
-    backdropFilter: 'blur(4px)',
-    WebkitBackdropFilter: 'blur(4px)',
+    backdropFilter: 'blur(0px)',
+    WebkitBackdropFilter: 'blur(0px)',
   },
 } as const;
 

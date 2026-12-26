@@ -9,6 +9,7 @@ export interface HomeSectionHeadingProps {
   showTricolor?: boolean;
 }
 
+
 /**
  * Home Page section heading with Navy Blue (#12365B) typography and subtle
  * Indian tricolor decorative accent bar beneath the title.

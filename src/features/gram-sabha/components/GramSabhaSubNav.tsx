@@ -31,24 +31,39 @@ export function GramSabhaSubNav({ activeTab, meetingId = 'mtg-401' }: GramSabhaS
   ];
 
   return (
-    <HStack as="nav" aria-label="Gram Sabha Sections" gap="3" flexWrap="wrap" pb="1">
+    <HStack
+      as="nav"
+      aria-label="Gram Sabha Sections"
+      gap="2.5"
+      flexWrap="wrap"
+      bg="#FFFFFF"
+      borderWidth="1px"
+      borderColor="#E2E8F0"
+      borderRadius="12px"
+      p="2"
+      boxShadow="0 2px 6px rgba(18, 54, 91, 0.04)"
+    >
       {items.map((item) => {
         const active = activeTab === item.id;
         return (
           <Box
             key={item.id}
             asChild
-            px="3"
-            py="1.5"
-            borderRadius="md"
-            fontSize="sm"
-            fontWeight="semibold"
+            px="3.5"
+            py="2"
+            borderRadius="8px"
+            fontSize="0.875rem"
+            fontWeight={active ? '700' : '600'}
             textDecoration="none"
-            bg={active ? 'citizen.surfaceGreen' : 'transparent'}
-            color={active ? 'action.primary' : 'fg.muted'}
+            bg={active ? '#FFF3E5' : 'transparent'}
+            color={active ? '#C9610D' : '#12365B'}
             borderWidth="1px"
-            borderColor={active ? 'citizen.borderGreen' : 'transparent'}
-            _hover={{ bg: 'citizen.surfaceGreen', color: 'action.primary' }}
+            borderColor={active ? '#E87919' : 'transparent'}
+            transition="background-color 150ms ease, color 150ms ease, border-color 150ms ease"
+            _hover={{
+              bg: active ? '#FDE8D0' : '#EAF2F8',
+              color: active ? '#C9610D' : '#12365B',
+            }}
             aria-current={active ? 'page' : undefined}
           >
             <Link to={item.href}>{item.label}</Link>

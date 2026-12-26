@@ -1,13 +1,26 @@
-import { Badge, Box, chakra, Flex, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
+import { Badge, Box, chakra, Flex, Grid, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { LuBriefcase, LuBuilding2, LuCpu, LuGraduationCap, LuHeartHandshake, LuHeartPulse, LuHouse, LuInfo, LuPickaxe, LuSparkles, LuSprout, LuWallet } from 'react-icons/lu';
+import {
+  LuArrowRight,
+  LuAward,
+  LuBriefcase,
+  LuBuilding2,
+  LuCpu,
+  LuGraduationCap,
+  LuHeartHandshake,
+  LuHeartPulse,
+  LuHouse,
+  LuInfo,
+  LuPickaxe,
+  LuSparkles,
+  LuSprout,
+  LuWallet,
+} from 'react-icons/lu';
 import { Link } from 'react-router-dom';
 import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { useState } from 'react';
-import { LuArrowRight } from 'react-icons/lu';
-import { BaseCard } from '@/components/cards/base-card';
-import { PageHero } from '@/components/common/PageHero';
-import { SchemesBenefitsIllustration } from '@/components/common/ModuleIllustrations';
+import { CategoryFilterChips } from '@/components/common/CategoryFilterChips';
+import { CitizenPageHero } from '@/components/common/CitizenPageHero';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { Pagination } from '@/components/data-display/pagination';
 import { SearchBar } from '@/components/data-display/search-bar';
@@ -42,11 +55,10 @@ const SCHEME_TONE: Record<SchemeCategory, CitizenPastelTone> = {
   DIGITAL_SERVICES: 'purple',
   MGNREGA: 'orange',
   FARMER: 'green',
-  PENSION_LEGACY: 'blue',
   SENIOR_CITIZEN: 'blue',
   STUDENT: 'purple',
   WOMEN: 'orange',
-} as Record<SchemeCategory, CitizenPastelTone>;
+};
 
 const SCHEME_CATEGORY_ICONS: Record<SchemeCategory, typeof LuSprout> = {
   AGRICULTURE: LuSprout,
@@ -64,6 +76,31 @@ const SCHEME_CATEGORY_ICONS: Record<SchemeCategory, typeof LuSprout> = {
   STUDENT: LuGraduationCap,
   WOMEN: LuSparkles,
 };
+
+const SCHEME_CATEGORY_IMAGES: Record<SchemeCategory, string> = {
+  AGRICULTURE: '/images/carousel/government-schemes.webp',
+  FARMER: '/images/carousel/government-schemes.webp',
+  HOUSING: '/images/carousel/development-works.webp',
+  RURAL_DEVELOPMENT: '/images/carousel/development-works.webp',
+  EMPLOYMENT: '/images/carousel/banner-5.jpeg',
+  MGNREGA: '/images/carousel/development-works.webp',
+  EDUCATION: '/images/carousel/banner-2.jpeg',
+  STUDENT: '/images/carousel/banner-2.jpeg',
+  HEALTHCARE: '/images/carousel/village-welcome.webp',
+  WOMEN_AND_CHILD: '/images/carousel/banner-4.jpeg',
+  WOMEN: '/images/carousel/banner-4.jpeg',
+  PENSION: '/images/carousel/banner-1.jpeg',
+  SENIOR_CITIZEN: '/images/carousel/banner-1.jpeg',
+  DIGITAL_SERVICES: '/images/carousel/digital-services.webp',
+};
+
+const CARD_STYLE = {
+  bg: '#FFFFFF',
+  borderRadius: '12px',
+  borderWidth: '1px',
+  borderColor: '#E2E8F0',
+  boxShadow: '0 2px 8px rgba(18, 54, 91, 0.04)',
+} as const;
 
 export function SchemeListView() {
   const locale = useLocale() as AppLocale;
@@ -97,282 +134,310 @@ export function SchemeListView() {
 
   const items = schemesQuery.data?.data.items ?? [];
   const pagination = schemesQuery.data?.data.pagination;
-  const categoryKeys = PRIMARY_SCHEME_CATEGORIES;
+
+  const chipOptions = [
+    { value: '', label: tCommon('all') },
+    ...PRIMARY_SCHEME_CATEGORIES.map((key) => ({
+      value: key,
+      label: SCHEME_CATEGORY_LABELS[key][locale],
+    })),
+  ];
 
   return (
-    <ResponsiveContainer>
-      <Stack gap="5">
-        <PageHero
-          title={tSchemes('title')}
-          subtitle={
-            locale === 'hi'
-              ? 'किसान, महिला, छात्र, आवास, पेंशन और रोजगार से जुड़ी सरकारी योजनाओं की जानकारी देखें।'
-              : 'Browse welfare schemes for farmers, women, students, housing, pension, and employment.'
-          }
-          iconKey="schemes"
-          gradient="linear-gradient(120deg, #DDF3FF, #E0E7FF, #EDF6FF)"
-          illustration={<SchemesBenefitsIllustration />}
-          breadcrumb={[
-            { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
-            { label: tSchemes('title') },
-          ]}
-        />
+    <Box w="full" bg="#FAF9F3">
+      <CitizenPageHero
+        title={tSchemes('title')}
+        subtitle={
+          locale === 'hi'
+            ? 'किसान, महिला, छात्र, आवास, पेंशन और रोजगार से जुड़ी सरकारी योजनाओं की जानकारी देखें।'
+            : 'Browse welfare schemes for farmers, women, students, housing, pension, and employment.'
+        }
+        icon={<LuAward size={24} strokeWidth={ICON_STROKE_WIDTH} />}
+        iconBg="#FFF3E5"
+        iconColor="#E87919"
+        imageSrc="/images/carousel/government-schemes.webp"
+        imageConfig={{
+          objectFit: 'cover',
+          objectPosition: 'center top',
+        }}
+        imageAlt={
+          locale === 'hi'
+            ? 'सरकारी कल्याण योजनाएँ दृश्य'
+            : 'Government welfare schemes illustration'
+        }
+        breadcrumb={[
+          { label: tNav('home'), href: ROUTES.CITIZEN.ROOT },
+          { label: tSchemes('title') },
+        ]}
+      />
 
-        <BaseCard>
-          <Stack gap="3.5">
-            <Flex
-              direction={{ base: 'column', md: 'row' }}
-              justifyContent="space-between"
-              alignItems={{ base: 'stretch', md: 'center' }}
-              gap="3"
-            >
-              <Box flex="1">
-                <SearchBar
-                  label={tCommon('search')}
-                  placeholder={
-                    locale === 'hi'
-                      ? 'योजना का नाम या श्रेणी खोजें...'
-                      : 'Search scheme name or category...'
-                  }
-                  value={search}
-                  onChange={(next) => {
-                    setSearch(next);
+      <ResponsiveContainer py={{ base: 4, md: 5 }}>
+        <Stack gap="5">
+          <Box {...CARD_STYLE} p={{ base: '4', md: '5' }}>
+            <Stack gap="4">
+              <Flex
+                direction={{ base: 'column', md: 'row' }}
+                justifyContent="space-between"
+                alignItems={{ base: 'stretch', md: 'center' }}
+                gap="3"
+              >
+                <Box flex="1">
+                  <SearchBar
+                    label={tCommon('search')}
+                    placeholder={
+                      locale === 'hi'
+                        ? 'योजना का नाम या श्रेणी खोजें...'
+                        : 'Search scheme name or category...'
+                    }
+                    value={search}
+                    onChange={(next) => {
+                      setSearch(next);
+                      setPage(1);
+                    }}
+                  />
+                </Box>
+
+                <SwitchField
+                  name="deadlineOnly"
+                  label={tSchemes('deadlineLabel')}
+                  checked={deadlineOnly}
+                  onCheckedChange={(checked: boolean) => {
+                    setDeadlineOnly(checked);
                     setPage(1);
                   }}
                 />
-              </Box>
+              </Flex>
 
-              <SwitchField
-                name="deadlineOnly"
-                label={tSchemes('deadlineLabel')}
-                checked={deadlineOnly}
-                onCheckedChange={(checked: boolean) => {
-                  setDeadlineOnly(checked);
-                  setPage(1);
-                }}
-              />
-            </Flex>
-
-            <HStack gap="2" flexWrap="wrap">
-              {(
-                [
-                  { id: '', hi: 'केंद्र व राज्य सभी', en: 'Central & State (All)' },
-                  { id: 'CENTRAL', hi: 'केंद्र सरकार', en: 'Central Govt' },
-                  { id: 'STATE', hi: 'राज्य सरकार', en: 'State Govt' },
-                ] as const
-              ).map((lvl) => (
-                <chakra.button
-                  key={lvl.id || 'all-levels'}
-                  type="button"
-                  onClick={() => {
-                    setSelectedLevel(lvl.id);
-                    setPage(1);
-                  }}
-                  px="3"
-                  py="1"
-                  borderRadius="full"
-                  borderWidth="1px"
-                  borderColor={selectedLevel === lvl.id ? '#0F3D6E' : '#DCE5EE'}
-                  bg={selectedLevel === lvl.id ? '#0F3D6E' : '#FFFFFF'}
-                  color={selectedLevel === lvl.id ? '#FFFFFF' : '#111827'}
-                  fontSize="xs"
-                  fontWeight="semibold"
-                >
-                  {lvl[locale]}
-                </chakra.button>
-              ))}
-            </HStack>
-
-            <HStack gap="2" flexWrap="wrap">
-              <chakra.button
-                type="button"
-                aria-pressed={selectedCategory === ''}
-                onClick={() => {
-                  setSelectedCategory('');
-                  setPage(1);
-                }}
-                px="3"
-                py="1.5"
-                minH="9"
-                borderRadius="12px"
-                borderWidth="1px"
-                borderColor={selectedCategory === '' ? '#5288E8' : '#DCE5EE'}
-                bg={selectedCategory === '' ? '#EBF2F9' : '#FFFFFF'}
-                color={selectedCategory === '' ? '#0F3D6E' : '#111827'}
-                fontSize="sm"
-                fontWeight="semibold"
-                _hover={{
-                  bg: selectedCategory === '' ? '#EBF2F9' : '#EBF2F9',
-                  color: selectedCategory === '' ? '#0F3D6E' : '#0F3D6E',
-                }}
-              >
-                {tCommon('all')}
-              </chakra.button>
-
-              {categoryKeys.map((key) => {
-                const active = selectedCategory === key;
-                return (
+              <HStack gap="2" flexWrap="wrap">
+                {(
+                  [
+                    { id: '', hi: 'केंद्र व राज्य सभी', en: 'Central & State (All)' },
+                    { id: 'CENTRAL', hi: 'केंद्र सरकार', en: 'Central Govt' },
+                    { id: 'STATE', hi: 'राज्य सरकार', en: 'State Govt' },
+                  ] as const
+                ).map((lvl) => (
                   <chakra.button
-                    key={key}
+                    key={lvl.id || 'all-levels'}
                     type="button"
-                    aria-pressed={active}
                     onClick={() => {
-                      setSelectedCategory(key);
+                      setSelectedLevel(lvl.id);
                       setPage(1);
                     }}
-                    px="3"
+                    px="3.5"
                     py="1.5"
-                    minH="9"
-                    borderRadius="12px"
+                    borderRadius="full"
                     borderWidth="1px"
-                    borderColor={active ? '#5288E8' : '#DCE5EE'}
-                    bg={active ? '#EBF2F9' : '#FFFFFF'}
-                    color={active ? '#0F3D6E' : '#111827'}
-                    fontSize="sm"
-                    fontWeight="medium"
+                    borderColor={selectedLevel === lvl.id ? '#12365B' : '#E2E8F0'}
+                    bg={selectedLevel === lvl.id ? '#12365B' : '#FFFFFF'}
+                    color={selectedLevel === lvl.id ? '#FFFFFF' : '#12365B'}
+                    fontSize="0.75rem"
+                    fontWeight="700"
+                    cursor="pointer"
+                    transition="all 150ms ease"
                     _hover={{
-                      bg: active ? '#EBF2F9' : '#EBF2F9',
-                      color: active ? '#0F3D6E' : '#0F3D6E',
+                      bg: selectedLevel === lvl.id ? '#0D2946' : '#EAF2F8',
                     }}
                   >
-                    {SCHEME_CATEGORY_LABELS[key][locale]}
+                    {lvl[locale]}
                   </chakra.button>
-                );
-              })}
-            </HStack>
-          </Stack>
-        </BaseCard>
+                ))}
+              </HStack>
 
-        {!mocksReady || schemesQuery.isLoading ? (
-          <CardSkeleton count={3} />
-        ) : schemesQuery.isError ? (
-          <ErrorState
-            title={tErrors('genericTitle')}
-            description={tErrors('genericDescription')}
-            retryLabel={tCommon('retry')}
-            onRetry={() => void schemesQuery.refetch()}
-          />
-        ) : items.length === 0 ? (
-          <EmptyState title={tSchemes('noSchemes')} />
-        ) : (
-          <Stack gap="4">
-            <SimpleGrid columns={{ base: 1, md: 2 }} gap="4">
-              {items.map((scheme) => {
-                const pillStyle = CITIZEN_PASTEL_BADGES[SCHEME_TONE[scheme.category]];
-                const CategoryIcon = SCHEME_CATEGORY_ICONS[scheme.category];
-                return (
-                  <BaseCard key={scheme.id}>
-                    <Stack gap="3" h="full" justifyContent="space-between">
-                      <Stack gap="2">
-                        <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                          <HStack gap="2" alignItems="center">
-                            <Flex
-                              w="8"
-                              h="8"
-                              borderRadius="10px"
-                              bg={pillStyle.bg}
-                              color={pillStyle.color}
-                              alignItems="center"
-                              justifyContent="center"
-                              aria-hidden="true"
-                            >
-                              <CategoryIcon size={16} strokeWidth={ICON_STROKE_WIDTH} />
-                            </Flex>
-                            <Badge
-                              bg={pillStyle.bg}
-                              color={pillStyle.color}
-                              size="sm"
-                              borderRadius="full"
-                              px="2.5"
-                            >
-                              {SCHEME_CATEGORY_LABELS[scheme.category][locale]}
-                            </Badge>
-                          </HStack>
-
-                          <Text textStyle="caption" color="fg.muted">
-                            {scheme.lastVerifiedAt
-                              ? `${locale === 'hi' ? 'सत्यापित:' : 'Verified:'} ${formatDate(scheme.lastVerifiedAt, { locale })}`
-                              : scheme.deadline
-                                ? `${tSchemes('deadlineLabel')}: ${formatDate(scheme.deadline, { locale })}`
-                                : scheme.department[locale]}
-                          </Text>
-                        </HStack>
-
-                        <Text as="h3" textStyle="heading4">
-                          {scheme.title[locale]}
-                        </Text>
-                        <Text textStyle="bodySmall" color="fg.muted">
-                          {scheme.summary[locale]}
-                        </Text>
-                        <Text
-                          textStyle="caption"
-                          fontWeight="semibold"
-                          color="citizen.pastelOrangeFg"
-                          bg="citizen.pastelOrangeBg"
-                          px="2.5"
-                          py="0.5"
-                          borderRadius="sm"
-                          alignSelf="flex-start"
-                        >
-                          {scheme.benefitSummary[locale]}
-                        </Text>
-                      </Stack>
-
-                      <Box
-                        asChild
-                        display="inline-flex"
-                        alignItems="center"
-                        gap="1"
-                        fontSize="sm"
-                        fontWeight="semibold"
-                        color="action.primary"
-                        textDecoration="none"
-                        pt="1"
-                        _hover={{ textDecoration: 'underline' }}
-                      >
-                        <Link to={ROUTES.CITIZEN.SCHEME_DETAIL(scheme.id)}>
-                          <span>{tCommon('readMore')}</span>
-                          <LuArrowRight
-                            size={14}
-                            strokeWidth={ICON_STROKE_WIDTH}
-                            aria-hidden="true"
-                          />
-                        </Link>
-                      </Box>
-                    </Stack>
-                  </BaseCard>
-                );
-              })}
-            </SimpleGrid>
-
-            {pagination ? (
-              <Pagination
-                page={pagination.page}
-                totalItems={pagination.totalItems}
-                pageSize={pagination.limit}
-                onPageChange={setPage}
+              <CategoryFilterChips
+                ariaLabel={locale === 'hi' ? 'योजना श्रेणियाँ' : 'Scheme categories'}
+                options={chipOptions}
+                selectedValue={selectedCategory}
+                onSelect={(val) => {
+                  setSelectedCategory(val);
+                  setPage(1);
+                }}
               />
-            ) : null}
-          </Stack>
-        )}
+            </Stack>
+          </Box>
 
-        {/* Bottom Informational Blue Strip (PDF Pages 07 & 20) */}
-        <HStack
-          bg="citizen.infoBg"
-          color="citizen.infoFg"
-          borderWidth="1px"
-          borderColor="citizen.infoBorder"
-          borderRadius="lg"
-          px="4"
-          py="3"
-          gap="2.5"
-        >
-          <LuInfo size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
-          <Text fontSize="xs" fontWeight="medium">
-            {tSchemes('demoWarning')}
-          </Text>
-        </HStack>
-      </Stack>
-    </ResponsiveContainer>
+          {!mocksReady || schemesQuery.isLoading ? (
+            <CardSkeleton count={3} />
+          ) : schemesQuery.isError ? (
+            <ErrorState
+              title={tErrors('genericTitle')}
+              description={tErrors('genericDescription')}
+              retryLabel={tCommon('retry')}
+              onRetry={() => void schemesQuery.refetch()}
+            />
+          ) : items.length === 0 ? (
+            <EmptyState title={tSchemes('noSchemes')} />
+          ) : (
+            <Stack gap="5">
+              <SimpleGrid columns={{ base: 1, lg: 2 }} gap="4">
+                {items.map((scheme) => {
+                  const pillStyle = CITIZEN_PASTEL_BADGES[SCHEME_TONE[scheme.category]];
+                  const CategoryIcon = SCHEME_CATEGORY_ICONS[scheme.category];
+                  const imageSrc =
+                    SCHEME_CATEGORY_IMAGES[scheme.category] ??
+                    '/images/carousel/government-schemes.webp';
+
+                  return (
+                    <Box
+                      key={scheme.id}
+                      {...CARD_STYLE}
+                      overflow="hidden"
+                      transition="border-color 160ms ease, box-shadow 160ms ease"
+                      _hover={{
+                        borderColor: '#E87919',
+                        boxShadow: '0 8px 20px rgba(18, 54, 91, 0.08)',
+                      }}
+                    >
+                      <Grid
+                        templateColumns={{ base: '1fr', sm: '1fr 1.55fr' }}
+                        h="full"
+                        alignItems="stretch"
+                      >
+                        {/* Left: Relevant Category Image */}
+                        <Box
+                          bg="#FAF9F3"
+                          borderBottomWidth={{ base: '1px', sm: '0' }}
+                          borderRightWidth={{ base: '0', sm: '1px' }}
+                          borderColor="#E2E8F0"
+                          minH={{ base: '140px', sm: '100%' }}
+                          overflow="hidden"
+                        >
+                          <chakra.img
+                            src={imageSrc}
+                            alt={scheme.title[locale]}
+                            w="100%"
+                            h="100%"
+                            objectFit="cover"
+                            objectPosition="center"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </Box>
+
+                        {/* Right: Scheme Details */}
+                        <Flex direction="column" justifyContent="space-between" gap="3" p="4">
+                          <Stack gap="2">
+                            <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
+                              <HStack gap="1.5" alignItems="center">
+                                <Flex
+                                  w="28px"
+                                  h="28px"
+                                  borderRadius="8px"
+                                  bg={pillStyle.bg}
+                                  color={pillStyle.color}
+                                  alignItems="center"
+                                  justifyContent="center"
+                                  aria-hidden="true"
+                                >
+                                  <CategoryIcon size={15} strokeWidth={ICON_STROKE_WIDTH} />
+                                </Flex>
+                                <Badge
+                                  bg={pillStyle.bg}
+                                  color={pillStyle.color}
+                                  size="sm"
+                                  borderRadius="full"
+                                  px="2.5"
+                                >
+                                  {SCHEME_CATEGORY_LABELS[scheme.category][locale]}
+                                </Badge>
+                              </HStack>
+
+                              <Text fontSize="0.72rem" color="#667085">
+                                {scheme.lastVerifiedAt
+                                  ? `${locale === 'hi' ? 'सत्यापित:' : 'Verified:'} ${formatDate(scheme.lastVerifiedAt, { locale })}`
+                                  : scheme.deadline
+                                    ? `${tSchemes('deadlineLabel')}: ${formatDate(scheme.deadline, { locale })}`
+                                    : scheme.department[locale]}
+                              </Text>
+                            </HStack>
+
+                            <Text
+                              as="h3"
+                              fontSize="1rem"
+                              fontWeight="700"
+                              color="#12365B"
+                              lineHeight="1.35"
+                            >
+                              {scheme.title[locale]}
+                            </Text>
+
+                            <Text fontSize="0.8125rem" color="#475569" lineHeight="1.5">
+                              {scheme.summary[locale]}
+                            </Text>
+
+                            <Text
+                              fontSize="0.75rem"
+                              fontWeight="700"
+                              color="#9A4205"
+                              bg="#FFF3E5"
+                              borderWidth="1px"
+                              borderColor="#F5D0AD"
+                              px="2.5"
+                              py="0.5"
+                              borderRadius="full"
+                              alignSelf="flex-start"
+                            >
+                              {scheme.benefitSummary[locale]}
+                            </Text>
+                          </Stack>
+
+                          <Box pt="2" borderTopWidth="1px" borderColor="#E2E8F0">
+                            <Box
+                              asChild
+                              display="inline-flex"
+                              alignItems="center"
+                              gap="1.5"
+                              fontSize="0.8125rem"
+                              fontWeight="700"
+                              color="#12365B"
+                              textDecoration="none"
+                              _hover={{ color: '#E87919', textDecoration: 'underline' }}
+                            >
+                              <Link to={ROUTES.CITIZEN.SCHEME_DETAIL(scheme.id)}>
+                                <span>{tCommon('readMore')}</span>
+                                <LuArrowRight
+                                  size={14}
+                                  strokeWidth={ICON_STROKE_WIDTH}
+                                  aria-hidden="true"
+                                />
+                              </Link>
+                            </Box>
+                          </Box>
+                        </Flex>
+                      </Grid>
+                    </Box>
+                  );
+                })}
+              </SimpleGrid>
+
+              {pagination ? (
+                <Pagination
+                  page={pagination.page}
+                  totalItems={pagination.totalItems}
+                  pageSize={pagination.limit}
+                  onPageChange={setPage}
+                />
+              ) : null}
+            </Stack>
+          )}
+
+          {/* Bottom Informational Strip */}
+          <HStack
+            bg="#EAF2F8"
+            color="#12365B"
+            borderWidth="1px"
+            borderColor="#CBDCEB"
+            borderRadius="10px"
+            px="4"
+            py="3"
+            gap="2.5"
+          >
+            <LuInfo size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+            <Text fontSize="0.75rem" fontWeight="600">
+              {tSchemes('demoWarning')}
+            </Text>
+          </HStack>
+        </Stack>
+      </ResponsiveContainer>
+    </Box>
   );
 }
