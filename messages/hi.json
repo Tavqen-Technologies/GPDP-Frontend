@@ -44,9 +44,9 @@
     "home": "होम",
     "dashboard": "डैशबोर्ड",
     "complaints": "शिकायतें",
-    "notices": "सूचनाएं",
+    "notices": "सूचनाएँ",
     "gramSabha": "ग्राम सभा",
-    "schemes": "योजनाएं",
+    "schemes": "योजनाएँ",
     "projects": "विकास कार्य",
     "transparency": "वित्तीय पारदर्शिता",
     "documents": "दस्तावेज़ पुस्तकालय",
@@ -219,7 +219,7 @@
     "officialPortalOnlyError": "नागरिक खाते के लिए कृपया नागरिक लॉगिन का उपयोग करें।"
   },
   "citizen": {
-    "allServices": "सभी सेवाएं",
+    "allServices": "सभी सेवाएँ",
     "portalTitle": "नागरिक सेवा पोर्टल",
     "welcomeGreeting": "नमस्ते {name} जी",
     "welcomeSubtitle": "{village} में आपका स्वागत है",

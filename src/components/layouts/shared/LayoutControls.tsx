@@ -3,6 +3,7 @@ import { LuBell, LuChevronDown, LuLogOut, LuSettings, LuUser } from 'react-icons
 import { Link } from 'react-router-dom';
 import { useTranslations } from '@/i18n/I18nContext';
 import { BrandLogo } from '@/components/common/BrandLogo';
+import { RepresentativeAvatar } from '@/components/common/RepresentativeAvatar';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { AppIconButton } from '@/components/ui/icon-button';
 import { ICON_SIZES, ICON_STROKE_WIDTH, JIVNARA_SHADOWS, TRANSLUCENT_SURFACES } from '@/theme';
@@ -200,6 +201,7 @@ export function NotificationBellButton({
 
 export function ProfileMenu({
   userName,
+  userAvatarUrl,
   roleLabel,
   onOpenProfile,
   onOpenPreferences,
@@ -208,6 +210,7 @@ export function ProfileMenu({
   portalTheme,
 }: {
   userName?: string | null;
+  userAvatarUrl?: string | null;
   roleLabel?: string | null;
   onOpenProfile?: () => void;
   onOpenPreferences?: () => void;
@@ -240,21 +243,16 @@ export function ProfileMenu({
             gap="1.5"
             maxW={{ base: '32px', sm: '112px', lg: '86px', xl: '124px', '2xl': '144px' }}
           >
-            <Flex
-              w="24px"
-              h="24px"
-              borderRadius="full"
-              bg="action.primary.subtle"
-              color="action.primary"
-              fontSize="11px"
-              fontWeight="bold"
-              alignItems="center"
-              justifyContent="center"
-              flexShrink={0}
-              aria-hidden="true"
-            >
-              {initials}
-            </Flex>
+            <RepresentativeAvatar
+              src={userAvatarUrl}
+              name={userName ?? tNav('profile')}
+              initials={initials}
+              size="26px"
+              bg="#EAF2F8"
+              color="#12365B"
+              borderColor="#CBD5E1"
+              fontSize="10px"
+            />
             <Text
               display={{ base: 'none', sm: 'block' }}
               fontSize="clamp(12px, 0.82rem, 13.5px)"

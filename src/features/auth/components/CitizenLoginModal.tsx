@@ -46,7 +46,7 @@ export function CitizenLoginModal({
       inset="0"
       zIndex={1500}
       bg="#10294B52"
-      backdropFilter="blur(4px)"
+      backdropFilter="blur(1px)"
       display="flex"
       alignItems="center"
       justifyContent="center"
