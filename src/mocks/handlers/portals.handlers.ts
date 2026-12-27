@@ -647,13 +647,17 @@ export const portalsHandlers = [
 
     const formData = await request.formData().catch(() => null);
     const file = formData?.get('photo');
-    if (!(file instanceof File)) {
+    if (
+      !file ||
+      typeof file === 'string' ||
+      typeof (file as Blob).arrayBuffer !== 'function'
+    ) {
       return jsonError(422, 'VALIDATION_ERROR', 'errors.api.validation', {
         photo: ['validation.required'],
       });
     }
 
-    const validated = await validateAndEncodeUploadedPhoto(file);
+    const validated = await validateAndEncodeUploadedPhoto(file as File);
     if (!validated.ok) {
       const errorKey =
         validated.error === 'FILE_TOO_LARGE'

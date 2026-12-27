@@ -119,6 +119,16 @@ export function RoleNotificationsView({ roleSlug }: { roleSlug: PortalRoleSlug }
   );
 }
 
+const PHOTO_UPLOAD_ENABLED_ROLES = new Set<PortalRoleSlug>([
+  'sachiv',
+  'sahayak-sachiv',
+  'up-sarpanch',
+  'panch',
+  'kotwar',
+  'grs',
+  'mate',
+]);
+
 export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
   const locale = useLocale() as AppLocale;
   const { mocksReady, isProtectedReady } = useAuthQueryReady();
@@ -155,6 +165,7 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug) });
       void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
       void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.public.village });
       appToaster.create({
         type: 'success',
         title: locale === 'hi' ? 'प्रोफ़ाइल फ़ोटो अपडेट हो गई।' : 'Profile photo updated.',
@@ -169,6 +180,7 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug) });
       void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
       void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.public.village });
       appToaster.create({
         type: 'success',
         title: locale === 'hi' ? 'प्रोफ़ाइल फ़ोटो हटा दी गई।' : 'Profile photo removed.',
@@ -212,19 +224,21 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
             </Stack>
           </HStack>
 
-          <ProfilePhotoUploader
-            locale={locale}
-            name={p.fullName}
-            currentPhotoUrl={p.profileImageUrl}
-            isUploading={uploadPhotoMutation.isPending}
-            isRemoving={removePhotoMutation.isPending}
-            onUpload={async (file) => {
-              await uploadPhotoMutation.mutateAsync(file);
-            }}
-            onRemove={async () => {
-              await removePhotoMutation.mutateAsync();
-            }}
-          />
+          {PHOTO_UPLOAD_ENABLED_ROLES.has(roleSlug) ? (
+            <ProfilePhotoUploader
+              locale={locale}
+              name={p.fullName}
+              currentPhotoUrl={p.profileImageUrl}
+              isUploading={uploadPhotoMutation.isPending}
+              isRemoving={removePhotoMutation.isPending}
+              onUpload={async (file) => {
+                await uploadPhotoMutation.mutateAsync(file);
+              }}
+              onRemove={async () => {
+                await removePhotoMutation.mutateAsync();
+              }}
+            />
+          ) : null}
 
           <Box p="3" bg="#EBF2F9" borderRadius="12px" borderWidth="1px" borderColor="#E7EDF3">
             <Text fontSize="0.75rem" color="#64748B">{locale === 'hi' ? 'संदर्भ / नियुक्ति कोड' : 'Reference Code'}</Text>

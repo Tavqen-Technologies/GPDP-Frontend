@@ -258,7 +258,10 @@ export async function validateAndEncodeUploadedPhoto(file: File): Promise<
     return { ok: false, error: metaCheck.error ?? 'UNSUPPORTED_TYPE' };
   }
 
-  const buffer = await file.arrayBuffer();
+  const buffer =
+    typeof file.arrayBuffer === 'function'
+      ? await file.arrayBuffer()
+      : await new Response(file).arrayBuffer();
   const bytes = new Uint8Array(buffer);
   if (!hasValidImageSignature(bytes, metaCheck.mimeType)) {
     return { ok: false, error: 'CORRUPT_IMAGE' };

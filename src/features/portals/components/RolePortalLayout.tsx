@@ -73,6 +73,13 @@ export function RolePortalLayout({
     staleTime: 60_000,
   });
 
+  const profileQuery = useQuery({
+    queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug),
+    queryFn: () => portalService.getProfile(roleSlug),
+    enabled: isProtectedReady,
+    staleTime: 60_000,
+  });
+
   const unreadCount = notificationsQuery.data?.unreadCount ?? 0;
   const sidebarItems = meta.navItems;
   const bottomNavItems = sidebarItems.filter((item) => meta.mobileBottomNavIds.includes(item.id));
@@ -327,7 +334,11 @@ export function RolePortalLayout({
               />
               <ProfileMenu
                 userName={user?.fullName ?? meta.title[locale]}
-                userAvatarUrl={user?.avatarUrl}
+                userAvatarUrl={
+                  profileQuery.data !== undefined
+                    ? profileQuery.data.profile.profileImageUrl
+                    : user?.avatarUrl
+                }
                 roleLabel={meta.title[locale]}
                 onOpenProfile={() => navigate(meta.profileRoute)}
                 onOpenPreferences={() => navigate(meta.settingsRoute)}
