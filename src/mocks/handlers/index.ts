@@ -16,6 +16,7 @@ import { schemeHandlers } from './scheme.handlers';
 import { serviceHandlers } from './service.handlers';
 import { transparencyHandlers } from './transparency.handlers';
 import { usersHandlers } from './users.handlers';
+import { workforceHandlers } from './workforce.handlers';
 
 export const handlers = [
   ...healthHandlers,
@@ -36,4 +37,5 @@ export const handlers = [
   ...sarpanchHandlers,
   ...portalsHandlers,
   ...usersHandlers,
+  ...workforceHandlers,
 ];

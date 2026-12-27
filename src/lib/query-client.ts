@@ -29,6 +29,7 @@ function makeQueryClient(): QueryClient {
         gcTime: QUERY_CONFIG.default.gcTime,
         retry: shouldRetryQuery,
         refetchOnWindowFocus: QUERY_CONFIG.default.refetchOnWindowFocus,
+        refetchOnReconnect: false,
       },
       mutations: {
         retry: 0,

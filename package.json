@@ -5,7 +5,7 @@
   "description": "Gram Panchayat Digital Platform (GPDP) Frontend by TAVQEN Technologies",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

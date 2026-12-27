@@ -30,6 +30,12 @@ export const PERMISSIONS = {
   ATTENDANCE_VIEW: 'attendance:view',
   ATTENDANCE_MARK: 'attendance:mark',
   ATTENDANCE_VERIFY: 'attendance:verify',
+  LABOUR_VIEW: 'labour:view',
+  LABOUR_MANAGE: 'labour:manage',
+  LABOUR_DOCUMENT_UPLOAD: 'labour-doc:upload',
+  LABOUR_DOCUMENT_VERIFY: 'labour-doc:verify',
+  WORK_REPORT_CREATE: 'work-report:create',
+  WORK_REPORT_VIEW: 'work-report:view',
 
   BUSINESS_REGISTER: 'business:register',
   BUSINESS_MANAGE: 'business:manage',

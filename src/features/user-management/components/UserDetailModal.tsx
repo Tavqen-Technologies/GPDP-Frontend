@@ -9,6 +9,8 @@ import { notify } from '@/components/feedback/toast';
 import { TextField } from '@/components/forms/text-field';
 import { AppButton } from '@/components/ui/button';
 import { ROLES_CONFIG } from '@/config/roles.config';
+import { QUERY_KEYS } from '@/lib/query-keys';
+import { useAuthQueryReady } from '@/hooks/useAuth';
 import { AppApiError } from '@/services/api/errors';
 import { JIVNARA_SHADOWS } from '@/theme';
 import type { AppLocale, User } from '@/types';
@@ -16,15 +18,20 @@ import { userService } from '../services/user.service';
 
 export function UserDetailModal({
   userId,
+  initialUser,
+  canView = true,
   canEdit,
   onClose,
 }: {
   userId: string | null;
+  initialUser?: User | null;
+  canView?: boolean;
   canEdit: boolean;
   onClose: () => void;
 }) {
   const locale = useLocale() as AppLocale;
   const queryClient = useQueryClient();
+  const { isProtectedReady, user: currentUser } = useAuthQueryReady();
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState('');
   const [editWard, setEditWard] = useState('');
@@ -32,9 +39,14 @@ export function UserDetailModal({
   const [errMsg, setErrMsg] = useState<string | null>(null);
 
   const detailQuery = useQuery({
-    queryKey: ['user-management', 'detail', userId],
+    queryKey: QUERY_KEYS.userScoped.userManagementDetail(
+      currentUser?.id ?? 'anonymous',
+      userId ?? 'none',
+    ),
     queryFn: () => userService.getUserDetail(userId!),
-    enabled: Boolean(userId),
+    enabled: isProtectedReady && Boolean(userId && canView),
+    retry: false,
+    staleTime: 60_000,
   });
 
   const updateMutation = useMutation({
@@ -45,7 +57,7 @@ export function UserDetailModal({
         designation: editDesignation.trim() || undefined,
       }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['user-management'] });
+      await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.userManagementAll });
       setEditing(false);
       notify.success({ title: locale === 'hi' ? 'विवरण अपडेट किया गया' : 'User details updated' });
     },
@@ -56,7 +68,7 @@ export function UserDetailModal({
 
   if (!userId) return null;
 
-  const user: User | undefined = detailQuery.data?.data.user;
+  const user: User | undefined = detailQuery.data?.data.user ?? initialUser ?? undefined;
   const logs = detailQuery.data?.data.activityLogs ?? [];
 
   return (
@@ -87,7 +99,7 @@ export function UserDetailModal({
             </AppButton>
           </HStack>
 
-          {detailQuery.isLoading ? (
+          {detailQuery.isLoading && !user ? (
             <Text color="#64748B">{locale === 'hi' ? 'लोड हो रहा है...' : 'Loading...'}</Text>
           ) : !user ? (
             <AppAlert status="error" title="Error" description={locale === 'hi' ? 'डेटा उपलब्ध नहीं' : 'Unable to load account details'} />

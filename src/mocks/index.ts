@@ -17,7 +17,11 @@ export async function initBrowserMocks(): Promise<void> {
     browserMocksPromise = (async () => {
       const { worker } = await import('./browser');
       await worker.start({
-        onUnhandledRequest: 'bypass',
+        onUnhandledRequest(request: Request, print: { warning: () => void }) {
+          if (new URL(request.url).pathname.startsWith('/api/')) {
+            print.warning();
+          }
+        },
         waitUntilReady: true,
         serviceWorker: {
           url: '/mockServiceWorker.js',

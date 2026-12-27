@@ -10,14 +10,15 @@ import { CardSkeleton } from '@/components/feedback/skeletons';
 import { notify } from '@/components/feedback/toast';
 import { TextField } from '@/components/forms/text-field';
 import { AppButton } from '@/components/ui/button';
-import { useMocksReady } from '@/mocks/MockProvider';
+import { QUERY_KEYS } from '@/lib/query-keys';
+import { useAuthQueryReady } from '@/hooks/useAuth';
 import { AppApiError } from '@/services/api/errors';
-import type { AppLocale } from '@/types';
+import { USER_ROLES, type AppLocale } from '@/types';
 import { userService } from '../services/user.service';
 
 export function PanchayatManagementView() {
   const locale = useLocale() as AppLocale;
-  const mocksReady = useMocksReady();
+  const { mocksReady, isProtectedReady, user, activeRole } = useAuthQueryReady();
   const queryClient = useQueryClient();
 
   const [showForm, setShowForm] = useState(false);
@@ -29,9 +30,9 @@ export function PanchayatManagementView() {
   const [errMsg, setErrMsg] = useState<string | null>(null);
 
   const panchayatsQuery = useQuery({
-    queryKey: ['user-management', 'panchayats'],
+    queryKey: QUERY_KEYS.userScoped.userManagementPanchayats(user?.id ?? 'anonymous'),
     queryFn: () => userService.listPanchayats(),
-    enabled: mocksReady,
+    enabled: isProtectedReady && activeRole === USER_ROLES.TAVQEN_ADMIN,
   });
 
   const onboardMutation = useMutation({
@@ -43,7 +44,7 @@ export function PanchayatManagementView() {
         sarpanchMobile: sarpanchMobile.trim() || undefined,
       }),
     onSuccess: async (res) => {
-      await queryClient.invalidateQueries({ queryKey: ['user-management'] });
+      await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.userManagementAll });
       setProvisionedLoginId(res.data.initialSarpanch?.loginId ?? res.data.panchayat.code);
       setShowForm(false);
       setShortName('');

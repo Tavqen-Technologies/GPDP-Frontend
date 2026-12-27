@@ -38,6 +38,7 @@ export function SarpanchProfileView() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const logout = useAuthStore((state) => state.logout);
+  const updateUser = useAuthStore((state) => state.updateUser);
 
   const query = useQuery({
     queryKey: QUERY_KEYS.userScoped.sarpanchProfile,
@@ -61,7 +62,8 @@ export function SarpanchProfileView() {
 
   const uploadPhotoMutation = useMutation({
     mutationFn: (file: File) => sarpanchService.uploadProfilePhoto(file),
-    onSuccess: () => {
+    onSuccess: (res) => {
+      updateUser({ avatarUrl: res.profileImageUrl ?? undefined });
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.sarpanchProfile });
       void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
       void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
@@ -74,6 +76,7 @@ export function SarpanchProfileView() {
   const removePhotoMutation = useMutation({
     mutationFn: () => sarpanchService.removeProfilePhoto(),
     onSuccess: () => {
+      updateUser({ avatarUrl: undefined });
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.sarpanchProfile });
       void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
       void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });

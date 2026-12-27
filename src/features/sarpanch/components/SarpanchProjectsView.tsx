@@ -290,7 +290,7 @@ export function SarpanchProjectDetailView({ id }: { id: string }) {
       void queryClient.invalidateQueries({
         queryKey: QUERY_KEYS.userScoped.sarpanchProjectDetail(id),
       });
-      void queryClient.invalidateQueries({ queryKey: ['sarpanch'] });
+      void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'sarpanch'] });
       notify.success({
         title: locale === 'hi' ? 'टिप्पणी दर्ज की गई' : 'Project remark saved',
       });

@@ -30,7 +30,9 @@ export type ApiErrorCode =
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
   | 'NOT_FOUND'
+  | 'METHOD_NOT_ALLOWED'
   | 'CONFLICT'
+  | 'PAYLOAD_TOO_LARGE'
   | 'VALIDATION_ERROR'
   | 'RATE_LIMITED'
   | 'INTERNAL_SERVER_ERROR'
@@ -39,6 +41,8 @@ export type ApiErrorCode =
   | 'TIMEOUT_ERROR'
   | 'REQUEST_CANCELLED'
   | 'DUPLICATE_SUBMISSION'
+  | 'BACKEND_MODULE_PENDING'
+  | 'UPLOAD_FAILED'
   | 'UNKNOWN_ERROR';
 
 export interface ApiError {

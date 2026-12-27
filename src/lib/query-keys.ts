@@ -80,9 +80,20 @@ export const QUERY_KEYS = {
       ['user-scoped', 'sarpanch', 'notices', 'detail', id] as const,
     sarpanchReports: (params?: Record<string, unknown>) =>
       ['user-scoped', 'sarpanch', 'reports', params ?? {}] as const,
-    sarpanchNotifications: (tab?: string) =>
-      ['user-scoped', 'sarpanch', 'notifications', tab ?? 'ALL'] as const,
+    sarpanchNotifications: (tab = 'ALL', category = 'ALL') =>
+      ['user-scoped', 'sarpanch', 'notifications', tab, category] as const,
     sarpanchProfile: ['user-scoped', 'sarpanch', 'profile'] as const,
+    userManagementAll: ['user-scoped', 'user-management'] as const,
+    userManagementList: (actorId: string, roleSlug: string, params?: Record<string, unknown>) =>
+      ['user-scoped', 'user-management', 'list', actorId, roleSlug, params ?? {}] as const,
+    userManagementDetail: (actorId: string, userId: string) =>
+      ['user-scoped', 'user-management', 'detail', actorId, userId] as const,
+    userManagementPanchayats: (actorId: string) =>
+      ['user-scoped', 'user-management', 'panchayats', actorId] as const,
+    userManagementAuditLogs: (actorId: string, roleSlug: string) =>
+      ['user-scoped', 'user-management', 'audit-logs', actorId, roleSlug] as const,
+    userManagementVerifications: (actorId: string) =>
+      ['user-scoped', 'user-management', 'business-verifications', actorId] as const,
     portalDashboard: (roleSlug: string) => ['user-scoped', 'portals', roleSlug, 'dashboard'] as const,
     portalModule: (roleSlug: string, moduleSlug: string) =>
       ['user-scoped', 'portals', roleSlug, 'module', moduleSlug] as const,
@@ -92,5 +103,19 @@ export const QUERY_KEYS = {
       ['user-scoped', 'portals', roleSlug, 'notifications'] as const,
     portalProfile: (roleSlug: string) => ['user-scoped', 'portals', roleSlug, 'profile'] as const,
     portalSettings: (roleSlug: string) => ['user-scoped', 'portals', roleSlug, 'settings'] as const,
+    workforceDashboard: (actorId: string) =>
+      ['user-scoped', 'workforce', 'dashboard', actorId] as const,
+    workforceProjects: (actorId: string) =>
+      ['user-scoped', 'workforce', 'projects', actorId] as const,
+    workforceLabours: (filters?: Record<string, unknown>) =>
+      ['user-scoped', 'workforce', 'labours', filters ?? {}] as const,
+    workforceLabourDetail: (id: string) =>
+      ['user-scoped', 'workforce', 'labours', 'detail', id] as const,
+    workforceAttendance: (filters?: Record<string, unknown>) =>
+      ['user-scoped', 'workforce', 'attendance', filters ?? {}] as const,
+    workforceDocuments: (filters?: Record<string, unknown>) =>
+      ['user-scoped', 'workforce', 'documents', filters ?? {}] as const,
+    workforceWorkReports: (filters?: Record<string, unknown>) =>
+      ['user-scoped', 'workforce', 'work-reports', filters ?? {}] as const,
   },
 } as const;

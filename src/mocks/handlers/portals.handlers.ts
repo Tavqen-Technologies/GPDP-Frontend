@@ -1,5 +1,6 @@
 import { http } from 'msw';
 import { getMockDb, resolveRequestUser } from '@/mocks/data/mock-db';
+import { findIdentityUserById, getIdentityMockDb, persistIdentityMockDb } from '@/mocks/data/users';
 import { applySimulationMode, resolveSimulationMode } from '@/mocks/fixtures/simulation';
 import {
   deleteStoredRepresentativePhoto,
@@ -97,12 +98,25 @@ export const portalsHandlers = [
       .slice(0, 4);
 
     const tones: Array<'blue' | 'lavender' | 'peach' | 'yellow'> = ['blue', 'lavender', 'peach', 'yellow'];
+    const identityDb = getIdentityMockDb();
     const stats = moduleSlugs.map((item, idx) => {
       const count = getCombinedRecordsForRoleModule(slug, item.moduleSlug).length;
+      let resolvedValue = item.moduleSlug === 'attendance' ? db.attendanceEntries.length : count;
+      if (slug === 'admin') {
+        if (item.moduleSlug === 'users') {
+          resolvedValue = identityDb.users.filter((u) => u.role !== USER_ROLES.CITIZEN).length;
+        } else if (item.moduleSlug === 'panchayats') {
+          resolvedValue = identityDb.panchayats.length;
+        } else if (item.moduleSlug === 'roles') {
+          resolvedValue = db.adminPermissions.length;
+        } else if (item.moduleSlug === 'villages') {
+          resolvedValue = db.villageConfig.totalWards;
+        }
+      }
       return {
         id: item.id,
         label: { hi: item.labelHi, en: item.labelEn },
-        value: item.moduleSlug === 'attendance' ? db.attendanceEntries.length : count,
+        value: resolvedValue,
         tone: tones[idx % tones.length] ?? 'blue',
         href: item.href,
       };
@@ -670,6 +684,14 @@ export const portalsHandlers = [
     if (member) {
       member.profileImageUrl = validated.dataUrl;
     }
+    if (actor) {
+      actor.avatarUrl = validated.dataUrl;
+      const identityActor = findIdentityUserById(actor.id);
+      if (identityActor) {
+        identityActor.avatarUrl = validated.dataUrl;
+        persistIdentityMockDb();
+      }
+    }
 
     return jsonOk({ profile: { ...profile } });
   }),
@@ -701,6 +723,14 @@ export const portalsHandlers = [
     const member = citizenDb.members.find((m) => m.role === meta.role);
     if (member) {
       member.profileImageUrl = null;
+    }
+    if (actor) {
+      actor.avatarUrl = undefined;
+      const identityActor = findIdentityUserById(actor.id);
+      if (identityActor) {
+        identityActor.avatarUrl = undefined;
+        persistIdentityMockDb();
+      }
     }
 
     return jsonOk({ profile: { ...profile } });

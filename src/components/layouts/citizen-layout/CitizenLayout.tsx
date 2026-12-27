@@ -11,11 +11,11 @@ import { APP_CONFIG } from '@/config/app.config';
 import { isNavItemActive } from '@/config/navigation.config';
 import { ROUTES } from '@/config/routes.config';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { useMocksReady } from '@/mocks/MockProvider';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { apiGet, apiPost } from '@/services/api/request';
 import type { PaginatedResponse } from '@/services/api/types';
 import { useAuthStore, useUiStore } from '@/store';
+import { useAuthQueryReady, useMobileNavDrawerSync } from '@/hooks';
 import { ICON_STROKE_WIDTH, JIVNARA_SHADOWS, TRANSLUCENT_SURFACES } from '@/theme';
 import { type AppLocale, type Notification, USER_ROLES } from '@/types';
 import { getAllowedNavigation } from '@/utils/permissions';
@@ -43,9 +43,14 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
   const logout = useAuthStore((state) => state.logout);
   const isMobileNavOpen = useUiStore((state) => state.isMobileNavOpen);
   const setMobileNavOpen = useUiStore((state) => state.setMobileNavOpen);
-  const mocksReady = useMocksReady();
+  const { isProtectedReady } = useAuthQueryReady();
 
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const { effectiveMobileNavOpen } = useMobileNavDrawerSync(
+    pathname,
+    isMobileNavOpen,
+    setMobileNavOpen,
+  );
 
   const notificationSummaryQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.notifications(user?.id ?? 'anonymous', { page: 1, limit: 1 }),
@@ -57,11 +62,8 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
           headers: user?.id ? { 'x-mock-user-id': user.id } : undefined,
         },
       ),
-    enabled:
-      mocksReady &&
-      authStatus === 'authenticated' &&
-      Boolean(user?.id) &&
-      unreadNotifications === undefined,
+    enabled: isProtectedReady && unreadNotifications === undefined,
+    staleTime: 60_000,
   });
 
   const resolvedUnreadCount =
@@ -82,12 +84,11 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
 
   const handleConfirmLogout = () => {
     void apiPost(API_ENDPOINTS.AUTH.LOGOUT).catch(() => undefined);
+    navigate(ROUTES.AUTH.LOGIN, { replace: true });
     logout();
     if (onLogout) {
       onLogout();
-      return;
     }
-    navigate(ROUTES.AUTH.LOGIN, { replace: true });
   };
 
   return (
@@ -238,7 +239,7 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
 
       {/* Mobile Navigation Drawer */}
       <AppDrawer
-        open={isMobileNavOpen}
+        open={effectiveMobileNavOpen}
         onOpenChange={setMobileNavOpen}
         placement="start"
         size="xs"

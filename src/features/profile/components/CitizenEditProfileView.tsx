@@ -73,9 +73,21 @@ export function CitizenEditProfileView() {
   const onSubmit = async (values: EditProfileValues) => {
     setSubmitError(null);
     try {
+      let encodedAvatarUrl: string | undefined;
+      const pickedFile = avatarFiles[0]?.file;
+      if (pickedFile) {
+        encodedAvatarUrl = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+          reader.onerror = () => reject(new Error('File read failed'));
+          reader.readAsDataURL(pickedFile);
+        });
+      }
+
       const response = await profileService.updateProfile(
         {
           ...values,
+          ...(encodedAvatarUrl ? { avatarUrl: encodedAvatarUrl } : {}),
           expectedVersion: user?.version,
         },
         user?.id,

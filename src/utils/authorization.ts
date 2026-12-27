@@ -125,6 +125,40 @@ export function canManageUserAccount(
   return false;
 }
 
+/**
+ * Checks whether an actor is authorized to read-view a target account in User Management.
+ * Matches directory read visibility (`GET /api/v1/users`) without granting write/mutation authority.
+ */
+export function canViewUserAccount(
+  actor: { id: string; role: UserRole; panchayatId?: string },
+  target: { id: string; role: UserRole; panchayatId?: string },
+): boolean {
+  if (!actor || !target) return false;
+  if (actor.id === target.id) return true;
+
+  if (actor.role === USER_ROLES.TAVQEN_ADMIN) {
+    return target.role !== USER_ROLES.CITIZEN;
+  }
+
+  if (actor.panchayatId && target.panchayatId && actor.panchayatId !== target.panchayatId) {
+    return false;
+  }
+
+  if (actor.role === USER_ROLES.SARPANCH) {
+    return (
+      target.role === USER_ROLES.UP_SARPANCH ||
+      target.role === USER_ROLES.SACHIV ||
+      target.role === USER_ROLES.SAHAYAK_SACHIV ||
+      target.role === USER_ROLES.PANCH ||
+      target.role === USER_ROLES.KOTWAR ||
+      target.role === USER_ROLES.GRS ||
+      target.role === USER_ROLES.MATE
+    );
+  }
+
+  return canManageUserAccount(actor, target);
+}
+
 export function canViewUserDirectory(
   actorRole: UserRole | null | undefined,
 ): boolean {

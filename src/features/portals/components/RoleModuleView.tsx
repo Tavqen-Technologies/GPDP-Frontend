@@ -12,7 +12,7 @@ import { TextField } from '@/components/forms/text-field';
 import { AppButton } from '@/components/ui/button';
 import { appToaster } from '@/components/feedback/toast';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { useMocksReady } from '@/mocks/MockProvider';
+import { useAuthQueryReady } from '@/hooks/useAuth';
 import { HEADER_GRADIENT_STYLE, ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 import type { AppLocale } from '@/types';
 import { KPIIcon } from '@/components/common/KPIIcon';
@@ -26,6 +26,14 @@ import {
   PortalSectionCard,
   PortalStatusBadge,
 } from './PortalPrimitives';
+import {
+  AttendanceHistoryAndReviewView,
+  DailyAttendanceView,
+  DailyWorkReportsView,
+  LabourDocumentsView,
+  LabourManagementView,
+  WorksitesListView,
+} from '@/features/workforce';
 import {
   AdminAuditLogsWidget,
   AdminModulesWidget,
@@ -50,6 +58,37 @@ const CREATION_ENABLED_MODULES = new Set([
   'tickets',
 ]);
 
+const WORKFORCE_MATE_SLUGS = new Set([
+  'works',
+  'assignments',
+  'labours',
+  'workers',
+  'attendance',
+  'attendance-history',
+  'documents',
+  'work-reports',
+  'progress',
+  'worksite-photos',
+  'evidence',
+]);
+
+const WORKFORCE_GRS_SLUGS = new Set([
+  'labours',
+  'workers',
+  'attendance',
+  'attendance-verification',
+  'documents',
+  'work-reports',
+  'progress',
+]);
+
+const WORKFORCE_SACHIV_SLUGS = new Set([
+  'labours',
+  'attendance',
+  'labour-documents',
+  'work-reports',
+]);
+
 export function RoleModuleView({
   roleSlug,
   moduleSlug,
@@ -58,10 +97,15 @@ export function RoleModuleView({
   moduleSlug: string;
 }) {
   const locale = useLocale() as AppLocale;
-  const mocksReady = useMocksReady();
+  const { mocksReady, isProtectedReady } = useAuthQueryReady();
   const queryClient = useQueryClient();
   const meta = getPortalMetaBySlug(roleSlug);
   const navConfig = meta.navItems.find((item) => item.moduleSlug === moduleSlug);
+
+  const isWorkforceOverride =
+    (roleSlug === 'mate' && WORKFORCE_MATE_SLUGS.has(moduleSlug)) ||
+    (roleSlug === 'grs' && WORKFORCE_GRS_SLUGS.has(moduleSlug)) ||
+    (roleSlug === 'sachiv' && WORKFORCE_SACHIV_SLUGS.has(moduleSlug));
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'PENDING' | 'PROGRESS' | 'DONE'>('ALL');
@@ -78,7 +122,7 @@ export function RoleModuleView({
   const moduleQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.portalModule(roleSlug, moduleSlug),
     queryFn: () => portalService.getModule(roleSlug, moduleSlug),
-    enabled: mocksReady,
+    enabled: isProtectedReady && !isWorkforceOverride,
   });
 
   const actionMutation = useMutation({
@@ -100,6 +144,47 @@ export function RoleModuleView({
       });
     },
   });
+
+  if (isWorkforceOverride) {
+    if (moduleSlug === 'labours' || moduleSlug === 'workers') {
+      return <LabourManagementView portalLabel={meta.portalName} />;
+    }
+    if (roleSlug === 'mate' && moduleSlug === 'attendance') {
+      return <DailyAttendanceView />;
+    }
+    if (
+      moduleSlug === 'attendance' ||
+      moduleSlug === 'attendance-history' ||
+      moduleSlug === 'attendance-verification'
+    ) {
+      return (
+        <AttendanceHistoryAndReviewView
+          portalLabel={meta.portalName}
+          heading={
+            roleSlug === 'mate'
+              ? { hi: 'उपस्थिति इतिहास व सुधार', en: 'Attendance History & Corrections' }
+              : { hi: 'उपस्थिति समीक्षा व सत्यापन', en: 'Attendance Verification & Reports' }
+          }
+        />
+      );
+    }
+    if (moduleSlug === 'documents' || moduleSlug === 'labour-documents') {
+      return <LabourDocumentsView portalLabel={meta.portalName} />;
+    }
+    if (moduleSlug === 'work-reports') {
+      return <DailyWorkReportsView portalLabel={meta.portalName} />;
+    }
+    return (
+      <WorksitesListView
+        portalLabel={meta.portalName}
+        title={
+          moduleSlug === 'worksite-photos' || moduleSlug === 'evidence'
+            ? { hi: 'कार्यस्थल फ़ोटो व प्रगति', en: 'Worksite Photos & Stage Media' }
+            : undefined
+        }
+      />
+    );
+  }
 
   if (!mocksReady || (moduleQuery.isLoading && !moduleQuery.data)) {
     return (

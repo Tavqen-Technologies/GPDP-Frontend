@@ -5,6 +5,7 @@ import { USER_ROLES } from '@/types';
 import { getMockDb, resolveRequestUser } from '../data/mock-db';
 import { INITIAL_PANCHAYATS, PANCHAYAT_VILLAGES } from '../data/panchayats';
 import { getIdentityMockDb } from '../data/users';
+import { getWorkforceMockDb, persistWorkforceMockDb } from '../data/workforce-db';
 import { applySimulationMode, resolveSimulationMode } from '../fixtures/simulation';
 import {
   apiPattern,
@@ -223,15 +224,17 @@ export const publicHandlers = [
     const body = (await request.json().catch(() => ({}))) as {
       fileName?: string;
       mimeType?: string;
+      contentType?: string;
       sizeBytes?: number;
     };
 
     const fileName = (body.fileName ?? 'attachment.jpg').trim();
-    const mimeType = (body.mimeType ?? 'image/jpeg').trim();
+    const mimeType = (body.contentType ?? body.mimeType ?? 'image/jpeg').trim();
     const sizeBytes = Number(body.sizeBytes ?? 0);
 
-    if (sizeBytes > 5 * 1024 * 1024) {
-      return jsonError(422, 'VALIDATION_ERROR', 'errors.api.validation', {
+    const maxBytes = mimeType.includes('pdf') ? 25 * 1024 * 1024 : 10 * 1024 * 1024;
+    if (sizeBytes > maxBytes) {
+      return jsonError(413, 'FILE_TOO_LARGE', 'errors.api.validation', {
         files: ['validation.fileTooLarge'],
       });
     }
@@ -247,29 +250,88 @@ export const publicHandlers = [
       previewUrl: `/assets/mock-upload/${mediaId}`,
     });
 
-    return jsonOk({ mediaId, uploadUrl, fileName });
+    const wfDb = getWorkforceMockDb();
+    wfDb.filesById[mediaId] = {
+      id: mediaId,
+      fileName,
+      mimeType,
+      sizeBytes,
+      status: 'PENDING',
+      previewUrl: `/assets/mock-upload/${mediaId}`,
+      uploadedBy: actor.id,
+      uploadedAt: new Date().toISOString(),
+    };
+
+    return jsonOk({
+      mediaId,
+      fileId: mediaId,
+      status: 'PENDING',
+      uploadUrl,
+      upload: {
+        url: uploadUrl,
+        method: 'PUT',
+        headers: { 'Content-Type': mimeType },
+      },
+      fileName,
+    });
   }),
 
-  http.put(apiPattern('/uploads/mock/:id'), async ({ params }) => {
+  http.put(apiPattern('/uploads/mock/:id'), async ({ params, request }) => {
     const id = getRouteParam(params, 'id', 0);
     const entry = uploadedMediaRegistry.get(id);
+    const wfDb = getWorkforceMockDb();
+    const wfFile = wfDb.filesById[id];
+
+    let dataUrlPreview: string | undefined;
+    try {
+      const buf = await request.arrayBuffer();
+      if (buf.byteLength > 0 && buf.byteLength <= 2 * 1024 * 1024) {
+        const mime = wfFile?.mimeType || entry?.mimeType || 'image/png';
+        const bytes = new Uint8Array(buf);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i += 1) {
+          binary += String.fromCharCode(bytes[i] ?? 0);
+        }
+        dataUrlPreview = `data:${mime};base64,${btoa(binary)}`;
+      }
+    } catch {
+      // Fallback to placeholder url if binary encoding unavailable
+    }
+
     if (entry) {
       entry.uploaded = true;
+      if (dataUrlPreview) entry.previewUrl = dataUrlPreview;
     }
-    return jsonOk({ mediaId: id, uploaded: true });
+    if (wfFile) {
+      if (dataUrlPreview) wfFile.previewUrl = dataUrlPreview;
+    }
+    return jsonOk({ mediaId: id, fileId: id, uploaded: true });
   }),
 
   http.post(apiPattern(API_ENDPOINTS.UPLOADS.COMPLETE), async ({ request }) => {
-    const body = (await request.json().catch(() => ({}))) as { mediaId?: string; previewUrl?: string };
-    const mediaId = body.mediaId ?? '';
+    const body = (await request.json().catch(() => ({}))) as {
+      mediaId?: string;
+      fileId?: string;
+      previewUrl?: string;
+    };
+    const mediaId = body.fileId ?? body.mediaId ?? '';
     const entry = uploadedMediaRegistry.get(mediaId);
     if (entry) {
       entry.uploaded = true;
       if (body.previewUrl) entry.previewUrl = body.previewUrl;
     }
+    const wfDb = getWorkforceMockDb();
+    const wfFile = wfDb.filesById[mediaId];
+    if (wfFile) {
+      wfFile.status = 'READY';
+      if (body.previewUrl) wfFile.previewUrl = body.previewUrl;
+      await persistWorkforceMockDb();
+    }
     return jsonOk({
       mediaId,
-      url: entry?.previewUrl ?? body.previewUrl ?? `/assets/mock-upload/${mediaId}`,
+      fileId: mediaId,
+      status: 'READY',
+      url: wfFile?.previewUrl ?? entry?.previewUrl ?? body.previewUrl ?? `/assets/mock-upload/${mediaId}`,
       verified: true,
     });
   }),

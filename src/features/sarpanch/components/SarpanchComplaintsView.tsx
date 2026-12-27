@@ -429,7 +429,7 @@ export function SarpanchComplaintDetailView({ id }: { id: string }) {
       void queryClient.invalidateQueries({
         queryKey: QUERY_KEYS.userScoped.sarpanchComplaintDetail(id),
       });
-      void queryClient.invalidateQueries({ queryKey: ['sarpanch'] });
+      void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'sarpanch'] });
       notify.success({
         title: locale === 'hi' ? 'सचिव को फॉलो-अप निर्देश भेजा गया' : 'Follow-up instruction sent',
       });

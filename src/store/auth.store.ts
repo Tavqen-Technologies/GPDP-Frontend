@@ -20,9 +20,7 @@ interface AuthState {
   clearSession: () => void;
 }
 
-const DEFAULT_AUTH_INITIALIZED =
-  typeof process !== 'undefined' &&
-  (process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST));
+const DEFAULT_AUTH_INITIALIZED = import.meta.env.MODE === 'test';
 
 const INITIAL_AUTH_STATE = {
   user: null,

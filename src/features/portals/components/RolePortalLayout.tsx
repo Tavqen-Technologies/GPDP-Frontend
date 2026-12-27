@@ -15,8 +15,8 @@ import { ROUTES } from '@/config/routes.config';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { apiPost } from '@/services/api/request';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { useMocksReady } from '@/mocks/MockProvider';
 import { useAuthStore, useUiStore } from '@/store';
+import { useAuthQueryReady, useMobileNavDrawerSync } from '@/hooks';
 import { ICON_SIZES, ICON_STROKE_WIDTH, JIVNARA_SHADOWS, TRANSLUCENT_SURFACES } from '@/theme';
 import type { AppLocale } from '@/types';
 import { getPortalMetaBySlug } from '../role-metadata';
@@ -46,12 +46,17 @@ export function RolePortalLayout({
   const navigate = useNavigate();
   const locale = useLocale() as AppLocale;
   const tApp = useTranslations('app');
-  const mocksReady = useMocksReady();
+  const { isProtectedReady } = useAuthQueryReady();
   const user = useAuthStore((state) => state.user);
   const clearSession = useAuthStore((state) => state.clearSession);
   const { isSidebarOpen, toggleSidebar, isMobileNavOpen, setMobileNavOpen } = useUiStore();
   const [logoutOpen, setLogoutOpen] = useState(false);
   const mainScrollRef = useRef<HTMLDivElement>(null);
+  const { effectiveMobileNavOpen, triggerRef: mobileMenuTriggerRef } = useMobileNavDrawerSync(
+    pathname,
+    isMobileNavOpen,
+    setMobileNavOpen,
+  );
 
   const meta = getPortalMetaBySlug(roleSlug);
 
@@ -64,13 +69,15 @@ export function RolePortalLayout({
   const notificationsQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.portalNotifications(roleSlug),
     queryFn: () => portalService.getNotifications(roleSlug),
-    enabled: mocksReady,
+    enabled: isProtectedReady,
+    staleTime: 60_000,
   });
 
   const profileQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug),
     queryFn: () => portalService.getProfile(roleSlug),
-    enabled: mocksReady,
+    enabled: isProtectedReady,
+    staleTime: 60_000,
   });
 
   const unreadCount = notificationsQuery.data?.unreadCount ?? 0;
@@ -86,9 +93,9 @@ export function RolePortalLayout({
 
   const handleConfirmLogout = () => {
     void apiPost(API_ENDPOINTS.AUTH.LOGOUT).catch(() => undefined);
-    clearSession();
     setLogoutOpen(false);
     navigate(ROUTES.AUTH.LOGIN, { replace: true });
+    clearSession();
   };
 
   return (
@@ -113,7 +120,8 @@ export function RolePortalLayout({
         bg="#FFFFFF"
         borderRightWidth="1px"
         borderColor="#E7EDF3"
-        transition="width 180ms ease"
+        overflow="hidden"
+        transition="width 220ms cubic-bezier(0.2, 0.8, 0.2, 1)"
       >
         <Flex
           h="70px"
@@ -244,45 +252,53 @@ export function RolePortalLayout({
         >
           <Flex h="full" alignItems="center" justifyContent="space-between" gap="3">
             <HStack gap="2.5" minW="0">
-              <Box display={{ base: 'inline-flex', lg: 'none' }} asChild>
+              <Box
+                asChild
+                display={{ base: 'inline-flex', lg: 'none' }}
+                alignItems="center"
+                justifyContent="center"
+                w="40px"
+                h="40px"
+                borderRadius="12px"
+                borderWidth="1px"
+                borderColor="#DCE5EE"
+                bg="#EBF2F9"
+                color="#0F3D6E"
+                cursor="pointer"
+                flexShrink={0}
+              >
                 <button
+                  ref={mobileMenuTriggerRef}
                   type="button"
                   aria-label={locale === 'hi' ? 'मेनू खोलें' : 'Open menu'}
+                  aria-expanded={effectiveMobileNavOpen}
                   onClick={() => setMobileNavOpen(true)}
-                  style={{
-                    width: '44px',
-                    height: '44px',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderRadius: '12px',
-                    border: '1px solid #DCE5EE',
-                    background: '#EBF2F9',
-                    color: '#0F3D6E',
-                    cursor: 'pointer',
-                  }}
                 >
                   <MenuIcon size={20} strokeWidth={ICON_STROKE_WIDTH} />
                 </button>
               </Box>
 
-              <Box display={{ base: 'none', lg: 'inline-flex' }} asChild>
+              <Box
+                asChild
+                display={{ base: 'none', lg: 'inline-flex' }}
+                alignItems="center"
+                justifyContent="center"
+                w="36px"
+                h="36px"
+                borderRadius="12px"
+                borderWidth="1px"
+                borderColor="#DCE5EE"
+                bg="#EBF2F9"
+                color="#0F3D6E"
+                cursor="pointer"
+                flexShrink={0}
+                _hover={{ bg: '#DCE8F5' }}
+              >
                 <button
                   type="button"
                   aria-label={isSidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+                  aria-expanded={isSidebarOpen}
                   onClick={toggleSidebar}
-                  style={{
-                    width: '36px',
-                    height: '36px',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderRadius: '12px',
-                    border: '1px solid #DCE5EE',
-                    background: '#EBF2F9',
-                    color: '#0F3D6E',
-                    cursor: 'pointer',
-                  }}
                 >
                   {isSidebarOpen ? (
                     <LuPanelLeftClose size={18} strokeWidth={ICON_STROKE_WIDTH} />
@@ -318,7 +334,11 @@ export function RolePortalLayout({
               />
               <ProfileMenu
                 userName={user?.fullName ?? meta.title[locale]}
-                userAvatarUrl={profileQuery.data?.profile.profileImageUrl}
+                userAvatarUrl={
+                  profileQuery.data !== undefined
+                    ? profileQuery.data.profile.profileImageUrl
+                    : user?.avatarUrl
+                }
                 roleLabel={meta.title[locale]}
                 onOpenProfile={() => navigate(meta.profileRoute)}
                 onOpenPreferences={() => navigate(meta.settingsRoute)}
@@ -374,9 +394,13 @@ export function RolePortalLayout({
 
       {/* Mobile Navigation Drawer */}
       <AppDrawer
-        open={isMobileNavOpen}
+        open={effectiveMobileNavOpen}
         onOpenChange={(open) => setMobileNavOpen(open)}
+        placement="start"
+        size="xs"
         title={meta.portalName[locale]}
+        closeLabel={locale === 'hi' ? 'बंद करें' : 'Close menu'}
+        finalFocusEl={() => mobileMenuTriggerRef.current}
       >
         <Stack gap="1.5">
           {sidebarItems.map((item) => {
