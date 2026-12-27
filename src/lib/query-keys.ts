@@ -92,5 +92,19 @@ export const QUERY_KEYS = {
       ['user-scoped', 'portals', roleSlug, 'notifications'] as const,
     portalProfile: (roleSlug: string) => ['user-scoped', 'portals', roleSlug, 'profile'] as const,
     portalSettings: (roleSlug: string) => ['user-scoped', 'portals', roleSlug, 'settings'] as const,
+    workforceDashboard: (actorId: string) =>
+      ['user-scoped', 'workforce', 'dashboard', actorId] as const,
+    workforceProjects: (actorId: string) =>
+      ['user-scoped', 'workforce', 'projects', actorId] as const,
+    workforceLabours: (filters?: Record<string, unknown>) =>
+      ['user-scoped', 'workforce', 'labours', filters ?? {}] as const,
+    workforceLabourDetail: (id: string) =>
+      ['user-scoped', 'workforce', 'labours', 'detail', id] as const,
+    workforceAttendance: (filters?: Record<string, unknown>) =>
+      ['user-scoped', 'workforce', 'attendance', filters ?? {}] as const,
+    workforceDocuments: (filters?: Record<string, unknown>) =>
+      ['user-scoped', 'workforce', 'documents', filters ?? {}] as const,
+    workforceWorkReports: (filters?: Record<string, unknown>) =>
+      ['user-scoped', 'workforce', 'work-reports', filters ?? {}] as const,
   },
 } as const;

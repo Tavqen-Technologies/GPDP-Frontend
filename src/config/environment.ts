@@ -1,15 +1,10 @@
 import { z } from 'zod';
 
 const viteEnv = (import.meta as unknown as { env?: Record<string, string | boolean | undefined> }).env ?? {};
-const nodeEnv = typeof process !== 'undefined' ? process.env : {};
 
-function readPublicEnv(viteKey: string, legacyKey?: string): string | undefined {
+function readPublicEnv(viteKey: string): string | undefined {
   const rawVite = viteEnv[viteKey];
   if (typeof rawVite === 'string' && rawVite.length > 0) return rawVite;
-  if (legacyKey) {
-    const rawLegacy = nodeEnv[legacyKey];
-    if (typeof rawLegacy === 'string' && rawLegacy.length > 0) return rawLegacy;
-  }
   return undefined;
 }
 
@@ -27,17 +22,16 @@ const publicEnvSchema = z.object({
 });
 
 const modeValue =
-  readPublicEnv('VITE_APP_ENV', 'NEXT_PUBLIC_APP_ENV') ??
-  (viteEnv.PROD === true || nodeEnv.NODE_ENV === 'production' ? 'production' : 'development');
+  readPublicEnv('VITE_APP_ENV') ?? (viteEnv.PROD === true ? 'production' : 'development');
 
 const parsedEnv = publicEnvSchema.safeParse({
-  VITE_APP_NAME: readPublicEnv('VITE_APP_NAME', 'NEXT_PUBLIC_APP_NAME'),
+  VITE_APP_NAME: readPublicEnv('VITE_APP_NAME'),
   VITE_APP_ENV: modeValue,
-  VITE_APP_URL: readPublicEnv('VITE_APP_URL', 'NEXT_PUBLIC_APP_URL'),
-  VITE_API_BASE_URL: readPublicEnv('VITE_API_BASE_URL', 'NEXT_PUBLIC_API_BASE_URL'),
-  VITE_API_MODE: readPublicEnv('VITE_API_MODE', 'NEXT_PUBLIC_API_MODE'),
-  VITE_DEFAULT_LOCALE: readPublicEnv('VITE_DEFAULT_LOCALE', 'NEXT_PUBLIC_DEFAULT_LOCALE'),
-  VITE_ENABLE_MOCKS: readPublicEnv('VITE_ENABLE_MOCKS', 'NEXT_PUBLIC_ENABLE_MOCKS'),
+  VITE_APP_URL: readPublicEnv('VITE_APP_URL'),
+  VITE_API_BASE_URL: readPublicEnv('VITE_API_BASE_URL'),
+  VITE_API_MODE: readPublicEnv('VITE_API_MODE'),
+  VITE_DEFAULT_LOCALE: readPublicEnv('VITE_DEFAULT_LOCALE'),
+  VITE_ENABLE_MOCKS: readPublicEnv('VITE_ENABLE_MOCKS'),
 });
 
 if (!parsedEnv.success) {

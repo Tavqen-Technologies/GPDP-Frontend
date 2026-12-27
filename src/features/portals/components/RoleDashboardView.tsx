@@ -18,6 +18,7 @@ import type { AppLocale } from '@/types';
 import { getPortalMetaBySlug } from '../role-metadata';
 import { portalService } from '../services/portal.service';
 import type { PortalRoleSlug } from '../types';
+import { MateDashboardView, WorkforceDashboardSummarySection } from '@/features/workforce';
 import {
   PortalAlertStrip,
   PortalBarChart,
@@ -36,8 +37,12 @@ export function RoleDashboardView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
   const dashboardQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.portalDashboard(roleSlug),
     queryFn: () => portalService.getDashboard(roleSlug),
-    enabled: mocksReady,
+    enabled: mocksReady && roleSlug !== 'mate',
   });
+
+  if (roleSlug === 'mate') {
+    return <MateDashboardView />;
+  }
 
   if (!mocksReady || (dashboardQuery.isLoading && !dashboardQuery.data)) {
     return <DashboardSkeleton />;
@@ -294,6 +299,11 @@ export function RoleDashboardView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
           />
         </Stack>
       </Grid>
+
+      {/* GRS / Sachiv Cross-Role Workforce, Attendance & Daily Work Reports Overview */}
+      {roleSlug === 'grs' || roleSlug === 'sachiv' ? (
+        <WorkforceDashboardSummarySection portal={roleSlug} />
+      ) : null}
 
       {/* Cross-Role Activity Stream */}
       <PortalSectionCard

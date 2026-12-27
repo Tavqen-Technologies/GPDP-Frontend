@@ -1,6 +1,6 @@
 import { Badge, Box, Flex, HStack, Stack, Text, Tooltip } from '@chakra-ui/react';
 import { useQuery } from '@tanstack/react-query';
-import { LuChartBar, LuBell, LuSquareCheck, LuFileWarning, LuHammer, LuLayoutDashboard, LuLogOut, LuMapPin, LuMegaphone, LuMenu as MenuIcon, LuPanelLeftClose, LuPanelLeftOpen, LuUser, LuUsers, LuWallet } from 'react-icons/lu';
+import { LuChartBar, LuBell, LuClipboardCheck, LuFileCheck, LuFileText, LuSquareCheck, LuFileWarning, LuHammer, LuLayoutDashboard, LuLogOut, LuMapPin, LuMegaphone, LuMenu as MenuIcon, LuPanelLeftClose, LuPanelLeftOpen, LuUser, LuUsers, LuWallet } from 'react-icons/lu';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
@@ -64,6 +64,41 @@ const SARPANCH_SIDEBAR_ITEMS: readonly SarpanchNavItem[] = [
     labelHi: 'विकास कार्य',
     labelEn: 'Development Works',
     icon: LuHammer,
+  },
+  {
+    id: 'labours',
+    href: ROUTES.SARPANCH.LABOURS,
+    labelHi: 'श्रमिक अवलोकन',
+    labelEn: 'Labour Overview',
+    icon: LuUsers,
+  },
+  {
+    id: 'attendance',
+    href: ROUTES.SARPANCH.ATTENDANCE,
+    labelHi: 'उपस्थिति रिपोर्ट',
+    labelEn: 'Attendance Reports',
+    icon: LuClipboardCheck,
+  },
+  {
+    id: 'worksite-monitoring',
+    href: ROUTES.SARPANCH.WORKSITE_MONITORING,
+    labelHi: 'कार्यस्थल निगरानी',
+    labelEn: 'Worksite Monitoring',
+    icon: LuHammer,
+  },
+  {
+    id: 'labour-documents',
+    href: ROUTES.SARPANCH.LABOUR_DOCUMENTS,
+    labelHi: 'श्रमिक दस्तावेज़',
+    labelEn: 'Labour Document Status',
+    icon: LuFileText,
+  },
+  {
+    id: 'work-reports',
+    href: ROUTES.SARPANCH.WORK_REPORTS,
+    labelHi: 'दैनिक कार्य रिपोर्ट',
+    labelEn: 'Daily Work Reports',
+    icon: LuFileCheck,
   },
   {
     id: 'budget',
