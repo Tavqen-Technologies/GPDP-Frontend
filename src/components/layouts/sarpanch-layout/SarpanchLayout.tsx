@@ -194,6 +194,12 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
     enabled: mocksReady,
   });
 
+  const profileQuery = useQuery({
+    queryKey: QUERY_KEYS.userScoped.sarpanchProfile,
+    queryFn: () => sarpanchService.getProfile(),
+    enabled: mocksReady,
+  });
+
   const unreadCount = notifQuery.data?.unreadCount ?? 3;
   const village = APP_CONFIG.activeVillage;
   const currentYear = new Date().getFullYear();
@@ -602,6 +608,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
               <ProfileMenu
                 portalTheme="citizen"
                 userName={user?.fullName ?? 'कमला देवी उइके'}
+                userAvatarUrl={profileQuery.data?.profileImageUrl}
                 roleLabel={locale === 'hi' ? 'सरपंच पोर्टल' : 'Sarpanch Portal'}
                 onOpenProfile={() => navigate(ROUTES.SARPANCH.PROFILE)}
                 onOpenPreferences={() => navigate(ROUTES.SARPANCH.SETTINGS)}

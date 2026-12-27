@@ -281,12 +281,38 @@ export function ProfileMenu({
             minW="210px"
             zIndex="1500"
           >
-            {roleLabel ? (
-              <Box px="3" py="1.5" borderBottomWidth="1px" borderColor="border.default" mb="1">
-                <Text textStyle="caption" color="fg.muted">
-                  {roleLabel}
-                </Text>
-              </Box>
+            {roleLabel || userName ? (
+              <HStack
+                gap="2.5"
+                px="3"
+                py="2"
+                borderBottomWidth="1px"
+                borderColor="border.default"
+                mb="1"
+              >
+                <RepresentativeAvatar
+                  src={userAvatarUrl}
+                  name={userName ?? tNav('profile')}
+                  initials={initials}
+                  size="32px"
+                  bg="#EAF2F8"
+                  color="#12365B"
+                  borderColor="#CBD5E1"
+                  fontSize="11px"
+                />
+                <Stack gap="0" minW="0">
+                  {userName ? (
+                    <Text textStyle="bodySmall" fontWeight="700" color="#12365B" truncate>
+                      {userName}
+                    </Text>
+                  ) : null}
+                  {roleLabel ? (
+                    <Text textStyle="caption" color="fg.muted" truncate>
+                      {roleLabel}
+                    </Text>
+                  ) : null}
+                </Stack>
+              </HStack>
             ) : null}
             <Menu.Item value="profile" onClick={onOpenProfile}>
               <HStack gap="2">

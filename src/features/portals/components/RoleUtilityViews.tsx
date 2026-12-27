@@ -117,6 +117,16 @@ export function RoleNotificationsView({ roleSlug }: { roleSlug: PortalRoleSlug }
   );
 }
 
+const PHOTO_UPLOAD_ENABLED_ROLES = new Set<PortalRoleSlug>([
+  'sachiv',
+  'sahayak-sachiv',
+  'up-sarpanch',
+  'panch',
+  'kotwar',
+  'grs',
+  'mate',
+]);
+
 export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
   const locale = useLocale() as AppLocale;
   const mocksReady = useMocksReady();
@@ -149,6 +159,7 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug) });
       void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
       void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.public.village });
       appToaster.create({
         type: 'success',
         title: locale === 'hi' ? 'प्रोफ़ाइल फ़ोटो अपडेट हो गई।' : 'Profile photo updated.',
@@ -162,6 +173,7 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug) });
       void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
       void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.public.village });
       appToaster.create({
         type: 'success',
         title: locale === 'hi' ? 'प्रोफ़ाइल फ़ोटो हटा दी गई।' : 'Profile photo removed.',
@@ -205,7 +217,7 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
             </Stack>
           </HStack>
 
-          {(roleSlug === 'sachiv' || roleSlug === 'sahayak-sachiv') ? (
+          {PHOTO_UPLOAD_ENABLED_ROLES.has(roleSlug) ? (
             <ProfilePhotoUploader
               locale={locale}
               name={p.fullName}

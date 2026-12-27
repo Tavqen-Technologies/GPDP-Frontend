@@ -1,6 +1,7 @@
 import { Box, HStack, Stack, Text } from '@chakra-ui/react';
 import { type ChangeEvent, useEffect, useId, useRef, useState } from 'react';
 import { LuCamera, LuCheck, LuTrash2, LuX } from 'react-icons/lu';
+import { ProgressBar } from '@/components/data-display/progress-bar';
 import { AppButton } from '@/components/ui/button';
 import {
   PROFILE_PHOTO_ALLOWED_MIME_TYPES,
@@ -41,6 +42,17 @@ export function ProfilePhotoUploader({
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number>(0);
+
+  useEffect(() => {
+    if (!isUploading) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setUploadProgress((prev) => (prev >= 90 ? 90 : prev + 18));
+    }, 80);
+    return () => window.clearInterval(timer);
+  }, [isUploading]);
 
   useEffect(() => {
     return () => {
@@ -93,10 +105,13 @@ export function ProfilePhotoUploader({
   const handleConfirmUpload = async () => {
     if (!pendingFile) return;
     setErrorMessage(null);
+    setUploadProgress(25);
     try {
       await onUpload(pendingFile);
+      setUploadProgress(100);
       clearPending();
     } catch {
+      setUploadProgress(0);
       setErrorMessage(
         locale === 'hi'
           ? 'प्रोफ़ाइल फ़ोटो अपलोड नहीं हो सकी। कृपया पुनः प्रयास करें।'
@@ -157,9 +172,15 @@ export function ProfilePhotoUploader({
           </Text>
           <Text fontSize="0.75rem" color="#667085" lineHeight="1.45">
             {locale === 'hi'
-              ? 'JPEG, PNG या WebP (अधिकतम 2 MB)। यह फ़ोटो होम पेज पर प्रदर्शित होगी।'
-              : 'JPEG, PNG, or WebP (max 2 MB). This photo appears on the Home Page.'}
+              ? 'JPEG, PNG या WebP (अधिकतम 2 MB)। यह फ़ोटो आपके डैशबोर्ड और पंचायत निर्देशिका में प्रदर्शित होगी।'
+              : 'JPEG, PNG, or WebP (max 2 MB). This photo appears in your dashboard and Panchayat directory.'}
           </Text>
+
+          {isUploading ? (
+            <Box pt="1" aria-label={locale === 'hi' ? 'अपलोड प्रगति' : 'Upload progress'}>
+              <ProgressBar value={uploadProgress} size="sm" showPercentage />
+            </Box>
+          ) : null}
 
           {pendingFile ? (
             <HStack gap="2" flexWrap="wrap" pt="1">

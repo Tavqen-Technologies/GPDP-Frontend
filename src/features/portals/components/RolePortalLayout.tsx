@@ -67,6 +67,12 @@ export function RolePortalLayout({
     enabled: mocksReady,
   });
 
+  const profileQuery = useQuery({
+    queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug),
+    queryFn: () => portalService.getProfile(roleSlug),
+    enabled: mocksReady,
+  });
+
   const unreadCount = notificationsQuery.data?.unreadCount ?? 0;
   const sidebarItems = meta.navItems;
   const bottomNavItems = sidebarItems.filter((item) => meta.mobileBottomNavIds.includes(item.id));
@@ -312,6 +318,7 @@ export function RolePortalLayout({
               />
               <ProfileMenu
                 userName={user?.fullName ?? meta.title[locale]}
+                userAvatarUrl={profileQuery.data?.profile.profileImageUrl}
                 roleLabel={meta.title[locale]}
                 onOpenProfile={() => navigate(meta.profileRoute)}
                 onOpenPreferences={() => navigate(meta.settingsRoute)}

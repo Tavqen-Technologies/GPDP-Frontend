@@ -376,41 +376,53 @@ export function MembersDirectoryView() {
                       bg={isOwnWard ? '#FFF3E5' : '#FFFFFF'}
                       boxShadow="0 2px 6px rgba(18, 54, 91, 0.04)"
                     >
-                      <Stack gap="2">
-                        <HStack gap="2" flexWrap="wrap">
-                          <Badge
-                            bg={isOwnWard ? '#E87919' : '#EAF2F8'}
-                            color={isOwnWard ? '#FFFFFF' : '#12365B'}
-                            size="sm"
-                            borderRadius="full"
-                            px="2.5"
-                            fontWeight="700"
-                          >
-                            {ward.name[locale]}
-                          </Badge>
-                          {isOwnWard ? (
+                      <HStack justifyContent="space-between" alignItems="center" gap="3">
+                        <Stack gap="1.5" minW="0" flex="1">
+                          <HStack gap="2" flexWrap="wrap">
                             <Badge
-                              bg="#FFFFFF"
-                              color="#C9610D"
-                              borderWidth="1px"
-                              borderColor="#F5D0AD"
+                              bg={isOwnWard ? '#E87919' : '#EAF2F8'}
+                              color={isOwnWard ? '#FFFFFF' : '#12365B'}
                               size="sm"
                               borderRadius="full"
-                              px="2"
+                              px="2.5"
                               fontWeight="700"
                             >
-                              {locale === 'hi' ? 'आपका वार्ड' : 'Your Ward'}
+                              {ward.name[locale]}
                             </Badge>
-                          ) : null}
-                        </HStack>
+                            {isOwnWard ? (
+                              <Badge
+                                bg="#FFFFFF"
+                                color="#C9610D"
+                                borderWidth="1px"
+                                borderColor="#F5D0AD"
+                                size="sm"
+                                borderRadius="full"
+                                px="2"
+                                fontWeight="700"
+                              >
+                                {locale === 'hi' ? 'आपका वार्ड' : 'Your Ward'}
+                              </Badge>
+                            ) : null}
+                          </HStack>
 
-                        <Text fontSize="0.96875rem" fontWeight="700" color="#12365B">
-                          {ward.panchName}
-                        </Text>
-                        <Text fontSize="0.75rem" color="#667085">
-                          {locale === 'hi' ? 'क्षेत्र' : 'Area'}: {ward.name[locale]}
-                        </Text>
-                      </Stack>
+                          <Text fontSize="0.96875rem" fontWeight="700" color="#12365B">
+                            {ward.panchName}
+                          </Text>
+                          <Text fontSize="0.75rem" color="#667085">
+                            {locale === 'hi' ? 'क्षेत्र' : 'Area'}: {ward.name[locale]}
+                          </Text>
+                        </Stack>
+
+                        <RepresentativeAvatar
+                          src={ward.panchPhotoUrl}
+                          name={ward.panchName}
+                          size="46px"
+                          bg={isOwnWard ? '#FFFFFF' : '#EAF2F8'}
+                          color="#12365B"
+                          borderColor={isOwnWard ? '#F5D0AD' : '#E2E8F0'}
+                          fontSize="0.875rem"
+                        />
+                      </HStack>
                     </Box>
                   );
                 })}

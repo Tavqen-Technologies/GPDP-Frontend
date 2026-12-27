@@ -3,7 +3,10 @@ import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { USER_ROLES } from '@/types';
 import { getMockDb, resolveRequestUser } from '../data/mock-db';
 import { applySimulationMode, resolveSimulationMode } from '../fixtures/simulation';
-import { enrichMemberWithStoredPhoto } from '../persistence/profile-photo-store';
+import {
+  enrichMemberWithStoredPhoto,
+  getStoredRepresentativePhoto,
+} from '../persistence/profile-photo-store';
 import { apiPattern, jsonError, jsonOk } from '../utils/mock-helpers';
 
 export const citizenHandlers = [
@@ -143,9 +146,24 @@ export const citizenHandlers = [
     }
 
     const db = getMockDb();
+    const enrichedWards = db.wards.map((ward) => {
+      const matchingMember = db.members.find(
+        (m) => m.role === USER_ROLES.PANCH && m.wardNumber === ward.wardNumber,
+      );
+      if (!matchingMember) {
+        return ward;
+      }
+      const storedPhoto = getStoredRepresentativePhoto(db.village.id, USER_ROLES.PANCH);
+      return {
+        ...ward,
+        panchName: matchingMember.fullName,
+        panchPhotoUrl: storedPhoto ?? matchingMember.profileImageUrl ?? null,
+      };
+    });
+
     return jsonOk({
       village: db.village,
-      wards: db.wards,
+      wards: enrichedWards,
     });
   }),
 ];

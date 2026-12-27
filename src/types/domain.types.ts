@@ -100,6 +100,7 @@ export interface Ward {
   households: number;
   population: number;
   panchName: string;
+  panchPhotoUrl?: string | null;
 }
 
 export interface PanchayatMember {
