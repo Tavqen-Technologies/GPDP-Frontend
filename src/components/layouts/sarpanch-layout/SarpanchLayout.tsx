@@ -14,7 +14,8 @@ import { sarpanchService } from '@/features/sarpanch/services/sarpanch.service';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { apiPost } from '@/services/api/request';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { useMocksReady } from '@/mocks/MockProvider';
+import { useMobileNavDrawerSync } from '@/hooks';
+import { useAuthQueryReady } from '@/hooks/useAuth';
 import { useAuthStore, useUiStore } from '@/store';
 import { ICON_SIZES, ICON_STROKE_WIDTH, JIVNARA_SHADOWS, TRANSLUCENT_SURFACES } from '@/theme';
 import type { AppLocale } from '@/types';
@@ -211,10 +212,15 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
   const toggleSidebar = useUiStore((state) => state.toggleSidebar);
   const isMobileNavOpen = useUiStore((state) => state.isMobileNavOpen);
   const setMobileNavOpen = useUiStore((state) => state.setMobileNavOpen);
-  const mocksReady = useMocksReady();
+  const { isProtectedReady } = useAuthQueryReady();
 
   const [logoutOpen, setLogoutOpen] = useState(false);
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
+  const { effectiveMobileNavOpen, triggerRef: mobileMenuTriggerRef } = useMobileNavDrawerSync(
+    pathname,
+    isMobileNavOpen,
+    setMobileNavOpen,
+  );
 
   // Reset scroll ONLY when switching between dashboard routes (not filter/state changes)
   useEffect(() => {
@@ -226,7 +232,8 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
   const notifQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.sarpanchNotifications('SUMMARY'),
     queryFn: () => sarpanchService.getNotifications('ALL'),
-    enabled: mocksReady,
+    enabled: isProtectedReady,
+    staleTime: 60_000,
   });
 
   const unreadCount = notifQuery.data?.unreadCount ?? 3;
@@ -236,8 +243,8 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
 
   const handleConfirmLogout = () => {
     void apiPost(API_ENDPOINTS.AUTH.LOGOUT).catch(() => undefined);
-    logout();
     navigate(ROUTES.AUTH.LOGIN, { replace: true });
+    logout();
   };
 
   const renderSidebarLinks = (collapsed: boolean, onNavigate?: () => void) => (
@@ -545,8 +552,10 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
                 flexShrink={0}
               >
                 <button
+                  ref={mobileMenuTriggerRef}
                   type="button"
                   aria-label={tNav('openMenu')}
+                  aria-expanded={effectiveMobileNavOpen}
                   onClick={() => setMobileNavOpen(true)}
                 >
                   <MenuIcon size={ICON_SIZES.md} strokeWidth={ICON_STROKE_WIDTH} />
@@ -637,6 +646,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
               <ProfileMenu
                 portalTheme="citizen"
                 userName={user?.fullName ?? 'कमला देवी उइके'}
+                userAvatarUrl={user?.avatarUrl}
                 roleLabel={locale === 'hi' ? 'सरपंच पोर्टल' : 'Sarpanch Portal'}
                 onOpenProfile={() => navigate(ROUTES.SARPANCH.PROFILE)}
                 onOpenPreferences={() => navigate(ROUTES.SARPANCH.SETTINGS)}
@@ -659,7 +669,6 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
           overflowX="hidden"
           display="flex"
           flexDirection="column"
-          style={{ scrollBehavior: 'smooth' }}
         >
           <Box
             w="full"
@@ -809,7 +818,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
 
       {/* Mobile Navigation Drawer */}
       <AppDrawer
-        open={isMobileNavOpen}
+        open={effectiveMobileNavOpen}
         onOpenChange={setMobileNavOpen}
         placement="start"
         size="xs"
@@ -817,6 +826,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
         title={village.name[locale]}
         description={locale === 'hi' ? 'सरपंच पोर्टल मेनू' : 'Sarpanch Portal Menu'}
         closeLabel={tCommon('close')}
+        finalFocusEl={() => mobileMenuTriggerRef.current}
       >
         <Stack gap="4">
           <HStack

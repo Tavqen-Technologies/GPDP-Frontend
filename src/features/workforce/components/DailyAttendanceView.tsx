@@ -14,7 +14,7 @@ import { TextField } from '@/components/forms/text-field';
 import { AppButton } from '@/components/ui/button';
 import { useLocale } from '@/i18n/I18nContext';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { useMocksReady } from '@/mocks/MockProvider';
+import { useAuthQueryReady } from '@/hooks/useAuth';
 import { AppApiError } from '@/services/api/errors';
 import { HEADER_GRADIENT_STYLE, ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 import type { AppLocale } from '@/types';
@@ -25,7 +25,7 @@ import type { AttendanceMark } from '../types';
 export function DailyAttendanceView() {
   const locale = useLocale() as AppLocale;
   const navigate = useNavigate();
-  const mocksReady = useMocksReady();
+  const { isProtectedReady } = useAuthQueryReady();
   const queryClient = useQueryClient();
 
   const todayIst = useMemo(() => getTodayIstIso(), []);
@@ -42,7 +42,7 @@ export function DailyAttendanceView() {
   const projectsQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.workforceProjects('mate-attendance'),
     queryFn: () => workforceService.getProjects(),
-    enabled: mocksReady,
+    enabled: isProtectedReady,
   });
 
   const projects = (projectsQuery.data?.items ?? []).filter((p) => p.status !== 'COMPLETED');
@@ -55,7 +55,7 @@ export function DailyAttendanceView() {
       status: 'ACTIVE',
     }),
     queryFn: () => workforceService.getLabours({ projectId: activeProjectId, status: 'ACTIVE' }),
-    enabled: mocksReady && Boolean(activeProjectId),
+    enabled: isProtectedReady && Boolean(activeProjectId),
   });
 
   const assignedLabours = laboursQuery.data?.items ?? [];

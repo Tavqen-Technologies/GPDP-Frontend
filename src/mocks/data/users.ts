@@ -339,6 +339,19 @@ export async function hydrateIdentityMockDb(): Promise<IdentityMockDbState> {
   const persisted = await loadPersistedIdentityState<IdentityMockDbState>();
   if (persisted && persisted.version === IDENTITY_STORE_VERSION && persisted.seeded) {
     identityDb = persisted;
+    // Sync newly added canonical role permissions onto persisted accounts without discarding custom users
+    let permissionsUpgraded = false;
+    for (const u of identityDb.users) {
+      const canonical = getCanonicalRolePermissions(u.role);
+      const existing = new Set(u.permissions ?? []);
+      if (canonical.some((perm) => !existing.has(perm))) {
+        u.permissions = Array.from(new Set([...existing, ...canonical]));
+        permissionsUpgraded = true;
+      }
+    }
+    if (permissionsUpgraded) {
+      await savePersistedIdentityState(identityDb);
+    }
   } else {
     identityDb = createInitialIdentityState();
     await savePersistedIdentityState(identityDb);
@@ -401,6 +414,7 @@ export function sanitizeUserForClient(user: User): User {
     wardScope: user.wardScope ?? 'ALL',
     designation: user.designation,
     address: user.address,
+    avatarUrl: user.avatarUrl,
     preferredLocale: user.preferredLocale,
     isProfileComplete: user.isProfileComplete,
     status: user.status,

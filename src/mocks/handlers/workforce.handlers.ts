@@ -26,6 +26,7 @@ import type {
 } from '@/features/workforce/types';
 import { apiPattern, getParamId, getRouteParam, jsonError, jsonOk } from '@/mocks/utils/mock-helpers';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
+import { getCanonicalRolePermissions } from '@/utils/authorization';
 import { maskMobile } from '@/utils/mask-mobile';
 import { PERMISSIONS, USER_ROLES, type Permission, type User } from '@/types';
 
@@ -66,8 +67,10 @@ function resolveWorkforceActor(request: Request): { user?: User; errorResponse?:
 }
 
 function actorHasPermission(actor: User, permission: Permission): boolean {
-  if (Array.isArray(actor.permissions) && actor.permissions.length > 0) {
-    if (!actor.permissions.includes(permission)) return false;
+  const roleAllowed = getCanonicalRolePermissions(actor.role).includes(permission);
+  const explicitAllowed = Array.isArray(actor.permissions) && actor.permissions.includes(permission);
+  if (!roleAllowed && !explicitAllowed) {
+    return false;
   }
   return isPermissionActiveInAdminMatrix(actor.role, permission);
 }
@@ -399,7 +402,7 @@ export const workforceHandlers = [
         .map((p) => p.id),
     );
 
-    if (projectId && !allowedProjectIds.has(projectId)) {
+    if (projectId && projectId !== 'ALL' && !allowedProjectIds.has(projectId)) {
       return jsonError(403, 'FORBIDDEN', 'errors.api.forbidden');
     }
 

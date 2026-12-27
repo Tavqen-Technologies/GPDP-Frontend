@@ -413,7 +413,7 @@ export function SarpanchApprovalDetailView({ id }: { id: string }) {
       void queryClient.invalidateQueries({
         queryKey: QUERY_KEYS.userScoped.sarpanchApprovalDetail(id),
       });
-      void queryClient.invalidateQueries({ queryKey: ['sarpanch'] });
+      void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'sarpanch'] });
       if (updated.status === 'APPROVED') {
         notify.success({
           title: locale === 'hi' ? 'प्रस्ताव स्वीकृत किया गया' : 'Proposal Approved',

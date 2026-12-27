@@ -17,8 +17,8 @@ import { SelectField } from '@/components/forms/select-field';
 import { TextField } from '@/components/forms/text-field';
 import { AppButton } from '@/components/ui/button';
 import { ROLES_CONFIG } from '@/config/roles.config';
-import { useAuth } from '@/hooks/useAuth';
-import { useMocksReady } from '@/mocks/MockProvider';
+import { QUERY_KEYS } from '@/lib/query-keys';
+import { useAuthQueryReady } from '@/hooks/useAuth';
 import { AppApiError } from '@/services/api/errors';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import {
@@ -28,7 +28,7 @@ import {
   type BusinessVerificationItem,
   type User,
 } from '@/types';
-import { canManageUserAccount, getCreatableRoles } from '@/utils/authorization';
+import { canManageUserAccount, canViewUserAccount, getCreatableRoles } from '@/utils/authorization';
 import { userService } from '../services/user.service';
 import { AddUserModal } from './AddUserModal';
 import { UserDetailModal } from './UserDetailModal';
@@ -50,8 +50,8 @@ export function UserManagementModule({
 }) {
   const locale = useLocale() as AppLocale;
   const queryClient = useQueryClient();
-  const mocksReady = useMocksReady();
-  const { user: currentUser } = useAuth();
+  const { mocksReady, isProtectedReady, user: currentUser } = useAuthQueryReady();
+  const actorId = currentUser?.id ?? 'anonymous';
 
   const [activeTab, setActiveTab] = useState<'USERS' | 'VERIFICATIONS' | 'LOGS'>('USERS');
   const [search, setSearch] = useState('');
@@ -70,7 +70,13 @@ export function UserManagementModule({
   const [rejectReason, setRejectReason] = useState('');
 
   const usersQuery = useQuery({
-    queryKey: ['user-management', 'list', roleSlug, page, search, roleFilter, statusFilter, sortBy],
+    queryKey: QUERY_KEYS.userScoped.userManagementList(actorId, roleSlug, {
+      page,
+      search,
+      roleFilter,
+      statusFilter,
+      sortBy,
+    }),
     queryFn: () =>
       userService.listUsers({
         page,
@@ -81,32 +87,32 @@ export function UserManagementModule({
         sortBy,
         sortOrder: sortBy === 'createdAt' ? 'desc' : 'asc',
       }),
-    enabled: mocksReady && Boolean(currentUser),
+    enabled: isProtectedReady,
   });
 
   const panchayatsQuery = useQuery({
-    queryKey: ['user-management', 'panchayats'],
+    queryKey: QUERY_KEYS.userScoped.userManagementPanchayats(actorId),
     queryFn: () => userService.listPanchayats(),
-    enabled: mocksReady && Boolean(currentUser),
+    enabled: isProtectedReady && currentUser?.role === USER_ROLES.TAVQEN_ADMIN && addOpen,
   });
 
   const logsQuery = useQuery({
-    queryKey: ['user-management', 'audit-logs', roleSlug],
+    queryKey: QUERY_KEYS.userScoped.userManagementAuditLogs(actorId, roleSlug),
     queryFn: () => userService.listAuditLogs(),
-    enabled: mocksReady && Boolean(currentUser) && activeTab === 'LOGS',
+    enabled: isProtectedReady && activeTab === 'LOGS',
   });
 
   const verificationsQuery = useQuery({
-    queryKey: ['user-management', 'business-verifications'],
+    queryKey: QUERY_KEYS.userScoped.userManagementVerifications(actorId),
     queryFn: () => userService.listBusinessVerifications(),
-    enabled: mocksReady && Boolean(currentUser) && (roleSlug === 'sachiv' || roleSlug === 'sarpanch'),
+    enabled: isProtectedReady && roleSlug === 'sachiv',
   });
 
   const statusMutation = useMutation({
     mutationFn: ({ targetId, status }: { targetId: string; status: AccountStatus }) =>
       userService.updateUserStatus(targetId, { status }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['user-management'] });
+      await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.userManagementAll });
       notify.success({ title: locale === 'hi' ? 'खाता स्थिति अपडेट की गई' : 'Account status updated' });
       setConfirmAction(null);
     },
@@ -131,7 +137,7 @@ export function UserManagementModule({
   const resetPwdMutation = useMutation({
     mutationFn: (targetId: string) => userService.resetUserPassword(targetId),
     onSuccess: async (res) => {
-      await queryClient.invalidateQueries({ queryKey: ['user-management'] });
+      await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.userManagementAll });
       setConfirmAction(null);
       notify.success({
         title: locale === 'hi' ? 'पासवर्ड रीसेट प्रारंभ किया गया' : 'Password Reset Initiated',
@@ -143,7 +149,7 @@ export function UserManagementModule({
   const approveBizMutation = useMutation({
     mutationFn: (id: string) => userService.approveBusiness(id),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['user-management'] });
+      await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.userManagementAll });
       notify.success({ title: locale === 'hi' ? 'व्यवसाय स्वीकृत किया गया' : 'Business Verified & Activated' });
     },
   });
@@ -152,7 +158,7 @@ export function UserManagementModule({
     mutationFn: ({ id, reason }: { id: string; reason: string }) =>
       userService.rejectBusiness(id, reason),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['user-management'] });
+      await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.userManagementAll });
       setRejectTarget(null);
       setRejectReason('');
       notify.info({ title: locale === 'hi' ? 'व्यवसाय पंजीकरण अस्वीकृत' : 'Business Registration Rejected' });
@@ -708,7 +714,31 @@ export function UserManagementModule({
 
       <UserDetailModal
         userId={detailUserId}
-        canEdit={roleSlug === 'sarpanch' || roleSlug === 'sachiv' || roleSlug === 'grs' || roleSlug === 'admin'}
+        initialUser={detailUserId ? usersList.find((u) => u.id === detailUserId) ?? null : null}
+        canView={(() => {
+          const target = detailUserId ? usersList.find((u) => u.id === detailUserId) : null;
+          if (!currentUser || !target) return false;
+          return canViewUserAccount(
+            {
+              id: currentUser.id,
+              role: currentUser.role,
+              panchayatId: currentUser.panchayatId ?? currentUser.villageId,
+            },
+            { id: target.id, role: target.role, panchayatId: target.panchayatId },
+          );
+        })()}
+        canEdit={(() => {
+          const target = detailUserId ? usersList.find((u) => u.id === detailUserId) : null;
+          if (!currentUser || !target) return false;
+          return canManageUserAccount(
+            {
+              id: currentUser.id,
+              role: currentUser.role,
+              panchayatId: currentUser.panchayatId ?? currentUser.villageId,
+            },
+            { id: target.id, role: target.role, panchayatId: target.panchayatId },
+          );
+        })()}
         onClose={() => setDetailUserId(null)}
       />
 

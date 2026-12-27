@@ -404,7 +404,9 @@
       "unauthorized": "Your session has expired or you are not signed in.",
       "forbidden": "You do not have permission to perform this action.",
       "notFound": "The requested resource was not found.",
+      "methodNotAllowed": "This action method is not allowed for this resource.",
       "conflict": "This request conflicts with existing data.",
+      "payloadTooLarge": "The uploaded file or request exceeds the size limit.",
       "validation": "Please correct the highlighted validation errors.",
       "rateLimited": "Too many requests. Please try again shortly.",
       "serverError": "A temporary server error occurred. Please try again later.",
@@ -414,5 +416,11 @@
       "cancelled": "The request was cancelled.",
       "duplicateSubmission": "This submission is already in progress. Please wait."
     }
+  },
+  "users": {
+    "duplicateMobileError": "This mobile number is already linked to an active account.",
+    "duplicateEmailError": "This email address is already linked to an active account.",
+    "panchWardRequiredError": "Ward assignment is mandatory for Panch accounts.",
+    "unauthorizedCreateRoleError": "You are not authorized to create an account with this role."
   }
 }

@@ -15,9 +15,8 @@ import { AppButton } from '@/components/ui/button';
 import { SarpanchProgressBar } from '@/features/sarpanch/components/SarpanchCharts';
 import { useLocale } from '@/i18n/I18nContext';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { useMocksReady } from '@/mocks/MockProvider';
+import { useAuthQueryReady } from '@/hooks/useAuth';
 import { AppApiError } from '@/services/api/errors';
-import { useAuthStore } from '@/store';
 import { HEADER_GRADIENT_STYLE, JIVNARA_SHADOWS } from '@/theme';
 import { PERMISSIONS, type AppLocale } from '@/types';
 import { hasPermission } from '@/utils/permissions';
@@ -33,9 +32,8 @@ export function WorksitesListView({
   title?: { hi: string; en: string };
 }) {
   const locale = useLocale() as AppLocale;
-  const mocksReady = useMocksReady();
+  const { isProtectedReady, activeRole } = useAuthQueryReady();
   const queryClient = useQueryClient();
-  const activeRole = useAuthStore((s) => s.activeRole);
   const canUpdateProgress = hasPermission(activeRole, PERMISSIONS.PROJECT_UPDATE);
 
   const [selectedProject, setSelectedProject] = useState<WorksiteProject | null>(null);
@@ -48,9 +46,8 @@ export function WorksitesListView({
   const projectsQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.workforceProjects(activeRole ?? 'staff'),
     queryFn: () => workforceService.getProjects(),
-    enabled: mocksReady,
-    refetchOnWindowFocus: true,
-    refetchInterval: 20_000,
+    enabled: isProtectedReady,
+    refetchOnWindowFocus: false,
   });
 
   const updateMutation = useMutation({

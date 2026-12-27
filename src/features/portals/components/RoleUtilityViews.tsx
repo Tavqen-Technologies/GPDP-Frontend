@@ -17,7 +17,8 @@ import { TextField } from '@/components/forms/text-field';
 import { AppButton } from '@/components/ui/button';
 import { appToaster } from '@/components/feedback/toast';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { useMocksReady } from '@/mocks/MockProvider';
+import { useAuthQueryReady } from '@/hooks/useAuth';
+import { useAuthStore } from '@/store';
 import { ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale } from '@/types';
 import { getPortalMetaBySlug } from '../role-metadata';
@@ -27,13 +28,14 @@ import { PortalSectionCard, PortalStatusBadge } from './PortalPrimitives';
 
 export function RoleNotificationsView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
   const locale = useLocale() as AppLocale;
-  const mocksReady = useMocksReady();
+  const { mocksReady, isProtectedReady } = useAuthQueryReady();
   const queryClient = useQueryClient();
 
   const query = useQuery({
     queryKey: QUERY_KEYS.userScoped.portalNotifications(roleSlug),
     queryFn: () => portalService.getNotifications(roleSlug),
-    enabled: mocksReady,
+    enabled: isProtectedReady,
+    staleTime: 60_000,
   });
 
   const readMutation = useMutation({
@@ -119,14 +121,16 @@ export function RoleNotificationsView({ roleSlug }: { roleSlug: PortalRoleSlug }
 
 export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
   const locale = useLocale() as AppLocale;
-  const mocksReady = useMocksReady();
+  const { mocksReady, isProtectedReady } = useAuthQueryReady();
   const queryClient = useQueryClient();
   const meta = getPortalMetaBySlug(roleSlug);
+  const updateUser = useAuthStore((s) => s.updateUser);
 
   const profileQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug),
     queryFn: () => portalService.getProfile(roleSlug),
-    enabled: mocksReady,
+    enabled: isProtectedReady,
+    staleTime: 60_000,
   });
 
   const [fullName, setFullName] = useState('');
@@ -135,7 +139,8 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
 
   const updateMutation = useMutation({
     mutationFn: () => portalService.updateProfile(roleSlug, { fullName: fullName || undefined, email: email || undefined, officeHours: officeHours || undefined }),
-    onSuccess: () => {
+    onSuccess: (res) => {
+      updateUser({ fullName: res.profile.fullName });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug) });
       void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
       void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
@@ -145,7 +150,8 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
 
   const uploadPhotoMutation = useMutation({
     mutationFn: (file: File) => portalService.uploadProfilePhoto(roleSlug, file),
-    onSuccess: () => {
+    onSuccess: (res) => {
+      updateUser({ avatarUrl: res.profile.profileImageUrl ?? undefined });
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug) });
       void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
       void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
@@ -159,6 +165,7 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
   const removePhotoMutation = useMutation({
     mutationFn: () => portalService.removeProfilePhoto(roleSlug),
     onSuccess: () => {
+      updateUser({ avatarUrl: undefined });
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug) });
       void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
       void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
@@ -205,21 +212,19 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
             </Stack>
           </HStack>
 
-          {(roleSlug === 'sachiv' || roleSlug === 'sahayak-sachiv') ? (
-            <ProfilePhotoUploader
-              locale={locale}
-              name={p.fullName}
-              currentPhotoUrl={p.profileImageUrl}
-              isUploading={uploadPhotoMutation.isPending}
-              isRemoving={removePhotoMutation.isPending}
-              onUpload={async (file) => {
-                await uploadPhotoMutation.mutateAsync(file);
-              }}
-              onRemove={async () => {
-                await removePhotoMutation.mutateAsync();
-              }}
-            />
-          ) : null}
+          <ProfilePhotoUploader
+            locale={locale}
+            name={p.fullName}
+            currentPhotoUrl={p.profileImageUrl}
+            isUploading={uploadPhotoMutation.isPending}
+            isRemoving={removePhotoMutation.isPending}
+            onUpload={async (file) => {
+              await uploadPhotoMutation.mutateAsync(file);
+            }}
+            onRemove={async () => {
+              await removePhotoMutation.mutateAsync();
+            }}
+          />
 
           <Box p="3" bg="#EBF2F9" borderRadius="12px" borderWidth="1px" borderColor="#E7EDF3">
             <Text fontSize="0.75rem" color="#64748B">{locale === 'hi' ? 'संदर्भ / नियुक्ति कोड' : 'Reference Code'}</Text>
@@ -249,13 +254,13 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
 
 export function RoleSettingsView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
   const locale = useLocale() as AppLocale;
-  const mocksReady = useMocksReady();
+  const { mocksReady, isProtectedReady } = useAuthQueryReady();
   const queryClient = useQueryClient();
 
   const settingsQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.portalSettings(roleSlug),
     queryFn: () => portalService.getSettings(roleSlug),
-    enabled: mocksReady,
+    enabled: isProtectedReady,
   });
 
   const updateMutation = useMutation({

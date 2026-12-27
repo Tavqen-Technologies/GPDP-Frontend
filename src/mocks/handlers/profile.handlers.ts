@@ -49,6 +49,7 @@ export const profileHandlers = [
       villageName?: string;
       wardNumber?: string;
       preferredLocale?: 'hi' | 'en';
+      avatarUrl?: string | null;
       expectedVersion?: number;
     };
 
@@ -69,6 +70,7 @@ export const profileHandlers = [
       villageName: body.villageName !== undefined ? body.villageName.trim() : actor.villageName,
       wardNumber: body.wardNumber ?? actor.wardNumber,
       preferredLocale: body.preferredLocale ?? actor.preferredLocale,
+      avatarUrl: body.avatarUrl !== undefined ? (body.avatarUrl ?? undefined) : actor.avatarUrl,
       version: currentVersion + 1,
       isProfileComplete: true,
     };
@@ -79,6 +81,9 @@ export const profileHandlers = [
       identityUser.wardNumber = updated.wardNumber;
       identityUser.preferredLocale = updated.preferredLocale;
       identityUser.isProfileComplete = true;
+      if (body.avatarUrl !== undefined) {
+        identityUser.avatarUrl = updated.avatarUrl;
+      }
       if (updated.address !== undefined) identityUser.address = updated.address;
       if (updated.gender !== undefined) identityUser.gender = updated.gender;
       if (updated.dob !== undefined) identityUser.dob = updated.dob;
@@ -121,6 +126,7 @@ export const profileHandlers = [
       villageName?: string;
       wardNumber?: string;
       preferredLocale?: 'hi' | 'en';
+      avatarUrl?: string | null;
       expectedVersion?: number;
     };
 
@@ -148,6 +154,7 @@ export const profileHandlers = [
       villageName: body.villageName !== undefined ? body.villageName.trim() : actor.villageName,
       wardNumber: body.wardNumber ?? actor.wardNumber,
       preferredLocale: body.preferredLocale ?? actor.preferredLocale,
+      avatarUrl: body.avatarUrl !== undefined ? (body.avatarUrl ?? undefined) : actor.avatarUrl,
       version: currentVersion + 1,
       isProfileComplete: true,
     };
@@ -158,6 +165,9 @@ export const profileHandlers = [
       identityUser.wardNumber = updated.wardNumber;
       identityUser.preferredLocale = updated.preferredLocale;
       identityUser.isProfileComplete = true;
+      if (body.avatarUrl !== undefined) {
+        identityUser.avatarUrl = updated.avatarUrl;
+      }
       if (updated.address !== undefined) identityUser.address = updated.address;
       if (updated.gender !== undefined) identityUser.gender = updated.gender;
       if (updated.dob !== undefined) identityUser.dob = updated.dob;

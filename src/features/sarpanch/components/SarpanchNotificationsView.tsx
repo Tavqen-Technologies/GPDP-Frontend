@@ -36,7 +36,7 @@ export function SarpanchNotificationsView() {
   const [category, setCategory] = useState('ALL');
 
   const query = useQuery({
-    queryKey: [QUERY_KEYS.userScoped.sarpanchNotifications(tab), category],
+    queryKey: QUERY_KEYS.userScoped.sarpanchNotifications(tab, category),
     queryFn: () => sarpanchService.getNotifications(tab, category),
     enabled: mocksReady,
   });
@@ -44,14 +44,14 @@ export function SarpanchNotificationsView() {
   const markReadMutation = useMutation({
     mutationFn: (id: string) => sarpanchService.markNotificationRead(id),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['sarpanch'] });
+      void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'sarpanch'] });
     },
   });
 
   const markAllMutation = useMutation({
     mutationFn: () => sarpanchService.markAllNotificationsRead(),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['sarpanch'] });
+      void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'sarpanch'] });
       notify.success({
         title: locale === 'hi' ? 'सभी सूचनाएँ पढ़ी हुई चिह्नित की गईं' : 'All notifications marked read',
       });

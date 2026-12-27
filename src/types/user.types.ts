@@ -33,6 +33,7 @@ export interface UserSummary {
   wardNumber?: string;
   preferredLocale: AppLocale;
   isProfileComplete: boolean;
+  avatarUrl?: string | null;
 }
 
 /**

@@ -160,7 +160,7 @@ export function AddUserModal({
       });
     },
     onSuccess: async (res) => {
-      await queryClient.invalidateQueries({ queryKey: ['user-management'] });
+      await queryClient.invalidateQueries({ queryKey: ['user-scoped', 'user-management'] });
       setCreatedResult(res.data);
       notify.success({
         title: locale === 'hi' ? 'नया खाता बनाया गया' : 'Official Account Created',
@@ -182,7 +182,13 @@ export function AddUserModal({
                 ? locale === 'hi'
                   ? 'वार्ड पंच के लिए वार्ड आवंटन अनिवार्य है।'
                   : 'Ward assignment is mandatory for Panch accounts.'
-                : err.messageKey,
+                : err.messageKey === 'errors.api.conflict'
+                  ? locale === 'hi'
+                    ? 'यह मोबाइल नंबर या ईमेल पहले से किसी सक्रिय खाते में पंजीकृत है।'
+                    : 'This mobile number or email already conflicts with an active account.'
+                  : locale === 'hi'
+                    ? 'खाता सहेजने में त्रुटि हुई। कृपया विवरण जांचें।'
+                    : 'Unable to create account. Please verify inputs.',
         );
       } else {
         setErrorMsg(locale === 'hi' ? 'खाता बनाने में त्रुटि आई।' : 'Failed to create user account.');

@@ -46,8 +46,9 @@ export function CitizenHeader({
   const tApp = useTranslations('app');
   const tNav = useTranslations('navigation');
 
-  const avatarUrl = (user as (MockUser & { profileImageUrl?: string | null }) | null)
-    ?.profileImageUrl;
+  const avatarUrl =
+    user?.avatarUrl ??
+    (user as (MockUser & { profileImageUrl?: string | null }) | null)?.profileImageUrl;
 
   return (
     <Box

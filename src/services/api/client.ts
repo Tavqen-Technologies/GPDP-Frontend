@@ -137,6 +137,17 @@ export async function apiRequest<TResponse, TBody = unknown>(
   }
 
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  if (
+    /\/(?:undefined|null|NaN|\[object(?:\s|%20)Object\])(?:\/|$|\?)/.test(normalizedPath) ||
+    normalizedPath.includes('/api/v1/')
+  ) {
+    throw new AppApiError({
+      code: 'VALIDATION_ERROR',
+      statusCode: 400,
+      messageKey: 'errors.api.badRequest',
+      retryable: false,
+    });
+  }
   const cleanedParams = cleanParams(options.params);
   const isMutation = method !== 'GET';
   const submissionKey =

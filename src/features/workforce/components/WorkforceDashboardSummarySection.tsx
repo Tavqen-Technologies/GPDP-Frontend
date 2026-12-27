@@ -7,8 +7,7 @@ import { CardSkeleton } from '@/components/feedback/skeletons';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { useLocale } from '@/i18n/I18nContext';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { useMocksReady } from '@/mocks/MockProvider';
-import { useAuthStore } from '@/store';
+import { useAuthQueryReady } from '@/hooks/useAuth';
 import { ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 import type { AppLocale } from '@/types';
 import { workforceService } from '../services/workforce.service';
@@ -19,15 +18,13 @@ export function WorkforceDashboardSummarySection({
   portal: 'grs' | 'sachiv' | 'sarpanch';
 }) {
   const locale = useLocale() as AppLocale;
-  const mocksReady = useMocksReady();
-  const user = useAuthStore((s) => s.user);
+  const { mocksReady, isProtectedReady, user } = useAuthQueryReady();
 
   const wfQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.workforceDashboard(`${portal}-${user?.id ?? 'staff'}`),
     queryFn: () => workforceService.getDashboard(),
-    enabled: mocksReady,
-    refetchOnWindowFocus: true,
-    refetchInterval: 20_000,
+    enabled: isProtectedReady,
+    refetchOnWindowFocus: false,
   });
 
   if (!mocksReady || (wfQuery.isLoading && !wfQuery.data)) {

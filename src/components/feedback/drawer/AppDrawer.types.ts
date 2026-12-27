@@ -13,4 +13,5 @@ export interface AppDrawerProps {
   footer?: ReactNode;
   closeLabel?: string;
   portalTheme?: 'citizen';
+  finalFocusEl?: () => HTMLElement | null;
 }

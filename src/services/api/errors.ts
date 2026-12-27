@@ -28,7 +28,9 @@ const HTTP_ERROR_MAP: Record<
   401: { code: 'UNAUTHORIZED', messageKey: 'errors.api.unauthorized', retryable: false },
   403: { code: 'FORBIDDEN', messageKey: 'errors.api.forbidden', retryable: false },
   404: { code: 'NOT_FOUND', messageKey: 'errors.api.notFound', retryable: false },
+  405: { code: 'METHOD_NOT_ALLOWED', messageKey: 'errors.api.methodNotAllowed', retryable: false },
   409: { code: 'CONFLICT', messageKey: 'errors.api.conflict', retryable: false },
+  413: { code: 'PAYLOAD_TOO_LARGE', messageKey: 'errors.api.payloadTooLarge', retryable: false },
   422: { code: 'VALIDATION_ERROR', messageKey: 'errors.api.validation', retryable: false },
   429: { code: 'RATE_LIMITED', messageKey: 'errors.api.rateLimited', retryable: true },
   500: {
@@ -43,7 +45,7 @@ const HTTP_ERROR_MAP: Record<
   },
 };
 
-const SAFE_MESSAGE_KEY_PATTERN = /^(?:auth|errors|validation)\.[a-zA-Z0-9_.]+$/;
+const SAFE_MESSAGE_KEY_PATTERN = /^(?:auth|errors|validation|users)\.[a-zA-Z0-9_.]+$/;
 
 export function extractErrorMetadata(
   payload: unknown,

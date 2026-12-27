@@ -14,8 +14,7 @@ import { AppButton } from '@/components/ui/button';
 import { AppApiError } from '@/services/api/errors';
 import { useLocale } from '@/i18n/I18nContext';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { useMocksReady } from '@/mocks/MockProvider';
-import { useAuthStore } from '@/store';
+import { useAuthQueryReady } from '@/hooks/useAuth';
 import { HEADER_GRADIENT_STYLE, JIVNARA_SHADOWS } from '@/theme';
 import { PERMISSIONS, type AppLocale } from '@/types';
 import { hasPermission } from '@/utils/permissions';
@@ -25,9 +24,8 @@ import type { WorkMediaStage } from '../types';
 
 export function DailyWorkReportsView({ portalLabel }: { portalLabel: { hi: string; en: string } }) {
   const locale = useLocale() as AppLocale;
-  const mocksReady = useMocksReady();
+  const { isProtectedReady, activeRole } = useAuthQueryReady();
   const queryClient = useQueryClient();
-  const activeRole = useAuthStore((s) => s.activeRole);
   const canCreate = hasPermission(activeRole, PERMISSIONS.WORK_REPORT_CREATE);
 
   const todayIst = useMemo(() => getTodayIstIso(), []);
@@ -46,23 +44,22 @@ export function DailyWorkReportsView({ portalLabel }: { portalLabel: { hi: strin
   const projectsQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.workforceProjects(activeRole ?? 'staff'),
     queryFn: () => workforceService.getProjects(),
-    enabled: mocksReady,
+    enabled: isProtectedReady,
   });
 
   const sheetsQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.workforceAttendance({ scope: 'report-autofill' }),
     queryFn: () => workforceService.getAttendanceSheets(),
-    enabled: mocksReady,
-    refetchOnWindowFocus: true,
+    enabled: isProtectedReady,
+    refetchOnWindowFocus: false,
   });
 
   const reportsQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.workforceWorkReports({ filterProjectId }),
     queryFn: () =>
       workforceService.getWorkReports(filterProjectId === 'ALL' ? undefined : filterProjectId),
-    enabled: mocksReady,
-    refetchOnWindowFocus: true,
-    refetchInterval: 20_000,
+    enabled: isProtectedReady,
+    refetchOnWindowFocus: false,
   });
 
   const projects = projectsQuery.data?.items ?? [];

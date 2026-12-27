@@ -14,9 +14,8 @@ import { AppButton } from '@/components/ui/button';
 import { isPermissionActiveInAdminMatrix } from '@/features/portals/data/cross-role-mock-db';
 import { useLocale } from '@/i18n/I18nContext';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { useMocksReady } from '@/mocks/MockProvider';
+import { useAuthQueryReady } from '@/hooks/useAuth';
 import { AppApiError } from '@/services/api/errors';
-import { useAuthStore } from '@/store';
 import { HEADER_GRADIENT_STYLE, JIVNARA_SHADOWS } from '@/theme';
 import { PERMISSIONS, USER_ROLES, type AppLocale } from '@/types';
 import { hasPermission } from '@/utils/permissions';
@@ -32,9 +31,8 @@ export function AttendanceHistoryAndReviewView({
   heading?: { hi: string; en: string };
 }) {
   const locale = useLocale() as AppLocale;
-  const mocksReady = useMocksReady();
+  const { isProtectedReady, activeRole } = useAuthQueryReady();
   const queryClient = useQueryClient();
-  const activeRole = useAuthStore((s) => s.activeRole);
 
   const canVerify =
     Boolean(activeRole) &&
@@ -62,7 +60,7 @@ export function AttendanceHistoryAndReviewView({
   const projectsQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.workforceProjects(activeRole ?? 'staff'),
     queryFn: () => workforceService.getProjects(),
-    enabled: mocksReady,
+    enabled: isProtectedReady,
   });
 
   const sheetsQuery = useQuery({
@@ -85,16 +83,15 @@ export function AttendanceHistoryAndReviewView({
         to: toDate || undefined,
         q: search.trim() || undefined,
       }),
-    enabled: mocksReady,
-    refetchOnWindowFocus: true,
-    refetchInterval: 20_000,
+    enabled: isProtectedReady,
+    refetchOnWindowFocus: false,
   });
 
   const verifyMutation = useMutation({
     mutationFn: (id: string) => workforceService.verifyAttendance(id, 'Verified'),
     onSuccess: (res) => {
       invalidateWorkforceCaches(queryClient);
-      setSelectedSheet(res.sheet);
+      setSelectedSheet((prev) => (prev ? res.sheet : null));
       appToaster.create({
         type: 'success',
         title: locale === 'hi' ? 'उपस्थिति सत्यापित की गई।' : 'Attendance sheet verified.',
