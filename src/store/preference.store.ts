@@ -28,9 +28,7 @@ interface PreferenceState {
   resetPreferences: () => void;
 }
 
-const DEFAULT_HYDRATED =
-  typeof process !== 'undefined' &&
-  (process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST));
+const DEFAULT_HYDRATED = import.meta.env.MODE === 'test';
 
 const DEFAULT_PREFERENCES = {
   locale: APP_CONFIG.defaultLocale,

@@ -321,6 +321,32 @@ const PanchayatManagementView = lazyNamed(
   () => import('@/features/user-management'),
   'PanchayatManagementView',
 );
+const LabourManagementView = lazyNamed<{ portalLabel: { hi: string; en: string } }>(
+  () => import('@/features/workforce/components/LabourManagementView'),
+  'LabourManagementView',
+);
+const AttendanceHistoryAndReviewView = lazyNamed<{
+  portalLabel: { hi: string; en: string };
+  heading?: { hi: string; en: string };
+}>(
+  () => import('@/features/workforce/components/AttendanceHistoryAndReviewView'),
+  'AttendanceHistoryAndReviewView',
+);
+const LabourDocumentsView = lazyNamed<{ portalLabel: { hi: string; en: string } }>(
+  () => import('@/features/workforce/components/LabourDocumentsView'),
+  'LabourDocumentsView',
+);
+const DailyWorkReportsView = lazyNamed<{ portalLabel: { hi: string; en: string } }>(
+  () => import('@/features/workforce/components/DailyWorkReportsView'),
+  'DailyWorkReportsView',
+);
+const WorksitesListView = lazyNamed<{
+  portalLabel: { hi: string; en: string };
+  title?: { hi: string; en: string };
+}>(
+  () => import('@/features/workforce/components/WorksitesListView'),
+  'WorksitesListView',
+);
 
 // Dev-only previews
 const DesignSystemPreview = lazyNamed(
@@ -467,6 +493,10 @@ const PORTAL_ROUTE_CONFIGS: readonly PortalConfigDef[] = [
       { path: 'projects', moduleSlug: 'projects', list: true },
       { path: 'schemes', moduleSlug: 'schemes', list: true },
       { path: 'services', moduleSlug: 'services', list: true },
+      { path: 'labours', moduleSlug: 'labours', list: true },
+      { path: 'attendance', moduleSlug: 'attendance', list: true },
+      { path: 'labour-documents', moduleSlug: 'labour-documents', list: true },
+      { path: 'work-reports', moduleSlug: 'work-reports', list: true },
       { path: 'reports', moduleSlug: 'reports', list: true },
     ],
   },
@@ -514,9 +544,13 @@ const PORTAL_ROUTE_CONFIGS: readonly PortalConfigDef[] = [
     usersManagement: true,
     modules: [
       { path: 'requests', moduleSlug: 'requests', list: true },
+      { path: 'labours', moduleSlug: 'labours', list: true },
       { path: 'workers', moduleSlug: 'workers', list: true },
       { path: 'allocation', moduleSlug: 'allocation', list: true },
       { path: 'attendance', moduleSlug: 'attendance', list: true },
+      { path: 'attendance/verification', moduleSlug: 'attendance-verification', list: true },
+      { path: 'documents', moduleSlug: 'documents', list: true },
+      { path: 'work-reports', moduleSlug: 'work-reports', list: true },
       { path: 'progress', moduleSlug: 'progress', list: true },
       { path: 'issues', moduleSlug: 'issues', list: true },
       { path: 'corrections', moduleSlug: 'corrections', list: true },
@@ -526,10 +560,16 @@ const PORTAL_ROUTE_CONFIGS: readonly PortalConfigDef[] = [
   {
     roleSlug: 'mate',
     modules: [
+      { path: 'works', moduleSlug: 'works', list: true },
       { path: 'assignments', moduleSlug: 'assignments', list: true },
+      { path: 'labours', moduleSlug: 'labours', list: true },
       { path: 'workers', moduleSlug: 'workers', list: true },
       { path: 'attendance', moduleSlug: 'attendance', list: true },
+      { path: 'attendance/history', moduleSlug: 'attendance-history', list: true },
+      { path: 'documents', moduleSlug: 'documents', list: true },
+      { path: 'work-reports', moduleSlug: 'work-reports', list: true },
       { path: 'progress', moduleSlug: 'progress', list: true },
+      { path: 'worksite-photos', moduleSlug: 'worksite-photos', list: true },
       { path: 'evidence', moduleSlug: 'evidence', list: true },
       { path: 'issues', moduleSlug: 'issues', list: true },
       { path: 'corrections', moduleSlug: 'corrections', list: true },
@@ -688,6 +728,36 @@ export function AppRoutes() {
             <Route
               path="projects/:id"
               element={<ParamSarpanchDetail View={SarpanchProjectDetailView} />}
+            />
+            <Route
+              path="labours"
+              element={<LabourManagementView portalLabel={{ hi: 'सरपंच पोर्टल', en: 'Sarpanch Portal' }} />}
+            />
+            <Route
+              path="attendance"
+              element={
+                <AttendanceHistoryAndReviewView
+                  portalLabel={{ hi: 'सरपंच पोर्टल', en: 'Sarpanch Portal' }}
+                  heading={{ hi: 'दैनिक श्रमिक उपस्थिति रिपोर्ट', en: 'Daily Labour Attendance Reports' }}
+                />
+              }
+            />
+            <Route
+              path="worksite-monitoring"
+              element={
+                <WorksitesListView
+                  portalLabel={{ hi: 'सरपंच पोर्टल', en: 'Sarpanch Portal' }}
+                  title={{ hi: 'कार्यस्थल प्रगति निगरानी', en: 'Worksite Monitoring' }}
+                />
+              }
+            />
+            <Route
+              path="labour-documents"
+              element={<LabourDocumentsView portalLabel={{ hi: 'सरपंच पोर्टल', en: 'Sarpanch Portal' }} />}
+            />
+            <Route
+              path="work-reports"
+              element={<DailyWorkReportsView portalLabel={{ hi: 'सरपंच पोर्टल', en: 'Sarpanch Portal' }} />}
             />
             <Route path="reports" element={<SarpanchReportsView />} />
             <Route path="users" element={<UserManagementModule roleSlug="sarpanch" />} />

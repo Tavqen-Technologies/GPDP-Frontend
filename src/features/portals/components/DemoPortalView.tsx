@@ -22,7 +22,7 @@ export function DemoPortalView() {
   const mockLogin = useAuthStore((state) => state.mockLogin);
   const clearSession = useAuthStore((state) => state.clearSession);
 
-  if (environment.isProduction) {
+  if (import.meta.env.PROD || environment.isProduction) {
     return (
       <Flex minH="100vh" alignItems="center" justifyContent="center" bg="#EBF2F9" p="6">
         <Box maxW="440px" w="full" bg="#FFFFFF" p="6" borderRadius="18px" borderWidth="1px" borderColor="#E7EDF3" boxShadow={JIVNARA_SHADOWS.cardAndKpi}>
@@ -77,7 +77,7 @@ export function DemoPortalView() {
           <Stack gap="6">
             <PortalAlertStrip tone="info">
               {locale === 'hi'
-                ? 'यह डेवलपमेंट-मात्र (DEV ONLY) भूमिका स्विचर है। प्रोडक्शन बिल्ड (NEXT_PUBLIC_APP_ENV=production) में यह स्वतः निष्क्रिय रहता है।'
+                ? 'यह डेवलपमेंट-मात्र (DEV ONLY) भूमिका स्विचर है। प्रोडक्शन बिल्ड (VITE_APP_ENV=production) में यह स्वतः निष्क्रिय रहता है।'
                 : 'Development-only Role Switcher across all 11 GPDP roles. Automatically disabled in production builds.'}
             </PortalAlertStrip>
 

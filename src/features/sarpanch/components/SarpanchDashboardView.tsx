@@ -17,6 +17,7 @@ import { useMocksReady } from '@/mocks/MockProvider';
 import { HEADER_GRADIENT_STYLE, ICON_STROKE_WIDTH, JIVNARA_SHADOWS, TRANSLUCENT_SURFACES } from '@/theme';
 import type { AppLocale } from '@/types';
 import { sarpanchService } from '../services/sarpanch.service';
+import { WorkforceDashboardSummarySection } from '@/features/workforce';
 import {
   SarpanchComplaintsBarChart,
   SarpanchBudgetDonutChart,
@@ -553,6 +554,9 @@ export function SarpanchDashboardView() {
               />
             )}
           </Grid>
+
+          {/* Shared Live Workforce, Attendance, Documents & Work Reports Overview */}
+          <WorkforceDashboardSummarySection portal="sarpanch" />
 
           {data.recentActivity && data.recentActivity.length > 0 ? (
             <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">

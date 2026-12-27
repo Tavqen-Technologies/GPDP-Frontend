@@ -16,7 +16,7 @@ export function DevRoleSelector() {
   const tCommon = useTranslations('common');
   const mockLogin = useAuthStore((state) => state.mockLogin);
 
-  if (process.env.NODE_ENV === 'production' || environment.isProduction) {
+  if (import.meta.env.PROD || environment.isProduction) {
     return null;
   }
 

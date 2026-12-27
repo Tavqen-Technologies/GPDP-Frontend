@@ -39,6 +39,8 @@ export type ApiErrorCode =
   | 'TIMEOUT_ERROR'
   | 'REQUEST_CANCELLED'
   | 'DUPLICATE_SUBMISSION'
+  | 'BACKEND_MODULE_PENDING'
+  | 'UPLOAD_FAILED'
   | 'UNKNOWN_ERROR';
 
 export interface ApiError {

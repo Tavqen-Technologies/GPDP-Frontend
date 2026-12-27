@@ -7,6 +7,7 @@ export default defineConfig(({ mode }) => {
   const apiProxyTarget = env.VITE_BACKEND_PROXY_TARGET || 'http://localhost:4000';
 
   return {
+    base: '/',
     plugins: [react()],
     resolve: {
       alias: {

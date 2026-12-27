@@ -1,0 +1,9 @@
+export { AttendanceHistoryAndReviewView } from './components/AttendanceHistoryAndReviewView';
+export { DailyAttendanceView } from './components/DailyAttendanceView';
+export { DailyWorkReportsView } from './components/DailyWorkReportsView';
+export { LabourDocumentsView } from './components/LabourDocumentsView';
+export { LabourManagementView } from './components/LabourManagementView';
+export { MateDashboardView } from './components/MateDashboardView';
+export { WorksitesListView } from './components/WorksitesListView';
+export { WorkforceDashboardSummarySection } from './components/WorkforceDashboardSummarySection';
+export { workforceService } from './services/workforce.service';

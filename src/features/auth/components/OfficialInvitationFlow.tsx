@@ -79,7 +79,7 @@ export function OfficialInvitationFlow() {
     navigate(getRoleDashboard(verifiedUser.role));
   };
 
-  const showDevPresets = process.env.NODE_ENV !== 'production' && !environment.isProduction;
+  const showDevPresets = !import.meta.env.PROD && !environment.isProduction;
 
   return (
     <Stack gap="4">

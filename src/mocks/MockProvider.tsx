@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useContext, useEffect, useState } from '
 import { API_CONFIG } from '@/config/api.config';
 import { environment } from '@/config/environment';
 import { hydrateIdentityMockDb } from './data/users';
+import { hydrateWorkforceMockDb } from './data/workforce-db';
 import { hydrateProfilePhotoStore } from './persistence/profile-photo-store';
 import { initBrowserMocks } from './index';
 
@@ -12,7 +13,7 @@ export function useMocksReady(): boolean {
 }
 
 /**
- * Initializes MSW and hydrates the persistent mock identity DB in the browser
+ * Initializes MSW and hydrates the persistent mock identity & workforce DBs in the browser
  * before dependent queries or auth restoration execute.
  */
 export function MockProvider({ children }: { children: ReactNode }) {
@@ -23,7 +24,12 @@ export function MockProvider({ children }: { children: ReactNode }) {
     if (!mocksActive) return;
 
     let cancelled = false;
-    void Promise.all([initBrowserMocks(), hydrateIdentityMockDb(), hydrateProfilePhotoStore()])
+    void Promise.all([
+      initBrowserMocks(),
+      hydrateIdentityMockDb(),
+      hydrateProfilePhotoStore(),
+      hydrateWorkforceMockDb(),
+    ])
       .catch(() => {
         // Degrade safely without crashing the shell if service worker is unsupported
       })
