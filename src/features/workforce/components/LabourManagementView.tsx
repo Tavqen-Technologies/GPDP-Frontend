@@ -14,10 +14,9 @@ import { AppButton } from '@/components/ui/button';
 import { AppApiError } from '@/services/api/errors';
 import { useLocale } from '@/i18n/I18nContext';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { useMocksReady } from '@/mocks/MockProvider';
+import { useAuthQueryReady } from '@/hooks/useAuth';
 import { HEADER_GRADIENT_STYLE, ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 import { PERMISSIONS, type AppLocale } from '@/types';
-import { useAuthStore } from '@/store';
 import { hasPermission } from '@/utils/permissions';
 import { getTodayIstIso, invalidateWorkforceCaches } from '../query-utils';
 import { workforceService } from '../services/workforce.service';
@@ -25,9 +24,8 @@ import type { LabourCategory, LabourRecord, LabourStatus } from '../types';
 
 export function LabourManagementView({ portalLabel }: { portalLabel: { hi: string; en: string } }) {
   const locale = useLocale() as AppLocale;
-  const mocksReady = useMocksReady();
+  const { isProtectedReady, activeRole } = useAuthQueryReady();
   const queryClient = useQueryClient();
-  const activeRole = useAuthStore((s) => s.activeRole);
   const canManageLabours = hasPermission(activeRole, PERMISSIONS.LABOUR_MANAGE);
 
   const [search, setSearch] = useState('');
@@ -55,7 +53,7 @@ export function LabourManagementView({ portalLabel }: { portalLabel: { hi: strin
   const projectsQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.workforceProjects(activeRole ?? 'staff'),
     queryFn: () => workforceService.getProjects(),
-    enabled: mocksReady,
+    enabled: isProtectedReady,
   });
 
   const laboursQuery = useQuery({
@@ -67,14 +65,14 @@ export function LabourManagementView({ portalLabel }: { portalLabel: { hi: strin
         status: statusFilter === 'ALL' ? undefined : statusFilter,
         q: search.trim() || undefined,
       }),
-    enabled: mocksReady,
-    refetchOnWindowFocus: true,
+    enabled: isProtectedReady,
+    refetchOnWindowFocus: false,
   });
 
   const detailQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.workforceLabourDetail(selectedLabourId ?? 'none'),
     queryFn: () => workforceService.getLabourDetail(selectedLabourId!),
-    enabled: mocksReady && Boolean(selectedLabourId),
+    enabled: isProtectedReady && Boolean(selectedLabourId),
   });
 
   const createMutation = useMutation({
@@ -87,7 +85,7 @@ export function LabourManagementView({ portalLabel }: { portalLabel: { hi: strin
         address,
         jobCardNumber,
         category,
-        projectId: formProjectId,
+        projectId: effectiveFormProjectId,
         worksiteName,
         joiningDate,
       }),
@@ -148,6 +146,7 @@ export function LabourManagementView({ portalLabel }: { portalLabel: { hi: strin
   });
 
   const projects = projectsQuery.data?.items ?? [];
+  const effectiveFormProjectId = formProjectId || projects[0]?.id || '';
   const labours = laboursQuery.data?.items ?? [];
 
   function resetForm() {
@@ -409,7 +408,7 @@ export function LabourManagementView({ portalLabel }: { portalLabel: { hi: strin
           <SimpleGrid columns={{ base: 1, sm: 2 }} gap="3">
             <SelectField
               label={locale === 'hi' ? 'आवंटित कार्य' : 'Assigned Project'}
-              value={formProjectId}
+              value={effectiveFormProjectId}
               onChange={(val) => {
                 setFormProjectId(val);
                 const found = projects.find((p) => p.id === val);

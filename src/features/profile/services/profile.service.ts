@@ -12,6 +12,7 @@ export interface UpdateCitizenProfilePayload {
   address?: string;
   occupation?: string;
   villageName?: string;
+  avatarUrl?: string | null;
   expectedVersion?: number;
 }
 

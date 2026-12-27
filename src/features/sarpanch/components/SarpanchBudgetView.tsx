@@ -301,7 +301,7 @@ export function SarpanchBudgetReconciliationView({ initialId = 'WB-04' }: { init
       void queryClient.invalidateQueries({
         queryKey: QUERY_KEYS.userScoped.sarpanchReconciliation(initialId),
       });
-      void queryClient.invalidateQueries({ queryKey: ['sarpanch'] });
+      void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'sarpanch'] });
       notify.success({
         title:
           action === 'COMPLETE'

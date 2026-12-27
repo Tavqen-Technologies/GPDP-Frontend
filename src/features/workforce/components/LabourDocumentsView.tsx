@@ -14,8 +14,7 @@ import { AppButton } from '@/components/ui/button';
 import { isPermissionActiveInAdminMatrix } from '@/features/portals/data/cross-role-mock-db';
 import { useLocale } from '@/i18n/I18nContext';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { useMocksReady } from '@/mocks/MockProvider';
-import { useAuthStore } from '@/store';
+import { useAuthQueryReady } from '@/hooks/useAuth';
 import { HEADER_GRADIENT_STYLE, ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 import { PERMISSIONS, type AppLocale } from '@/types';
 import { hasPermission } from '@/utils/permissions';
@@ -25,10 +24,13 @@ import type { LabourDocumentCategory, LabourDocumentRecord } from '../types';
 
 export function LabourDocumentsView({ portalLabel }: { portalLabel: { hi: string; en: string } }) {
   const locale = useLocale() as AppLocale;
-  const mocksReady = useMocksReady();
+  const { isProtectedReady, activeRole } = useAuthQueryReady();
   const queryClient = useQueryClient();
-  const activeRole = useAuthStore((s) => s.activeRole);
 
+  const canViewLabours =
+    Boolean(activeRole) &&
+    hasPermission(activeRole, PERMISSIONS.LABOUR_VIEW) &&
+    isPermissionActiveInAdminMatrix(activeRole!, PERMISSIONS.LABOUR_VIEW);
   const canUpload =
     Boolean(activeRole) &&
     hasPermission(activeRole, PERMISSIONS.LABOUR_DOCUMENT_UPLOAD) &&
@@ -54,13 +56,14 @@ export function LabourDocumentsView({ portalLabel }: { portalLabel: { hi: string
   const projectsQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.workforceProjects(activeRole ?? 'staff'),
     queryFn: () => workforceService.getProjects(),
-    enabled: mocksReady,
+    enabled: isProtectedReady,
   });
 
   const laboursQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.workforceLabours({ scope: 'docs' }),
     queryFn: () => workforceService.getLabours(),
-    enabled: mocksReady,
+    enabled: isProtectedReady && canViewLabours,
+    refetchOnWindowFocus: false,
   });
 
   const docsQuery = useQuery({
@@ -70,9 +73,8 @@ export function LabourDocumentsView({ portalLabel }: { portalLabel: { hi: string
         projectId: projectFilter === 'ALL' ? undefined : projectFilter,
         status: statusFilter === 'ALL' ? undefined : statusFilter,
       }),
-    enabled: mocksReady,
-    refetchOnWindowFocus: true,
-    refetchInterval: 20_000,
+    enabled: isProtectedReady && canViewLabours,
+    refetchOnWindowFocus: false,
   });
 
   const uploadMutation = useMutation({

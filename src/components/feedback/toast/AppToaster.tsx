@@ -1,7 +1,8 @@
 import { createToaster, Portal, Spinner, Stack, Toast, Toaster } from '@chakra-ui/react';
 
 export const appToaster = createToaster({
-  placement: 'top-end',
+  placement: 'bottom-end',
+  offsets: { top: '80px', right: '16px', bottom: '80px', left: '16px' },
   pauseOnPageIdle: true,
   max: 3,
 });

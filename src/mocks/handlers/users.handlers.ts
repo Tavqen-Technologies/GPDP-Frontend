@@ -12,6 +12,7 @@ import {
 import {
   canCreateRole,
   canManageUserAccount,
+  canViewUserAccount,
   canViewUserDirectory,
   getCanonicalRolePermissions,
   getCreatableRoles,
@@ -243,14 +244,26 @@ export const usersHandlers = [
       }
     }
 
-    if (identityDb.users.some((u) => u.mobile === mobile && u.status !== 'ARCHIVED' && u.status !== 'REJECTED')) {
+    if (
+      identityDb.users.some(
+        (u) =>
+          u.id !== body.replaceUserId &&
+          u.mobile === mobile &&
+          u.status !== 'ARCHIVED' &&
+          u.status !== 'REJECTED',
+      )
+    ) {
       return jsonError(409, 'CONFLICT', 'users.duplicateMobileError');
     }
 
     if (
       email &&
       identityDb.users.some(
-        (u) => u.email?.toLowerCase() === email.toLowerCase() && u.status !== 'ARCHIVED' && u.status !== 'REJECTED',
+        (u) =>
+          u.id !== body.replaceUserId &&
+          u.email?.toLowerCase() === email.toLowerCase() &&
+          u.status !== 'ARCHIVED' &&
+          u.status !== 'REJECTED',
       )
     ) {
       return jsonError(409, 'CONFLICT', 'users.duplicateEmailError');
@@ -381,7 +394,7 @@ export const usersHandlers = [
       return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
     }
 
-    if (target.id !== actor.id && !canManageUserAccount(actor, target)) {
+    if (target.id !== actor.id && !canViewUserAccount(actor, target)) {
       return jsonError(403, 'FORBIDDEN', 'errors.api.forbidden');
     }
 

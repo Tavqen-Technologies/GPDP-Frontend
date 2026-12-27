@@ -292,7 +292,7 @@ export function SarpanchGramSabhaAgendaView({ id }: { id: string }) {
       void queryClient.invalidateQueries({
         queryKey: QUERY_KEYS.userScoped.sarpanchGramSabhaDetail(id),
       });
-      void queryClient.invalidateQueries({ queryKey: ['sarpanch'] });
+      void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'sarpanch'] });
       notify.success({
         title: locale === 'hi' ? 'चर्चा का नया विषय कार्यसूची में जोड़ा गया' : 'Agenda topic added',
       });
@@ -466,7 +466,7 @@ export function SarpanchGramSabhaMinutesView({ id }: { id: string }) {
       void queryClient.invalidateQueries({
         queryKey: QUERY_KEYS.userScoped.sarpanchGramSabhaDetail(id),
       });
-      void queryClient.invalidateQueries({ queryKey: ['sarpanch'] });
+      void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'sarpanch'] });
       notify.success({
         title: confirm
           ? locale === 'hi'

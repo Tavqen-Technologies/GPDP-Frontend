@@ -16,6 +16,7 @@ import { getBreadcrumbsForPath, isNavItemActive } from '@/config/navigation.conf
 import { ROLES_CONFIG } from '@/config/roles.config';
 import { ROUTES } from '@/config/routes.config';
 import { useAuthStore, useUiStore } from '@/store';
+import { useMobileNavDrawerSync } from '@/hooks';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale, UserRole } from '@/types';
 import { getAllowedNavigation } from '@/utils/permissions';
@@ -53,6 +54,11 @@ export function DashboardShell({
   const setMobileNavOpen = useUiStore((state) => state.setMobileNavOpen);
 
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const { effectiveMobileNavOpen } = useMobileNavDrawerSync(
+    pathname,
+    isMobileNavOpen,
+    setMobileNavOpen,
+  );
 
   const navItems = getAllowedNavigation(role);
   const roleDef = ROLES_CONFIG[role];
@@ -239,7 +245,7 @@ export function DashboardShell({
 
       {/* Mobile Drawer */}
       <AppDrawer
-        open={isMobileNavOpen}
+        open={effectiveMobileNavOpen}
         onOpenChange={setMobileNavOpen}
         placement="start"
         size="xs"

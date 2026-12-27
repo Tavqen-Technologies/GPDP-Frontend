@@ -1859,7 +1859,7 @@ export function syncCitizenAndSarpanchOnAction(action: {
 
 export function isPermissionActiveInAdminMatrix(role: UserRole, permission: Permission): boolean {
   const row = getCrossRoleMockDb().adminPermissions.find((item) => item.role === role);
-  if (!row) {
+  if (!row || row.permissions[permission] === undefined) {
     return (ROLE_PERMISSIONS[role] ?? []).includes(permission);
   }
   return Boolean(row.permissions[permission]);

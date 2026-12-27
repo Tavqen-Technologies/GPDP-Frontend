@@ -11,7 +11,7 @@ import { TextField } from '@/components/forms/text-field';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { appToaster } from '@/components/feedback/toast';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { useMocksReady } from '@/mocks/MockProvider';
+import { useAuthQueryReady } from '@/hooks/useAuth';
 import { ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale } from '@/types';
 import { getPortalMetaBySlug } from '../role-metadata';
@@ -29,7 +29,7 @@ export function RoleRecordDetailView({
   id: string;
 }) {
   const locale = useLocale() as AppLocale;
-  const mocksReady = useMocksReady();
+  const { mocksReady, isProtectedReady } = useAuthQueryReady();
   const queryClient = useQueryClient();
   const meta = getPortalMetaBySlug(roleSlug);
   const [remark, setRemark] = useState('');
@@ -37,7 +37,7 @@ export function RoleRecordDetailView({
   const detailQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.portalDetail(roleSlug, moduleSlug, id),
     queryFn: () => portalService.getRecordDetail(roleSlug, moduleSlug, id),
-    enabled: mocksReady,
+    enabled: isProtectedReady && Boolean(id && id !== 'undefined' && id !== 'null'),
   });
 
   const updateMutation = useMutation({

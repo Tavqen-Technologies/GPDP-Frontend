@@ -1,6 +1,7 @@
-import { lazy, Suspense, type ComponentType } from 'react';
+import { lazy, Suspense, useLayoutEffect, type ComponentType } from 'react';
 import { Navigate, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { GPDPBrandLoader } from '@/components/common/GPDPBrandLoader';
+import { resetAllScrollTargets } from '@/components/common/ScrollToTop';
 import { NotFoundView } from '@/components/common/not-found-view';
 import { AuthLayout, CitizenLayout } from '@/components/layouts';
 import { environment } from '@/config/environment';
@@ -607,9 +608,21 @@ const PORTAL_ROUTE_CONFIGS: readonly PortalConfigDef[] = [
   },
 ];
 
+function RouteSuspenseFallback() {
+  useLayoutEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && !window.location.hash) {
+        resetAllScrollTargets();
+        window.requestAnimationFrame(() => resetAllScrollTargets());
+      }
+    };
+  }, []);
+  return <GPDPBrandLoader fullScreen />;
+}
+
 export function AppRoutes() {
   return (
-    <Suspense fallback={<GPDPBrandLoader fullScreen />}>
+    <Suspense fallback={<RouteSuspenseFallback />}>
       <Routes>
         {/* Root Entry Gate: Language Selection -> User Type Selection -> Login -> Authorized Dashboard */}
         <Route path="/" element={<EntryGateRedirect />} />

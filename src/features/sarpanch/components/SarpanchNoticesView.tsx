@@ -309,7 +309,7 @@ export function SarpanchNoticeDetailView({ id }: { id: string }) {
       void queryClient.invalidateQueries({
         queryKey: QUERY_KEYS.userScoped.sarpanchNoticeDetail(id),
       });
-      void queryClient.invalidateQueries({ queryKey: ['sarpanch'] });
+      void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'sarpanch'] });
       if (updated.status === 'REVIEWED') {
         notify.success({
           title: locale === 'hi' ? 'सूचना समीक्षा पूर्ण चिह्नित की गई' : 'Notice review completed',

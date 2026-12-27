@@ -15,6 +15,7 @@ export function AppDrawer({
   footer,
   closeLabel = 'Close drawer',
   portalTheme,
+  finalFocusEl,
 }: AppDrawerProps) {
   const isCitizen = portalTheme === 'citizen';
 
@@ -24,6 +25,7 @@ export function AppDrawer({
       placement={placement}
       size={size}
       unmountOnExit
+      finalFocusEl={finalFocusEl}
       onOpenChange={(details) => onOpenChange(details.open)}
     >
       <Portal>

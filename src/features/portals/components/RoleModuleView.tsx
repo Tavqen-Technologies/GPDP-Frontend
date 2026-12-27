@@ -12,7 +12,7 @@ import { TextField } from '@/components/forms/text-field';
 import { AppButton } from '@/components/ui/button';
 import { appToaster } from '@/components/feedback/toast';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { useMocksReady } from '@/mocks/MockProvider';
+import { useAuthQueryReady } from '@/hooks/useAuth';
 import { HEADER_GRADIENT_STYLE, ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
 import type { AppLocale } from '@/types';
 import { KPIIcon } from '@/components/common/KPIIcon';
@@ -97,7 +97,7 @@ export function RoleModuleView({
   moduleSlug: string;
 }) {
   const locale = useLocale() as AppLocale;
-  const mocksReady = useMocksReady();
+  const { mocksReady, isProtectedReady } = useAuthQueryReady();
   const queryClient = useQueryClient();
   const meta = getPortalMetaBySlug(roleSlug);
   const navConfig = meta.navItems.find((item) => item.moduleSlug === moduleSlug);
@@ -122,7 +122,7 @@ export function RoleModuleView({
   const moduleQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.portalModule(roleSlug, moduleSlug),
     queryFn: () => portalService.getModule(roleSlug, moduleSlug),
-    enabled: mocksReady && !isWorkforceOverride,
+    enabled: isProtectedReady && !isWorkforceOverride,
   });
 
   const actionMutation = useMutation({

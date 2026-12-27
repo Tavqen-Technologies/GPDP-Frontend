@@ -23,30 +23,28 @@ import { portalService } from '@/features/portals/services/portal.service';
 import { PortalSectionCard, PortalStatusBadge } from '@/features/portals/components/PortalPrimitives';
 import { useLocale } from '@/i18n/I18nContext';
 import { QUERY_KEYS } from '@/lib/query-keys';
-import { useMocksReady } from '@/mocks/MockProvider';
-import { useAuthStore } from '@/store';
+import { useAuthQueryReady } from '@/hooks/useAuth';
 import { HEADER_GRADIENT_STYLE, ICON_STROKE_WIDTH, JIVNARA_SHADOWS, TRANSLUCENT_SURFACES } from '@/theme';
 import type { AppLocale } from '@/types';
 import { workforceService } from '../services/workforce.service';
 
 export function MateDashboardView() {
   const locale = useLocale() as AppLocale;
-  const mocksReady = useMocksReady();
-  const user = useAuthStore((state) => state.user);
+  const { mocksReady, isProtectedReady, user } = useAuthQueryReady();
 
   const wfQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.workforceDashboard(user?.id ?? 'mate'),
     queryFn: () => workforceService.getDashboard(),
-    enabled: mocksReady,
-    refetchOnWindowFocus: true,
-    refetchInterval: 20_000,
+    enabled: isProtectedReady,
+    refetchOnWindowFocus: false,
   });
 
   const notifQuery = useQuery({
     queryKey: QUERY_KEYS.userScoped.portalNotifications('mate'),
     queryFn: () => portalService.getNotifications('mate'),
-    enabled: mocksReady,
-    refetchOnWindowFocus: true,
+    enabled: isProtectedReady,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
   });
 
   if (!mocksReady || (wfQuery.isLoading && !wfQuery.data)) {
@@ -196,22 +194,22 @@ export function MateDashboardView() {
             </Text>
           </Stack>
 
-          <HStack gap="2.5" flexWrap="wrap">
+          <HStack gap="2" flexWrap="wrap" flexShrink={0}>
             <AppButton
               size="sm"
               variant="outline"
               onClick={() => void wfQuery.refetch()}
               loading={wfQuery.isFetching}
-              startIcon={<LuRefreshCw size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+              startIcon={<LuRefreshCw size={14} strokeWidth={ICON_STROKE_WIDTH} />}
             >
               {locale === 'hi' ? 'ताज़ा करें' : 'Refresh'}
             </AppButton>
-            <AppLinkButton href="/mate/attendance" variant="primary" size="md">
-              <LuClipboardCheck size={17} strokeWidth={ICON_STROKE_WIDTH} />
+            <AppLinkButton href="/mate/attendance" variant="primary" size="sm">
+              <LuClipboardCheck size={15} strokeWidth={ICON_STROKE_WIDTH} />
               {locale === 'hi' ? 'आज की उपस्थिति दर्ज करें' : 'Mark Daily Attendance'}
             </AppLinkButton>
-            <AppLinkButton href="/mate/labours" variant="outline" size="md">
-              <LuUsers size={17} strokeWidth={ICON_STROKE_WIDTH} />
+            <AppLinkButton href="/mate/labours" variant="outline" size="sm">
+              <LuUsers size={15} strokeWidth={ICON_STROKE_WIDTH} />
               {locale === 'hi' ? 'श्रमिक जोड़ें' : 'Register Labour'}
             </AppLinkButton>
           </HStack>

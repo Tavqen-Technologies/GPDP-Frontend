@@ -1,9 +1,10 @@
-import { Flex, HStack, Stack, Text } from '@chakra-ui/react';
+import { HStack, Stack, Text } from '@chakra-ui/react';
 import { LuSquarePen, LuSettings } from 'react-icons/lu';
 import { AppLinkButton } from '@/components/ui/button';
 import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { BaseCard } from '@/components/cards/base-card';
 import { PageHero } from '@/components/common/PageHero';
+import { RepresentativeAvatar } from '@/components/common/RepresentativeAvatar';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { KeyValueList } from '@/components/data-display/key-value-list';
 import { APP_CONFIG } from '@/config/app.config';
@@ -62,19 +63,16 @@ export function CitizenProfileView() {
         <BaseCard>
           <Stack gap="4">
             <HStack gap="4">
-              <Flex
-                w="16"
-                h="16"
-                borderRadius="full"
+              <RepresentativeAvatar
+                src={user?.avatarUrl}
+                name={user?.fullName ?? '-'}
+                initials={initials}
+                size="64px"
                 bg="citizen.pastelGreenBg"
                 color="citizen.pastelGreenFg"
+                borderColor="#DCE5EE"
                 fontSize="xl"
-                fontWeight="bold"
-                alignItems="center"
-                justifyContent="center"
-              >
-                {initials}
-              </Flex>
+              />
               <Stack gap="0.5">
                 <Text as="h2" textStyle="heading3">
                   {user?.fullName ?? '-'}
