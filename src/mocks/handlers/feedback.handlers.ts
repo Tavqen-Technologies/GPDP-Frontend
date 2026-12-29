@@ -1,7 +1,7 @@
 import { http } from 'msw';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { USER_ROLES, type CitizenFeedbackItem, type CitizenFeedbackKind } from '@/types';
-import { getMockDb, resolveRequestUser } from '../data/mock-db';
+import { getMockDb, persistMockDb, resolveRequestUser } from '../data/mock-db';
 import { applySimulationMode, resolveSimulationMode } from '../fixtures/simulation';
 import {
   apiPattern,
@@ -132,6 +132,7 @@ export const feedbackHandlers = [
         });
       }
     }
+    persistMockDb();
 
     return jsonOk(sanitizeForCitizen(created), 201);
   }),
@@ -250,6 +251,7 @@ export const feedbackHandlers = [
         targetRoute: '/feedback',
       });
     }
+    persistMockDb();
 
     return jsonOk(sanitizeForStaff(found), 201);
   }),

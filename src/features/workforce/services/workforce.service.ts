@@ -48,6 +48,45 @@ export const workforceService = {
     );
   },
 
+  getEligibleMates: async (): Promise<{
+    items: Array<{
+      id: string;
+      loginId: string;
+      fullName: string;
+      wardNumber: string;
+      maskedMobile: string;
+    }>;
+    totalCount: number;
+  }> => {
+    assertWorkforceBackendSupported();
+    return unwrap(apiGet(API_ENDPOINTS.WORKFORCE.MATES));
+  },
+
+  createProject: async (payload: {
+    titleHi: string;
+    titleEn?: string;
+    worksiteNameHi: string;
+    worksiteNameEn?: string;
+    wardNumber: string;
+    assignedMateId?: string;
+  }): Promise<{ project: WorksiteProject }> => {
+    assertWorkforceBackendSupported();
+    return unwrap(apiPost<{ project: WorksiteProject }>(API_ENDPOINTS.WORKFORCE.PROJECTS, payload));
+  },
+
+  assignMateToProject: async (
+    projectId: string,
+    mateId: string,
+  ): Promise<{ project: WorksiteProject }> => {
+    assertWorkforceBackendSupported();
+    return unwrap(
+      apiPost<{ project: WorksiteProject }>(
+        API_ENDPOINTS.WORKFORCE.ASSIGN_PROJECT_MATE(projectId),
+        { mateId },
+      ),
+    );
+  },
+
   updateProjectProgress: async (
     projectId: string,
     payload: {

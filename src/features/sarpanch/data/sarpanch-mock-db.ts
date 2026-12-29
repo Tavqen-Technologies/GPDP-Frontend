@@ -1,3 +1,8 @@
+import {
+  loadOperationalState,
+  OPERATIONAL_KEYS,
+  saveOperationalState,
+} from '@/mocks/persistence/operational-persistence';
 import type {
   SarpanchApprovalProposal,
   SarpanchBudgetHead,
@@ -994,15 +999,59 @@ function createInitialSarpanchDb(): SarpanchMockDatabase {
   };
 }
 
+function stripDummyOperationalSarpanchDb(state: SarpanchMockDatabase): SarpanchMockDatabase {
+  return {
+    ...state,
+    villageStats: {
+      ...state.villageStats,
+      openComplaints: 0,
+      pendingApprovals: 0,
+      activeWorks: 0,
+      overdueComplaints: 0,
+      spentBudgetLakhs: 0,
+      remainingBudgetLakhs: state.villageStats.totalBudgetLakhs,
+      utilizationPercent: 0,
+    },
+    monthlyComplaints: [],
+    staffUpdates: [],
+    approvals: [],
+    complaints: [],
+    projects: [],
+    reconciliations: [],
+    gramSabhaMeetings: [],
+    notices: [],
+    notifications: [],
+  };
+}
+
 let sarpanchDbInstance: SarpanchMockDatabase | null = null;
 
-export function getSarpanchMockDb(): SarpanchMockDatabase {
-  if (!sarpanchDbInstance) {
-    sarpanchDbInstance = createInitialSarpanchDb();
+export async function hydrateSarpanchMockDb(): Promise<SarpanchMockDatabase> {
+  const saved = await loadOperationalState<SarpanchMockDatabase>(OPERATIONAL_KEYS.SARPANCH_DB);
+  if (saved && Array.isArray(saved.wards)) {
+    sarpanchDbInstance = saved;
+  } else {
+    sarpanchDbInstance = stripDummyOperationalSarpanchDb(createInitialSarpanchDb());
+    await saveOperationalState(OPERATIONAL_KEYS.SARPANCH_DB, sarpanchDbInstance);
   }
   return sarpanchDbInstance;
 }
 
-export function resetSarpanchMockDb(): void {
-  sarpanchDbInstance = createInitialSarpanchDb();
+export function persistSarpanchMockDb(): void {
+  if (sarpanchDbInstance) {
+    void saveOperationalState(OPERATIONAL_KEYS.SARPANCH_DB, sarpanchDbInstance);
+  }
+}
+
+export function getSarpanchMockDb(): SarpanchMockDatabase {
+  if (!sarpanchDbInstance) {
+    sarpanchDbInstance = stripDummyOperationalSarpanchDb(createInitialSarpanchDb());
+  }
+  return sarpanchDbInstance;
+}
+
+export function resetSarpanchMockDb(includeTestFixtures = false): void {
+  sarpanchDbInstance = includeTestFixtures
+    ? createInitialSarpanchDb()
+    : stripDummyOperationalSarpanchDb(createInitialSarpanchDb());
 }

@@ -1,9 +1,12 @@
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react';
 import { API_CONFIG } from '@/config/api.config';
 import { environment } from '@/config/environment';
+import { hydrateMockDb } from './data/mock-db';
 import { hydrateIdentityMockDb } from './data/users';
 import { hydrateWorkforceMockDb } from './data/workforce-db';
 import { hydrateProfilePhotoStore } from './persistence/profile-photo-store';
+import { hydrateSarpanchMockDb } from '@/features/sarpanch/data/sarpanch-mock-db';
+import { hydrateCrossRoleMockDb } from '@/features/portals/data/cross-role-mock-db';
 import { initBrowserMocks } from './index';
 
 const MockReadyContext = createContext<boolean>(true);
@@ -29,6 +32,9 @@ export function MockProvider({ children }: { children: ReactNode }) {
       hydrateIdentityMockDb(),
       hydrateProfilePhotoStore(),
       hydrateWorkforceMockDb(),
+      hydrateMockDb(),
+      hydrateSarpanchMockDb(),
+      hydrateCrossRoleMockDb(),
     ])
       .catch(() => {
         // Degrade safely without crashing the shell if service worker is unsupported

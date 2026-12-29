@@ -8,7 +8,7 @@ import {
   persistWorkforceMockDb,
   syncWorkProgressAcrossDbs,
 } from '@/mocks/data/workforce-db';
-import { resolveAuthenticatedActor } from '@/mocks/data/users';
+import { getIdentityMockDb, resolveAuthenticatedActor } from '@/mocks/data/users';
 import { resolveRequestUser } from '@/mocks/data/mock-db';
 import { applySimulationMode, resolveSimulationMode } from '@/mocks/fixtures/simulation';
 import { isPermissionActiveInAdminMatrix } from '@/features/portals/data/cross-role-mock-db';
@@ -83,19 +83,7 @@ function isMateAssignedToProject(actor: User, project: WorksiteProject): boolean
   if (actor.role !== USER_ROLES.MATE) {
     return true;
   }
-  if (project.assignedMateId === actor.id) {
-    return true;
-  }
-  const actorWard = (actor.wardNumber ?? '').trim();
-  const actorWards = actor.wardIds ?? [];
-  const wardMatches =
-    actorWard === 'ALL' ||
-    actorWard === project.wardNumber ||
-    actorWards.includes('ALL') ||
-    actorWards.includes(project.wardNumber);
-
-  // Dynamically created Mate accounts for Ward 09 inherit Ward 09 demo worksite assignments
-  return project.assignedMateId === 'usr-demo-mate-001' && wardMatches;
+  return project.assignedMateId === actor.id;
 }
 
 function serializeLabourForActor(labour: LabourRecord, actor: User): LabourRecord {
@@ -264,6 +252,210 @@ export const workforceHandlers = [
       (p) => p.panchayatId === panchayatId && isMateAssignedToProject(actor, p),
     );
     return jsonOk({ items, totalCount: items.length });
+  }),
+
+  http.get(apiPattern(API_ENDPOINTS.WORKFORCE.MATES), async ({ request }) => {
+    const auth = resolveWorkforceActor(request);
+    if (auth.errorResponse || !auth.user) return auth.errorResponse!;
+    const actor = auth.user;
+
+    const allowedAssignRoles = new Set<string>([
+      USER_ROLES.GRS,
+      USER_ROLES.SACHIV,
+      USER_ROLES.SARPANCH,
+      USER_ROLES.TAVQEN_ADMIN,
+    ]);
+    if (!allowedAssignRoles.has(actor.role)) {
+      return jsonError(403, 'FORBIDDEN', 'errors.api.forbidden');
+    }
+
+    const panchayatId = resolvePanchayatHeader(request, actor);
+    const identityDb = getIdentityMockDb();
+    const mates = identityDb.users
+      .filter(
+        (u) =>
+          u.role === USER_ROLES.MATE &&
+          u.panchayatId === panchayatId &&
+          u.status === 'ACTIVE',
+      )
+      .map((u) => ({
+        id: u.id,
+        loginId: u.loginId,
+        fullName: u.fullName,
+        wardNumber: u.wardNumber ?? 'ALL',
+        maskedMobile: u.maskedMobile ?? '',
+      }));
+
+    return jsonOk({ items: mates, totalCount: mates.length });
+  }),
+
+  http.post(apiPattern(API_ENDPOINTS.WORKFORCE.PROJECTS), async ({ request }) => {
+    const auth = resolveWorkforceActor(request);
+    if (auth.errorResponse || !auth.user) return auth.errorResponse!;
+    const actor = auth.user;
+
+    const allowedCreateRoles = new Set<string>([
+      USER_ROLES.GRS,
+      USER_ROLES.SACHIV,
+      USER_ROLES.SARPANCH,
+      USER_ROLES.TAVQEN_ADMIN,
+    ]);
+    if (!allowedCreateRoles.has(actor.role)) {
+      return jsonError(403, 'FORBIDDEN', 'errors.api.forbidden');
+    }
+
+    const body = (await request.json().catch(() => ({}))) as {
+      titleHi?: string;
+      titleEn?: string;
+      worksiteNameHi?: string;
+      worksiteNameEn?: string;
+      wardNumber?: string;
+      categoryHi?: string;
+      categoryEn?: string;
+      assignedMateId?: string;
+    };
+
+    const titleHi = (body.titleHi ?? '').trim();
+    const worksiteNameHi = (body.worksiteNameHi ?? '').trim();
+    const wardNumber = (body.wardNumber ?? '').trim().padStart(2, '0');
+    if (titleHi.length < 3 || worksiteNameHi.length < 3 || !/^\d{2}$/.test(wardNumber)) {
+      return jsonError(422, 'VALIDATION_ERROR', 'errors.api.validation');
+    }
+
+    const panchayatId = resolvePanchayatHeader(request, actor);
+    const identityDb = getIdentityMockDb();
+    let assignedMateId = '';
+    let assignedMateName = 'Unassigned';
+
+    if (body.assignedMateId?.trim()) {
+      const mate = identityDb.users.find(
+        (u) =>
+          u.id === body.assignedMateId!.trim() &&
+          u.role === USER_ROLES.MATE &&
+          u.panchayatId === panchayatId &&
+          u.status === 'ACTIVE',
+      );
+      if (!mate) {
+        return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
+      }
+      assignedMateId = mate.id;
+      assignedMateName = mate.fullName;
+    }
+
+    const db = getWorkforceMockDb();
+    const nowIso = new Date().toISOString();
+    const seq = db.projects.length + 1;
+    const workCode = `WRK-2026-27-${String(seq).padStart(4, '0')}`;
+    const newProject: WorksiteProject = {
+      id: `wrk-${Date.now()}`,
+      workCode,
+      panchayatId,
+      title: { hi: titleHi, en: (body.titleEn ?? titleHi).trim() },
+      worksiteName: { hi: worksiteNameHi, en: (body.worksiteNameEn ?? worksiteNameHi).trim() },
+      villageName: { hi: actor.panchayatName ?? 'उमरवाड़ा', en: actor.panchayatName ?? 'Umarwada' },
+      wardNumber,
+      category: { hi: body.categoryHi?.trim() || 'विकास कार्य', en: body.categoryEn?.trim() || 'Development Work' },
+      status: 'IN_PROGRESS',
+      progressPct: 0,
+      isPublished: true,
+      assignedMateId,
+      assignedMateName,
+      assignedGrsId: actor.role === USER_ROLES.GRS ? actor.id : '',
+      startDate: getTodayKolkataDate(),
+      targetDate: '2026-09-30',
+      updatedAt: nowIso,
+      media: [],
+    };
+
+    db.projects.unshift(newProject);
+    await persistWorkforceMockDb();
+
+    if (assignedMateId) {
+      emitCrossRoleWorkforceEvent({
+        actorId: actor.id,
+        actorLoginId: actor.loginId,
+        actorName: actor.fullName,
+        actorRole: actor.role,
+        panchayatId,
+        action: 'WORKSITE_CREATED',
+        entityId: newProject.id,
+        details: `Created worksite ${workCode} and assigned Mate ${assignedMateName}`,
+        notifyRoles: ['mate', 'grs', 'sachiv'],
+        titleHi: `नया कार्यस्थल आवंटित: ${workCode}`,
+        titleEn: `New Worksite Assigned: ${workCode}`,
+        msgHi: `${titleHi} (${assignedMateName})`,
+        msgEn: `${newProject.title.en} (${assignedMateName})`,
+        hrefByRole: { mate: '/mate/works', grs: '/grs/works', sachiv: '/sachiv/works' },
+      });
+    }
+
+    return jsonOk({ project: newProject }, 201);
+  }),
+
+  http.post(apiPattern('/workforce/projects/:id/assign-mate'), async ({ params, request }) => {
+    const auth = resolveWorkforceActor(request);
+    if (auth.errorResponse || !auth.user) return auth.errorResponse!;
+    const actor = auth.user;
+
+    const allowedAssignRoles = new Set<string>([
+      USER_ROLES.GRS,
+      USER_ROLES.SACHIV,
+      USER_ROLES.SARPANCH,
+      USER_ROLES.TAVQEN_ADMIN,
+    ]);
+    if (!allowedAssignRoles.has(actor.role)) {
+      return jsonError(403, 'FORBIDDEN', 'errors.api.forbidden');
+    }
+
+    const projectId = getParamId(params);
+    const panchayatId = resolvePanchayatHeader(request, actor);
+    const db = getWorkforceMockDb();
+    const project = db.projects.find((p) => p.id === projectId && p.panchayatId === panchayatId);
+    if (!project) return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
+
+    const body = (await request.json().catch(() => ({}))) as { mateId?: string };
+    const mateId = (body.mateId ?? '').trim();
+    if (!mateId) {
+      return jsonError(422, 'VALIDATION_ERROR', 'errors.api.validation', {
+        mateId: ['validation.required'],
+      });
+    }
+
+    const identityDb = getIdentityMockDb();
+    const mate = identityDb.users.find(
+      (u) =>
+        u.id === mateId &&
+        u.role === USER_ROLES.MATE &&
+        u.panchayatId === panchayatId &&
+        u.status === 'ACTIVE',
+    );
+    if (!mate) {
+      return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
+    }
+
+    project.assignedMateId = mate.id;
+    project.assignedMateName = mate.fullName;
+    project.updatedAt = new Date().toISOString();
+
+    await persistWorkforceMockDb();
+    emitCrossRoleWorkforceEvent({
+      actorId: actor.id,
+      actorLoginId: actor.loginId,
+      actorName: actor.fullName,
+      actorRole: actor.role,
+      panchayatId,
+      action: 'WORKSITE_MATE_ASSIGNED',
+      entityId: project.id,
+      details: `Assigned Mate ${mate.fullName} (${mate.loginId}) to ${project.workCode}`,
+      notifyRoles: ['mate', 'grs', 'sachiv'],
+      titleHi: `कार्यस्थल मेट आवंटन अद्यतन: ${project.workCode}`,
+      titleEn: `Worksite Mate Assigned: ${project.workCode}`,
+      msgHi: `${project.title.hi} → ${mate.fullName}`,
+      msgEn: `${project.title.en} → ${mate.fullName}`,
+      hrefByRole: { mate: '/mate/works', grs: '/grs/works', sachiv: '/sachiv/works' },
+    });
+
+    return jsonOk({ project });
   }),
 
   http.post(apiPattern('/workforce/projects/:id/progress'), async ({ params, request }) => {

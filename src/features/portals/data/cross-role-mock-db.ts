@@ -1,6 +1,11 @@
 import { DEFAULT_VILLAGE } from '@/config/app.config';
 import { ROLE_PERMISSIONS } from '@/config/permissions.config';
 import { MOCK_ROLE_ACCOUNTS, getMockDb } from '@/mocks/data/mock-db';
+import {
+  loadOperationalState,
+  OPERATIONAL_KEYS,
+  saveOperationalState,
+} from '@/mocks/persistence/operational-persistence';
 import { getSarpanchMockDb } from '@/features/sarpanch/data/sarpanch-mock-db';
 import { PERMISSIONS, USER_ROLES, type Permission, type UserRole } from '@/types';
 import { PORTAL_ROLE_METADATA } from '../role-metadata';
@@ -1613,14 +1618,55 @@ function createInitialCrossRoleDb(): CrossRolePortalDatabase {
   };
 }
 
-let currentCrossRoleDb: CrossRolePortalDatabase = createInitialCrossRoleDb();
+function stripDummyOperationalCrossRoleDb(
+  state: CrossRolePortalDatabase,
+): CrossRolePortalDatabase {
+  const emptyRecords = Object.keys(state.recordsByRole).reduce(
+    (acc, key) => {
+      acc[key as PortalRoleSlug] = [];
+      return acc;
+    },
+    {} as Record<PortalRoleSlug, PortalModuleRecord[]>,
+  );
+
+  return {
+    ...state,
+    recordsByRole: emptyRecords,
+    attendanceEntries: [],
+    kotwarRouteStops: [],
+    auditLogs: [],
+    notifications: [],
+    activities: [],
+  };
+}
+
+let currentCrossRoleDb: CrossRolePortalDatabase = stripDummyOperationalCrossRoleDb(
+  createInitialCrossRoleDb(),
+);
+
+export async function hydrateCrossRoleMockDb(): Promise<CrossRolePortalDatabase> {
+  const saved = await loadOperationalState<CrossRolePortalDatabase>(OPERATIONAL_KEYS.CROSS_ROLE_DB);
+  if (saved && saved.recordsByRole && saved.settings) {
+    currentCrossRoleDb = saved;
+  } else {
+    currentCrossRoleDb = stripDummyOperationalCrossRoleDb(createInitialCrossRoleDb());
+    await saveOperationalState(OPERATIONAL_KEYS.CROSS_ROLE_DB, currentCrossRoleDb);
+  }
+  return currentCrossRoleDb;
+}
+
+export function persistCrossRoleMockDb(): void {
+  void saveOperationalState(OPERATIONAL_KEYS.CROSS_ROLE_DB, currentCrossRoleDb);
+}
 
 export function getCrossRoleMockDb(): CrossRolePortalDatabase {
   return currentCrossRoleDb;
 }
 
-export function resetCrossRoleMockDb(): CrossRolePortalDatabase {
-  currentCrossRoleDb = createInitialCrossRoleDb();
+export function resetCrossRoleMockDb(includeTestFixtures = false): CrossRolePortalDatabase {
+  currentCrossRoleDb = includeTestFixtures
+    ? createInitialCrossRoleDb()
+    : stripDummyOperationalCrossRoleDb(createInitialCrossRoleDb());
   return currentCrossRoleDb;
 }
 

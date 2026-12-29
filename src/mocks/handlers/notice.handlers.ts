@@ -1,6 +1,6 @@
 import { http } from 'msw';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
-import { getMockDb, resolveRequestUser } from '../data/mock-db';
+import { getMockDb, persistMockDb, resolveRequestUser } from '../data/mock-db';
 import { applySimulationMode, resolveSimulationMode } from '../fixtures/simulation';
 import {
   apiPattern,
@@ -90,6 +90,7 @@ export const noticeHandlers = [
     const list = db.savedNoticeIdsByUser[actor.id] ?? [];
     const exists = list.includes(id);
     db.savedNoticeIdsByUser[actor.id] = exists ? list.filter((item) => item !== id) : [...list, id];
+    persistMockDb();
 
     return jsonOk({
       id,

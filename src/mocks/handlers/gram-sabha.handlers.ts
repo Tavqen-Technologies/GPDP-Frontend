@@ -1,6 +1,6 @@
 import { http } from 'msw';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
-import { getMockDb, resolveRequestUser } from '../data/mock-db';
+import { getMockDb, persistMockDb, resolveRequestUser } from '../data/mock-db';
 import { applySimulationMode, resolveSimulationMode } from '../fixtures/simulation';
 import {
   apiPattern,
@@ -107,6 +107,7 @@ export const gramSabhaHandlers = [
       createdAt: new Date().toISOString(),
     };
     meeting.suggestions.unshift(created);
+    persistMockDb();
 
     return jsonOk(created, 201);
   }),

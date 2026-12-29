@@ -18,7 +18,7 @@ import { QUERY_KEYS } from '@/lib/query-keys';
 import { useAuthQueryReady } from '@/hooks/useAuth';
 import { AppApiError } from '@/services/api/errors';
 import { HEADER_GRADIENT_STYLE, JIVNARA_SHADOWS } from '@/theme';
-import { PERMISSIONS, type AppLocale } from '@/types';
+import { USER_ROLES, PERMISSIONS, type AppLocale } from '@/types';
 import { hasPermission } from '@/utils/permissions';
 import { invalidateWorkforceCaches } from '../query-utils';
 import { workforceService } from '../services/workforce.service';
@@ -35,8 +35,20 @@ export function WorksitesListView({
   const { isProtectedReady, activeRole } = useAuthQueryReady();
   const queryClient = useQueryClient();
   const canUpdateProgress = hasPermission(activeRole, PERMISSIONS.PROJECT_UPDATE);
+  const canManageWorksiteAssignments =
+    activeRole === USER_ROLES.GRS ||
+    activeRole === USER_ROLES.SACHIV ||
+    activeRole === USER_ROLES.SARPANCH ||
+    activeRole === USER_ROLES.TAVQEN_ADMIN;
 
   const [selectedProject, setSelectedProject] = useState<WorksiteProject | null>(null);
+  const [assignModalProject, setAssignModalProject] = useState<WorksiteProject | null>(null);
+  const [selectedMateId, setSelectedMateId] = useState('');
+  const [createOpen, setCreateOpen] = useState(false);
+  const [newTitleHi, setNewTitleHi] = useState('');
+  const [newWorksiteHi, setNewWorksiteHi] = useState('');
+  const [newWard, setNewWard] = useState('01');
+  const [newMateId, setNewMateId] = useState('');
   const [progressPct, setProgressPct] = useState('');
   const [note, setNote] = useState('');
   const [stage, setStage] = useState<WorkMediaStage>('DURING');
@@ -48,6 +60,60 @@ export function WorksitesListView({
     queryFn: () => workforceService.getProjects(),
     enabled: isProtectedReady,
     refetchOnWindowFocus: false,
+  });
+
+  const matesQuery = useQuery({
+    queryKey: ['user-scoped', 'workforce', 'eligible-mates', activeRole ?? 'staff'],
+    queryFn: () => workforceService.getEligibleMates(),
+    enabled: isProtectedReady && canManageWorksiteAssignments,
+    refetchOnWindowFocus: false,
+  });
+
+  const createProjectMutation = useMutation({
+    mutationFn: () =>
+      workforceService.createProject({
+        titleHi: newTitleHi,
+        worksiteNameHi: newWorksiteHi,
+        wardNumber: newWard,
+        assignedMateId: newMateId || undefined,
+      }),
+    onSuccess: () => {
+      invalidateWorkforceCaches(queryClient);
+      setCreateOpen(false);
+      setNewTitleHi('');
+      setNewWorksiteHi('');
+      setNewWard('01');
+      setNewMateId('');
+      appToaster.create({
+        type: 'success',
+        title: locale === 'hi' ? 'नया कार्यस्थल बनाया गया।' : 'Worksite created.',
+      });
+    },
+    onError: (err) => {
+      appToaster.create({
+        type: 'error',
+        title: err instanceof AppApiError ? err.message : 'Unable to create worksite.',
+      });
+    },
+  });
+
+  const assignMateMutation = useMutation({
+    mutationFn: () => workforceService.assignMateToProject(assignModalProject!.id, selectedMateId),
+    onSuccess: () => {
+      invalidateWorkforceCaches(queryClient);
+      setAssignModalProject(null);
+      setSelectedMateId('');
+      appToaster.create({
+        type: 'success',
+        title: locale === 'hi' ? 'मेट आवंटन सहेजा गया।' : 'Mate assignment saved.',
+      });
+    },
+    onError: (err) => {
+      appToaster.create({
+        type: 'error',
+        title: err instanceof AppApiError ? err.message : 'Unable to assign Mate.',
+      });
+    },
   });
 
   const updateMutation = useMutation({
@@ -96,10 +162,105 @@ export function WorksitesListView({
           <Text fontSize="xs" fontWeight="700" color="#0F3D6E">
             {portalLabel[locale]} / {locale === 'hi' ? 'कार्यस्थल निगरानी' : 'Worksite Monitoring'}
           </Text>
-          <Text as="h1" fontSize={{ base: '1.35rem', md: '1.65rem' }} fontWeight="700" color="#0F3D6E">
-            {title?.[locale] ?? (locale === 'hi' ? 'आवंटित विकास कार्य एवं प्रगति' : 'Assigned Works & Progress')}
-          </Text>
+          <Flex justifyContent="space-between" alignItems="center" gap="3" flexWrap="wrap">
+            <Text as="h1" fontSize={{ base: '1.35rem', md: '1.65rem' }} fontWeight="700" color="#0F3D6E">
+              {title?.[locale] ?? (locale === 'hi' ? 'आवंटित विकास कार्य एवं प्रगति' : 'Assigned Works & Progress')}
+            </Text>
+            {canManageWorksiteAssignments ? (
+              <AppButton size="sm" variant="primary" onClick={() => setCreateOpen(true)}>
+                {locale === 'hi' ? '+ नया कार्यस्थल जोड़ें' : '+ Add Worksite'}
+              </AppButton>
+            ) : null}
+          </Flex>
+          <AppModal
+        open={Boolean(assignModalProject)}
+        onOpenChange={(open) => {
+          if (!open) setAssignModalProject(null);
+        }}
+        title={
+          assignModalProject
+            ? `${assignModalProject.workCode} — ${locale === 'hi' ? 'मेट आवंटित करें' : 'Assign Mate'}`
+            : ''
+        }
+      >
+        <Stack gap="3.5">
+          <SelectField
+            label={locale === 'hi' ? 'पंचायत मेट चुनें' : 'Select Panchayat Mate'}
+            value={selectedMateId}
+            onChange={(val) => setSelectedMateId(val)}
+            options={(matesQuery.data?.items ?? []).map((m) => ({
+              value: m.id,
+              label: `${m.fullName} (${m.loginId} • Ward ${m.wardNumber})`,
+            }))}
+          />
+          <HStack justifyContent="flex-end" gap="2">
+            <AppButton variant="outline" onClick={() => setAssignModalProject(null)}>
+              {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+            </AppButton>
+            <AppButton
+              variant="primary"
+              loading={assignMateMutation.isPending}
+              disabled={!selectedMateId}
+              onClick={() => assignMateMutation.mutate()}
+            >
+              {locale === 'hi' ? 'आवंटन सहेजें' : 'Save Assignment'}
+            </AppButton>
+          </HStack>
         </Stack>
+      </AppModal>
+
+      <AppModal
+        open={createOpen}
+        onOpenChange={(open) => setCreateOpen(open)}
+        title={locale === 'hi' ? 'नया कार्यस्थल बनाएं' : 'Create New Worksite'}
+      >
+        <Stack gap="3.5">
+          <TextField
+            name="new-wrk-title"
+            label={locale === 'hi' ? 'कार्य का नाम' : 'Work Title'}
+            value={newTitleHi}
+            onChange={(e) => setNewTitleHi(e.target.value)}
+          />
+          <TextField
+            name="new-wrk-site"
+            label={locale === 'hi' ? 'कार्यस्थल स्थान' : 'Worksite Location'}
+            value={newWorksiteHi}
+            onChange={(e) => setNewWorksiteHi(e.target.value)}
+          />
+          <TextField
+            name="new-wrk-ward"
+            label={locale === 'hi' ? 'वार्ड क्रमांक (जैसे 04)' : 'Ward Number (e.g. 04)'}
+            value={newWard}
+            onChange={(e) => setNewWard(e.target.value)}
+          />
+          <SelectField
+            label={locale === 'hi' ? 'प्रारंभिक मेट (वैकल्पिक)' : 'Initial Mate (Optional)'}
+            value={newMateId}
+            onChange={(val) => setNewMateId(val)}
+            options={[
+              { value: '', label: locale === 'hi' ? 'अभी नहीं' : 'Unassigned' },
+              ...(matesQuery.data?.items ?? []).map((m) => ({
+                value: m.id,
+                label: `${m.fullName} (${m.loginId})`,
+              })),
+            ]}
+          />
+          <HStack justifyContent="flex-end" gap="2">
+            <AppButton variant="outline" onClick={() => setCreateOpen(false)}>
+              {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+            </AppButton>
+            <AppButton
+              variant="primary"
+              loading={createProjectMutation.isPending}
+              disabled={newTitleHi.trim().length < 3 || newWorksiteHi.trim().length < 3}
+              onClick={() => createProjectMutation.mutate()}
+            >
+              {locale === 'hi' ? 'कार्यस्थल सहेजें' : 'Create Worksite'}
+            </AppButton>
+          </HStack>
+        </Stack>
+      </AppModal>
+    </Stack>
       </Box>
 
       {projectsQuery.isLoading ? (
@@ -144,7 +305,95 @@ export function WorksitesListView({
                     <span>{p.progressPct}%</span>
                   </Flex>
                   <SarpanchProgressBar label={p.workCode} percent={p.progressPct} />
-                </Stack>
+                  <AppModal
+        open={Boolean(assignModalProject)}
+        onOpenChange={(open) => {
+          if (!open) setAssignModalProject(null);
+        }}
+        title={
+          assignModalProject
+            ? `${assignModalProject.workCode} — ${locale === 'hi' ? 'मेट आवंटित करें' : 'Assign Mate'}`
+            : ''
+        }
+      >
+        <Stack gap="3.5">
+          <SelectField
+            label={locale === 'hi' ? 'पंचायत मेट चुनें' : 'Select Panchayat Mate'}
+            value={selectedMateId}
+            onChange={(val) => setSelectedMateId(val)}
+            options={(matesQuery.data?.items ?? []).map((m) => ({
+              value: m.id,
+              label: `${m.fullName} (${m.loginId} • Ward ${m.wardNumber})`,
+            }))}
+          />
+          <HStack justifyContent="flex-end" gap="2">
+            <AppButton variant="outline" onClick={() => setAssignModalProject(null)}>
+              {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+            </AppButton>
+            <AppButton
+              variant="primary"
+              loading={assignMateMutation.isPending}
+              disabled={!selectedMateId}
+              onClick={() => assignMateMutation.mutate()}
+            >
+              {locale === 'hi' ? 'आवंटन सहेजें' : 'Save Assignment'}
+            </AppButton>
+          </HStack>
+        </Stack>
+      </AppModal>
+
+      <AppModal
+        open={createOpen}
+        onOpenChange={(open) => setCreateOpen(open)}
+        title={locale === 'hi' ? 'नया कार्यस्थल बनाएं' : 'Create New Worksite'}
+      >
+        <Stack gap="3.5">
+          <TextField
+            name="new-wrk-title"
+            label={locale === 'hi' ? 'कार्य का नाम' : 'Work Title'}
+            value={newTitleHi}
+            onChange={(e) => setNewTitleHi(e.target.value)}
+          />
+          <TextField
+            name="new-wrk-site"
+            label={locale === 'hi' ? 'कार्यस्थल स्थान' : 'Worksite Location'}
+            value={newWorksiteHi}
+            onChange={(e) => setNewWorksiteHi(e.target.value)}
+          />
+          <TextField
+            name="new-wrk-ward"
+            label={locale === 'hi' ? 'वार्ड क्रमांक (जैसे 04)' : 'Ward Number (e.g. 04)'}
+            value={newWard}
+            onChange={(e) => setNewWard(e.target.value)}
+          />
+          <SelectField
+            label={locale === 'hi' ? 'प्रारंभिक मेट (वैकल्पिक)' : 'Initial Mate (Optional)'}
+            value={newMateId}
+            onChange={(val) => setNewMateId(val)}
+            options={[
+              { value: '', label: locale === 'hi' ? 'अभी नहीं' : 'Unassigned' },
+              ...(matesQuery.data?.items ?? []).map((m) => ({
+                value: m.id,
+                label: `${m.fullName} (${m.loginId})`,
+              })),
+            ]}
+          />
+          <HStack justifyContent="flex-end" gap="2">
+            <AppButton variant="outline" onClick={() => setCreateOpen(false)}>
+              {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+            </AppButton>
+            <AppButton
+              variant="primary"
+              loading={createProjectMutation.isPending}
+              disabled={newTitleHi.trim().length < 3 || newWorksiteHi.trim().length < 3}
+              onClick={() => createProjectMutation.mutate()}
+            >
+              {locale === 'hi' ? 'कार्यस्थल सहेजें' : 'Create Worksite'}
+            </AppButton>
+          </HStack>
+        </Stack>
+      </AppModal>
+    </Stack>
 
                 {p.media.length > 0 ? (
                   <HStack gap="2" overflowX="auto" pt="1">
@@ -161,8 +410,20 @@ export function WorksitesListView({
                   </HStack>
                 ) : null}
 
-                {canUpdateProgress && p.status !== 'COMPLETED' ? (
-                  <Flex justifyContent="flex-end" pt="1">
+                <Flex justifyContent="flex-end" gap="2" flexWrap="wrap" pt="1">
+                  {canManageWorksiteAssignments ? (
+                    <AppButton
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setAssignModalProject(p);
+                        setSelectedMateId(p.assignedMateId || '');
+                      }}
+                    >
+                      {locale === 'hi' ? 'मेट आवंटित करें' : 'Assign Mate'}
+                    </AppButton>
+                  ) : null}
+                  {canUpdateProgress && p.status !== 'COMPLETED' ? (
                     <AppButton
                       size="sm"
                       variant="primary"
@@ -178,9 +439,97 @@ export function WorksitesListView({
                     >
                       {locale === 'hi' ? 'प्रगति व फ़ोटो अपडेट' : 'Update Progress / Photo'}
                     </AppButton>
-                  </Flex>
-                ) : null}
-              </Stack>
+                  ) : null}
+                </Flex>
+                <AppModal
+        open={Boolean(assignModalProject)}
+        onOpenChange={(open) => {
+          if (!open) setAssignModalProject(null);
+        }}
+        title={
+          assignModalProject
+            ? `${assignModalProject.workCode} — ${locale === 'hi' ? 'मेट आवंटित करें' : 'Assign Mate'}`
+            : ''
+        }
+      >
+        <Stack gap="3.5">
+          <SelectField
+            label={locale === 'hi' ? 'पंचायत मेट चुनें' : 'Select Panchayat Mate'}
+            value={selectedMateId}
+            onChange={(val) => setSelectedMateId(val)}
+            options={(matesQuery.data?.items ?? []).map((m) => ({
+              value: m.id,
+              label: `${m.fullName} (${m.loginId} • Ward ${m.wardNumber})`,
+            }))}
+          />
+          <HStack justifyContent="flex-end" gap="2">
+            <AppButton variant="outline" onClick={() => setAssignModalProject(null)}>
+              {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+            </AppButton>
+            <AppButton
+              variant="primary"
+              loading={assignMateMutation.isPending}
+              disabled={!selectedMateId}
+              onClick={() => assignMateMutation.mutate()}
+            >
+              {locale === 'hi' ? 'आवंटन सहेजें' : 'Save Assignment'}
+            </AppButton>
+          </HStack>
+        </Stack>
+      </AppModal>
+
+      <AppModal
+        open={createOpen}
+        onOpenChange={(open) => setCreateOpen(open)}
+        title={locale === 'hi' ? 'नया कार्यस्थल बनाएं' : 'Create New Worksite'}
+      >
+        <Stack gap="3.5">
+          <TextField
+            name="new-wrk-title"
+            label={locale === 'hi' ? 'कार्य का नाम' : 'Work Title'}
+            value={newTitleHi}
+            onChange={(e) => setNewTitleHi(e.target.value)}
+          />
+          <TextField
+            name="new-wrk-site"
+            label={locale === 'hi' ? 'कार्यस्थल स्थान' : 'Worksite Location'}
+            value={newWorksiteHi}
+            onChange={(e) => setNewWorksiteHi(e.target.value)}
+          />
+          <TextField
+            name="new-wrk-ward"
+            label={locale === 'hi' ? 'वार्ड क्रमांक (जैसे 04)' : 'Ward Number (e.g. 04)'}
+            value={newWard}
+            onChange={(e) => setNewWard(e.target.value)}
+          />
+          <SelectField
+            label={locale === 'hi' ? 'प्रारंभिक मेट (वैकल्पिक)' : 'Initial Mate (Optional)'}
+            value={newMateId}
+            onChange={(val) => setNewMateId(val)}
+            options={[
+              { value: '', label: locale === 'hi' ? 'अभी नहीं' : 'Unassigned' },
+              ...(matesQuery.data?.items ?? []).map((m) => ({
+                value: m.id,
+                label: `${m.fullName} (${m.loginId})`,
+              })),
+            ]}
+          />
+          <HStack justifyContent="flex-end" gap="2">
+            <AppButton variant="outline" onClick={() => setCreateOpen(false)}>
+              {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+            </AppButton>
+            <AppButton
+              variant="primary"
+              loading={createProjectMutation.isPending}
+              disabled={newTitleHi.trim().length < 3 || newWorksiteHi.trim().length < 3}
+              onClick={() => createProjectMutation.mutate()}
+            >
+              {locale === 'hi' ? 'कार्यस्थल सहेजें' : 'Create Worksite'}
+            </AppButton>
+          </HStack>
+        </Stack>
+      </AppModal>
+    </Stack>
             </BaseCard>
           ))}
         </SimpleGrid>
@@ -236,7 +585,95 @@ export function WorksitesListView({
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => setPhotoFile(e.target.files?.[0] ?? null)}
             />
-          </Stack>
+            <AppModal
+        open={Boolean(assignModalProject)}
+        onOpenChange={(open) => {
+          if (!open) setAssignModalProject(null);
+        }}
+        title={
+          assignModalProject
+            ? `${assignModalProject.workCode} — ${locale === 'hi' ? 'मेट आवंटित करें' : 'Assign Mate'}`
+            : ''
+        }
+      >
+        <Stack gap="3.5">
+          <SelectField
+            label={locale === 'hi' ? 'पंचायत मेट चुनें' : 'Select Panchayat Mate'}
+            value={selectedMateId}
+            onChange={(val) => setSelectedMateId(val)}
+            options={(matesQuery.data?.items ?? []).map((m) => ({
+              value: m.id,
+              label: `${m.fullName} (${m.loginId} • Ward ${m.wardNumber})`,
+            }))}
+          />
+          <HStack justifyContent="flex-end" gap="2">
+            <AppButton variant="outline" onClick={() => setAssignModalProject(null)}>
+              {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+            </AppButton>
+            <AppButton
+              variant="primary"
+              loading={assignMateMutation.isPending}
+              disabled={!selectedMateId}
+              onClick={() => assignMateMutation.mutate()}
+            >
+              {locale === 'hi' ? 'आवंटन सहेजें' : 'Save Assignment'}
+            </AppButton>
+          </HStack>
+        </Stack>
+      </AppModal>
+
+      <AppModal
+        open={createOpen}
+        onOpenChange={(open) => setCreateOpen(open)}
+        title={locale === 'hi' ? 'नया कार्यस्थल बनाएं' : 'Create New Worksite'}
+      >
+        <Stack gap="3.5">
+          <TextField
+            name="new-wrk-title"
+            label={locale === 'hi' ? 'कार्य का नाम' : 'Work Title'}
+            value={newTitleHi}
+            onChange={(e) => setNewTitleHi(e.target.value)}
+          />
+          <TextField
+            name="new-wrk-site"
+            label={locale === 'hi' ? 'कार्यस्थल स्थान' : 'Worksite Location'}
+            value={newWorksiteHi}
+            onChange={(e) => setNewWorksiteHi(e.target.value)}
+          />
+          <TextField
+            name="new-wrk-ward"
+            label={locale === 'hi' ? 'वार्ड क्रमांक (जैसे 04)' : 'Ward Number (e.g. 04)'}
+            value={newWard}
+            onChange={(e) => setNewWard(e.target.value)}
+          />
+          <SelectField
+            label={locale === 'hi' ? 'प्रारंभिक मेट (वैकल्पिक)' : 'Initial Mate (Optional)'}
+            value={newMateId}
+            onChange={(val) => setNewMateId(val)}
+            options={[
+              { value: '', label: locale === 'hi' ? 'अभी नहीं' : 'Unassigned' },
+              ...(matesQuery.data?.items ?? []).map((m) => ({
+                value: m.id,
+                label: `${m.fullName} (${m.loginId})`,
+              })),
+            ]}
+          />
+          <HStack justifyContent="flex-end" gap="2">
+            <AppButton variant="outline" onClick={() => setCreateOpen(false)}>
+              {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+            </AppButton>
+            <AppButton
+              variant="primary"
+              loading={createProjectMutation.isPending}
+              disabled={newTitleHi.trim().length < 3 || newWorksiteHi.trim().length < 3}
+              onClick={() => createProjectMutation.mutate()}
+            >
+              {locale === 'hi' ? 'कार्यस्थल सहेजें' : 'Create Worksite'}
+            </AppButton>
+          </HStack>
+        </Stack>
+      </AppModal>
+    </Stack>
 
           <HStack justifyContent="flex-end" gap="2">
             <AppButton variant="outline" onClick={() => setSelectedProject(null)}>
@@ -244,6 +681,182 @@ export function WorksitesListView({
             </AppButton>
             <AppButton variant="primary" loading={updateMutation.isPending} onClick={() => updateMutation.mutate()}>
               {locale === 'hi' ? 'प्रगति सहेजें' : 'Save Update'}
+            </AppButton>
+          </HStack>
+          <AppModal
+        open={Boolean(assignModalProject)}
+        onOpenChange={(open) => {
+          if (!open) setAssignModalProject(null);
+        }}
+        title={
+          assignModalProject
+            ? `${assignModalProject.workCode} — ${locale === 'hi' ? 'मेट आवंटित करें' : 'Assign Mate'}`
+            : ''
+        }
+      >
+        <Stack gap="3.5">
+          <SelectField
+            label={locale === 'hi' ? 'पंचायत मेट चुनें' : 'Select Panchayat Mate'}
+            value={selectedMateId}
+            onChange={(val) => setSelectedMateId(val)}
+            options={(matesQuery.data?.items ?? []).map((m) => ({
+              value: m.id,
+              label: `${m.fullName} (${m.loginId} • Ward ${m.wardNumber})`,
+            }))}
+          />
+          <HStack justifyContent="flex-end" gap="2">
+            <AppButton variant="outline" onClick={() => setAssignModalProject(null)}>
+              {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+            </AppButton>
+            <AppButton
+              variant="primary"
+              loading={assignMateMutation.isPending}
+              disabled={!selectedMateId}
+              onClick={() => assignMateMutation.mutate()}
+            >
+              {locale === 'hi' ? 'आवंटन सहेजें' : 'Save Assignment'}
+            </AppButton>
+          </HStack>
+        </Stack>
+      </AppModal>
+
+      <AppModal
+        open={createOpen}
+        onOpenChange={(open) => setCreateOpen(open)}
+        title={locale === 'hi' ? 'नया कार्यस्थल बनाएं' : 'Create New Worksite'}
+      >
+        <Stack gap="3.5">
+          <TextField
+            name="new-wrk-title"
+            label={locale === 'hi' ? 'कार्य का नाम' : 'Work Title'}
+            value={newTitleHi}
+            onChange={(e) => setNewTitleHi(e.target.value)}
+          />
+          <TextField
+            name="new-wrk-site"
+            label={locale === 'hi' ? 'कार्यस्थल स्थान' : 'Worksite Location'}
+            value={newWorksiteHi}
+            onChange={(e) => setNewWorksiteHi(e.target.value)}
+          />
+          <TextField
+            name="new-wrk-ward"
+            label={locale === 'hi' ? 'वार्ड क्रमांक (जैसे 04)' : 'Ward Number (e.g. 04)'}
+            value={newWard}
+            onChange={(e) => setNewWard(e.target.value)}
+          />
+          <SelectField
+            label={locale === 'hi' ? 'प्रारंभिक मेट (वैकल्पिक)' : 'Initial Mate (Optional)'}
+            value={newMateId}
+            onChange={(val) => setNewMateId(val)}
+            options={[
+              { value: '', label: locale === 'hi' ? 'अभी नहीं' : 'Unassigned' },
+              ...(matesQuery.data?.items ?? []).map((m) => ({
+                value: m.id,
+                label: `${m.fullName} (${m.loginId})`,
+              })),
+            ]}
+          />
+          <HStack justifyContent="flex-end" gap="2">
+            <AppButton variant="outline" onClick={() => setCreateOpen(false)}>
+              {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+            </AppButton>
+            <AppButton
+              variant="primary"
+              loading={createProjectMutation.isPending}
+              disabled={newTitleHi.trim().length < 3 || newWorksiteHi.trim().length < 3}
+              onClick={() => createProjectMutation.mutate()}
+            >
+              {locale === 'hi' ? 'कार्यस्थल सहेजें' : 'Create Worksite'}
+            </AppButton>
+          </HStack>
+        </Stack>
+      </AppModal>
+    </Stack>
+      </AppModal>
+      <AppModal
+        open={Boolean(assignModalProject)}
+        onOpenChange={(open) => {
+          if (!open) setAssignModalProject(null);
+        }}
+        title={
+          assignModalProject
+            ? `${assignModalProject.workCode} — ${locale === 'hi' ? 'मेट आवंटित करें' : 'Assign Mate'}`
+            : ''
+        }
+      >
+        <Stack gap="3.5">
+          <SelectField
+            label={locale === 'hi' ? 'पंचायत मेट चुनें' : 'Select Panchayat Mate'}
+            value={selectedMateId}
+            onChange={(val) => setSelectedMateId(val)}
+            options={(matesQuery.data?.items ?? []).map((m) => ({
+              value: m.id,
+              label: `${m.fullName} (${m.loginId} • Ward ${m.wardNumber})`,
+            }))}
+          />
+          <HStack justifyContent="flex-end" gap="2">
+            <AppButton variant="outline" onClick={() => setAssignModalProject(null)}>
+              {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+            </AppButton>
+            <AppButton
+              variant="primary"
+              loading={assignMateMutation.isPending}
+              disabled={!selectedMateId}
+              onClick={() => assignMateMutation.mutate()}
+            >
+              {locale === 'hi' ? 'आवंटन सहेजें' : 'Save Assignment'}
+            </AppButton>
+          </HStack>
+        </Stack>
+      </AppModal>
+
+      <AppModal
+        open={createOpen}
+        onOpenChange={(open) => setCreateOpen(open)}
+        title={locale === 'hi' ? 'नया कार्यस्थल बनाएं' : 'Create New Worksite'}
+      >
+        <Stack gap="3.5">
+          <TextField
+            name="new-wrk-title"
+            label={locale === 'hi' ? 'कार्य का नाम' : 'Work Title'}
+            value={newTitleHi}
+            onChange={(e) => setNewTitleHi(e.target.value)}
+          />
+          <TextField
+            name="new-wrk-site"
+            label={locale === 'hi' ? 'कार्यस्थल स्थान' : 'Worksite Location'}
+            value={newWorksiteHi}
+            onChange={(e) => setNewWorksiteHi(e.target.value)}
+          />
+          <TextField
+            name="new-wrk-ward"
+            label={locale === 'hi' ? 'वार्ड क्रमांक (जैसे 04)' : 'Ward Number (e.g. 04)'}
+            value={newWard}
+            onChange={(e) => setNewWard(e.target.value)}
+          />
+          <SelectField
+            label={locale === 'hi' ? 'प्रारंभिक मेट (वैकल्पिक)' : 'Initial Mate (Optional)'}
+            value={newMateId}
+            onChange={(val) => setNewMateId(val)}
+            options={[
+              { value: '', label: locale === 'hi' ? 'अभी नहीं' : 'Unassigned' },
+              ...(matesQuery.data?.items ?? []).map((m) => ({
+                value: m.id,
+                label: `${m.fullName} (${m.loginId})`,
+              })),
+            ]}
+          />
+          <HStack justifyContent="flex-end" gap="2">
+            <AppButton variant="outline" onClick={() => setCreateOpen(false)}>
+              {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+            </AppButton>
+            <AppButton
+              variant="primary"
+              loading={createProjectMutation.isPending}
+              disabled={newTitleHi.trim().length < 3 || newWorksiteHi.trim().length < 3}
+              onClick={() => createProjectMutation.mutate()}
+            >
+              {locale === 'hi' ? 'कार्यस्थल सहेजें' : 'Create Worksite'}
             </AppButton>
           </HStack>
         </Stack>

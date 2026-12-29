@@ -89,6 +89,8 @@ export const API_ENDPOINTS = {
   WORKFORCE: {
     DASHBOARD: '/workforce/dashboard',
     PROJECTS: '/workforce/projects',
+    MATES: '/workforce/mates',
+    ASSIGN_PROJECT_MATE: (id: string) => `/workforce/projects/${encodeSegment(id)}/assign-mate`,
     PROJECT_PROGRESS: (id: string) => `/workforce/projects/${encodeSegment(id)}/progress`,
     LABOURS: '/workforce/labours',
     LABOUR_DETAIL: (id: string) => `/workforce/labours/${encodeSegment(id)}`,

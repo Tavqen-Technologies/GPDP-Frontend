@@ -1,5 +1,6 @@
 import { http } from 'msw';
-import { getMockDb } from '@/mocks/data/mock-db';
+import { getMockDb, persistMockDb } from '@/mocks/data/mock-db';
+import { persistSarpanchMockDb } from '@/features/sarpanch/data/sarpanch-mock-db';
 import {
   findIdentityUserById,
   getIdentityMockDb,
@@ -22,6 +23,7 @@ import {
   findRecordForRole,
   getCombinedRecordsForRoleModule,
   getCrossRoleMockDb,
+  persistCrossRoleMockDb,
   syncCitizenAndSarpanchOnAction,
 } from '@/features/portals/data/cross-role-mock-db';
 import { getPortalMetaBySlug, PORTAL_ROLE_METADATA } from '@/features/portals/role-metadata';
@@ -84,6 +86,33 @@ function pushRoleNotification(
     isRead: false,
     targetHref,
   });
+}
+
+function guardPortalActor(
+  request: Request,
+  slug: PortalRoleSlug,
+):
+  | { user: import('@/types').User; errorResponse: null }
+  | { user: null; errorResponse: Response } {
+  const auth = resolveAuthenticatedActor(request);
+  if (auth.errorStatus) {
+    return {
+      user: null,
+      errorResponse: jsonError(
+        auth.errorStatus,
+        auth.errorStatus === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
+        auth.errorKey!,
+      ),
+    };
+  }
+  const meta = getPortalMetaBySlug(slug);
+  if (auth.user.role !== meta.role && auth.user.role !== USER_ROLES.TAVQEN_ADMIN) {
+    return {
+      user: null,
+      errorResponse: jsonError(403, 'FORBIDDEN', 'errors.api.forbidden'),
+    };
+  }
+  return { user: auth.user, errorResponse: null };
 }
 
 export const portalsHandlers = [
@@ -242,10 +271,12 @@ export const portalsHandlers = [
     if (!isValidRoleSlug(slug)) {
       return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
     }
+    const auth = guardPortalActor(request, slug);
+    if (auth.errorResponse) return auth.errorResponse;
 
     const db = getCrossRoleMockDb();
     const meta = getPortalMetaBySlug(slug);
-    const actorName = db.profiles[slug].fullName;
+    const actorName = auth.user.fullName;
     const nowIso = new Date().toISOString();
 
     const body = (await request.json().catch(() => ({}))) as {
@@ -377,6 +408,9 @@ export const portalsHandlers = [
       }
 
       pushAudit(actorName, meta.role, 'CREATE_RECORD', newRecord.code, moduleSlug);
+      persistCrossRoleMockDb();
+      persistMockDb();
+      persistSarpanchMockDb();
       return jsonOk({ record: newRecord, message: { hi: 'अद्यतन सफलतापूर्वक सहेजा गया।', en: 'Record saved successfully.' } });
     }
 
@@ -542,6 +576,9 @@ export const portalsHandlers = [
         tone: record.statusTone,
       });
       pushAudit(actorName, meta.role, body.nextStatusKey ?? 'UPDATE_RECORD', record.code, moduleSlug);
+      persistCrossRoleMockDb();
+      persistMockDb();
+      persistSarpanchMockDb();
       return jsonOk({ record, message: { hi: 'कार्रवाई सफलतापूर्वक अद्यतन हुई।', en: 'Action updated successfully.' } });
     }
 
@@ -570,6 +607,7 @@ export const portalsHandlers = [
     const target = db.notifications.find((n) => n.roleSlug === slug && n.id === id);
     if (!target) return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
     target.isRead = true;
+    persistCrossRoleMockDb();
     return jsonOk({ item: target });
   }),
 
@@ -578,10 +616,14 @@ export const portalsHandlers = [
     if (simulated) return simulated;
 
     const slug = getRouteParam(params, 'roleSlug', 0);
+    if (!isValidRoleSlug(slug)) return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
+    const auth = guardPortalActor(request, slug);
+    if (auth.errorResponse) return auth.errorResponse;
     const db = getCrossRoleMockDb();
     db.notifications.forEach((n) => {
       if (n.roleSlug === slug) n.isRead = true;
     });
+    persistCrossRoleMockDb();
     return jsonOk({ updated: true });
   }),
 
