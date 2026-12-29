@@ -1,4 +1,9 @@
 import { DEFAULT_VILLAGE } from '@/config/app.config';
+import {
+  loadOperationalState,
+  OPERATIONAL_KEYS,
+  saveOperationalState,
+} from '@/mocks/persistence/operational-persistence';
 import type {
   CitizenFeedbackItem,
   Complaint,
@@ -267,7 +272,7 @@ export interface MockDatabaseState {
   notificationPreferencesByUser: Record<string, NotificationPreferences>;
 }
 
-function createInitialMockState(): MockDatabaseState {
+function createInitialMockState(_includeTestFixtures = false): MockDatabaseState {
   const users: Record<string, MockUser> = {};
   for (const account of Object.values(MOCK_ROLE_ACCOUNTS)) {
     users[account.id] = { ...account };
@@ -2267,14 +2272,46 @@ function createInitialMockState(): MockDatabaseState {
   };
 }
 
-let currentDb: MockDatabaseState = createInitialMockState();
+function stripDummyOperationalMockState(state: MockDatabaseState): MockDatabaseState {
+  return {
+    ...state,
+    savedNoticeIdsByUser: {},
+    complaints: [],
+    notices: [],
+    meetings: [],
+    projects: [],
+    notifications: [],
+    financialEntries: [],
+    financialDocuments: [],
+    feedbackItems: [],
+  };
+}
+
+let currentDb: MockDatabaseState = stripDummyOperationalMockState(createInitialMockState(false));
+
+export async function hydrateMockDb(): Promise<MockDatabaseState> {
+  const saved = await loadOperationalState<MockDatabaseState>(OPERATIONAL_KEYS.MOCK_DB);
+  if (saved && saved.village && Array.isArray(saved.wards)) {
+    currentDb = saved;
+  } else {
+    currentDb = stripDummyOperationalMockState(createInitialMockState(false));
+    await saveOperationalState(OPERATIONAL_KEYS.MOCK_DB, currentDb);
+  }
+  return currentDb;
+}
+
+export function persistMockDb(): void {
+  void saveOperationalState(OPERATIONAL_KEYS.MOCK_DB, currentDb);
+}
 
 export function getMockDb(): MockDatabaseState {
   return currentDb;
 }
 
-export function resetMockDb(): MockDatabaseState {
-  currentDb = createInitialMockState();
+export function resetMockDb(includeTestFixtures = false): MockDatabaseState {
+  currentDb = includeTestFixtures
+    ? createInitialMockState(true)
+    : stripDummyOperationalMockState(createInitialMockState(false));
   return currentDb;
 }
 

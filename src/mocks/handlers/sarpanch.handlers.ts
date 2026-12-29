@@ -1,6 +1,7 @@
 import { http } from 'msw';
 import {
   getSarpanchMockDb,
+  persistSarpanchMockDb,
   type SarpanchMockDatabase,
 } from '@/features/sarpanch/data/sarpanch-mock-db';
 import type {
@@ -9,8 +10,8 @@ import type {
   SarpanchReportTableRow,
 } from '@/features/sarpanch/types';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
-import { USER_ROLES } from '@/types';
-import { getMockDb } from '../data/mock-db';
+import { USER_ROLES, type User } from '@/types';
+import { getMockDb, persistMockDb } from '../data/mock-db';
 import {
   findIdentityUserById,
   getIdentityMockDb,
@@ -26,14 +27,37 @@ import {
 } from '../persistence/profile-photo-store';
 import { apiPattern, getParamId, jsonError, jsonOk } from '../utils/mock-helpers';
 
-const CITIZEN_SEEDED_TICKET_SET = new Set(['CMP-2026-00101', 'CMP-2026-00102']);
+function guardSarpanchActor(request: Request):
+  | { user: User; errorResponse: null }
+  | { user: null; errorResponse: Response } {
+  const auth = resolveAuthenticatedActor(request);
+  if (auth.errorStatus) {
+    return {
+      user: null,
+      errorResponse: jsonError(
+        auth.errorStatus,
+        auth.errorStatus === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
+        auth.errorKey!,
+      ),
+    };
+  }
+  if (
+    auth.user.role !== USER_ROLES.SARPANCH &&
+    auth.user.role !== USER_ROLES.TAVQEN_ADMIN
+  ) {
+    return {
+      user: null,
+      errorResponse: jsonError(403, 'FORBIDDEN', 'errors.api.forbidden'),
+    };
+  }
+  return { user: auth.user, errorResponse: null };
+}
 
 function getCombinedComplaints(db: SarpanchMockDatabase): SarpanchComplaintItem[] {
   const citizenExtras: SarpanchComplaintItem[] = [];
   try {
     const publicDb = getMockDb();
     for (const cmp of publicDb.complaints) {
-      if (CITIZEN_SEEDED_TICKET_SET.has(cmp.ticketNumber)) continue;
       if (db.complaints.some((existing) => existing.ticketNumber === cmp.ticketNumber)) continue;
       citizenExtras.push({
         id: cmp.id,
@@ -196,6 +220,8 @@ export const sarpanchHandlers = [
   }),
 
   http.post(apiPattern('/sarpanch/wards/:id/update-request'), async ({ params, request }) => {
+    const auth = guardSarpanchActor(request);
+    if (auth.errorResponse) return auth.errorResponse;
     const wardNumber = getParamId(params);
     const body = (await request.json().catch(() => ({}))) as {
       complaintId?: string;
@@ -218,6 +244,7 @@ export const sarpanchHandlers = [
       tone: 'pending' as const,
     };
     db.staffUpdates.unshift(created);
+    persistSarpanchMockDb();
     return jsonOk(created, 201);
   }),
 
@@ -262,6 +289,8 @@ export const sarpanchHandlers = [
   }),
 
   http.post(apiPattern('/sarpanch/approvals/:id/decision'), async ({ params, request }) => {
+    const auth = guardSarpanchActor(request);
+    if (auth.errorResponse) return auth.errorResponse;
     const db = getSarpanchMockDb();
     const item = db.approvals.find((a) => a.id === getParamId(params));
     if (!item) return jsonError(404, 'NOT_FOUND', 'Proposal not found');
@@ -316,11 +345,14 @@ export const sarpanchHandlers = [
       tone: decision === 'APPROVED' ? 'blue' : 'amber',
       isRead: false,
     });
+    persistSarpanchMockDb();
 
     return jsonOk(item);
   }),
 
   http.get(apiPattern(API_ENDPOINTS.SARPANCH.COMPLAINTS), async ({ request }) => {
+    const auth = guardSarpanchActor(request);
+    if (auth.errorResponse) return auth.errorResponse;
     const url = new URL(request.url);
     const filter = url.searchParams.get('filter') ?? 'ALL';
     const ward = url.searchParams.get('ward') ?? 'ALL';
@@ -356,7 +388,7 @@ export const sarpanchHandlers = [
         highPriority: combined.filter((c) => c.priority === 'HIGH' && c.state !== 'RESOLVED')
           .length,
         overdue: combined.filter((c) => c.state === 'OVERDUE').length,
-        resolvedThisMonth: combined.filter((c) => c.state === 'RESOLVED').length + 31,
+        resolvedThisMonth: combined.filter((c) => c.state === 'RESOLVED').length,
       },
       items,
     });
@@ -373,32 +405,81 @@ export const sarpanchHandlers = [
   }),
 
   http.post(apiPattern('/sarpanch/complaints/:id/followup'), async ({ params, request }) => {
+    const auth = guardSarpanchActor(request);
+    if (auth.errorResponse) return auth.errorResponse;
     const db = getSarpanchMockDb();
     const combined = getCombinedComplaints(db);
+    const paramId = getParamId(params);
     const item = combined.find(
-      (c) => c.id === getParamId(params) || c.ticketNumber === getParamId(params),
+      (c) => c.id === paramId || c.ticketNumber === paramId,
     );
     if (!item) return jsonError(404, 'NOT_FOUND', 'Complaint not found');
 
     const body = (await request.json().catch(() => ({}))) as {
       dueDate?: string;
       message?: string;
+      status?: 'IN_PROGRESS' | 'RESOLVED';
     };
 
+    const nextStatus = body.status === 'RESOLVED' ? 'RESOLVED' : 'IN_PROGRESS';
     item.timeline.push({
       id: `tl-${Date.now()}`,
-      title: { hi: 'सरपंच द्वारा अनुस्मारक भेजा गया', en: 'Reminder Sent by Sarpanch' },
+      title:
+        nextStatus === 'RESOLVED'
+          ? { hi: 'सरपंच द्वारा शिकायत निराकृत', en: 'Complaint Resolved by Sarpanch' }
+          : { hi: 'सरपंच द्वारा अनुस्मारक भेजा गया', en: 'Reminder Sent by Sarpanch' },
       subtitle: {
         hi: `${body.message || 'मरम्मत की तारीख अपेक्षित'} (${body.dueDate || 'शीघ्र'})`,
         en: `${body.message || 'Repair update requested'} (${body.dueDate || 'ASAP'})`,
       },
-      statusLabel: { hi: 'अनुस्मारक भेजा', en: 'Reminder Sent' },
-      tone: 'pending',
+      statusLabel:
+        nextStatus === 'RESOLVED'
+          ? { hi: 'निराकृत', en: 'Resolved' }
+          : { hi: 'अनुस्मारक भेजा', en: 'Reminder Sent' },
+      tone: nextStatus === 'RESOLVED' ? 'completed' : 'pending',
     });
 
-    if (item.state === 'PENDING_ACTION') {
+    if (nextStatus === 'RESOLVED') {
+      item.state = 'RESOLVED';
+    } else if (item.state === 'PENDING_ACTION') {
       item.state = 'IN_PROGRESS';
     }
+
+    // Synchronize status & timeline back to Citizen mockDb.complaints
+    const citizenDb = getMockDb();
+    const citizenComplaint = citizenDb.complaints.find(
+      (c) => c.id === item.id || c.ticketNumber === item.ticketNumber,
+    );
+    if (citizenComplaint) {
+      citizenComplaint.status = nextStatus;
+      citizenComplaint.updatedAt = new Date().toISOString();
+      citizenComplaint.statusTimeline.push({
+        status: nextStatus,
+        timestamp: new Date().toISOString(),
+        note: {
+          hi: body.message || (nextStatus === 'RESOLVED' ? 'सरपंच द्वारा निराकृत' : 'सरपंच द्वारा कार्रवाई प्रगति पर'),
+          en: body.message || (nextStatus === 'RESOLVED' ? 'Resolved by Sarpanch' : 'Action in progress by Sarpanch'),
+        },
+      });
+      citizenDb.notifications.unshift({
+        id: `ntf-cmp-${Date.now()}`,
+        userId: citizenComplaint.citizenId,
+        category: 'COMPLAINT',
+        title: {
+          hi: `शिकायत ${citizenComplaint.ticketNumber} अपडेट`,
+          en: `Complaint ${citizenComplaint.ticketNumber} Updated`,
+        },
+        message: {
+          hi: body.message || 'आपकी शिकायत की स्थिति अपडेट की गई है।',
+          en: body.message || 'Your complaint status has been updated.',
+        },
+        isRead: false,
+        createdAt: new Date().toISOString(),
+        targetRoute: `/complaints/${citizenComplaint.id}`,
+      });
+      persistMockDb();
+    }
+    persistSarpanchMockDb();
 
     return jsonOk(item);
   }),
@@ -439,6 +520,8 @@ export const sarpanchHandlers = [
   }),
 
   http.post(apiPattern('/sarpanch/projects/:id/remark'), async ({ params, request }) => {
+    const auth = guardSarpanchActor(request);
+    if (auth.errorResponse) return auth.errorResponse;
     const db = getSarpanchMockDb();
     const item = db.projects.find((p) => p.id === getParamId(params));
     if (!item) return jsonError(404, 'NOT_FOUND', 'Project not found');
@@ -457,6 +540,7 @@ export const sarpanchHandlers = [
     if (body.kind === 'DELAY' && item.status !== 'DELAYED') {
       item.status = 'DELAYED';
     }
+    persistSarpanchMockDb();
     return jsonOk(item);
   }),
 
@@ -500,6 +584,8 @@ export const sarpanchHandlers = [
   }),
 
   http.post(apiPattern(API_ENDPOINTS.SARPANCH.BUDGET_RECONCILIATION), async ({ request }) => {
+    const auth = guardSarpanchActor(request);
+    if (auth.errorResponse) return auth.errorResponse;
     const body = (await request.json().catch(() => ({}))) as {
       id?: string;
       subject?: string;
@@ -525,6 +611,7 @@ export const sarpanchHandlers = [
       dueDate: body.dueDate?.trim() || '21 दिसंबर 2026',
       createdAt: new Date().toISOString(),
     });
+    persistSarpanchMockDb();
     return jsonOk(item, 201);
   }),
 
@@ -541,6 +628,8 @@ export const sarpanchHandlers = [
   }),
 
   http.post(apiPattern('/sarpanch/gram-sabha/:id/agenda'), async ({ params, request }) => {
+    const auth = guardSarpanchActor(request);
+    if (auth.errorResponse) return auth.errorResponse;
     const db = getSarpanchMockDb();
     const meeting =
       db.gramSabhaMeetings.find((m) => m.id === getParamId(params)) ?? db.gramSabhaMeetings[0]!;
@@ -564,10 +653,13 @@ export const sarpanchHandlers = [
       wardNumber: body.wardNumber ?? 'ALL',
       durationMinutes: 15,
     });
+    persistSarpanchMockDb();
     return jsonOk(meeting, 201);
   }),
 
   http.post(apiPattern('/sarpanch/gram-sabha/:id/minutes'), async ({ params, request }) => {
+    const auth = guardSarpanchActor(request);
+    if (auth.errorResponse) return auth.errorResponse;
     const db = getSarpanchMockDb();
     const meeting =
       db.gramSabhaMeetings.find((m) => m.id === getParamId(params)) ?? db.gramSabhaMeetings[1]!;
@@ -581,10 +673,13 @@ export const sarpanchHandlers = [
       confirmed: Boolean(body.confirm),
       createdAt: new Date().toISOString(),
     });
+    persistSarpanchMockDb();
     return jsonOk(meeting);
   }),
 
   http.get(apiPattern(API_ENDPOINTS.SARPANCH.NOTICES), async ({ request }) => {
+    const auth = guardSarpanchActor(request);
+    if (auth.errorResponse) return auth.errorResponse;
     const url = new URL(request.url);
     const status = url.searchParams.get('status') ?? 'ALL';
     const category = url.searchParams.get('category') ?? 'ALL';
@@ -622,26 +717,111 @@ export const sarpanchHandlers = [
     return jsonOk(item);
   }),
 
+  http.post(apiPattern(API_ENDPOINTS.SARPANCH.NOTICES), async ({ request }) => {
+    const auth = guardSarpanchActor(request);
+    if (auth.errorResponse) return auth.errorResponse;
+    const body = (await request.json().catch(() => ({}))) as {
+      titleHi?: string;
+      titleEn?: string;
+      descriptionHi?: string;
+      descriptionEn?: string;
+      category?: string;
+      publish?: boolean;
+      isPinned?: boolean;
+    };
+    const titleHi = (body.titleHi ?? '').trim();
+    if (titleHi.length < 3) {
+      return jsonError(422, 'VALIDATION_ERROR', 'errors.api.validation', {
+        titleHi: ['validation.minLength'],
+      });
+    }
+    const db = getSarpanchMockDb();
+    const nowIso = new Date().toISOString();
+    const id = `not-sar-${Date.now()}`;
+    const code = `NOT-${String(db.notices.length + 1).padStart(3, '0')}`;
+    const publishNow = body.publish !== false;
+    const created = {
+      id,
+      code,
+      title: { hi: titleHi, en: (body.titleEn ?? titleHi).trim() },
+      categoryLabel: { hi: body.category || 'सामान्य सूचना', en: body.category || 'GENERAL' },
+      wardLabel: { hi: 'सभी वार्ड', en: 'All Wards' },
+      dateLabel: { hi: nowIso.slice(0, 10), en: nowIso.slice(0, 10) },
+      citizenPreviewBody: {
+        hi: body.descriptionHi?.trim() || titleHi,
+        en: body.descriptionEn?.trim() || (body.titleEn ?? titleHi).trim(),
+      },
+      issueDateLabel: { hi: nowIso.slice(0, 10), en: nowIso.slice(0, 10) },
+      durationLabel: { hi: '30 दिन', en: '30 Days' },
+      affectedArea: { hi: 'ग्राम पंचायत उमरवाड़ा', en: 'Umarwada Gram Panchayat' },
+      status: publishNow ? ('PUBLISHED' as const) : ('DRAFT' as const),
+      suggestions: [],
+    };
+    db.notices.unshift(created);
+    if (publishNow) {
+      const citizenDb = getMockDb();
+      citizenDb.notices.unshift({
+        id,
+        title: created.title,
+        summary: created.citizenPreviewBody,
+        body: created.citizenPreviewBody,
+        category: (body.category as 'GENERAL') || 'GENERAL',
+        publishedAt: nowIso,
+        issuedBy: { hi: auth.user.fullName, en: auth.user.fullName },
+        attachmentType: 'NONE',
+        isPinned: Boolean(body.isPinned),
+      });
+      persistMockDb();
+    }
+    persistSarpanchMockDb();
+    return jsonOk(created, 201);
+  }),
+
   http.post(apiPattern('/sarpanch/notices/:id/review'), async ({ params, request }) => {
+    const auth = guardSarpanchActor(request);
+    if (auth.errorResponse) return auth.errorResponse;
     const db = getSarpanchMockDb();
     const item = db.notices.find((n) => n.id === getParamId(params));
     if (!item) return jsonError(404, 'NOT_FOUND', 'Notice not found');
 
     const body = (await request.json().catch(() => ({}))) as {
-      action?: 'CORRECTION' | 'COMPLETE';
+      action?: 'CORRECTION' | 'COMPLETE' | 'PUBLISH';
       suggestion?: string;
     };
 
     const action = body.action ?? 'COMPLETE';
-    item.status = action === 'COMPLETE' ? 'REVIEWED' : 'CORRECTION_PENDING';
+    item.status =
+      action === 'PUBLISH'
+        ? 'PUBLISHED'
+        : action === 'COMPLETE'
+          ? 'REVIEWED'
+          : 'CORRECTION_PENDING';
     if (body.suggestion?.trim()) {
       item.suggestions.unshift({
         id: `sug-${Date.now()}`,
         text: body.suggestion.trim(),
-        action,
+        action: action === 'PUBLISH' ? 'COMPLETE' : action,
         createdAt: new Date().toISOString(),
       });
     }
+    if (item.status === 'PUBLISHED') {
+      const citizenDb = getMockDb();
+      if (!citizenDb.notices.some((n) => n.id === item.id)) {
+        citizenDb.notices.unshift({
+          id: item.id,
+          title: item.title,
+          summary: item.citizenPreviewBody,
+          body: item.citizenPreviewBody,
+          category: 'GENERAL',
+          publishedAt: new Date().toISOString(),
+          issuedBy: { hi: auth.user.fullName, en: auth.user.fullName },
+          attachmentType: 'NONE',
+          isPinned: false,
+        });
+        persistMockDb();
+      }
+    }
+    persistSarpanchMockDb();
     return jsonOk(item);
   }),
 

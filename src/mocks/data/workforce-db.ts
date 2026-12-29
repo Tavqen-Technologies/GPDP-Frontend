@@ -16,6 +16,12 @@ import type {
   WorksiteProject,
 } from '@/features/workforce/types';
 import { getMockDb } from '@/mocks/data/mock-db';
+import {
+  loadOperationalState,
+  OPERATIONAL_KEYS,
+  saveOperationalBackup,
+  saveOperationalState,
+} from '@/mocks/persistence/operational-persistence';
 import { appendIdentityAudit, getIdentityMockDb } from '@/mocks/data/users';
 import { maskMobile } from '@/utils/mask-mobile';
 import { USER_ROLES, type UserRole } from '@/types';
@@ -62,7 +68,25 @@ export function getTodayKolkataDate(): string {
   }).format(new Date());
 }
 
-function createInitialWorkforceState(): WorkforceMockDatabase {
+function createInitialWorkforceState(includeTestFixtures = false): WorkforceMockDatabase {
+  if (!includeTestFixtures) {
+    return {
+      version: WORKFORCE_VERSION,
+      projects: [],
+      labours: [],
+      attendanceSheets: [],
+      documents: [],
+      workReports: [],
+      filesById: {},
+      sequences: {
+        labour: 0,
+        sheet: 0,
+        document: 0,
+        report: 0,
+      },
+    };
+  }
+
   const todayIst = getTodayKolkataDate();
   const sarpanchProjects = getSarpanchMockDb().projects;
   const firstSar = sarpanchProjects[0];
@@ -459,8 +483,68 @@ function createInitialWorkforceState(): WorkforceMockDatabase {
   };
 }
 
-let workforceDb: WorkforceMockDatabase = createInitialWorkforceState();
+let workforceDb: WorkforceMockDatabase = createInitialWorkforceState(false);
 let hydratedOnce = false;
+
+const DUMMY_PROJECT_SIGNATURES = new Map<string, string>([
+  ['wrk-umw-101', 'usr-demo-mate-001'],
+  ['wrk-umw-102', 'usr-demo-mate-001'],
+  ['wrk-umw-205', 'usr-mate-ward02-other'],
+  ['wrk-umw-103', 'usr-demo-mate-001'],
+]);
+const DUMMY_LABOUR_SIGNATURES = new Map<string, string>([
+  ['lab-001', 'usr-demo-mate-001'],
+  ['lab-002', 'usr-demo-mate-001'],
+  ['lab-003', 'usr-demo-mate-001'],
+  ['lab-004', 'usr-mate-ward02-other'],
+]);
+
+function cleanVerifiedDummyWorkforceRecords(state: WorkforceMockDatabase): {
+  cleaned: WorkforceMockDatabase;
+  removedCounts: Record<string, number>;
+} {
+  const projects = state.projects.filter(
+    (p) => DUMMY_PROJECT_SIGNATURES.get(p.id) !== p.assignedMateId,
+  );
+  const labours = state.labours.filter(
+    (l) => DUMMY_LABOUR_SIGNATURES.get(l.id) !== l.createdBy,
+  );
+  const attendanceSheets = state.attendanceSheets.filter(
+    (s) => !(s.id === 'att-sheet-001' && s.sheetCode === 'ATT-2026-001' && s.mateId === 'usr-demo-mate-001'),
+  );
+  const documents = state.documents.filter(
+    (d) => !(d.id === 'ldoc-001' && d.documentCode === 'LDOC-2026-001' && d.uploadedBy === 'usr-demo-mate-001'),
+  );
+  const workReports = state.workReports.filter(
+    (r) => !(r.id === 'wrep-001' && r.reportCode === 'DWR-2026-001' && r.submittedBy === 'usr-demo-mate-001'),
+  );
+  const filesById = { ...state.filesById };
+  if (filesById['seed-file-before-1']?.uploadedBy === 'usr-demo-mate-001') {
+    delete filesById['seed-file-before-1'];
+  }
+  if (filesById['seed-doc-001']?.uploadedBy === 'usr-demo-mate-001') {
+    delete filesById['seed-doc-001'];
+  }
+
+  return {
+    cleaned: {
+      ...state,
+      projects,
+      labours,
+      attendanceSheets,
+      documents,
+      workReports,
+      filesById,
+    },
+    removedCounts: {
+      projects: state.projects.length - projects.length,
+      labours: state.labours.length - labours.length,
+      attendanceSheets: state.attendanceSheets.length - attendanceSheets.length,
+      documents: state.documents.length - documents.length,
+      workReports: state.workReports.length - workReports.length,
+    },
+  };
+}
 
 function openWorkforceIdb(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null);
@@ -499,9 +583,24 @@ async function readWorkforceFromIdb(): Promise<WorkforceMockDatabase | null> {
 export async function hydrateWorkforceMockDb(): Promise<void> {
   const saved = await readWorkforceFromIdb();
   if (saved && saved.version === WORKFORCE_VERSION && Array.isArray(saved.projects)) {
-    workforceDb = saved;
+    const cleanupDone = await loadOperationalState<{ version: number }>(
+      OPERATIONAL_KEYS.WORKFORCE_CLEANUP_VERSION,
+    );
+    if (!cleanupDone) {
+      await saveOperationalBackup('workforce_pre_cleanup_v1', saved);
+      const { cleaned, removedCounts } = cleanVerifiedDummyWorkforceRecords(saved);
+      workforceDb = cleaned;
+      await persistWorkforceMockDb(false);
+      await saveOperationalState(OPERATIONAL_KEYS.WORKFORCE_CLEANUP_VERSION, {
+        version: 1,
+        completedAt: new Date().toISOString(),
+        removedCounts,
+      });
+    } else {
+      workforceDb = saved;
+    }
   } else {
-    workforceDb = createInitialWorkforceState();
+    workforceDb = createInitialWorkforceState(false);
     await persistWorkforceMockDb(false);
   }
   hydratedOnce = true;
@@ -551,6 +650,12 @@ export function getWorkforceMockDb(): WorkforceMockDatabase {
   if (!hydratedOnce && typeof indexedDB === 'undefined') {
     hydratedOnce = true;
   }
+  return workforceDb;
+}
+
+export function resetWorkforceMockDb(includeTestFixtures = false): WorkforceMockDatabase {
+  workforceDb = createInitialWorkforceState(includeTestFixtures);
+  hydratedOnce = true;
   return workforceDb;
 }
 

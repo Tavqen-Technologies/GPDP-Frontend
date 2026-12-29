@@ -2,7 +2,7 @@ import { http } from 'msw';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { type Complaint, USER_ROLES } from '@/types';
 import { maskMobile } from '@/utils/mask-mobile';
-import { getMockDb, resolveRequestUser } from '../data/mock-db';
+import { getMockDb, persistMockDb, resolveRequestUser } from '../data/mock-db';
 import { applySimulationMode, resolveSimulationMode } from '../fixtures/simulation';
 import {
   apiPattern,
@@ -172,6 +172,7 @@ export const complaintHandlers = [
       createdAt: now,
       targetRoute: `/complaints/${created.id}`,
     });
+    persistMockDb();
 
     return jsonOk(created, 201);
   }),
@@ -238,6 +239,7 @@ export const complaintHandlers = [
     };
     complaint.replies.push(reply);
     complaint.updatedAt = now;
+    persistMockDb();
 
     return jsonOk(reply, 201);
   }),
@@ -292,6 +294,7 @@ export const complaintHandlers = [
       createdAt: now,
       targetRoute: `/complaints/${complaint.id}`,
     });
+    persistMockDb();
 
     return jsonOk(complaint);
   }),
@@ -340,6 +343,7 @@ export const complaintHandlers = [
       createdAt: now,
       targetRoute: `/complaints/${complaint.id}`,
     });
+    persistMockDb();
 
     return jsonOk(complaint);
   }),
@@ -403,6 +407,7 @@ export const complaintHandlers = [
     complaint.feedbackRating = rating;
     complaint.feedbackComment = body.comment?.trim() || undefined;
     complaint.updatedAt = new Date().toISOString();
+    persistMockDb();
     return jsonOk(complaint);
   }),
 ];
