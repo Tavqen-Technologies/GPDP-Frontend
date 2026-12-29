@@ -10,7 +10,13 @@ import type {
 } from '@/features/sarpanch/types';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { USER_ROLES } from '@/types';
-import { getMockDb, resolveRequestUser } from '../data/mock-db';
+import { getMockDb } from '../data/mock-db';
+import {
+  findIdentityUserById,
+  getIdentityMockDb,
+  persistIdentityMockDb,
+  resolveAuthenticatedActor,
+} from '../data/users';
 import { applySimulationMode, resolveSimulationMode } from '../fixtures/simulation';
 import {
   deleteStoredRepresentativePhoto,
@@ -797,40 +803,172 @@ export const sarpanchHandlers = [
     return jsonOk({ success: true });
   }),
 
-  http.get(apiPattern(API_ENDPOINTS.SARPANCH.PROFILE), async () => {
+  http.get(apiPattern(API_ENDPOINTS.SARPANCH.PROFILE), async ({ request }) => {
     const db = getSarpanchMockDb();
     const citizenDb = getMockDb();
-    const storedPhoto = getStoredRepresentativePhoto(citizenDb.village.id, USER_ROLES.SARPANCH);
+    const auth = resolveAuthenticatedActor(request);
+    if (auth.errorStatus) {
+      return jsonError(
+        auth.errorStatus,
+        auth.errorStatus === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
+        auth.errorKey!,
+      );
+    }
+    const actor = auth.user;
+    if (actor.role !== USER_ROLES.SARPANCH && actor.role !== USER_ROLES.TAVQEN_ADMIN) {
+      return jsonError(403, 'FORBIDDEN', 'errors.api.forbidden');
+    }
+
+    const storedPhoto = getStoredRepresentativePhoto(
+      actor.panchayatId || citizenDb.village.id,
+      USER_ROLES.SARPANCH,
+      actor.id,
+    );
+
     return jsonOk({
       ...db.profile,
-      profileImageUrl: storedPhoto ?? db.profile.profileImageUrl ?? null,
+      userId: actor.id,
+      loginId: actor.loginId,
+      fullName: actor.fullName,
+      designation: actor.designation
+        ? { hi: actor.designation, en: actor.designation }
+        : db.profile.designation,
+      panchayatId: actor.panchayatId,
+      villageName: actor.panchayatName
+        ? { hi: actor.panchayatName, en: actor.panchayatName }
+        : db.profile.villageName,
+      districtState:
+        actor.district && actor.state
+          ? { hi: `${actor.district}, ${actor.state}`, en: `${actor.district}, ${actor.state}` }
+          : db.profile.districtState,
+      maskedMobile: actor.maskedMobile,
+      email: actor.email ?? null,
+      officialEmail: actor.officialEmail ?? actor.email ?? null,
+      officeHours: actor.officeHours ?? '10:30 AM - 02:00 PM',
+      officerCode: actor.loginId,
+      status: actor.status,
+      createdAt: actor.createdAt,
+      lastUpdatedAt: actor.updatedAt,
+      profileImageUrl: storedPhoto ?? actor.avatarUrl ?? null,
     });
   }),
 
   http.patch(apiPattern(API_ENDPOINTS.SARPANCH.PROFILE), async ({ request }) => {
     const db = getSarpanchMockDb();
     const citizenDb = getMockDb();
+    const identityDb = getIdentityMockDb();
+    const auth = resolveAuthenticatedActor(request);
+    if (auth.errorStatus) {
+      return jsonError(
+        auth.errorStatus,
+        auth.errorStatus === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
+        auth.errorKey!,
+      );
+    }
+    const actor = auth.user;
+    if (actor.role !== USER_ROLES.SARPANCH && actor.role !== USER_ROLES.TAVQEN_ADMIN) {
+      return jsonError(403, 'FORBIDDEN', 'errors.api.forbidden');
+    }
+
     const body = (await request.json().catch(() => ({}))) as Partial<
       typeof db.profile.notifications
-    >;
+    > & {
+      fullName?: string;
+      officeHours?: string;
+      officialEmail?: string;
+      [key: string]: unknown;
+    };
+
+    const immutableFields = ['id', 'userId', 'role', 'panchayatId', 'loginId', 'officerCode', 'createdAt'];
+    if (immutableFields.some((field) => field in body && body[field] !== undefined)) {
+      return jsonError(403, 'FORBIDDEN', 'errors.api.forbidden');
+    }
+
+    const { fullName, officeHours, officialEmail, ...notifUpdates } = body;
     db.profile.notifications = {
       ...db.profile.notifications,
-      ...body,
+      ...(notifUpdates as Partial<typeof db.profile.notifications>),
     };
-    const storedPhoto = getStoredRepresentativePhoto(citizenDb.village.id, USER_ROLES.SARPANCH);
+
+    const nowIso = new Date().toISOString();
+    const identityTarget = findIdentityUserById(actor.id);
+    const nextFullName =
+      fullName !== undefined && fullName.trim().length >= 2 ? fullName.trim() : actor.fullName;
+    const nextOfficeHours =
+      officeHours !== undefined ? officeHours.trim() : actor.officeHours ?? '10:30 AM - 02:00 PM';
+    const nextOfficialEmail =
+      officialEmail !== undefined
+        ? officialEmail.trim().toLowerCase() || null
+        : actor.officialEmail ?? actor.email ?? null;
+
+    if (identityTarget) {
+      identityTarget.fullName = nextFullName;
+      identityTarget.officeHours = nextOfficeHours;
+      identityTarget.officialEmail = nextOfficialEmail;
+      identityTarget.updatedAt = nowIso;
+    }
+    const existingCitizen = citizenDb.users[actor.id];
+    if (existingCitizen) {
+      citizenDb.users[actor.id] = {
+        ...existingCitizen,
+        fullName: nextFullName,
+        officeHours: nextOfficeHours,
+        officialEmail: nextOfficialEmail,
+        updatedAt: nowIso,
+      };
+    }
+
+    const hasEarlierSarpanch = identityDb.users.some(
+      (u) =>
+        u.id !== actor.id &&
+        u.role === USER_ROLES.SARPANCH &&
+        u.panchayatId === actor.panchayatId &&
+        u.status === 'ACTIVE' &&
+        u.createdAt < actor.createdAt,
+    );
+    if (!hasEarlierSarpanch) {
+      const member = citizenDb.members.find((m) => m.role === USER_ROLES.SARPANCH);
+      if (member) {
+        member.fullName = nextFullName;
+        member.officeHours = nextOfficeHours;
+      }
+    }
+
+    persistIdentityMockDb();
+
+    const storedPhoto = getStoredRepresentativePhoto(
+      actor.panchayatId || citizenDb.village.id,
+      USER_ROLES.SARPANCH,
+      actor.id,
+    );
     return jsonOk({
       ...db.profile,
-      profileImageUrl: storedPhoto ?? db.profile.profileImageUrl ?? null,
+      userId: actor.id,
+      loginId: actor.loginId,
+      fullName: nextFullName,
+      maskedMobile: actor.maskedMobile,
+      email: actor.email ?? null,
+      officialEmail: nextOfficialEmail,
+      officeHours: nextOfficeHours,
+      officerCode: actor.loginId,
+      status: actor.status,
+      createdAt: actor.createdAt,
+      lastUpdatedAt: nowIso,
+      profileImageUrl: storedPhoto ?? actor.avatarUrl ?? null,
     });
   }),
 
   http.post(apiPattern(API_ENDPOINTS.SARPANCH.PROFILE_PHOTO), async ({ request }) => {
-    const actor = resolveRequestUser(request);
-    if (
-      actor &&
-      actor.role !== USER_ROLES.SARPANCH &&
-      actor.role !== USER_ROLES.TAVQEN_ADMIN
-    ) {
+    const auth = resolveAuthenticatedActor(request);
+    if (auth.errorStatus) {
+      return jsonError(
+        auth.errorStatus,
+        auth.errorStatus === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
+        auth.errorKey!,
+      );
+    }
+    const actor = auth.user;
+    if (actor.role !== USER_ROLES.SARPANCH && actor.role !== USER_ROLES.TAVQEN_ADMIN) {
       return jsonError(403, 'FORBIDDEN', 'errors.api.forbidden');
     }
 
@@ -857,43 +995,116 @@ export const sarpanchHandlers = [
 
     const db = getSarpanchMockDb();
     const citizenDb = getMockDb();
+    const identityDb = getIdentityMockDb();
+    const hasEarlierSarpanch = identityDb.users.some(
+      (u) =>
+        u.id !== actor.id &&
+        u.role === USER_ROLES.SARPANCH &&
+        u.panchayatId === actor.panchayatId &&
+        u.status === 'ACTIVE' &&
+        u.createdAt < actor.createdAt,
+    );
+    const syncRoleDirectory = !hasEarlierSarpanch;
+
     await saveStoredRepresentativePhoto({
       villageId: citizenDb.village.id,
       role: USER_ROLES.SARPANCH,
+      userId: actor.id,
+      syncRoleDirectory,
       profileImageUrl: validated.dataUrl,
       mimeType: validated.mimeType,
       fileSizeBytes: validated.fileSizeBytes,
-      updatedBy: actor?.id ?? 'usr-demo-sarpanch-001',
+      updatedBy: actor.id,
     });
 
-    db.profile.profileImageUrl = validated.dataUrl;
-    const member = citizenDb.members.find((m) => m.role === USER_ROLES.SARPANCH);
-    if (member) {
-      member.profileImageUrl = validated.dataUrl;
+    if (syncRoleDirectory) {
+      const member = citizenDb.members.find((m) => m.role === USER_ROLES.SARPANCH);
+      if (member) {
+        member.profileImageUrl = validated.dataUrl;
+      }
     }
 
-    return jsonOk({ ...db.profile });
+    const identityActor = findIdentityUserById(actor.id);
+    if (identityActor) {
+      identityActor.avatarUrl = validated.dataUrl;
+      identityActor.updatedAt = new Date().toISOString();
+    }
+    const citizenRecordUpload = citizenDb.users[actor.id];
+    if (citizenRecordUpload) {
+      citizenRecordUpload.avatarUrl = validated.dataUrl;
+    }
+    persistIdentityMockDb();
+
+    return jsonOk({
+      ...db.profile,
+      userId: actor.id,
+      loginId: actor.loginId,
+      fullName: actor.fullName,
+      email: actor.email ?? null,
+      officialEmail: actor.officialEmail ?? actor.email ?? null,
+      profileImageUrl: validated.dataUrl,
+    });
   }),
 
   http.delete(apiPattern(API_ENDPOINTS.SARPANCH.PROFILE_PHOTO), async ({ request }) => {
-    const actor = resolveRequestUser(request);
-    if (
-      actor &&
-      actor.role !== USER_ROLES.SARPANCH &&
-      actor.role !== USER_ROLES.TAVQEN_ADMIN
-    ) {
+    const auth = resolveAuthenticatedActor(request);
+    if (auth.errorStatus) {
+      return jsonError(
+        auth.errorStatus,
+        auth.errorStatus === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
+        auth.errorKey!,
+      );
+    }
+    const actor = auth.user;
+    if (actor.role !== USER_ROLES.SARPANCH && actor.role !== USER_ROLES.TAVQEN_ADMIN) {
       return jsonError(403, 'FORBIDDEN', 'errors.api.forbidden');
     }
 
     const db = getSarpanchMockDb();
     const citizenDb = getMockDb();
-    await deleteStoredRepresentativePhoto(citizenDb.village.id, USER_ROLES.SARPANCH);
-    db.profile.profileImageUrl = null;
-    const member = citizenDb.members.find((m) => m.role === USER_ROLES.SARPANCH);
-    if (member) {
-      member.profileImageUrl = null;
+    const identityDb = getIdentityMockDb();
+    const hasEarlierSarpanch = identityDb.users.some(
+      (u) =>
+        u.id !== actor.id &&
+        u.role === USER_ROLES.SARPANCH &&
+        u.panchayatId === actor.panchayatId &&
+        u.status === 'ACTIVE' &&
+        u.createdAt < actor.createdAt,
+    );
+    const syncRoleDirectory = !hasEarlierSarpanch;
+
+    await deleteStoredRepresentativePhoto(
+      citizenDb.village.id,
+      USER_ROLES.SARPANCH,
+      actor.id,
+      syncRoleDirectory,
+    );
+    if (syncRoleDirectory) {
+      const member = citizenDb.members.find((m) => m.role === USER_ROLES.SARPANCH);
+      if (member) {
+        member.profileImageUrl = null;
+      }
     }
 
-    return jsonOk({ ...db.profile });
+    const identityActor = findIdentityUserById(actor.id);
+    if (identityActor) {
+      identityActor.avatarUrl = undefined;
+      identityActor.updatedAt = new Date().toISOString();
+    }
+    const citizenRecordRemove = citizenDb.users[actor.id];
+    if (citizenRecordRemove) {
+      citizenRecordRemove.avatarUrl = undefined;
+    }
+    persistIdentityMockDb();
+
+    return jsonOk({
+      ...db.profile,
+      userId: actor.id,
+      loginId: actor.loginId,
+      fullName: actor.fullName,
+      email: actor.email ?? null,
+      officialEmail: actor.officialEmail ?? actor.email ?? null,
+      profileImageUrl: null,
+    });
   }),
 ];

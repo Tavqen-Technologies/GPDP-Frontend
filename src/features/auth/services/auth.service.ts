@@ -92,6 +92,9 @@ export const authService = {
   changePassword: (payload: ChangePasswordRequest) =>
     apiPost<{ changed: boolean }>(API_ENDPOINTS.AUTH.CHANGE_PASSWORD, payload),
 
+  changeLoginEmail: (payload: { newEmail: string; currentPassword: string }) =>
+    apiPost<{ changed: boolean; email: string; user: User }>(API_ENDPOINTS.AUTH.CHANGE_EMAIL, payload),
+
   me: (sessionIdOverride?: string) =>
     apiGet<{ user: MockUser; sessionId?: string }>(API_ENDPOINTS.AUTH.ME, {
       ...(sessionIdOverride

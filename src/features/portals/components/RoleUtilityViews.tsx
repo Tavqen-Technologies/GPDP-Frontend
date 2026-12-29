@@ -17,6 +17,7 @@ import { TextField } from '@/components/forms/text-field';
 import { AppButton } from '@/components/ui/button';
 import { appToaster } from '@/components/feedback/toast';
 import { QUERY_KEYS } from '@/lib/query-keys';
+import { authService } from '@/features/auth/services/auth.service';
 import { useAuthQueryReady } from '@/hooks/useAuth';
 import { useAuthStore } from '@/store';
 import { ICON_STROKE_WIDTH } from '@/theme';
@@ -134,27 +135,88 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
   const { mocksReady, isProtectedReady } = useAuthQueryReady();
   const queryClient = useQueryClient();
   const meta = getPortalMetaBySlug(roleSlug);
+  const user = useAuthStore((s) => s.user);
   const updateUser = useAuthStore((s) => s.updateUser);
+  const profileQueryKey = QUERY_KEYS.userScoped.portalProfile(roleSlug, user?.id ?? 'active');
 
   const profileQuery = useQuery({
-    queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug),
+    queryKey: profileQueryKey,
     queryFn: () => portalService.getProfile(roleSlug),
     enabled: isProtectedReady,
     staleTime: 60_000,
   });
 
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [officeHours, setOfficeHours] = useState('');
+  const [draftProfile, setDraftProfile] = useState<{
+    fullName?: string;
+    officialEmail?: string;
+    officeHours?: string;
+  } | null>(null);
+  const [newLoginEmail, setNewLoginEmail] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+
+  const loadedProfile = profileQuery.data?.profile;
+  const fullName = draftProfile?.fullName ?? loadedProfile?.fullName ?? '';
+  const officialEmail = draftProfile?.officialEmail ?? loadedProfile?.officialEmail ?? '';
+  const officeHours = draftProfile?.officeHours ?? loadedProfile?.officeHours ?? '';
 
   const updateMutation = useMutation({
-    mutationFn: () => portalService.updateProfile(roleSlug, { fullName: fullName || undefined, email: email || undefined, officeHours: officeHours || undefined }),
+    mutationFn: () =>
+      portalService.updateProfile(roleSlug, {
+        fullName: fullName.trim() || undefined,
+        officialEmail: officialEmail.trim(),
+        officeHours: officeHours.trim() || undefined,
+      }),
     onSuccess: (res) => {
-      updateUser({ fullName: res.profile.fullName });
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug) });
+      setDraftProfile(null);
+      updateUser({
+        fullName: res.profile.fullName,
+        officialEmail: res.profile.officialEmail,
+        officeHours: res.profile.officeHours,
+      });
+      void queryClient.invalidateQueries({ queryKey: profileQueryKey });
       void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
       void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.public.village });
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.userManagementAll });
       appToaster.create({ type: 'success', title: locale === 'hi' ? 'प्रोफ़ाइल अद्यतन हुई।' : 'Profile updated.' });
+    },
+    onError: () => {
+      appToaster.create({
+        type: 'error',
+        title: locale === 'hi' ? 'प्रोफ़ाइल अपडेट विफल रहा।' : 'Failed to update profile.',
+      });
+    },
+  });
+
+  const changeLoginEmailMutation = useMutation({
+    mutationFn: () =>
+      authService.changeLoginEmail({
+        newEmail: newLoginEmail.trim(),
+        currentPassword,
+      }),
+    onSuccess: (res) => {
+      updateUser({ email: res.data.email });
+      setNewLoginEmail('');
+      setCurrentPassword('');
+      void queryClient.invalidateQueries({ queryKey: profileQueryKey });
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.userManagementAll });
+      void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
+      appToaster.create({
+        type: 'success',
+        title: locale === 'hi' ? 'लॉगिन ईमेल सफलतापूर्वक बदल दिया गया।' : 'Login email updated successfully.',
+      });
+    },
+    onError: (err: unknown) => {
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : locale === 'hi'
+            ? 'लॉगिन ईमेल बदला नहीं जा सका। कृपया पासवर्ड और ईमेल जांचें।'
+            : 'Unable to update login email. Check your password and email.';
+      appToaster.create({
+        type: 'error',
+        title: message,
+      });
     },
   });
 
@@ -162,7 +224,7 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
     mutationFn: (file: File) => portalService.uploadProfilePhoto(roleSlug, file),
     onSuccess: (res) => {
       updateUser({ avatarUrl: res.profile.profileImageUrl ?? undefined });
-      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug) });
+      void queryClient.invalidateQueries({ queryKey: profileQueryKey });
       void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
       void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.public.village });
@@ -177,7 +239,7 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
     mutationFn: () => portalService.removeProfilePhoto(roleSlug),
     onSuccess: () => {
       updateUser({ avatarUrl: undefined });
-      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug) });
+      void queryClient.invalidateQueries({ queryKey: profileQueryKey });
       void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
       void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
       void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.public.village });
@@ -241,27 +303,93 @@ export function RoleProfileView({ roleSlug }: { roleSlug: PortalRoleSlug }) {
           ) : null}
 
           <Box p="3" bg="#EBF2F9" borderRadius="12px" borderWidth="1px" borderColor="#E7EDF3">
-            <Text fontSize="0.75rem" color="#64748B">{locale === 'hi' ? 'संदर्भ / नियुक्ति कोड' : 'Reference Code'}</Text>
-            <Text fontWeight="700" color="#0F3D6E">{p.employeeOrRefCode}</Text>
+            <Text fontSize="0.75rem" color="#64748B">{locale === 'hi' ? 'उपयोगकर्ता आईडी / संदर्भ कोड' : 'User ID & Reference Code'}</Text>
+            <Text fontWeight="700" color="#0F3D6E">
+              {p.loginId ?? p.userId ?? '—'} • {p.employeeOrRefCode}
+            </Text>
+          </Box>
+          <Box p="3" bg="#EBF2F9" borderRadius="12px" borderWidth="1px" borderColor="#E7EDF3">
+            <Text fontSize="0.75rem" color="#64748B">{locale === 'hi' ? 'पंजीकृत लॉगिन ईमेल' : 'Registered Login Email'}</Text>
+            <Text fontWeight="600" color="#111827">{p.email || '—'}</Text>
           </Box>
           <Box p="3" bg="#EBF2F9" borderRadius="12px" borderWidth="1px" borderColor="#E7EDF3">
             <Text fontSize="0.75rem" color="#64748B">{locale === 'hi' ? 'पंजीकृत मोबाइल / कार्यालय समय' : 'Mobile & Office Hours'}</Text>
             <Text fontWeight="600" color="#111827">{p.mobileMasked} • {p.officeHours}</Text>
           </Box>
+          <Box p="3" bg="#EBF2F9" borderRadius="12px" borderWidth="1px" borderColor="#E7EDF3">
+            <Text fontSize="0.75rem" color="#64748B">{locale === 'hi' ? 'वार्ड / खाता स्थिति' : 'Ward Scope & Account Status'}</Text>
+            <Text fontWeight="600" color="#111827">
+              {p.wardScope} • {p.status ?? 'ACTIVE'}
+              {p.createdAt ? ` • ${new Date(p.createdAt).toLocaleDateString(locale === 'hi' ? 'hi-IN' : 'en-IN')}` : ''}
+            </Text>
+          </Box>
         </Stack>
       </PortalSectionCard>
 
-      <PortalSectionCard title={locale === 'hi' ? 'प्रोफ़ाइल संपादन' : 'Edit Profile Details'}>
-        <Stack gap="3.5">
-          <TextField label={locale === 'hi' ? 'पूर्ण नाम' : 'Full Name'} defaultValue={p.fullName} onChange={(e) => setFullName(e.target.value)} />
-          <TextField label={locale === 'hi' ? 'आधिकारिक ईमेल' : 'Official Email'} defaultValue={p.email} onChange={(e) => setEmail(e.target.value)} />
-          <TextField label={locale === 'hi' ? 'उपलब्धता समय' : 'Office / Duty Hours'} defaultValue={p.officeHours} onChange={(e) => setOfficeHours(e.target.value)} />
-          <AppButton variant="primary" loading={updateMutation.isPending} onClick={() => updateMutation.mutate()}>
-            <LuSave size={15} strokeWidth={ICON_STROKE_WIDTH} />
-            {locale === 'hi' ? 'प्रोफ़ाइल सुरक्षित करें' : 'Save Profile'}
-          </AppButton>
-        </Stack>
-      </PortalSectionCard>
+      <Stack gap="5">
+        <PortalSectionCard title={locale === 'hi' ? 'प्रोफ़ाइल संपादन' : 'Edit Profile Details'}>
+          <Stack gap="3.5">
+            <TextField
+              label={locale === 'hi' ? 'पूर्ण नाम' : 'Full Name'}
+              value={fullName}
+              onChange={(e) => setDraftProfile((prev) => ({ ...prev, fullName: e.target.value }))}
+            />
+            <TextField
+              label={locale === 'hi' ? 'आधिकारिक संपर्क ईमेल' : 'Official Contact Email'}
+              value={officialEmail}
+              onChange={(e) =>
+                setDraftProfile((prev) => ({ ...prev, officialEmail: e.target.value }))
+              }
+            />
+            <TextField
+              label={locale === 'hi' ? 'उपलब्धता समय' : 'Office / Duty Hours'}
+              value={officeHours}
+              onChange={(e) =>
+                setDraftProfile((prev) => ({ ...prev, officeHours: e.target.value }))
+              }
+            />
+            <AppButton
+              variant="primary"
+              loading={updateMutation.isPending}
+              onClick={() => updateMutation.mutate()}
+            >
+              <LuSave size={15} strokeWidth={ICON_STROKE_WIDTH} />
+              {locale === 'hi' ? 'प्रोफ़ाइल सुरक्षित करें' : 'Save Profile'}
+            </AppButton>
+          </Stack>
+        </PortalSectionCard>
+
+        <PortalSectionCard title={locale === 'hi' ? 'लॉगिन ईमेल बदलें' : 'Change Login Email'}>
+          <Stack gap="3.5">
+            <Text fontSize="0.8125rem" color="#64748B">
+              {locale === 'hi'
+                ? 'लॉगिन और पासवर्ड रीसेट के लिए उपयोग होने वाला पंजीकृत ईमेल बदलने के लिए वर्तमान पासवर्ड दर्ज करें।'
+                : 'Enter your current password to update the registered email used for login and password recovery.'}
+            </Text>
+            <TextField
+              type="email"
+              label={locale === 'hi' ? 'नया लॉगिन ईमेल' : 'New Login Email'}
+              value={newLoginEmail}
+              onChange={(e) => setNewLoginEmail(e.target.value)}
+            />
+            <TextField
+              type="password"
+              label={locale === 'hi' ? 'वर्तमान पासवर्ड' : 'Current Password'}
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+            />
+            <AppButton
+              variant="outline"
+              loading={changeLoginEmailMutation.isPending}
+              disabled={!newLoginEmail.trim() || !currentPassword}
+              onClick={() => changeLoginEmailMutation.mutate()}
+            >
+              <LuSave size={15} strokeWidth={ICON_STROKE_WIDTH} />
+              {locale === 'hi' ? 'लॉगिन ईमेल अपडेट करें' : 'Update Login Email'}
+            </AppButton>
+          </Stack>
+        </PortalSectionCard>
+      </Stack>
     </Grid>
   );
 }

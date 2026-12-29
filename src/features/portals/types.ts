@@ -1,4 +1,4 @@
-import type { LocalizedText, UserRole } from '@/types';
+import type { AccountStatus, LocalizedText, UserRole } from '@/types';
 
 export type PortalRoleSlug =
   | 'sachiv'
@@ -155,16 +155,22 @@ export interface PortalNotificationItem {
 }
 
 export interface PortalProfileState {
+  userId?: string;
+  loginId?: string;
   roleSlug: PortalRoleSlug;
   fullName: string;
   designation: LocalizedText;
   wardScope?: string;
   mobileMasked: string;
   email: string;
+  officialEmail?: string | null;
   officeHours: string;
+  panchayatId?: string;
   villageName: LocalizedText;
   districtName: LocalizedText;
   employeeOrRefCode: string;
+  status?: AccountStatus;
+  createdAt?: string;
   profileImageUrl?: string | null;
   lastUpdatedAt: string;
 }

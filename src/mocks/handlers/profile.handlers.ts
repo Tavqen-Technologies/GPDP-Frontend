@@ -1,7 +1,7 @@
 import { http } from 'msw';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { getMockDb, resolveRequestUser } from '../data/mock-db';
-import { findIdentityUserById } from '../data/users';
+import { findIdentityUserById, persistIdentityMockDb } from '../data/users';
 import { applySimulationMode, resolveSimulationMode } from '../fixtures/simulation';
 import { apiPattern, jsonError, jsonOk } from '../utils/mock-helpers';
 
@@ -91,6 +91,7 @@ export const profileHandlers = [
       if (updated.occupation !== undefined) identityUser.occupation = updated.occupation;
       identityUser.version = updated.version;
       identityUser.updatedAt = new Date().toISOString();
+      persistIdentityMockDb();
     }
     return jsonOk(updated);
   }),
@@ -175,6 +176,7 @@ export const profileHandlers = [
       if (updated.occupation !== undefined) identityUser.occupation = updated.occupation;
       identityUser.version = updated.version;
       identityUser.updatedAt = new Date().toISOString();
+      persistIdentityMockDb();
     }
     return jsonOk(updated);
   }),
@@ -217,6 +219,7 @@ export const profileHandlers = [
       identityUser.preferredLocale = updated.preferredLocale;
       identityUser.isProfileComplete = true;
       identityUser.updatedAt = new Date().toISOString();
+      persistIdentityMockDb();
     }
 
     return jsonOk(updated);

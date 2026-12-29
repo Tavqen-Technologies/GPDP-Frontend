@@ -75,7 +75,7 @@ export function RolePortalLayout({
   });
 
   const profileQuery = useQuery({
-    queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug),
+    queryKey: QUERY_KEYS.userScoped.portalProfile(roleSlug, user?.id ?? 'active'),
     queryFn: () => portalService.getProfile(roleSlug),
     enabled: isProtectedReady,
     staleTime: 60_000,

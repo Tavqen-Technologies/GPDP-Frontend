@@ -110,7 +110,7 @@ export const portalService = {
 
   updateProfile: async (
     roleSlug: PortalRoleSlug,
-    payload: { fullName?: string; email?: string; officeHours?: string },
+    payload: { fullName?: string; officialEmail?: string; email?: string; officeHours?: string },
   ): Promise<{ profile: PortalProfileState }> =>
     unwrap(apiPatch(API_ENDPOINTS.PORTALS.PROFILE(roleSlug), payload)),
 

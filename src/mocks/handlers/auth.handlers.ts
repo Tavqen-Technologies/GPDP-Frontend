@@ -583,6 +583,96 @@ export const authHandlers = [
     return jsonOk({ changed: true });
   }),
 
+  http.post(apiPattern(API_ENDPOINTS.AUTH.CHANGE_EMAIL), async ({ request }) => {
+    const auth = resolveAuthenticatedActor(request);
+    if (auth.errorStatus) {
+      return jsonError(
+        auth.errorStatus,
+        auth.errorStatus === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
+        auth.errorKey!,
+      );
+    }
+
+    const body = (await request.json().catch(() => ({}))) as {
+      newEmail?: string;
+      currentPassword?: string;
+    };
+
+    const newEmail = (body.newEmail ?? '').trim().toLowerCase();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(newEmail)) {
+      return jsonError(422, 'VALIDATION_ERROR', 'validation.invalidEmail', {
+        newEmail: ['validation.invalidEmail'],
+      });
+    }
+
+    const identityDb = getIdentityMockDb();
+    const hasExistingPwd = Boolean(identityDb.passwordsByUserId[auth.user.id]);
+    if (
+      hasExistingPwd &&
+      (!body.currentPassword || !verifyUserPassword(auth.user.id, body.currentPassword))
+    ) {
+      return jsonError(401, 'UNAUTHORIZED', 'auth.invalidCredentialsError', {
+        currentPassword: ['auth.invalidCredentialsError'],
+      });
+    }
+
+    const duplicate = identityDb.users.some(
+      (u) =>
+        u.id !== auth.user.id &&
+        u.email?.toLowerCase() === newEmail &&
+        u.status !== 'ARCHIVED' &&
+        u.status !== 'REJECTED',
+    );
+    if (duplicate) {
+      return jsonError(409, 'CONFLICT', 'users.duplicateEmailError', {
+        newEmail: ['users.duplicateEmailError'],
+      });
+    }
+
+    const target = findIdentityUserById(auth.user.id);
+    if (!target) {
+      return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
+    }
+
+    const previousEmail = target.email ?? null;
+    const now = new Date().toISOString();
+    target.email = newEmail;
+    target.updatedAt = now;
+
+    const citizenDb = getMockDb();
+    const existingCitizen = citizenDb.users[target.id];
+    if (existingCitizen) {
+      citizenDb.users[target.id] = {
+        ...existingCitizen,
+        email: newEmail,
+        updatedAt: now,
+      };
+    }
+
+    persistIdentityMockDb();
+
+    appendIdentityAudit({
+      actorId: target.id,
+      actorName: target.fullName,
+      actorLoginId: target.loginId,
+      actorRole: target.role,
+      panchayatId: target.panchayatId,
+      targetUserId: target.id,
+      targetLoginId: target.loginId,
+      action: 'LOGIN_EMAIL_CHANGED',
+      module: 'AUTH',
+      details: `Login email updated from ${previousEmail ?? 'none'} to ${newEmail}`,
+      result: 'SUCCESS',
+    });
+
+    return jsonOk({
+      changed: true,
+      email: newEmail,
+      user: sanitizeUserForClient(target),
+    });
+  }),
+
   // ----- Existing OTP / Invitation / Admin / Session endpoints (preserved & enhanced) -----
   http.post(apiPattern(API_ENDPOINTS.AUTH.SEND_OTP), async ({ request }) => {
     const simulated = await applySimulationMode(resolveSimulationMode(request.url));

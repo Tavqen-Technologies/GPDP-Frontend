@@ -231,8 +231,13 @@ export const sarpanchService = {
 
   getProfile: () => unwrap(apiGet<SarpanchProfileState>(API_ENDPOINTS.SARPANCH.PROFILE)),
 
-  updateProfilePreferences: (payload: Partial<SarpanchProfileState['notifications']>) =>
-    unwrap(apiPatch<SarpanchProfileState>(API_ENDPOINTS.SARPANCH.PROFILE, payload)),
+  updateProfilePreferences: (
+    payload: Partial<SarpanchProfileState['notifications']> & {
+      fullName?: string;
+      officialEmail?: string;
+      officeHours?: string;
+    },
+  ) => unwrap(apiPatch<SarpanchProfileState>(API_ENDPOINTS.SARPANCH.PROFILE, payload)),
 
   uploadProfilePhoto: (file: File) => {
     const formData = new FormData();
