@@ -12,8 +12,10 @@ import { ErrorState } from '@/components/feedback/error-state';
 import { CardSkeleton } from '@/components/feedback/skeletons';
 import { notify } from '@/components/feedback/toast';
 import { SwitchField } from '@/components/forms/switch-field';
+import { TextField } from '@/components/forms/text-field';
 import { AppButton, AppLinkButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
+import { authService } from '@/features/auth/services/auth.service';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { apiPost } from '@/services/api/request';
 import { QUERY_KEYS } from '@/lib/query-keys';
@@ -38,22 +40,94 @@ export function SarpanchProfileView() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const logout = useAuthStore((state) => state.logout);
+  const user = useAuthStore((state) => state.user);
   const updateUser = useAuthStore((state) => state.updateUser);
+  const profileQueryKey = QUERY_KEYS.userScoped.sarpanchProfile(user?.id ?? 'active');
 
   const query = useQuery({
-    queryKey: QUERY_KEYS.userScoped.sarpanchProfile,
+    queryKey: profileQueryKey,
     queryFn: () => sarpanchService.getProfile(),
     enabled: mocksReady,
   });
 
   const [draftPrefs, setDraftPrefs] = useState<SarpanchProfileState['notifications'] | null>(null);
   const prefs = draftPrefs ?? query.data?.notifications ?? DEFAULT_NOTIFICATION_PREFS;
+  const [draftProfile, setDraftProfile] = useState<{
+    fullName?: string;
+    officialEmail?: string;
+    officeHours?: string;
+  } | null>(null);
+  const [newLoginEmail, setNewLoginEmail] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+
+  const fullName = draftProfile?.fullName ?? query.data?.fullName ?? '';
+  const officialEmail = draftProfile?.officialEmail ?? query.data?.officialEmail ?? '';
+  const officeHours = draftProfile?.officeHours ?? query.data?.officeHours ?? '';
+
+  const saveProfileMutation = useMutation({
+    mutationFn: () =>
+      sarpanchService.updateProfilePreferences({
+        fullName: fullName.trim() || undefined,
+        officialEmail: officialEmail.trim(),
+        officeHours: officeHours.trim() || undefined,
+      }),
+    onSuccess: (res) => {
+      setDraftProfile(null);
+      updateUser({
+        fullName: res.fullName,
+        officialEmail: res.officialEmail,
+        officeHours: res.officeHours,
+      });
+      void queryClient.invalidateQueries({ queryKey: profileQueryKey });
+      void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
+      void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.public.village });
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.userManagementAll });
+      notify.success({
+        title: locale === 'hi' ? 'प्रोफ़ाइल विवरण सहेजे गए' : 'Profile details saved',
+      });
+    },
+    onError: () => {
+      notify.error({
+        title: locale === 'hi' ? 'प्रोफ़ाइल अपडेट विफल रहा' : 'Failed to update profile',
+      });
+    },
+  });
+
+  const changeLoginEmailMutation = useMutation({
+    mutationFn: () =>
+      authService.changeLoginEmail({
+        newEmail: newLoginEmail.trim(),
+        currentPassword,
+      }),
+    onSuccess: (res) => {
+      updateUser({ email: res.data.email });
+      setNewLoginEmail('');
+      setCurrentPassword('');
+      void queryClient.invalidateQueries({ queryKey: profileQueryKey });
+      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.userManagementAll });
+      void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
+      notify.success({
+        title: locale === 'hi' ? 'लॉगिन ईमेल सफलतापूर्वक बदल दिया गया' : 'Login email updated successfully',
+      });
+    },
+    onError: (err: unknown) => {
+      notify.error({
+        title:
+          err instanceof Error && err.message
+            ? err.message
+            : locale === 'hi'
+              ? 'लॉगिन ईमेल बदला नहीं जा सका'
+              : 'Unable to update login email',
+      });
+    },
+  });
 
   const saveMutation = useMutation({
     mutationFn: () => sarpanchService.updateProfilePreferences(prefs),
     onSuccess: () => {
       setDraftPrefs(null);
-      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.sarpanchProfile });
+      void queryClient.invalidateQueries({ queryKey: profileQueryKey });
       notify.success({
         title: locale === 'hi' ? 'प्रोफ़ाइल प्राथमिकताएँ सहेजी गईं' : 'Preferences saved',
       });
@@ -64,7 +138,7 @@ export function SarpanchProfileView() {
     mutationFn: (file: File) => sarpanchService.uploadProfilePhoto(file),
     onSuccess: (res) => {
       updateUser({ avatarUrl: res.profileImageUrl ?? undefined });
-      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.sarpanchProfile });
+      void queryClient.invalidateQueries({ queryKey: profileQueryKey });
       void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
       void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
       notify.success({
@@ -77,7 +151,7 @@ export function SarpanchProfileView() {
     mutationFn: () => sarpanchService.removeProfilePhoto(),
     onSuccess: () => {
       updateUser({ avatarUrl: undefined });
-      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.userScoped.sarpanchProfile });
+      void queryClient.invalidateQueries({ queryKey: profileQueryKey });
       void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'citizen-dashboard'] });
       void queryClient.invalidateQueries({ queryKey: ['public', 'members'] });
       notify.success({
@@ -200,6 +274,22 @@ export function SarpanchProfileView() {
                 </Flex>
                 <Flex justifyContent="space-between" gap="2">
                   <Text fontSize="0.8125rem" color="#64748B">
+                    {locale === 'hi' ? 'लॉगिन आईडी' : 'Login ID'}
+                  </Text>
+                  <Text fontSize="0.875rem" fontWeight="600" color="#111827">
+                    {profile.loginId ?? profile.userId ?? '—'}
+                  </Text>
+                </Flex>
+                <Flex justifyContent="space-between" gap="2">
+                  <Text fontSize="0.8125rem" color="#64748B">
+                    {locale === 'hi' ? 'पंजीकृत लॉगिन ईमेल' : 'Login Email'}
+                  </Text>
+                  <Text fontSize="0.875rem" fontWeight="600" color="#111827">
+                    {profile.email ?? '—'}
+                  </Text>
+                </Flex>
+                <Flex justifyContent="space-between" gap="2">
+                  <Text fontSize="0.8125rem" color="#64748B">
                     {locale === 'hi' ? 'अधिकारी कोड' : 'Officer Code'}
                   </Text>
                   <Text fontSize="0.875rem" fontWeight="600" color="#111827">
@@ -208,10 +298,10 @@ export function SarpanchProfileView() {
                 </Flex>
                 <Flex justifyContent="space-between" gap="2">
                   <Text fontSize="0.8125rem" color="#64748B">
-                    {locale === 'hi' ? 'आमंत्रण क्रमांक' : 'Invitation'}
+                    {locale === 'hi' ? 'खाता स्थिति' : 'Status'}
                   </Text>
                   <Text fontSize="0.875rem" fontWeight="600" color="#0F3D6E">
-                    {profile.invitationCode}
+                    {profile.status ?? 'ACTIVE'}
                   </Text>
                 </Flex>
               </Stack>
@@ -229,6 +319,79 @@ export function SarpanchProfileView() {
 
           {/* Right: Language, Font Size & Notification Toggles */}
           <Stack gap="5">
+            <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
+              <Stack gap="3.5">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#111827">
+                  {locale === 'hi' ? 'आधिकारिक प्रोफ़ाइल संपादन' : 'Edit Official Profile'}
+                </Text>
+                <TextField
+                  label={locale === 'hi' ? 'पूर्ण नाम' : 'Full Name'}
+                  value={fullName}
+                  onChange={(e) =>
+                    setDraftProfile((prev) => ({ ...prev, fullName: e.target.value }))
+                  }
+                />
+                <TextField
+                  label={locale === 'hi' ? 'आधिकारिक संपर्क ईमेल' : 'Official Contact Email'}
+                  value={officialEmail}
+                  onChange={(e) =>
+                    setDraftProfile((prev) => ({ ...prev, officialEmail: e.target.value }))
+                  }
+                />
+                <TextField
+                  label={locale === 'hi' ? 'कार्यालय समय' : 'Office Hours'}
+                  value={officeHours}
+                  onChange={(e) =>
+                    setDraftProfile((prev) => ({ ...prev, officeHours: e.target.value }))
+                  }
+                />
+                <AppButton
+                  type="button"
+                  variant="primary"
+                  loading={saveProfileMutation.isPending}
+                  startIcon={<LuSave size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+                  onClick={() => saveProfileMutation.mutate()}
+                >
+                  {locale === 'hi' ? 'प्रोफ़ाइल सुरक्षित करें' : 'Save Profile'}
+                </AppButton>
+              </Stack>
+            </BaseCard>
+
+            <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
+              <Stack gap="3.5">
+                <Text fontSize="1.0625rem" fontWeight="700" color="#111827">
+                  {locale === 'hi' ? 'लॉगिन ईमेल बदलें' : 'Change Login Email'}
+                </Text>
+                <Text fontSize="0.8125rem" color="#64748B">
+                  {locale === 'hi'
+                    ? 'लॉगिन और पासवर्ड रीसेट के लिए पंजीकृत ईमेल बदलने हेतु वर्तमान पासवर्ड दर्ज करें।'
+                    : 'Enter your current password to update the email used for login and password recovery.'}
+                </Text>
+                <TextField
+                  type="email"
+                  label={locale === 'hi' ? 'नया लॉगिन ईमेल' : 'New Login Email'}
+                  value={newLoginEmail}
+                  onChange={(e) => setNewLoginEmail(e.target.value)}
+                />
+                <TextField
+                  type="password"
+                  label={locale === 'hi' ? 'वर्तमान पासवर्ड' : 'Current Password'}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                />
+                <AppButton
+                  type="button"
+                  variant="outline"
+                  loading={changeLoginEmailMutation.isPending}
+                  disabled={!newLoginEmail.trim() || !currentPassword}
+                  startIcon={<LuSave size={15} strokeWidth={ICON_STROKE_WIDTH} />}
+                  onClick={() => changeLoginEmailMutation.mutate()}
+                >
+                  {locale === 'hi' ? 'लॉगिन ईमेल अपडेट करें' : 'Update Login Email'}
+                </AppButton>
+              </Stack>
+            </BaseCard>
+
             <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
               <Stack gap="3.5">
                 <Text fontSize="1.0625rem" fontWeight="700" color="#111827">

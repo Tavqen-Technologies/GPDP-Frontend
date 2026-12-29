@@ -415,6 +415,8 @@ export function sanitizeUserForClient(user: User): User {
     designation: user.designation,
     address: user.address,
     avatarUrl: user.avatarUrl,
+    officialEmail: user.officialEmail ?? null,
+    officeHours: user.officeHours,
     preferredLocale: user.preferredLocale,
     isProfileComplete: user.isProfileComplete,
     status: user.status,

@@ -82,7 +82,7 @@ export const QUERY_KEYS = {
       ['user-scoped', 'sarpanch', 'reports', params ?? {}] as const,
     sarpanchNotifications: (tab = 'ALL', category = 'ALL') =>
       ['user-scoped', 'sarpanch', 'notifications', tab, category] as const,
-    sarpanchProfile: ['user-scoped', 'sarpanch', 'profile'] as const,
+    sarpanchProfile: (userId = 'active') => ['user-scoped', 'sarpanch', 'profile', userId] as const,
     userManagementAll: ['user-scoped', 'user-management'] as const,
     userManagementList: (actorId: string, roleSlug: string, params?: Record<string, unknown>) =>
       ['user-scoped', 'user-management', 'list', actorId, roleSlug, params ?? {}] as const,
@@ -101,7 +101,8 @@ export const QUERY_KEYS = {
       ['user-scoped', 'portals', roleSlug, 'module', moduleSlug, id] as const,
     portalNotifications: (roleSlug: string) =>
       ['user-scoped', 'portals', roleSlug, 'notifications'] as const,
-    portalProfile: (roleSlug: string) => ['user-scoped', 'portals', roleSlug, 'profile'] as const,
+    portalProfile: (roleSlug: string, userId = 'active') =>
+      ['user-scoped', 'portals', roleSlug, 'profile', userId] as const,
     portalSettings: (roleSlug: string) => ['user-scoped', 'portals', roleSlug, 'settings'] as const,
     workforceDashboard: (actorId: string) =>
       ['user-scoped', 'workforce', 'dashboard', actorId] as const,

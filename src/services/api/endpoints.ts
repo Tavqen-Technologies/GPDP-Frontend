@@ -22,6 +22,7 @@ export const API_ENDPOINTS = {
     RESET_PASSWORD: '/auth/reset-password',
     PASSWORD_RESET: '/auth/password/reset',
     CHANGE_PASSWORD: '/auth/change-password',
+    CHANGE_EMAIL: '/auth/change-email',
     PASSWORD_CHANGE: '/auth/password/change',
     SEND_OTP: '/auth/send-otp',
     VERIFY_OTP: '/auth/verify-otp',

@@ -57,6 +57,8 @@ export interface User extends UserSummary {
   wardScope?: 'ALL' | 'LISTED';
   designation?: string;
   address?: string;
+  officialEmail?: string | null;
+  officeHours?: string;
   gender?: 'MALE' | 'FEMALE' | 'OTHER';
   dob?: string;
   guardianName?: string;
@@ -97,6 +99,8 @@ export interface MockUser extends UserSummary {
   wardScope?: 'ALL' | 'LISTED';
   designation?: string;
   address?: string;
+  officialEmail?: string | null;
+  officeHours?: string;
   gender?: 'MALE' | 'FEMALE' | 'OTHER';
   dob?: string;
   guardianName?: string;

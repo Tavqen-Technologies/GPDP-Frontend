@@ -238,7 +238,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
   });
 
   const profileQuery = useQuery({
-    queryKey: QUERY_KEYS.userScoped.sarpanchProfile,
+    queryKey: QUERY_KEYS.userScoped.sarpanchProfile(user?.id ?? 'active'),
     queryFn: () => sarpanchService.getProfile(),
     enabled: isProtectedReady,
     staleTime: 60_000,

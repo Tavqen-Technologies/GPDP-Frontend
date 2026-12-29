@@ -1,3 +1,5 @@
+import type { AccountStatus } from '@/types';
+
 export interface BilingualText {
   hi: string;
   en: string;
@@ -231,14 +233,23 @@ export interface SarpanchReportTableRow {
 }
 
 export interface SarpanchProfileState {
+  userId?: string;
+  loginId?: string;
   fullName: string;
   designation: BilingualText;
+  panchayatId?: string;
   villageName: BilingualText;
   districtState: BilingualText;
   stateCode: string;
   maskedMobile: string;
+  email?: string | null;
+  officialEmail?: string | null;
+  officeHours?: string;
   officerCode: string;
   invitationCode: string;
+  status?: AccountStatus;
+  createdAt?: string;
+  lastUpdatedAt?: string;
   profileImageUrl?: string | null;
   notifications: {
     pendingApprovals: boolean;

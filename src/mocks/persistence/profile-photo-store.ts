@@ -29,6 +29,10 @@ export function buildProfilePhotoKey(villageId: string, role: UserRole): string 
   return `${villageId.trim()}:${role}`;
 }
 
+export function buildUserProfilePhotoKey(userId: string): string {
+  return `user:${userId.trim()}`;
+}
+
 function openPhotoDb(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null);
   return new Promise((resolve) => {
@@ -82,8 +86,20 @@ export async function hydrateProfilePhotoStore(): Promise<void> {
   });
 }
 
-export function getStoredRepresentativePhoto(villageId: string, role: UserRole): string | null {
+export function getStoredRepresentativePhoto(
+  villageId: string,
+  role: UserRole,
+  userId?: string,
+): string | null {
+  if (userId) {
+    const byUser = memoryCache.get(buildUserProfilePhotoKey(userId))?.profileImageUrl;
+    if (byUser !== undefined) return byUser;
+  }
   return memoryCache.get(buildProfilePhotoKey(villageId, role))?.profileImageUrl ?? null;
+}
+
+export function getStoredUserPhoto(userId: string): string | null {
+  return memoryCache.get(buildUserProfilePhotoKey(userId))?.profileImageUrl ?? null;
 }
 
 export function enrichMemberWithStoredPhoto(
@@ -104,25 +120,43 @@ export async function saveStoredRepresentativePhoto(params: {
   mimeType: (typeof PROFILE_PHOTO_ALLOWED_MIME_TYPES)[number];
   fileSizeBytes: number;
   updatedBy: string;
+  userId?: string;
+  syncRoleDirectory?: boolean;
 }): Promise<StoredProfilePhotoRecord> {
+  const nowIso = new Date().toISOString();
+  const primaryKey = params.userId
+    ? buildUserProfilePhotoKey(params.userId)
+    : buildProfilePhotoKey(params.villageId, params.role);
+
   const record: StoredProfilePhotoRecord = {
-    key: buildProfilePhotoKey(params.villageId, params.role),
+    key: primaryKey,
     villageId: params.villageId,
     role: params.role,
     profileImageUrl: params.profileImageUrl,
     mimeType: params.mimeType,
     fileSizeBytes: params.fileSizeBytes,
-    updatedAt: new Date().toISOString(),
+    updatedAt: nowIso,
     updatedBy: params.updatedBy,
   };
   memoryCache.set(record.key, record);
+
+  const roleKey = buildProfilePhotoKey(params.villageId, params.role);
+  const shouldSyncRole = params.syncRoleDirectory !== false && roleKey !== primaryKey;
+  const roleRecord: StoredProfilePhotoRecord | null = shouldSyncRole
+    ? { ...record, key: roleKey }
+    : null;
+  if (roleRecord) {
+    memoryCache.set(roleKey, roleRecord);
+  }
 
   const db = await openPhotoDb();
   if (db) {
     await new Promise<void>((resolve) => {
       try {
         const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put(record);
+        const store = tx.objectStore(STORE_NAME);
+        store.put(record);
+        if (roleRecord) store.put(roleRecord);
         tx.oncomplete = () => resolve();
         tx.onerror = () => resolve();
       } catch {
@@ -136,16 +170,30 @@ export async function saveStoredRepresentativePhoto(params: {
 export async function deleteStoredRepresentativePhoto(
   villageId: string,
   role: UserRole,
+  userId?: string,
+  syncRoleDirectory = true,
 ): Promise<void> {
-  const key = buildProfilePhotoKey(villageId, role);
-  memoryCache.delete(key);
+  const keysToDelete: string[] = [];
+  if (userId) {
+    keysToDelete.push(buildUserProfilePhotoKey(userId));
+  }
+  if (syncRoleDirectory || !userId) {
+    keysToDelete.push(buildProfilePhotoKey(villageId, role));
+  }
+
+  for (const key of keysToDelete) {
+    memoryCache.delete(key);
+  }
 
   const db = await openPhotoDb();
   if (db) {
     await new Promise<void>((resolve) => {
       try {
         const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).delete(key);
+        const store = tx.objectStore(STORE_NAME);
+        for (const key of keysToDelete) {
+          store.delete(key);
+        }
         tx.oncomplete = () => resolve();
         tx.onerror = () => resolve();
       } catch {
