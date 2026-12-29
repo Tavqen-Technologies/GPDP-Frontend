@@ -56,6 +56,9 @@ export const selectSlotRecipe = defineSlotRecipe({
         cursor: 'not-allowed',
       },
     },
+    positioner: {
+      zIndex: 'modalDropdown',
+    },
     content: {
       bg: 'bg.surface',
       borderWidth: '1px',
@@ -63,7 +66,9 @@ export const selectSlotRecipe = defineSlotRecipe({
       borderRadius: 'md',
       boxShadow: 'lg',
       p: '1.5',
-      zIndex: 'popover',
+      zIndex: 'modalDropdown',
+      maxH: '260px',
+      overflowY: 'auto',
     },
     item: {
       display: 'flex',

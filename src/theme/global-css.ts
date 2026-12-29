@@ -34,7 +34,7 @@ export const globalCss = defineGlobalStyles({
     minHeight: '100%',
     margin: '0',
     padding: '0',
-    bg: '#FDFBF7',
+    backgroundColor: '#FDFBF7',
     color: '#111827',
     fontFamily: 'body',
     fontSize: 'md',
@@ -94,7 +94,7 @@ export const globalCss = defineGlobalStyles({
     '--chakra-shadows-card-hover': '0 4px 8px #0F3D6E12, 0 12px 28px #0F3D6E1A',
     '--chakra-shadows-focus': '0 0 0 3px #0F3D6E',
     '--chakra-shadows-focus-ring': '0 0 0 3px #0F3D6E',
-    bg: '#FDFBF7',
+    backgroundColor: '#FDFBF7',
     color: '#111827',
     '& ::selection': {
       bg: '#FFF2E6',

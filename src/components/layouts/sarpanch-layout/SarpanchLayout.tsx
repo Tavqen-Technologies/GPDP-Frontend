@@ -5,6 +5,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { FontSizeControl, LanguageSwitcher, SkipToContent } from '@/components/accessibility';
+import { AppBackground } from '@/components/common/AppBackground';
 import { BrandLogo } from '@/components/common/BrandLogo';
 import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
 import { AppDrawer } from '@/components/feedback/drawer';
@@ -415,6 +416,8 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
         h="100dvh"
         w={isSidebarOpen ? '248px' : '72px'}
         flexShrink={0}
+        position="relative"
+        zIndex="sidebar"
         bg="#FFFFFF"
         borderRightWidth="1px"
         borderColor="#E7EDF3"
@@ -530,7 +533,7 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
           borderBottomWidth="1px"
           borderColor="#E7EDF3"
           boxShadow={JIVNARA_SHADOWS.searchAndButton}
-          zIndex="sticky"
+          zIndex="navbar"
           className="no-print"
         >
           <Flex
@@ -682,12 +685,22 @@ export function SarpanchLayout({ children }: SarpanchLayoutProps) {
           flexDirection="column"
         >
           <Box
+            className="gpdp-app-bg-host"
             w="full"
             flex="1"
-            px={{ base: '16px', md: '20px', lg: '28px' }}
-            py={{ base: '16px', md: '20px', lg: '24px' }}
+            display="flex"
+            flexDirection="column"
           >
-            {children ?? <Outlet />}
+            <AppBackground />
+            <Box
+              className="gpdp-app-bg-content"
+              w="full"
+              flex="1"
+              px={{ base: '16px', md: '20px', lg: '28px' }}
+              py={{ base: '16px', md: '20px', lg: '24px' }}
+            >
+              {children ?? <Outlet />}
+            </Box>
           </Box>
 
           {/* Footer inside scrollable main content area (pushes to bottom on short pages) */}

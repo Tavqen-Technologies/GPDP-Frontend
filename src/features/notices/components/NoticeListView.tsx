@@ -306,7 +306,7 @@ export function NoticeListView() {
     );
 
   return (
-    <Box w="full" bg="#FAF9F3">
+    <Box w="full">
       <CitizenPageHero
         title={tNotices('title')}
         subtitle={

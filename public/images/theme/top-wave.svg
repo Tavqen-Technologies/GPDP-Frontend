@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="540" viewBox="0 0 800 540" fill="none">
+  <defs>
+    <linearGradient id="gpdpTopOuter" x1="210" y1="0" x2="780" y2="410" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCEFE4" stop-opacity="0.76" />
+      <stop offset="55%" stop-color="#FAE8D8" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#F9E3CE" stop-opacity="0.94" />
+    </linearGradient>
+    <linearGradient id="gpdpTopInner" x1="320" y1="0" x2="800" y2="275" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE9CE" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#FCE0BB" stop-opacity="0.96" />
+    </linearGradient>
+    <linearGradient id="gpdpTopEdgeFade" x1="240" y1="0" x2="800" y2="290" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CD7B43" stop-opacity="0.72" />
+      <stop offset="55%" stop-color="#CE7D45" stop-opacity="0.86" />
+      <stop offset="100%" stop-color="#C9743D" stop-opacity="0.76" />
+    </linearGradient>
+  </defs>
+
+  <!-- Outer Pale Cream-Peach Curved Layer -->
+  <path
+    d="M175 0H800V430C772 340 722 268 625 224C520 176 388 164 295 110C235 76 198 38 175 0Z"
+    fill="url(#gpdpTopOuter)"
+  />
+
+  <!-- Inner Warm Saffron-Peach Curved Corner -->
+  <path
+    d="M298 0H800V272C740 220 658 188 552 162C448 136 355 86 298 0Z"
+    fill="url(#gpdpTopInner)"
+  />
+
+  <!-- Subtle Outer Blush Contour Hairline Along Right Margin -->
+  <path
+    d="M642 184C705 212 752 260 800 342"
+    stroke="#F4DAC7"
+    stroke-width="1.35"
+    stroke-linecap="round"
+    fill="none"
+  />
+
+  <!-- Primary Thin Caramel-Saffron Outline -->
+  <path
+    d="M256 0C298 76 368 122 478 146C588 170 704 196 800 282"
+    stroke="url(#gpdpTopEdgeFade)"
+    stroke-width="1.55"
+    stroke-linecap="round"
+    fill="none"
+  />
+</svg>

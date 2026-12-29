@@ -1,4 +1,4 @@
-import { createListCollection, Select } from '@chakra-ui/react';
+import { createListCollection, Portal, Select } from '@chakra-ui/react';
 import { LuCheck, LuChevronDown } from 'react-icons/lu';
 import { useId, useMemo } from 'react';
 import { ICON_SIZES, ICON_STROKE_WIDTH } from '@/theme';
@@ -79,18 +79,20 @@ export function SelectField({
             </Select.Indicator>
           </Select.IndicatorGroup>
         </Select.Control>
-        <Select.Positioner>
-          <Select.Content>
-            {collection.items.map((item) => (
-              <Select.Item key={item.value} item={item}>
-                <Select.ItemText>{item.label}</Select.ItemText>
-                <Select.ItemIndicator>
-                  <LuCheck size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
-                </Select.ItemIndicator>
-              </Select.Item>
-            ))}
-          </Select.Content>
-        </Select.Positioner>
+        <Portal>
+          <Select.Positioner zIndex="modalDropdown">
+            <Select.Content zIndex="modalDropdown">
+              {collection.items.map((item) => (
+                <Select.Item key={item.value} item={item}>
+                  <Select.ItemText>{item.label}</Select.ItemText>
+                  <Select.ItemIndicator>
+                    <LuCheck size={ICON_SIZES.sm} strokeWidth={ICON_STROKE_WIDTH} aria-hidden="true" />
+                  </Select.ItemIndicator>
+                </Select.Item>
+              ))}
+            </Select.Content>
+          </Select.Positioner>
+        </Portal>
       </Select.Root>
     </FormField>
   );

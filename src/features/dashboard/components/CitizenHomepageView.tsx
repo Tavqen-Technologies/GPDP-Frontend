@@ -136,7 +136,7 @@ export function CitizenHomepageView() {
 
   if (dashboardQuery.isLoading || !mocksReady) {
     return (
-      <Box bg="#FAF9F3" minH="60vh" py="6">
+      <Box minH="60vh" py="6">
         <ResponsiveContainer>
           <Stack gap="6">
             <CardSkeleton count={3} />
@@ -149,7 +149,7 @@ export function CitizenHomepageView() {
 
   if (dashboardQuery.isError || !dashboardQuery.data?.data) {
     return (
-      <Box bg="#FAF9F3" minH="60vh" py="6">
+      <Box minH="60vh" py="6">
         <ResponsiveContainer>
           <ErrorState
             title={tErrors('genericTitle')}
@@ -469,65 +469,7 @@ export function CitizenHomepageView() {
       w="full"
       position="relative"
       overflow="hidden"
-      bg="#FAF9F3"
-      style={{
-        backgroundImage:
-          'linear-gradient(180deg, #FFF3E5 0%, #FDF8F0 240px, #FAF9F3 520px, #FAF9F3 82%, #EAF2F8 100%)',
-      }}
     >
-      {/* Decorative Minimal Curved Wave Layer — Top Warm Saffron Cream */}
-      <Box
-        position="absolute"
-        top="0"
-        insetInline="0"
-        h={{ base: '220px', md: '300px' }}
-        pointerEvents="none"
-        aria-hidden="true"
-        zIndex={0}
-      >
-        <svg
-          viewBox="0 0 1440 300"
-          fill="none"
-          preserveAspectRatio="none"
-          style={{ width: '100%', height: '100%', display: 'block' }}
-        >
-          <path
-            d="M0 0H1440V140C1220 225 960 110 680 165C410 218 190 150 0 210V0Z"
-            fill="#FFEBD3"
-            fillOpacity="0.45"
-          />
-          <path
-            d="M0 0H1440V95C1190 170 890 60 600 118C320 175 150 105 0 145V0Z"
-            fill="#FFF7EC"
-            fillOpacity="0.65"
-          />
-        </svg>
-      </Box>
-
-      {/* Subtle Mid-Page Curved Soft Wave */}
-      <Box
-        position="absolute"
-        top="38%"
-        insetInline="0"
-        h="280px"
-        pointerEvents="none"
-        aria-hidden="true"
-        zIndex={0}
-      >
-        <svg
-          viewBox="0 0 1440 280"
-          fill="none"
-          preserveAspectRatio="none"
-          style={{ width: '100%', height: '100%', display: 'block' }}
-        >
-          <path
-            d="M0 120C280 40 580 180 880 110C1140 50 1320 120 1440 90V280H0V120Z"
-            fill="#FFF3E5"
-            fillOpacity="0.4"
-          />
-        </svg>
-      </Box>
-
       {/* Main Content Layers */}
       <Box position="relative" zIndex={1}>
         {/* Section 1: Redesigned Two-Column Hero with Existing Carousel */}

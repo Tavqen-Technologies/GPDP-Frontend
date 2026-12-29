@@ -8,7 +8,7 @@ import { USER_ROLES } from '@/types';
  */
 export function CitizenPageShell({ children }: { children?: ReactNode }) {
   return (
-    <AuthRouteGuard requiredRole={USER_ROLES.CITIZEN}>
+    <AuthRouteGuard requiredRole={USER_ROLES.CITIZEN} showLoaderBackground={false}>
       {children ?? <Outlet />}
     </AuthRouteGuard>
   );

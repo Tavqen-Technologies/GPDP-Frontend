@@ -118,7 +118,7 @@ export function MembersDirectoryView() {
   });
 
   return (
-    <Box w="full" bg="#FAF9F3">
+    <Box w="full">
       {/* Two-Column Hero with Panchayat Representatives Illustration */}
       <CitizenPageHero
         title={tMembers('title')}

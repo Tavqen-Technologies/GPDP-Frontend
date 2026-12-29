@@ -1,6 +1,7 @@
 import { Box, Flex, HStack, Stack, Text } from '@chakra-ui/react';
 import { useLocale } from '@/i18n/I18nContext';
-import { AUTH_HEADER_GRADIENT_STYLE, JIVNARA_SHADOWS } from '@/theme';
+import { JIVNARA_SHADOWS } from '@/theme';
+import { AppBackground } from './AppBackground';
 import { BrandLogo } from './BrandLogo';
 
 export interface GPDPBrandLoaderProps {
@@ -8,6 +9,7 @@ export interface GPDPBrandLoaderProps {
   sublabel?: string;
   fullScreen?: boolean;
   localeOverride?: 'hi' | 'en';
+  showBackground?: boolean;
 }
 
 /**
@@ -19,6 +21,7 @@ export function GPDPBrandLoader({
   sublabel,
   fullScreen = true,
   localeOverride,
+  showBackground = true,
 }: GPDPBrandLoaderProps) {
   let activeLocale: 'hi' | 'en' = localeOverride ?? 'hi';
   try {
@@ -44,6 +47,8 @@ export function GPDPBrandLoader({
       aria-live="polite"
       aria-busy="true"
       aria-label={`${titleText} — ${statusText}`}
+      className={showBackground ? 'gpdp-app-bg-host' : undefined}
+      bg={showBackground ? undefined : 'rgba(253, 251, 247, 0.92)'}
       minH={fullScreen ? '100dvh' : '62vh'}
       w="full"
       alignItems="center"
@@ -54,12 +59,11 @@ export function GPDPBrandLoader({
       inset={fullScreen ? '0' : undefined}
       zIndex={fullScreen ? 'overlay' : 'auto'}
       style={{
-        ...AUTH_HEADER_GRADIENT_STYLE,
-        backgroundColor: '#FDFBF7',
         transition: 'opacity 220ms ease',
       }}
     >
-      <Stack alignItems="center" gap="5" textAlign="center" maxW="360px">
+      {showBackground ? <AppBackground variant="compact" /> : null}
+      <Stack className="gpdp-app-bg-content" alignItems="center" gap="5" textAlign="center" maxW="360px">
         {/* Dual Animated Rings + Upright Breathing Logo Container */}
         <Flex
           position="relative"

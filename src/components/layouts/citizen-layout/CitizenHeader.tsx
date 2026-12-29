@@ -59,7 +59,7 @@ export function CitizenHeader({
       boxShadow="0 2px 6px rgba(18, 54, 91, 0.05)"
       position="sticky"
       top="0"
-      zIndex="sticky"
+      zIndex="navbar"
     >
       {/* Top 3px Tricolor Border */}
       <Box

@@ -118,7 +118,7 @@ export function CitizenFooter({ showTopWave = true }: CitizenFooterProps) {
   return (
     <Box mt="auto" className="no-print" data-testid="citizen-footer">
       {showTopWave ? (
-        <Box w="full" h={{ base: '36px', md: '56px' }} bg="#FAF9F3" aria-hidden="true">
+        <Box w="full" h={{ base: '36px', md: '56px' }} bg="transparent" aria-hidden="true">
           <svg
             viewBox="0 0 1440 70"
             fill="none"

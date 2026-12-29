@@ -105,7 +105,7 @@ export function GramSabhaListView() {
   const firstMeetingId = nearestUpcomingId ?? 'mtg-401';
 
   return (
-    <Box w="full" bg="#FAF9F3">
+    <Box w="full">
       <CitizenPageHero
         title={tGram('title')}
         subtitle={

@@ -54,10 +54,10 @@ export function CitizenPageHero({
       position="relative"
       overflow="hidden"
       w="full"
-      bg="#FFF4E7"
+      bg="transparent"
       style={{
         background:
-          'linear-gradient(180deg, #FFF3E5 0%, #FFF4E7 72%, #FAF9F3 100%)',
+          'linear-gradient(180deg, rgba(255, 243, 229, 0.42) 0%, rgba(253, 251, 247, 0) 100%)',
       }}
     >
       <ResponsiveContainer py={0}>
