@@ -60,7 +60,7 @@ export function AllCitizenServicesView() {
   ];
 
   return (
-    <Box w="full" bg="#FAF9F3">
+    <Box w="full">
       <CitizenPageHero
         title={locale === 'hi' ? 'सभी नागरिक सेवाएँ' : 'All Citizen Services'}
         subtitle={

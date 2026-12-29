@@ -9,10 +9,15 @@ import { sanitizeRedirectPath } from '@/utils/routes';
 
 export interface AuthRouteGuardProps {
   requiredRole?: UserRole;
+  showLoaderBackground?: boolean;
   children: ReactNode;
 }
 
-export function AuthRouteGuard({ requiredRole, children }: AuthRouteGuardProps) {
+export function AuthRouteGuard({
+  requiredRole,
+  showLoaderBackground = true,
+  children,
+}: AuthRouteGuardProps) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const status = useAuthStore((state) => state.status);
@@ -64,7 +69,7 @@ export function AuthRouteGuard({ requiredRole, children }: AuthRouteGuardProps) 
   ]);
 
   if (!isRoleAllowed) {
-    return <GPDPBrandLoader fullScreen />;
+    return <GPDPBrandLoader fullScreen showBackground={showLoaderBackground} />;
   }
 
   return <>{children}</>;

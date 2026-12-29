@@ -5,6 +5,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { type ReactNode, useState } from 'react';
 import { FontSizeControl, LanguageSwitcher, SkipToContent } from '@/components/accessibility';
+import { AppBackground } from '@/components/common/AppBackground';
 import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
 import { AppDrawer } from '@/components/feedback/drawer';
 import { APP_CONFIG } from '@/config/app.config';
@@ -93,9 +94,8 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
 
   return (
     <Flex
-      minH="100vh"
+      minH="100dvh"
       direction="column"
-      bg="#FAF9F3"
       data-portal="citizen"
       pb={{ base: '76px', lg: '0' }}
     >
@@ -120,11 +120,12 @@ export function CitizenLayout({ children, unreadNotifications, onLogout }: Citiz
         id="main-content"
         tabIndex={-1}
         flex="1"
-        bg="#FAF9F3"
+        className="gpdp-app-bg-host"
         pt={isRedesignedFullBleedRoute ? '0' : { base: 4, md: 6, lg: 7 }}
         pb={isHomeRoute ? '0' : { base: 6, md: 8 }}
       >
-        {children ?? <Outlet />}
+        <AppBackground />
+        <Box className="gpdp-app-bg-content">{children ?? <Outlet />}</Box>
       </Box>
 
       {/* Shared 4-Column Responsive Footer with Top Wave (Home renders its own bottom wave) */}

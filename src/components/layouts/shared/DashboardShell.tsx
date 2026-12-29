@@ -4,6 +4,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { type ReactNode, useState } from 'react';
 import { AccessibilityToolbar, SkipToContent } from '@/components/accessibility';
+import { AppBackground } from '@/components/common/AppBackground';
 import { ResponsiveContainer } from '@/components/common/responsive-container';
 import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
 import { AppDrawer } from '@/components/feedback/drawer';
@@ -166,7 +167,7 @@ export function DashboardShell({
         borderColor="border.default"
         position="sticky"
         top="0"
-        zIndex="sticky"
+        zIndex="navbar"
       >
         <ResponsiveContainer>
           <Flex minH="64px" alignItems="center" justifyContent="space-between" gap="3" py="2">
@@ -231,15 +232,18 @@ export function DashboardShell({
           {sidebarContent(false)}
         </Box>
 
-        <Box flex="1" minW="0" py={{ base: 4, md: 6 }}>
-          <ResponsiveContainer>
-            <Stack gap="4">
-              {breadcrumbs.length > 0 ? <Breadcrumb items={breadcrumbs} /> : null}
-              <Box as="main" id="main-content" tabIndex={-1} minW="0">
-                {children}
-              </Box>
-            </Stack>
-          </ResponsiveContainer>
+        <Box className="gpdp-app-bg-host" flex="1" minW="0" py={{ base: 4, md: 6 }}>
+          <AppBackground />
+          <Box className="gpdp-app-bg-content">
+            <ResponsiveContainer>
+              <Stack gap="4">
+                {breadcrumbs.length > 0 ? <Breadcrumb items={breadcrumbs} /> : null}
+                <Box as="main" id="main-content" tabIndex={-1} minW="0">
+                  {children}
+                </Box>
+              </Stack>
+            </ResponsiveContainer>
+          </Box>
         </Box>
       </Flex>
 

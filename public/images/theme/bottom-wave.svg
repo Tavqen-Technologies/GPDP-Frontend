@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="360" viewBox="0 0 1440 360" fill="none" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="gpdpBotPeach" x1="0" y1="80" x2="720" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCECE0" stop-opacity="0.94" />
+      <stop offset="65%" stop-color="#FDF1E6" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#FDFBF7" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="gpdpBotSlate" x1="720" y1="140" x2="720" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E7EEF7" stop-opacity="0.98" />
+      <stop offset="100%" stop-color="#EBF2F9" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="gpdpBotLine" x1="0" y1="180" x2="1440" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CE7D45" stop-opacity="0.82" />
+      <stop offset="52%" stop-color="#D2844E" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#CE7D45" stop-opacity="0.82" />
+    </linearGradient>
+  </defs>
+
+  <!-- Soft Left Saffron-Peach Ribbon Behind Wave Crest -->
+  <path
+    d="M0 108C190 92 385 152 605 206C760 244 890 258 1020 264L0 268V108Z"
+    fill="url(#gpdpBotPeach)"
+  />
+  <path
+    d="M0 144C175 124 360 166 565 210L0 228V144Z"
+    fill="#FCE1C3"
+    fill-opacity="0.62"
+  />
+
+  <!-- Soft Right-Side Deeper Sky-Slate Accent Under Valley -->
+  <path
+    d="M780 258C975 278 1225 256 1440 168V360H760L780 258Z"
+    fill="#CFE0F0"
+    fill-opacity="0.85"
+  />
+
+  <!-- Full-Width Soft Slate-Blue Bottom Wave -->
+  <path
+    d="M0 168C210 132 455 186 735 234C1015 282 1250 268 1440 184V360H0V168Z"
+    fill="url(#gpdpBotSlate)"
+  />
+
+  <!-- Continuous Thin Saffron Curve Tracing Across Width -->
+  <path
+    d="M0 148C225 112 465 182 750 232C1025 280 1255 258 1440 170"
+    stroke="url(#gpdpBotLine)"
+    stroke-width="1.65"
+    stroke-linecap="round"
+    fill="none"
+  />
+</svg>

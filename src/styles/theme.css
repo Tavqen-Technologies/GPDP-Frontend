@@ -1,0 +1,18 @@
+:root {
+  --gpdp-navy: #0f3d6e;
+  --gpdp-navy-hover: #0b2e54;
+  --gpdp-saffron: #e65100;
+  --gpdp-bright-saffron: #ff7a00;
+  --gpdp-green: #138808;
+
+  --gpdp-bg-ivory: #fdfbf7;
+  --gpdp-surface: #ffffff;
+  --gpdp-wave-saffron: #fff5eb;
+  --gpdp-wave-slate: #ebf2f9;
+  --gpdp-selected-tint: #fff2e6;
+
+  --gpdp-text-primary: #111827;
+  --gpdp-text-secondary: #64748b;
+  --gpdp-border: #dce5ee;
+  --gpdp-divider: #e7edf3;
+}

@@ -11,6 +11,7 @@ import { SearchBar } from '@/components/data-display/search-bar';
 import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
 import { EmptyState } from '@/components/feedback/empty-state';
 import { ErrorState } from '@/components/feedback/error-state';
+import { AppModal } from '@/components/feedback/modal';
 import { CardSkeleton } from '@/components/feedback/skeletons';
 import { notify } from '@/components/feedback/toast';
 import { SelectField } from '@/components/forms/select-field';
@@ -780,52 +781,45 @@ export function UserManagementModule({
         }}
       />
 
-      {rejectTarget ? (
-        <Box
-          position="fixed"
-          inset="0"
-          zIndex={1400}
-          bg="#10294B52"
-          display="flex"
-          alignItems="center"
-          justifyContent="center"
-          p="4"
-        >
-          <Box maxW="460px" w="full">
-          <BaseCard>
-            <Stack gap="3.5">
-              <Text fontWeight="700" color="#111827">
-                {locale === 'hi' ? 'व्यवसाय अस्वीकृति का कारण' : 'Reject Business Registration'}
-              </Text>
-              <Text fontSize="sm" color="#64748B">{rejectTarget.businessName}</Text>
-              <TextField
-                name="reject-reason"
-                label={locale === 'hi' ? 'कारण लिखें (अनिवार्य)' : 'Rejection Reason (Required)'}
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-                required
-              />
-              <HStack justifyContent="flex-end" gap="2">
-                <AppButton size="sm" variant="outline" onClick={() => setRejectTarget(null)}>
-                  {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
-                </AppButton>
-                <AppButton
-                  size="sm"
-                  variant="danger"
-                  disabled={rejectReason.trim().length < 3}
-                  loading={rejectBizMutation.isPending}
-                  onClick={() =>
-                    rejectBizMutation.mutate({ id: rejectTarget.id, reason: rejectReason.trim() })
-                  }
-                >
-                  {locale === 'hi' ? 'अस्वीकृत करें' : 'Confirm Reject'}
-                </AppButton>
-              </HStack>
-            </Stack>
-          </BaseCard>
-          </Box>
-        </Box>
-      ) : null}
+      <AppModal
+        open={Boolean(rejectTarget)}
+        onOpenChange={(open) => {
+          if (!open) setRejectTarget(null);
+        }}
+        size="sm"
+        icon={<LuCircleX size={18} strokeWidth={ICON_STROKE_WIDTH} />}
+        title={locale === 'hi' ? 'व्यवसाय अस्वीकृति का कारण' : 'Reject Business Registration'}
+        description={rejectTarget?.businessName}
+        closeLabel={locale === 'hi' ? 'बंद करें' : 'Close'}
+        loading={rejectBizMutation.isPending}
+        footer={
+          <HStack justify="flex-end" gap="2.5" w="full">
+            <AppButton size="sm" variant="outline" onClick={() => setRejectTarget(null)}>
+              {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+            </AppButton>
+            <AppButton
+              size="sm"
+              variant="danger"
+              disabled={!rejectTarget || rejectReason.trim().length < 3}
+              loading={rejectBizMutation.isPending}
+              onClick={() => {
+                if (!rejectTarget) return;
+                rejectBizMutation.mutate({ id: rejectTarget.id, reason: rejectReason.trim() });
+              }}
+            >
+              {locale === 'hi' ? 'अस्वीकृत करें' : 'Confirm Reject'}
+            </AppButton>
+          </HStack>
+        }
+      >
+        <TextField
+          name="reject-reason"
+          label={locale === 'hi' ? 'कारण लिखें (अनिवार्य)' : 'Rejection Reason (Required)'}
+          value={rejectReason}
+          onChange={(e) => setRejectReason(e.target.value)}
+          required
+        />
+      </AppModal>
     </Stack>
   );
 }

@@ -1,10 +1,10 @@
 import { Badge, Box, chakra, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { LuCircleCheck, LuCopy, LuEye, LuEyeOff, LuKeyRound, LuUserPlus, LuX } from 'react-icons/lu';
+import { LuCircleCheck, LuCopy, LuEye, LuEyeOff, LuKeyRound, LuUserPlus } from 'react-icons/lu';
 import { useLocale } from '@/i18n/I18nContext';
-import { useMemo, useState } from 'react';
-import { BaseCard } from '@/components/cards/base-card';
+import { useId, useMemo, useState } from 'react';
 import { AppAlert } from '@/components/feedback/alert';
+import { AppModal } from '@/components/feedback/modal';
 import { notify } from '@/components/feedback/toast';
 import { SelectField } from '@/components/forms/select-field';
 import { TextField } from '@/components/forms/text-field';
@@ -12,7 +12,7 @@ import { AppButton } from '@/components/ui/button';
 import { ROLES_CONFIG } from '@/config/roles.config';
 import { getWardsForPanchayat, PANCHAYAT_VILLAGES } from '@/mocks/data/panchayats';
 import { AppApiError } from '@/services/api/errors';
-import { ICON_STROKE_WIDTH, JIVNARA_SHADOWS } from '@/theme';
+import { ICON_STROKE_WIDTH } from '@/theme';
 import {
   USER_ROLES,
   type AccountStatus,
@@ -42,6 +42,7 @@ export function AddUserModal({
 }: AddUserModalProps) {
   const locale = useLocale() as AppLocale;
   const queryClient = useQueryClient();
+  const formId = useId();
 
   const allowedRoles = useMemo(() => getCreatableRoles(actor.role), [actor.role]);
   const [role, setRole] = useState<UserRole>(allowedRoles[0] ?? USER_ROLES.SACHIV);
@@ -196,8 +197,6 @@ export function AddUserModal({
     },
   });
 
-  if (!isOpen) return null;
-
   const handleClose = () => {
     setCreatedResult(null);
     setErrorMsg(null);
@@ -208,47 +207,85 @@ export function AddUserModal({
     setDesignation('');
     setInitialPassword('');
     setConfirmPassword('');
+    setShowPassword(false);
     setAccountStatus('ACTIVE');
     setReplaceUserId('');
     onClose();
   };
 
-  return (
-    <Box
-      position="fixed"
-      inset="0"
-      zIndex={1400}
-      bg="#10294B52"
-      backdropFilter="blur(4px)"
-      display="flex"
-      alignItems="center"
-      justifyContent="center"
-      p="4"
-      overflowY="auto"
-    >
-      <Box maxW="720px" w="full" boxShadow={JIVNARA_SHADOWS.dialog} borderRadius="20px">
-        <BaseCard>
-          <Stack gap="4">
-            <HStack justifyContent="space-between" alignItems="center">
-              <HStack gap="2.5">
-                <LuUserPlus size={20} strokeWidth={ICON_STROKE_WIDTH} color="#0F3D6E" />
-                <Text as="h2" textStyle="heading4" color="#111827">
-                  {actor.role === USER_ROLES.GRS
-                    ? locale === 'hi'
-                      ? 'नया मेट जोड़ें'
-                      : 'Add Mate'
-                    : locale === 'hi'
-                      ? 'नया प्राधिकृत अधिकारी जोड़ें'
-                      : 'Add Official Account'}
-                </Text>
-              </HStack>
-              <AppButton size="sm" variant="ghost" onClick={handleClose} aria-label="Close">
-                <LuX size={18} />
-              </AppButton>
-            </HStack>
+  const modalTitle =
+    actor.role === USER_ROLES.GRS
+      ? locale === 'hi'
+        ? 'नया मेट जोड़ें'
+        : 'Add Mate'
+      : locale === 'hi'
+        ? 'नया अधिकारी खाता बनाएं'
+        : 'Create Official Account';
 
-            {createdResult ? (
-              <Stack gap="4">
+  const modalFooter = createdResult ? (
+    <HStack justify="flex-end" w="full">
+      <AppButton
+        variant="primary"
+        startIcon={<LuCircleCheck size={16} />}
+        onClick={handleClose}
+      >
+        {locale === 'hi' ? 'पूर्ण' : 'Done'}
+      </AppButton>
+    </HStack>
+  ) : (
+    <HStack
+      justify="flex-end"
+      gap="2.5"
+      w="full"
+      flexDirection={{ base: 'column-reverse', sm: 'row' }}
+      alignItems={{ base: 'stretch', sm: 'center' }}
+    >
+      <Box w={{ base: 'full', sm: 'auto' }}>
+        <AppButton
+          type="button"
+          variant="outline"
+          fullWidth
+          onClick={handleClose}
+        >
+          {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+        </AppButton>
+      </Box>
+      <Box w={{ base: 'full', sm: 'auto' }}>
+        <AppButton
+          type="submit"
+          form={formId}
+          variant="primary"
+          fullWidth
+          loading={createMutation.isPending}
+          startIcon={<LuUserPlus size={16} />}
+        >
+          {actor.role === USER_ROLES.GRS
+            ? locale === 'hi'
+              ? 'मेट जोड़ें'
+              : 'Add Mate'
+            : locale === 'hi'
+              ? 'अधिकारी खाता बनाएं'
+              : 'Create Official Account'}
+        </AppButton>
+      </Box>
+    </HStack>
+  );
+
+  return (
+    <AppModal
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) handleClose();
+      }}
+      size="lg"
+      loading={createMutation.isPending}
+      icon={<LuUserPlus size={18} strokeWidth={ICON_STROKE_WIDTH} />}
+      title={modalTitle}
+      closeLabel={locale === 'hi' ? 'बंद करें' : 'Close'}
+      footer={modalFooter}
+    >
+      {createdResult ? (
+        <Stack gap="4">
                 <AppAlert
                   status="success"
                   title={
@@ -318,15 +355,11 @@ export function AddUserModal({
                   </Stack>
                 </Box>
 
-                <HStack justifyContent="flex-end" gap="2">
-                  <AppButton variant="primary" startIcon={<LuCircleCheck size={16} />} onClick={handleClose}>
-                    {locale === 'hi' ? 'पूर्ण' : 'Done'}
-                  </AppButton>
-                </HStack>
-              </Stack>
-            ) : (
-              <form
-                onSubmit={(e) => {
+        </Stack>
+      ) : (
+        <form
+          id={formId}
+          onSubmit={(e) => {
                   e.preventDefault();
                   setErrorMsg(null);
                   if (fullName.trim().length < 2 || !/^[6-9]\d{9}$/.test(mobile.replace(/\D/g, ''))) {
@@ -376,21 +409,30 @@ export function AddUserModal({
                     />
                   ) : null}
 
-                  <Box bg="#EBF2F9" borderRadius="12px" p="3" borderWidth="1px" borderColor="#BCE0FD">
-                    <HStack justifyContent="space-between" flexWrap="wrap" gap="2">
-                      <HStack gap="2">
-                        <LuKeyRound size={16} color="#0F3D6E" />
-                        <Text fontSize="xs" fontWeight="700" color="#0F3D6E">
-                          {locale === 'hi' ? 'स्वतः जनित यूज़र आईडी:' : 'Auto-Generated User ID:'}
-                        </Text>
-                      </HStack>
-                      <Badge bg="#FFFFFF" color="#0F3D6E" px="3" py="1" borderRadius="full" fontWeight="700">
-                        {previewUserId}
-                      </Badge>
+                  <HStack
+                    justifyContent="space-between"
+                    alignItems="center"
+                    bg="#EBF2F9"
+                    borderRadius="10px"
+                    px="3"
+                    py="2"
+                    borderWidth="1px"
+                    borderColor="#BCE0FD"
+                    flexWrap="wrap"
+                    gap="2"
+                  >
+                    <HStack gap="1.5">
+                      <LuKeyRound size={14} color="#0F3D6E" aria-hidden="true" />
+                      <Text fontSize="xs" fontWeight="700" color="#0F3D6E">
+                        {locale === 'hi' ? 'स्वतः जनित यूज़र आईडी:' : 'Auto-Generated User ID:'}
+                      </Text>
                     </HStack>
-                  </Box>
+                    <Badge bg="#FFFFFF" color="#0F3D6E" px="2.5" py="0.5" borderRadius="full" fontWeight="700">
+                      {previewUserId}
+                    </Badge>
+                  </HStack>
 
-                  <SimpleGrid columns={{ base: 1, sm: 2 }} gap="3">
+                  <SimpleGrid columns={{ base: 1, md: 2 }} gap="3">
                     <SelectField
                       name="create-user-role"
                       label={locale === 'hi' ? 'भूमिका (अनुमति के अनुसार)' : 'Role (Authorized Only)'}
@@ -459,7 +501,7 @@ export function AddUserModal({
                     />
                   </SimpleGrid>
 
-                  <SimpleGrid columns={{ base: 1, sm: 3 }} gap="3">
+                  <SimpleGrid columns={{ base: 1, sm: 2, lg: 3 }} gap="3">
                     <SelectField
                       name="create-user-ward-scope"
                       label={locale === 'hi' ? 'वार्ड कार्यक्षेत्र' : 'Ward Scope'}
@@ -477,8 +519,8 @@ export function AddUserModal({
                       label={
                         effectiveRole === USER_ROLES.PANCH
                           ? locale === 'hi'
-                            ? 'आवंटित वार्ड (अनिवार्य) *'
-                            : 'Assigned Ward (Mandatory) *'
+                            ? 'आवंटित वार्ड (अनिवार्य)'
+                            : 'Assigned Ward (Mandatory)'
                           : locale === 'hi'
                             ? 'वार्ड संख्या'
                             : 'Assigned Ward'
@@ -499,40 +541,59 @@ export function AddUserModal({
                     />
                   </SimpleGrid>
 
-                  <SimpleGrid columns={{ base: 1, sm: 3 }} gap="3">
-                    <Box position="relative">
-                      <TextField
-                        name="create-user-password"
-                        type={showPassword ? 'text' : 'password'}
-                        label={locale === 'hi' ? 'प्रारंभिक पासवर्ड *' : 'Initial Password *'}
-                        placeholder="Min 8 characters"
-                        value={initialPassword}
-                        onChange={(e) => setInitialPassword(e.target.value)}
-                        required={accountStatus === 'ACTIVE'}
-                      />
-                      <chakra.button
-                        type="button"
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        position="absolute"
-                        right="10px"
-                        top="36px"
-                        color="#64748B"
-                        cursor="pointer"
-                        p="1"
-                      >
-                        {showPassword ? <LuEyeOff size={15} /> : <LuEye size={15} />}
-                      </chakra.button>
-                    </Box>
+                  <SimpleGrid columns={{ base: 1, sm: 2, lg: 3 }} gap="3">
+                    <TextField
+                      name="create-user-password"
+                      type={showPassword ? 'text' : 'password'}
+                      label={locale === 'hi' ? 'प्रारंभिक पासवर्ड' : 'Initial Password'}
+                      placeholder="Min 8 characters"
+                      value={initialPassword}
+                      onChange={(e) => setInitialPassword(e.target.value)}
+                      required={accountStatus === 'ACTIVE'}
+                      endElement={
+                        <chakra.button
+                          type="button"
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          color="#64748B"
+                          cursor="pointer"
+                          display="inline-flex"
+                          alignItems="center"
+                          justifyContent="center"
+                          p="1"
+                          borderRadius="6px"
+                          _hover={{ color: '#0F3D6E', bg: '#EBF2F9' }}
+                        >
+                          {showPassword ? <LuEyeOff size={15} /> : <LuEye size={15} />}
+                        </chakra.button>
+                      }
+                    />
 
                     <TextField
                       name="create-user-confirm-password"
                       type={showPassword ? 'text' : 'password'}
-                      label={locale === 'hi' ? 'पासवर्ड की पुष्टि करें *' : 'Confirm Password *'}
+                      label={locale === 'hi' ? 'पासवर्ड की पुष्टि करें' : 'Confirm Password'}
                       placeholder="Re-enter password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       required={accountStatus === 'ACTIVE'}
+                      endElement={
+                        <chakra.button
+                          type="button"
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          color="#64748B"
+                          cursor="pointer"
+                          display="inline-flex"
+                          alignItems="center"
+                          justifyContent="center"
+                          p="1"
+                          borderRadius="6px"
+                          _hover={{ color: '#0F3D6E', bg: '#EBF2F9' }}
+                        >
+                          {showPassword ? <LuEyeOff size={15} /> : <LuEye size={15} />}
+                        </chakra.button>
+                      }
                     />
 
                     <SelectField
@@ -571,26 +632,10 @@ export function AddUserModal({
                     />
                   ) : null}
 
-                  <HStack justifyContent="flex-end" gap="3" pt="2">
-                    <AppButton type="button" variant="outline" onClick={handleClose}>
-                      {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
-                    </AppButton>
-                    <AppButton
-                      type="submit"
-                      variant="primary"
-                      loading={createMutation.isPending}
-                      startIcon={<LuUserPlus size={16} />}
-                    >
-                      {locale === 'hi' ? 'खाता बनाएं' : 'Create Official Account'}
-                    </AppButton>
-                  </HStack>
                 </Stack>
               </form>
             )}
-          </Stack>
-        </BaseCard>
-      </Box>
-    </Box>
+    </AppModal>
   );
 }
 

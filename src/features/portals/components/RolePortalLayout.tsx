@@ -5,6 +5,7 @@ import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useLocale, useTranslations } from '@/i18n/I18nContext';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { FontSizeControl, LanguageSwitcher, SkipToContent } from '@/components/accessibility';
+import { AppBackground } from '@/components/common/AppBackground';
 import { BrandLogo } from '@/components/common/BrandLogo';
 import { ConfirmDialog } from '@/components/feedback/confirm-dialog';
 import { AppDrawer } from '@/components/feedback/drawer';
@@ -117,6 +118,8 @@ export function RolePortalLayout({
         h="100dvh"
         w={isSidebarOpen ? '248px' : '72px'}
         flexShrink={0}
+        position="relative"
+        zIndex="sidebar"
         bg="#FFFFFF"
         borderRightWidth="1px"
         borderColor="#E7EDF3"
@@ -248,7 +251,7 @@ export function RolePortalLayout({
           px={{ base: '3', md: '6' }}
           position={{ base: 'sticky', lg: 'relative' }}
           top="0"
-          zIndex="20"
+          zIndex="navbar"
         >
           <Flex h="full" alignItems="center" justifyContent="space-between" gap="3">
             <HStack gap="2.5" minW="0">
@@ -359,15 +362,25 @@ export function RolePortalLayout({
           overflowY={{ base: 'visible', lg: 'auto' }}
         >
           <Box
+            className="gpdp-app-bg-host"
             flex="1"
             w="full"
-            maxW="1320px"
-            mx="auto"
-            px={{ base: '4', md: '6', lg: '7' }}
-            pt={{ base: '4', md: '6' }}
-            pb={{ base: '92px', lg: '8' }}
+            display="flex"
+            flexDirection="column"
           >
-            {children ?? <Outlet />}
+            <AppBackground />
+            <Box
+              className="gpdp-app-bg-content"
+              flex="1"
+              w="full"
+              maxW="1320px"
+              mx="auto"
+              px={{ base: '4', md: '6', lg: '7' }}
+              pt={{ base: '4', md: '6' }}
+              pb={{ base: '92px', lg: '8' }}
+            >
+              {children ?? <Outlet />}
+            </Box>
           </Box>
 
           <Box bg="#EBF2F9" borderTopWidth="1px" borderColor="#DCE5EE" px={{ base: '4', md: '6' }} py="4" pb={{ base: '84px', lg: '4' }}>
@@ -470,7 +483,7 @@ export function RolePortalLayout({
         borderColor="#E7EDF3"
         boxShadow={JIVNARA_SHADOWS.bottomNav}
         style={TRANSLUCENT_SURFACES.stickyNav}
-        zIndex="30"
+        zIndex="sticky"
         px="1"
         py="1"
       >

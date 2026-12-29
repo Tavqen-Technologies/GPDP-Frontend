@@ -1,10 +1,10 @@
 import { Badge, Box, HStack, SimpleGrid, Stack, Text } from '@chakra-ui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { LuActivity, LuShield, LuUserCheck, LuX } from 'react-icons/lu';
+import { LuActivity, LuShield, LuUserCheck } from 'react-icons/lu';
 import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
-import { BaseCard } from '@/components/cards/base-card';
 import { AppAlert } from '@/components/feedback/alert';
+import { AppModal } from '@/components/feedback/modal';
 import { notify } from '@/components/feedback/toast';
 import { TextField } from '@/components/forms/text-field';
 import { AppButton } from '@/components/ui/button';
@@ -12,7 +12,7 @@ import { ROLES_CONFIG } from '@/config/roles.config';
 import { QUERY_KEYS } from '@/lib/query-keys';
 import { useAuthQueryReady } from '@/hooks/useAuth';
 import { AppApiError } from '@/services/api/errors';
-import { JIVNARA_SHADOWS } from '@/theme';
+import { ICON_STROKE_WIDTH } from '@/theme';
 import type { AppLocale, User } from '@/types';
 import { userService } from '../services/user.service';
 
@@ -66,98 +66,95 @@ export function UserDetailModal({
     },
   });
 
-  if (!userId) return null;
-
   const user: User | undefined = detailQuery.data?.data.user ?? initialUser ?? undefined;
   const logs = detailQuery.data?.data.activityLogs ?? [];
 
   return (
-    <Box
-      position="fixed"
-      inset="0"
-      zIndex={1400}
-      bg="#10294B52"
-      backdropFilter="blur(4px)"
-      display="flex"
-      alignItems="center"
-      justifyContent="center"
-      p="4"
-      overflowY="auto"
-    >
-      <Box maxW="720px" w="full" boxShadow={JIVNARA_SHADOWS.dialog} borderRadius="20px">
-        <BaseCard>
-        <Stack gap="4">
-          <HStack justifyContent="space-between" alignItems="center">
-            <HStack gap="2.5">
-              <LuUserCheck size={20} color="#0F3D6E" />
-              <Text as="h2" textStyle="heading4" color="#111827">
-                {locale === 'hi' ? 'उपयोगकर्ता खाता विवरण एवं लॉग' : 'User Account Details & Activity'}
-              </Text>
-            </HStack>
-            <AppButton size="sm" variant="ghost" onClick={onClose} aria-label="Close">
-              <LuX size={18} />
+    <AppModal
+      open={Boolean(userId)}
+      onOpenChange={(open) => {
+        if (!open) {
+          setEditing(false);
+          onClose();
+        }
+      }}
+      size="lg"
+      icon={<LuUserCheck size={18} strokeWidth={ICON_STROKE_WIDTH} />}
+      title={locale === 'hi' ? 'उपयोगकर्ता खाता विवरण एवं लॉग' : 'User Account Details & Activity'}
+      closeLabel={locale === 'hi' ? 'बंद करें' : 'Close'}
+      footer={
+        <HStack justify="flex-end" w="full" gap="2.5">
+          {canEdit && user && !editing ? (
+            <AppButton
+              variant="outline"
+              onClick={() => {
+                setEditName(user.fullName);
+                setEditWard(user.wardNumber ?? '');
+                setEditDesignation(user.designation ?? '');
+                setEditing(true);
+              }}
+            >
+              {locale === 'hi' ? 'विवरण संपादित करें' : 'Edit Authorized Details'}
             </AppButton>
-          </HStack>
+          ) : null}
+          <AppButton
+            variant="primary"
+            onClick={() => {
+              setEditing(false);
+              onClose();
+            }}
+          >
+            {locale === 'hi' ? 'बंद करें' : 'Close'}
+          </AppButton>
+        </HStack>
+      }
+    >
+      {detailQuery.isLoading && !user ? (
+        <Text color="#64748B">{locale === 'hi' ? 'लोड हो रहा है...' : 'Loading...'}</Text>
+      ) : !user ? (
+        <AppAlert
+          status="error"
+          title="Error"
+          description={locale === 'hi' ? 'डेटा उपलब्ध नहीं' : 'Unable to load account details'}
+        />
+      ) : (
+        <Stack gap="4">
+          {errMsg ? <AppAlert status="error" title="Error" description={errMsg} /> : null}
 
-          {detailQuery.isLoading && !user ? (
-            <Text color="#64748B">{locale === 'hi' ? 'लोड हो रहा है...' : 'Loading...'}</Text>
-          ) : !user ? (
-            <AppAlert status="error" title="Error" description={locale === 'hi' ? 'डेटा उपलब्ध नहीं' : 'Unable to load account details'} />
-          ) : (
-            <Stack gap="4">
-              {errMsg ? <AppAlert status="error" title="Error" description={errMsg} /> : null}
-
-              <Box bg="#EBF2F9" p="4" borderRadius="14px" borderWidth="1px" borderColor="#DCE5EE">
-                <SimpleGrid columns={{ base: 1, sm: 2 }} gap="3">
-                  <Stack gap="0.5">
-                    <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'पूरा नाम' : 'Full Name'}</Text>
-                    <Text fontWeight="700" color="#111827">{user.fullName}</Text>
-                  </Stack>
-                  <Stack gap="0.5">
-                    <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'लॉगिन आईडी' : 'Login ID'}</Text>
-                    <Badge bg="#EBF2F9" color="#0F3D6E" alignSelf="flex-start" px="2.5" borderRadius="full">
-                      {user.loginId}
-                    </Badge>
-                  </Stack>
-                  <Stack gap="0.5">
-                    <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'भूमिका' : 'Role'}</Text>
-                    <Text fontWeight="600" color="#0F3D6E">{ROLES_CONFIG[user.role].displayName[locale]}</Text>
-                  </Stack>
-                  <Stack gap="0.5">
-                    <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'ग्राम पंचायत' : 'Panchayat'}</Text>
-                    <Text fontWeight="600" color="#0F3D6E">{user.villageName} ({user.panchayatId})</Text>
-                  </Stack>
-                  <Stack gap="0.5">
-                    <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'स्थिति' : 'Status'}</Text>
-                    <Badge alignSelf="flex-start" bg="#EBF2F9" color="#0F3D6E" px="2.5" borderRadius="full">
-                      {user.status}
-                    </Badge>
-                  </Stack>
-                  <Stack gap="0.5">
-                    <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'मोबाइल / ईमेल' : 'Contact'}</Text>
-                    <Text fontSize="sm" color="#111827">
-                      {user.maskedMobile} {user.email ? `• ${user.email}` : ''}
-                    </Text>
-                  </Stack>
-                </SimpleGrid>
-              </Box>
-
-              {canEdit && !editing ? (
-                <HStack justifyContent="flex-end">
-                  <AppButton
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setEditName(user.fullName);
-                      setEditWard(user.wardNumber ?? '');
-                      setEditDesignation(user.designation ?? '');
-                      setEditing(true);
-                    }}
-                  >
-                    {locale === 'hi' ? 'विवरण संपादित करें' : 'Edit Authorized Details'}
-                  </AppButton>
-                </HStack>
-              ) : null}
+          <Box bg="#EBF2F9" p="4" borderRadius="14px" borderWidth="1px" borderColor="#DCE5EE">
+            <SimpleGrid columns={{ base: 1, sm: 2 }} gap="3">
+              <Stack gap="0.5">
+                <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'पूरा नाम' : 'Full Name'}</Text>
+                <Text fontWeight="700" color="#111827">{user.fullName}</Text>
+              </Stack>
+              <Stack gap="0.5">
+                <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'लॉगिन आईडी' : 'Login ID'}</Text>
+                <Badge bg="#FFFFFF" color="#0F3D6E" alignSelf="flex-start" px="2.5" py="0.5" borderRadius="full">
+                  {user.loginId}
+                </Badge>
+              </Stack>
+              <Stack gap="0.5">
+                <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'भूमिका' : 'Role'}</Text>
+                <Text fontWeight="600" color="#0F3D6E">{ROLES_CONFIG[user.role].displayName[locale]}</Text>
+              </Stack>
+              <Stack gap="0.5">
+                <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'ग्राम पंचायत' : 'Panchayat'}</Text>
+                <Text fontWeight="600" color="#0F3D6E">{user.villageName} ({user.panchayatId})</Text>
+              </Stack>
+              <Stack gap="0.5">
+                <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'स्थिति' : 'Status'}</Text>
+                <Badge alignSelf="flex-start" bg="#FFFFFF" color="#0F3D6E" px="2.5" py="0.5" borderRadius="full">
+                  {user.status}
+                </Badge>
+              </Stack>
+              <Stack gap="0.5">
+                <Text fontSize="xs" color="#64748B">{locale === 'hi' ? 'मोबाइल / ईमेल' : 'Contact'}</Text>
+                <Text fontSize="sm" color="#111827">
+                  {user.maskedMobile} {user.email ? `• ${user.email}` : ''}
+                </Text>
+              </Stack>
+            </SimpleGrid>
+          </Box>
 
               {editing ? (
                 <Stack gap="3" p="3.5" borderWidth="1px" borderColor="#DCE5EE" borderRadius="14px">
@@ -233,11 +230,8 @@ export function UserDetailModal({
                   </Stack>
                 )}
               </Stack>
-            </Stack>
-          )}
         </Stack>
-      </BaseCard>
-      </Box>
-    </Box>
+      )}
+    </AppModal>
   );
 }

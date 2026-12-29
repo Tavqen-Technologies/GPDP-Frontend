@@ -144,7 +144,7 @@ export function SchemeListView() {
   ];
 
   return (
-    <Box w="full" bg="#FAF9F3">
+    <Box w="full">
       <CitizenPageHero
         title={tSchemes('title')}
         subtitle={

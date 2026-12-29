@@ -279,7 +279,7 @@ export function ProfileMenu({
             boxShadow={JIVNARA_SHADOWS.menuAndHover}
             p="1.5"
             minW="210px"
-            zIndex="1500"
+            zIndex="pageDropdown"
           >
             {roleLabel || userName ? (
               <HStack

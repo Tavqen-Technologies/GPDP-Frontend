@@ -29,9 +29,13 @@ export function AppDrawer({
       onOpenChange={(details) => onOpenChange(details.open)}
     >
       <Portal>
-        <Drawer.Backdrop />
-        <Drawer.Positioner>
-          <Drawer.Content bg={isCitizen ? '#FFFFFF' : 'bg.surface'} data-portal={portalTheme}>
+        <Drawer.Backdrop zIndex="drawerOverlay" />
+        <Drawer.Positioner zIndex="drawer">
+          <Drawer.Content
+            bg={isCitizen ? '#FFFFFF' : 'bg.surface'}
+            data-portal={portalTheme}
+            zIndex="drawer"
+          >
             <Drawer.Header
               borderBottomWidth={isCitizen ? '1px' : undefined}
               borderColor={isCitizen ? '#E4EAF5' : undefined}

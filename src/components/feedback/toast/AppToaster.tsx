@@ -54,7 +54,7 @@ export const notify = {
 export function AppToaster() {
   return (
     <Portal>
-      <Toaster toaster={appToaster} insetInline={{ mdDown: '4' }}>
+      <Toaster toaster={appToaster} insetInline={{ mdDown: '4' }} zIndex="toast">
         {(toast) => (
           <Toast.Root width={{ md: 'sm' }}>
             {toast.type === 'loading' ? (

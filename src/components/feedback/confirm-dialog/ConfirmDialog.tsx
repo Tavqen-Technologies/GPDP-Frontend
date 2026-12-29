@@ -54,11 +54,13 @@ export function ConfirmDialog({
       onOpenChange={(details) => onOpenChange(details.open)}
     >
       <Portal>
-        <Dialog.Backdrop style={TRANSLUCENT_SURFACES.dialogBackdrop} />
-        <Dialog.Positioner p={{ base: 3, md: 6 }}>
+        <Dialog.Backdrop zIndex="modalOverlay" style={TRANSLUCENT_SURFACES.dialogBackdrop} />
+        <Dialog.Positioner zIndex="modalContent" p={{ base: 3, md: 6 }}>
           <Dialog.Content
             bg="#FFFFFF"
-            borderRadius="18px"
+            w="full"
+            maxW={{ base: 'calc(100vw - 24px)', md: 'min(400px, calc(100vw - 32px))' }}
+            borderRadius="16px"
             borderWidth="1px"
             borderColor="#E7EDF3"
             boxShadow={JIVNARA_SHADOWS.dialog}

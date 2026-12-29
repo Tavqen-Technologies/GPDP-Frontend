@@ -1,6 +1,7 @@
 import { Badge, Box, Center, HStack, Stack, Text } from '@chakra-ui/react';
 import { LuArrowLeft, LuHouse, LuSearchX } from 'react-icons/lu';
 import { useNavigate } from 'react-router-dom';
+import { AppBackground } from '@/components/common/AppBackground';
 import { BrandLogo } from '@/components/common/BrandLogo';
 import { AppButton } from '@/components/ui/button';
 import { ROUTES } from '@/config/routes.config';
@@ -20,8 +21,10 @@ export function NotFoundView() {
     status === 'authenticated' && activeRole ? ROLE_DASHBOARD_MAP[activeRole] : ROUTES.AUTH.LOGIN;
 
   return (
-    <Center minH="100dvh" bg="#FDFBF7" p={{ base: '4', md: '6' }}>
+    <Center minH="100dvh" className="gpdp-app-bg-host" p={{ base: '4', md: '6' }}>
+      <AppBackground variant="compact" />
       <Box
+        className="gpdp-app-bg-content"
         maxW="lg"
         w="full"
         bg="#FFFFFF"
