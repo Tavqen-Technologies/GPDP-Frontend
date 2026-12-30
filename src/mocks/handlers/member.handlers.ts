@@ -1,8 +1,11 @@
 import { http } from 'msw';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
-import { getMockDb } from '../data/mock-db';
+import { getMockDb, resolveRequestUser } from '../data/mock-db';
 import { applySimulationMode, resolveSimulationMode } from '../fixtures/simulation';
-import { enrichMemberWithStoredPhoto } from '../persistence/profile-photo-store';
+import {
+  buildAuthoritativePublicMembers,
+  findAuthoritativePublicMemberById,
+} from '../utils/public-representatives';
 import {
   apiPattern,
   applyListQuery,
@@ -23,10 +26,11 @@ export const memberHandlers = [
     }
 
     const db = getMockDb();
-    const result = applyListQuery(
-      db.members.map((m) => enrichMemberWithStoredPhoto(db.village.id, m)),
-      request.url,
-      {
+    const actor = resolveRequestUser(request);
+    const panchayatId =
+      request.headers.get('X-Panchayat-ID')?.trim() || actor?.panchayatId || db.village.id;
+    const members = buildAuthoritativePublicMembers(panchayatId, db.village.id, db.members);
+    const result = applyListQuery(members, request.url, {
       getSearchText: (item) =>
         `${item.fullName} ${item.designation.hi} ${item.designation.en} ${item.wardNumber ?? ''}`,
       filterPredicate: (item, params) => {
@@ -46,11 +50,19 @@ export const memberHandlers = [
     if (simulated) return simulated;
 
     const db = getMockDb();
-    const member = db.members.find((m) => m.id === getParamId(params));
+    const actor = resolveRequestUser(request);
+    const panchayatId =
+      request.headers.get('X-Panchayat-ID')?.trim() || actor?.panchayatId || db.village.id;
+    const member = findAuthoritativePublicMemberById(
+      getParamId(params),
+      panchayatId,
+      db.village.id,
+      db.members,
+    );
     if (!member) {
       return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
     }
 
-    return jsonOk(enrichMemberWithStoredPhoto(db.village.id, member));
+    return jsonOk(member);
   }),
 ];

@@ -8,6 +8,10 @@ import { getIdentityMockDb } from '../data/users';
 import { getWorkforceMockDb, persistWorkforceMockDb } from '../data/workforce-db';
 import { applySimulationMode, resolveSimulationMode } from '../fixtures/simulation';
 import {
+  buildAuthoritativePublicMembers,
+  buildAuthoritativeWards,
+} from '../utils/public-representatives';
+import {
   apiPattern,
   applyListQuery,
   emptyPaginatedResponse,
@@ -38,10 +42,14 @@ export const publicHandlers = [
     return jsonOk({ items: identityDb.panchayats.length > 0 ? identityDb.panchayats : INITIAL_PANCHAYATS });
   }),
 
-  http.get(apiPattern('/public/p/:code/home'), async ({ request }) => {
+  http.get(apiPattern('/public/p/:code/home'), async ({ params, request }) => {
     const simulated = await applySimulationMode(resolveSimulationMode(request.url));
     if (simulated) return simulated;
 
+    const code = getRouteParam(params, 'code', 0).toUpperCase();
+    const matched =
+      INITIAL_PANCHAYATS.find((p) => p.code === code || p.slug.toUpperCase() === code) ??
+      INITIAL_PANCHAYATS[0]!;
     const db = getMockDb();
     const publishedNotices = filterActivePublishedNotices(db.notices);
     return jsonOk({
@@ -51,7 +59,11 @@ export const publicHandlers = [
       activeWorks: db.projects
         .filter((p) => p.isPublished !== false && (p.status === 'IN_PROGRESS' || p.status === 'ONGOING'))
         .slice(0, 2),
-      keyRepresentatives: db.members.filter((m) =>
+      keyRepresentatives: buildAuthoritativePublicMembers(
+        matched.id,
+        db.village.id,
+        db.members,
+      ).filter((m) =>
         [USER_ROLES.SARPANCH, USER_ROLES.SACHIV, USER_ROLES.SAHAYAK_SACHIV].includes(
           m.role as typeof USER_ROLES.SARPANCH | typeof USER_ROLES.SACHIV | typeof USER_ROLES.SAHAYAK_SACHIV,
         ),
@@ -59,14 +71,18 @@ export const publicHandlers = [
     });
   }),
 
-  http.get(apiPattern('/public/p/:code/profile'), async ({ request }) => {
+  http.get(apiPattern('/public/p/:code/profile'), async ({ params, request }) => {
     const simulated = await applySimulationMode(resolveSimulationMode(request.url));
     if (simulated) return simulated;
 
+    const code = getRouteParam(params, 'code', 0).toUpperCase();
+    const matched =
+      INITIAL_PANCHAYATS.find((p) => p.code === code || p.slug.toUpperCase() === code) ??
+      INITIAL_PANCHAYATS[0]!;
     const db = getMockDb();
     return jsonOk({
       village: db.village,
-      wards: db.wards,
+      wards: buildAuthoritativeWards(matched.id, db.wards),
       panchayatCode: db.village.code,
     });
   }),
