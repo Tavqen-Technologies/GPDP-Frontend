@@ -1,12 +1,15 @@
 import {
   loadOperationalState,
   OPERATIONAL_KEYS,
+  saveOperationalBackup,
   saveOperationalState,
 } from '@/mocks/persistence/operational-persistence';
 import type {
   SarpanchApprovalProposal,
+  SarpanchBudgetAllocation,
   SarpanchBudgetHead,
   SarpanchComplaintItem,
+  SarpanchExpenditureRecord,
   SarpanchGramSabhaMeeting,
   SarpanchMonthlyComplaintPoint,
   SarpanchNoticeReviewItem,
@@ -15,6 +18,7 @@ import type {
   SarpanchProjectItem,
   SarpanchReconciliationItem,
   SarpanchStaffUpdateItem,
+  SarpanchTenderRecord,
   SarpanchWardSummary,
 } from '../types';
 
@@ -37,6 +41,9 @@ export interface SarpanchMockDatabase {
   complaints: SarpanchComplaintItem[];
   projects: SarpanchProjectItem[];
   budgetHeads: SarpanchBudgetHead[];
+  budgetAllocations: SarpanchBudgetAllocation[];
+  tenders: SarpanchTenderRecord[];
+  expenditures: SarpanchExpenditureRecord[];
   reconciliations: SarpanchReconciliationItem[];
   gramSabhaMeetings: SarpanchGramSabhaMeeting[];
   notices: SarpanchNoticeReviewItem[];
@@ -47,9 +54,9 @@ export interface SarpanchMockDatabase {
 function createInitialSarpanchDb(): SarpanchMockDatabase {
   return {
     villageStats: {
-      totalPopulation: 4250,
+      totalPopulation: 1,
       openComplaints: 24,
-      pendingApprovals: 8,
+      pendingApprovals: 0,
       activeWorks: 6,
       overdueComplaints: 5,
       totalBudgetLakhs: 50,
@@ -706,7 +713,45 @@ function createInitialSarpanchDb(): SarpanchMockDatabase {
         spentLakhs: 4.05,
         percent: 58,
       },
+      {
+        id: 'bh-drain',
+        name: { hi: 'जल निकासी विकास', en: 'Drainage Development' },
+        allocatedLakhs: 0,
+        spentLakhs: 0,
+        percent: 0,
+      },
+      {
+        id: 'bh-light',
+        name: { hi: 'स्ट्रीट लाइटिंग', en: 'Street Lighting' },
+        allocatedLakhs: 0,
+        spentLakhs: 0,
+        percent: 0,
+      },
+      {
+        id: 'bh-infra',
+        name: { hi: 'ग्रामीण बुनियादी ढांचा', en: 'Rural Infrastructure' },
+        allocatedLakhs: 0,
+        spentLakhs: 0,
+        percent: 0,
+      },
+      {
+        id: 'bh-mgnrega',
+        name: { hi: 'मनरेगा कार्य', en: 'MGNREGA Works' },
+        allocatedLakhs: 0,
+        spentLakhs: 0,
+        percent: 0,
+      },
+      {
+        id: 'bh-health',
+        name: { hi: 'स्वास्थ्य सेवाएँ', en: 'Healthcare' },
+        allocatedLakhs: 0,
+        spentLakhs: 0,
+        percent: 0,
+      },
     ],
+    budgetAllocations: [],
+    tenders: [],
+    expenditures: [],
     reconciliations: [
       {
         id: 'WB-04',
@@ -999,19 +1044,56 @@ function createInitialSarpanchDb(): SarpanchMockDatabase {
   };
 }
 
-function stripDummyOperationalSarpanchDb(state: SarpanchMockDatabase): SarpanchMockDatabase {
+function stripDummyOperationalSarpanchDb(
+  state: SarpanchMockDatabase,
+  clearSeedPopulation = false,
+): SarpanchMockDatabase {
+  const zeroHeads = state.budgetHeads.map((h) => ({
+    ...h,
+    allocatedLakhs: 0,
+    spentLakhs: 0,
+    remainingLakhs: 0,
+    percent: 0,
+  }));
+  const defaultHeads = createInitialSarpanchDb().budgetHeads.map((h) => ({
+    ...h,
+    allocatedLakhs: 0,
+    spentLakhs: 0,
+    remainingLakhs: 0,
+    percent: 0,
+  }));
+  const mergedHeads = [...zeroHeads];
+  for (const dh of defaultHeads) {
+    if (!mergedHeads.some((h) => h.id === dh.id)) {
+      mergedHeads.push(dh);
+    }
+  }
+
   return {
     ...state,
     villageStats: {
       ...state.villageStats,
+      totalPopulation: clearSeedPopulation ? 0 : state.villageStats.totalPopulation,
       openComplaints: 0,
       pendingApprovals: 0,
       activeWorks: 0,
       overdueComplaints: 0,
+      totalBudgetLakhs: 0,
       spentBudgetLakhs: 0,
-      remainingBudgetLakhs: state.villageStats.totalBudgetLakhs,
+      remainingBudgetLakhs: 0,
       utilizationPercent: 0,
     },
+    wards: state.wards.map((w) => ({
+      ...w,
+      population: clearSeedPopulation ? 0 : w.population,
+      openComplaints: 0,
+      overdueComplaints: 0,
+      activeWorks: 0,
+    })),
+    budgetHeads: mergedHeads,
+    budgetAllocations: Array.isArray(state.budgetAllocations) ? state.budgetAllocations : [],
+    tenders: Array.isArray(state.tenders) ? state.tenders : [],
+    expenditures: Array.isArray(state.expenditures) ? state.expenditures : [],
     monthlyComplaints: [],
     staffUpdates: [],
     approvals: [],
@@ -1024,16 +1106,86 @@ function stripDummyOperationalSarpanchDb(state: SarpanchMockDatabase): SarpanchM
   };
 }
 
+// Match the complete known legacy demo population, not individual numbers.
+const LEGACY_WARD_POPULATION: Readonly<Record<string, number>> = {
+  '01': 540,
+  '02': 520,
+  '03': 495,
+  '04': 610,
+  '05': 530,
+  '06': 515,
+  '07': 525,
+  '08': 515,
+};
+
+function hasLegacySeedPopulation(state: SarpanchMockDatabase): boolean {
+  const keys = Object.keys(LEGACY_WARD_POPULATION);
+  const numbers = new Set(state.wards.map((ward) => ward.wardNumber));
+  return (
+    state.wards.length === keys.length &&
+    numbers.size === keys.length &&
+    state.wards.every((ward) =>
+      Object.prototype.hasOwnProperty.call(LEGACY_WARD_POPULATION, ward.wardNumber) &&
+      ward.population === LEGACY_WARD_POPULATION[ward.wardNumber],
+    )
+  );
+}
+
+async function migrateLegacySeedPopulation(
+  state: SarpanchMockDatabase,
+): Promise<SarpanchMockDatabase> {
+  const migrationKey = 'sarpanch_population_cleanup_v1';
+  const done = await loadOperationalState<{ version: number }>(migrationKey);
+  if (done) return state;
+
+  let next = state;
+  // The complete eight-ward demo snapshot has been identified as dummy data.
+  // Do not modify partially changed or otherwise different population records.
+  if (hasLegacySeedPopulation(state)) {
+    await saveOperationalBackup('sarpanch_population_pre_cleanup_v1', state);
+    next = {
+      ...state,
+      villageStats: { ...state.villageStats, totalPopulation: 0 },
+      wards: state.wards.map((ward) => ({ ...ward, population: 0 })),
+    };
+    await saveOperationalState(OPERATIONAL_KEYS.SARPANCH_DB, next);
+  }
+  await saveOperationalState(migrationKey, {
+    version: 1,
+    completedAt: new Date().toISOString(),
+  });
+  return next;
+}
+
 let sarpanchDbInstance: SarpanchMockDatabase | null = null;
 
 export async function hydrateSarpanchMockDb(): Promise<SarpanchMockDatabase> {
   const saved = await loadOperationalState<SarpanchMockDatabase>(OPERATIONAL_KEYS.SARPANCH_DB);
   if (saved && Array.isArray(saved.wards)) {
-    sarpanchDbInstance = saved;
+    const budgetCleanupDone = await loadOperationalState<{ version: number }>(
+      'sarpanch_budget_cleanup_v1',
+    );
+    if (!budgetCleanupDone) {
+      await saveOperationalBackup('sarpanch_budget_pre_cleanup_v1', saved);
+      sarpanchDbInstance = stripDummyOperationalSarpanchDb(saved);
+      await saveOperationalState(OPERATIONAL_KEYS.SARPANCH_DB, sarpanchDbInstance);
+      await saveOperationalState('sarpanch_budget_cleanup_v1', {
+        version: 1,
+        completedAt: new Date().toISOString(),
+      });
+    } else {
+      sarpanchDbInstance = {
+        ...saved,
+        budgetAllocations: Array.isArray(saved.budgetAllocations) ? saved.budgetAllocations : [],
+        tenders: Array.isArray(saved.tenders) ? saved.tenders : [],
+        expenditures: Array.isArray(saved.expenditures) ? saved.expenditures : [],
+      };
+    }
   } else {
-    sarpanchDbInstance = stripDummyOperationalSarpanchDb(createInitialSarpanchDb());
+    sarpanchDbInstance = stripDummyOperationalSarpanchDb(createInitialSarpanchDb(), true);
     await saveOperationalState(OPERATIONAL_KEYS.SARPANCH_DB, sarpanchDbInstance);
   }
+  sarpanchDbInstance = await migrateLegacySeedPopulation(sarpanchDbInstance);
   return sarpanchDbInstance;
 }
 
@@ -1045,7 +1197,7 @@ export function persistSarpanchMockDb(): void {
 
 export function getSarpanchMockDb(): SarpanchMockDatabase {
   if (!sarpanchDbInstance) {
-    sarpanchDbInstance = stripDummyOperationalSarpanchDb(createInitialSarpanchDb());
+    sarpanchDbInstance = stripDummyOperationalSarpanchDb(createInitialSarpanchDb(), true);
   }
   return sarpanchDbInstance;
 }
@@ -1053,5 +1205,5 @@ export function getSarpanchMockDb(): SarpanchMockDatabase {
 export function resetSarpanchMockDb(includeTestFixtures = false): void {
   sarpanchDbInstance = includeTestFixtures
     ? createInitialSarpanchDb()
-    : stripDummyOperationalSarpanchDb(createInitialSarpanchDb());
+    : stripDummyOperationalSarpanchDb(createInitialSarpanchDb(), true);
 }

@@ -204,6 +204,13 @@ export const API_ENDPOINTS = {
     PROJECT_DETAIL: (id: string) => `/sarpanch/projects/${encodeSegment(id)}`,
     PROJECT_REMARK: (id: string) => `/sarpanch/projects/${encodeSegment(id)}/remark`,
     BUDGET: '/sarpanch/budget',
+    BUDGET_ALLOCATIONS: '/sarpanch/budget/allocations',
+    BUDGET_ALLOCATION_DECISION: (id: string) =>
+      `/sarpanch/budget/allocations/${encodeSegment(id)}/decision`,
+    BUDGET_TENDERS: '/sarpanch/budget/tenders',
+    BUDGET_EXPENDITURES: '/sarpanch/budget/expenditures',
+    BUDGET_EXPENDITURE_DECISION: (id: string) =>
+      `/sarpanch/budget/expenditures/${encodeSegment(id)}/decision`,
     BUDGET_RECONCILIATION: '/sarpanch/budget/reconciliation',
     GRAM_SABHA: '/sarpanch/gram-sabha',
     GRAM_SABHA_DETAIL: (id: string) => `/sarpanch/gram-sabha/${encodeSegment(id)}`,

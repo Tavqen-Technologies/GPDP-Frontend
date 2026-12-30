@@ -139,6 +139,7 @@ export function SarpanchReportsView() {
               { value: 'WARDS', label: locale === 'hi' ? 'वार्ड प्रदर्शन' : 'Ward Performance' },
               { value: 'WORKS', label: locale === 'hi' ? 'विकास कार्य' : 'Development Works' },
               { value: 'BUDGET', label: locale === 'hi' ? 'बजट उपयोग' : 'Budget Utilization' },
+              { value: 'EXPENDITURE', label: locale === 'hi' ? 'व्यय विवरण' : 'Expenditures' },
               { value: 'APPROVALS', label: locale === 'hi' ? 'अनुमोदन' : 'Approvals' },
               { value: 'GRAM_SABHA', label: locale === 'hi' ? 'ग्राम सभा' : 'Gram Sabha' },
               { value: 'NOTICES', label: locale === 'hi' ? 'सूचना समीक्षा' : 'Notice Review' },

@@ -126,7 +126,78 @@ export interface SarpanchBudgetHead {
   name: BilingualText;
   allocatedLakhs: number;
   spentLakhs: number;
+  remainingLakhs?: number;
   percent: number;
+}
+
+export interface SarpanchBudgetAllocation {
+  id: string;
+  code: string;
+  panchayatId: string;
+  financialYear: string;
+  title: string;
+  headId: string;
+  headName: BilingualText;
+  projectId?: string;
+  tenderRef?: string;
+  fundingSource: string;
+  proposedAmountLakhs: number;
+  sanctionedAmountLakhs: number;
+  wardNumber: string;
+  sanctionDate?: string;
+  approvalRefNo?: string;
+  description: string;
+  supportingDocName?: string;
+  status: 'PROPOSED' | 'APPROVED' | 'REJECTED';
+  createdBy: string;
+  createdByName: string;
+  approvedBy?: string;
+  approvedByName?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SarpanchTenderRecord {
+  id: string;
+  tenderCode: string;
+  panchayatId: string;
+  financialYear: string;
+  title: string;
+  workCategory: string;
+  projectId?: string;
+  linkedBudgetId?: string;
+  wardNumber: string;
+  estimatedCostLakhs: number;
+  approvedContractAmountLakhs: number;
+  contractorName?: string;
+  startDate?: string;
+  expectedCompletionDate?: string;
+  status: 'DRAFT' | 'OPEN' | 'AWARDED' | 'COMPLETED';
+  approvalStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface SarpanchExpenditureRecord {
+  id: string;
+  code: string;
+  panchayatId: string;
+  financialYear: string;
+  budgetId: string;
+  headId: string;
+  projectId?: string;
+  tenderId?: string;
+  description: string;
+  amountLakhs: number;
+  billRefNo: string;
+  transactionDate: string;
+  supportingDocName?: string;
+  approvalStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
+  paymentStatus: 'UNPAID' | 'PAID';
+  createdBy: string;
+  createdByName: string;
+  approvedBy?: string;
+  createdAt: string;
 }
 
 export interface SarpanchReconciliationItem {

@@ -212,7 +212,7 @@ export function CitizenPageHero({
           style={{ width: '100%', height: '100%', display: 'block' }}
         >
           <path
-            d="M0 12C300 40 620 -6 960 20C1190 36 1340 18 1440 8V44H0V12Z"
+            d="M0 12C300 40 620 -6 960 20C1190 36 1340 18 1440 8VF44H0V12Z"
             fill="#F9DEC1"
             fillOpacity="0.4"
           />

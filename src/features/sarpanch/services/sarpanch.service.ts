@@ -4,8 +4,10 @@ import type { ApiResponse } from '@/services/api/types';
 import type {
   SarpanchActivityItem,
   SarpanchApprovalProposal,
+  SarpanchBudgetAllocation,
   SarpanchBudgetHead,
   SarpanchComplaintItem,
+  SarpanchExpenditureRecord,
   SarpanchGramSabhaMeeting,
   SarpanchMonthlyComplaintPoint,
   SarpanchNoticeReviewItem,
@@ -15,6 +17,7 @@ import type {
   SarpanchReconciliationItem,
   SarpanchReportTableRow,
   SarpanchStaffUpdateItem,
+  SarpanchTenderRecord,
   SarpanchWardSummary,
 } from '../types';
 
@@ -136,9 +139,80 @@ export const sarpanchService = {
         spentLakhs: number;
         remainingLakhs: number;
         utilizationPercent: number;
+        isOverspent: boolean;
         heads: SarpanchBudgetHead[];
+        allocations: SarpanchBudgetAllocation[];
+        tenders: SarpanchTenderRecord[];
+        expenditures: SarpanchExpenditureRecord[];
         reconciliations: SarpanchReconciliationItem[];
       }>(API_ENDPOINTS.SARPANCH.BUDGET, { params: { fy, category } }),
+    ),
+
+  createBudgetAllocation: (payload: {
+    financialYear: string;
+    title: string;
+    headId: string;
+    projectId?: string;
+    tenderRef?: string;
+    fundingSource: string;
+    proposedAmountLakhs: number;
+    wardNumber: string;
+    description?: string;
+    supportingDocName?: string;
+  }) =>
+    unwrap(
+      apiPost<SarpanchBudgetAllocation>(API_ENDPOINTS.SARPANCH.BUDGET_ALLOCATIONS, payload),
+    ),
+
+  decideBudgetAllocation: (
+    id: string,
+    payload: {
+      decision: 'APPROVED' | 'REJECTED';
+      sanctionedAmountLakhs?: number;
+      approvalRefNo?: string;
+    },
+  ) =>
+    unwrap(
+      apiPost<SarpanchBudgetAllocation>(
+        API_ENDPOINTS.SARPANCH.BUDGET_ALLOCATION_DECISION(id),
+        payload,
+      ),
+    ),
+
+  createTender: (payload: {
+    financialYear: string;
+    title: string;
+    workCategory: string;
+    projectId?: string;
+    linkedBudgetId?: string;
+    wardNumber: string;
+    estimatedCostLakhs: number;
+    contractorName?: string;
+    startDate?: string;
+    expectedCompletionDate?: string;
+  }) => unwrap(apiPost<SarpanchTenderRecord>(API_ENDPOINTS.SARPANCH.BUDGET_TENDERS, payload)),
+
+  createExpenditure: (payload: {
+    financialYear: string;
+    budgetId: string;
+    projectId?: string;
+    tenderId?: string;
+    description: string;
+    amountLakhs: number;
+    billRefNo: string;
+    transactionDate: string;
+    supportingDocName?: string;
+  }) =>
+    unwrap(
+      apiPost<SarpanchExpenditureRecord>(API_ENDPOINTS.SARPANCH.BUDGET_EXPENDITURES, payload),
+    ),
+
+  decideExpenditure: (id: string, payload: { decision: 'APPROVED' | 'REJECTED' }) =>
+    unwrap(
+      apiPost<SarpanchExpenditureRecord>(
+        API_ENDPOINTS.SARPANCH.BUDGET_EXPENDITURE_DECISION(id),
+        payload,
+      ),
     ),
 
   getReconciliation: (id = 'WB-04') =>
