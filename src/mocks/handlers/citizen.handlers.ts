@@ -4,9 +4,11 @@ import { USER_ROLES } from '@/types';
 import { getMockDb, resolveRequestUser } from '../data/mock-db';
 import { applySimulationMode, resolveSimulationMode } from '../fixtures/simulation';
 import {
-  enrichMemberWithStoredPhoto,
-  getStoredRepresentativePhoto,
-} from '../persistence/profile-photo-store';
+  buildAuthoritativePublicMembers,
+  buildAuthoritativeWards,
+} from '../utils/public-representatives';
+import { getStoredRepresentativePhoto } from '../persistence/profile-photo-store';
+import { getIdentityMockDb } from '../data/users';
 import { apiPattern, jsonError, jsonOk } from '../utils/mock-helpers';
 
 export const citizenHandlers = [
@@ -52,16 +54,18 @@ export const citizenHandlers = [
         .slice(0, 2),
       upcomingMeeting: db.meetings.find((m) => m.isPublished !== false && m.status === 'UPCOMING') ?? null,
       featuredSchemes: db.schemes.slice(0, 5),
-      keyRepresentatives: db.members
-        .filter((m) =>
-          [USER_ROLES.SARPANCH, USER_ROLES.SACHIV, USER_ROLES.SAHAYAK_SACHIV].includes(
-            m.role as
-              | typeof USER_ROLES.SARPANCH
-              | typeof USER_ROLES.SACHIV
-              | typeof USER_ROLES.SAHAYAK_SACHIV,
-          ),
-        )
-        .map((m) => enrichMemberWithStoredPhoto(db.village.id, m)),
+      keyRepresentatives: buildAuthoritativePublicMembers(
+        actor?.panchayatId ?? db.village.id,
+        db.village.id,
+        db.members,
+      ).filter((m) =>
+        [USER_ROLES.SARPANCH, USER_ROLES.SACHIV, USER_ROLES.SAHAYAK_SACHIV].includes(
+          m.role as
+            | typeof USER_ROLES.SARPANCH
+            | typeof USER_ROLES.SACHIV
+            | typeof USER_ROLES.SAHAYAK_SACHIV,
+        ),
+      ),
     });
   }),
 
@@ -146,18 +150,32 @@ export const citizenHandlers = [
     }
 
     const db = getMockDb();
-    const enrichedWards = db.wards.map((ward) => {
-      const matchingMember = db.members.find(
-        (m) => m.role === USER_ROLES.PANCH && m.wardNumber === ward.wardNumber,
+    const actor = resolveRequestUser(request);
+    const panchayatId = actor?.panchayatId ?? db.village.id;
+    const identityDb = getIdentityMockDb();
+    const authoritativeWards = buildAuthoritativeWards(panchayatId, db.wards);
+    const enrichedWards = authoritativeWards.map((ward) => {
+      const assignedPanch = identityDb.users.find(
+        (u) =>
+          u.panchayatId === panchayatId &&
+          u.role === USER_ROLES.PANCH &&
+          u.status === 'ACTIVE' &&
+          (u.wardNumber === ward.wardNumber ||
+            u.wardIds?.includes(ward.wardNumber) ||
+            u.wardIds?.includes(`ward-${ward.wardNumber}`)),
       );
-      if (!matchingMember) {
-        return ward;
+      if (!assignedPanch) {
+        return { ...ward, panchPhotoUrl: null };
       }
-      const storedPhoto = getStoredRepresentativePhoto(db.village.id, USER_ROLES.PANCH);
+      const storedPhoto = getStoredRepresentativePhoto(
+        db.village.id,
+        USER_ROLES.PANCH,
+        assignedPanch.id,
+      );
       return {
         ...ward,
-        panchName: matchingMember.fullName,
-        panchPhotoUrl: storedPhoto ?? matchingMember.profileImageUrl ?? null,
+        panchName: assignedPanch.fullName,
+        panchPhotoUrl: storedPhoto ?? assignedPanch.avatarUrl ?? null,
       };
     });
 

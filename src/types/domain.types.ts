@@ -105,6 +105,8 @@ export interface Ward {
 
 export interface PanchayatMember {
   id: string;
+  userId?: string;
+  panchayatId?: string;
   fullName: string;
   role: UserRole;
   designation: LocalizedText;
