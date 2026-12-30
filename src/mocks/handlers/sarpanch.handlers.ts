@@ -53,6 +53,82 @@ function guardSarpanchActor(request: Request):
   return { user: auth.user, errorResponse: null };
 }
 
+function computeBudgetSummary(
+  db: SarpanchMockDatabase,
+  fy = '2026-27',
+  category = 'ALL',
+  panchayatId?: string,
+) {
+  const allocationsInScope = db.budgetAllocations.filter(
+    (a) =>
+      a.financialYear === fy &&
+      (category === 'ALL' || a.headId === category) &&
+      (!panchayatId || a.panchayatId === panchayatId),
+  );
+  const expendituresInScope = db.expenditures.filter(
+    (e) =>
+      e.financialYear === fy &&
+      (category === 'ALL' || e.headId === category) &&
+      (!panchayatId || e.panchayatId === panchayatId),
+  );
+  const approvedAllocations = allocationsInScope.filter((a) => a.status === 'APPROVED');
+  const approvedExpenditures = expendituresInScope.filter((e) => e.approvalStatus === 'APPROVED');
+
+  const headPool =
+    category === 'ALL' ? db.budgetHeads : db.budgetHeads.filter((h) => h.id === category);
+
+  const heads = headPool.map((h) => {
+    const allocatedLakhs = Number(
+      approvedAllocations
+        .filter((a) => a.headId === h.id)
+        .reduce((acc, a) => acc + a.sanctionedAmountLakhs, 0)
+        .toFixed(2),
+    );
+    const spentLakhs = Number(
+      approvedExpenditures
+        .filter((e) => e.headId === h.id)
+        .reduce((acc, e) => acc + e.amountLakhs, 0)
+        .toFixed(2),
+    );
+    const remainingLakhs = Number((allocatedLakhs - spentLakhs).toFixed(2));
+    const percent = allocatedLakhs > 0 ? Math.round((spentLakhs / allocatedLakhs) * 100) : 0;
+    return {
+      ...h,
+      allocatedLakhs,
+      spentLakhs,
+      remainingLakhs,
+      percent,
+    };
+  });
+
+  const sanctionedLakhs = Number(
+    approvedAllocations.reduce((acc, a) => acc + a.sanctionedAmountLakhs, 0).toFixed(2),
+  );
+  const spentLakhs = Number(
+    approvedExpenditures.reduce((acc, e) => acc + e.amountLakhs, 0).toFixed(2),
+  );
+  const remainingLakhs = Number((sanctionedLakhs - spentLakhs).toFixed(2));
+  const isOverspent = spentLakhs > sanctionedLakhs;
+  const utilizationPercent =
+    sanctionedLakhs > 0 ? Math.round((spentLakhs / sanctionedLakhs) * 100) : 0;
+
+  return {
+    sanctionedLakhs,
+    spentLakhs,
+    remainingLakhs,
+    isOverspent,
+    utilizationPercent,
+    heads,
+    allocations: allocationsInScope,
+    expenditures: expendituresInScope,
+    tenders: db.tenders.filter(
+      (t) =>
+        t.financialYear === fy &&
+        (!panchayatId || t.panchayatId === panchayatId),
+    ),
+  };
+}
+
 function getCombinedComplaints(db: SarpanchMockDatabase): SarpanchComplaintItem[] {
   const citizenExtras: SarpanchComplaintItem[] = [];
   try {
@@ -114,23 +190,15 @@ export const sarpanchHandlers = [
       (item) => item.status !== 'COMPLETED' && (ward === 'ALL' || item.wardNumber === ward),
     );
 
-    const scaleMultiplier = period === 'nov-2026' ? 0.85 : 1;
-    const spentFromHeads = Number(
-      db.budgetHeads.reduce((acc, h) => acc + h.spentLakhs * scaleMultiplier, 0).toFixed(1),
-    );
-    const sanctionedFromHeads = Number(
-      db.budgetHeads.reduce((acc, h) => acc + h.allocatedLakhs, 0).toFixed(1),
-    );
-    const remainingFromHeads = Number(Math.max(0, sanctionedFromHeads - spentFromHeads).toFixed(1));
-    const utilizationPercent =
-      sanctionedFromHeads > 0 ? Math.round((spentFromHeads / sanctionedFromHeads) * 100) : 0;
+    const fy = period === 'fy-2025-26' ? '2025-26' : '2026-27';
+    const budgetSummary = computeBudgetSummary(db, fy, 'ALL');
+    const spentFromHeads = budgetSummary.spentLakhs;
+    const sanctionedFromHeads = budgetSummary.sanctionedLakhs;
+    const remainingFromHeads = budgetSummary.remainingLakhs;
+    const utilizationPercent = budgetSummary.utilizationPercent;
 
     const monthlyPoints =
-      period === 'nov-2026'
-        ? db.monthlyComplaints.slice(0, 5)
-        : period === 'fy-2026-27'
-          ? db.monthlyComplaints
-          : db.monthlyComplaints;
+      period === 'nov-2026' ? db.monthlyComplaints.slice(0, 5) : db.monthlyComplaints;
 
     const recentActivity: SarpanchActivityItem[] = [
       ...db.staffUpdates.slice(0, 2).map((u) => ({
@@ -159,13 +227,7 @@ export const sarpanchHandlers = [
     return jsonOk({
       stats: {
         totalPopulation,
-        openComplaints:
-          ward === 'ALL'
-            ? Math.max(
-                filteredComplaints.length,
-                period === 'nov-2026' ? 17 : db.villageStats.openComplaints,
-              )
-            : filteredComplaints.length,
+        openComplaints: filteredComplaints.length,
         pendingApprovals: filteredProposals.length,
         activeWorks: filteredProjects.length,
         overdueComplaints: filteredComplaints.filter((c) => c.state === 'OVERDUE').length,
@@ -333,9 +395,9 @@ export const sarpanchHandlers = [
         decision === 'APPROVED'
           ? { hi: `प्रस्ताव ${item.code} स्वीकृत किया गया`, en: `Proposal ${item.code} Approved` }
           : {
-              hi: `प्रस्ताव ${item.code} सचिव को लौटाया गया`,
-              en: `Proposal ${item.code} Returned to Sachiv`,
-            },
+            hi: `प्रस्ताव ${item.code} सचिव को लौटाया गया`,
+            en: `Proposal ${item.code} Returned to Sachiv`,
+          },
       subtitle: {
         hi: `अभी · ${item.code}`,
         en: `Just now · ${item.code}`,
@@ -545,35 +607,335 @@ export const sarpanchHandlers = [
   }),
 
   http.get(apiPattern(API_ENDPOINTS.SARPANCH.BUDGET), async ({ request }) => {
+    const auth = resolveAuthenticatedActor(request);
+    if (auth.errorStatus) {
+      return jsonError(
+        auth.errorStatus,
+        auth.errorStatus === 401 ? 'UNAUTHORIZED' : 'FORBIDDEN',
+        auth.errorKey!,
+      );
+    }
+    const actor = auth.user;
+    if (
+      actor.role !== USER_ROLES.SARPANCH &&
+      actor.role !== USER_ROLES.SACHIV &&
+      actor.role !== USER_ROLES.TAVQEN_ADMIN
+    ) {
+      return jsonError(403, 'FORBIDDEN', 'errors.api.forbidden');
+    }
+
     const url = new URL(request.url);
     const fy = url.searchParams.get('fy') ?? '2026-27';
     const category = url.searchParams.get('category') ?? 'ALL';
     const db = getSarpanchMockDb();
-
-    const multiplier = fy === '2025-26' ? 0.9 : 1;
-    const heads = (
-      category === 'ALL' ? db.budgetHeads : db.budgetHeads.filter((h) => h.id === category)
-    ).map((h) => ({
-      ...h,
-      allocatedLakhs: Number((h.allocatedLakhs * multiplier).toFixed(1)),
-      spentLakhs: Number((h.spentLakhs * multiplier).toFixed(1)),
-    }));
-
-    const sanctionedLakhs = Number(heads.reduce((acc, h) => acc + h.allocatedLakhs, 0).toFixed(1));
-    const spentLakhs = Number(heads.reduce((acc, h) => acc + h.spentLakhs, 0).toFixed(1));
-    const remainingLakhs = Number(Math.max(0, sanctionedLakhs - spentLakhs).toFixed(1));
-    const utilizationPercent =
-      sanctionedLakhs > 0 ? Math.round((spentLakhs / sanctionedLakhs) * 100) : 0;
+    const summary = computeBudgetSummary(db, fy, category, actor.panchayatId);
 
     return jsonOk({
-      sanctionedLakhs,
-      spentLakhs,
-      remainingLakhs,
-      utilizationPercent,
-      heads,
+      sanctionedLakhs: summary.sanctionedLakhs,
+      spentLakhs: summary.spentLakhs,
+      remainingLakhs: summary.remainingLakhs,
+      utilizationPercent: summary.utilizationPercent,
+      isOverspent: summary.isOverspent,
+      heads: summary.heads,
+      allocations: summary.allocations,
+      tenders: summary.tenders,
+      expenditures: summary.expenditures,
       reconciliations: db.reconciliations,
     });
   }),
+
+  http.post(apiPattern(API_ENDPOINTS.SARPANCH.BUDGET_ALLOCATIONS), async ({ request }) => {
+    const auth = guardSarpanchActor(request);
+    if (auth.errorResponse) return auth.errorResponse;
+    const actor = auth.user;
+
+    const body = (await request.json().catch(() => ({}))) as {
+      financialYear?: string;
+      title?: string;
+      headId?: string;
+      projectId?: string;
+      tenderRef?: string;
+      fundingSource?: string;
+      proposedAmountLakhs?: number;
+      wardNumber?: string;
+      description?: string;
+      supportingDocName?: string;
+    };
+
+    const title = (body.title ?? '').trim();
+    const proposedAmountLakhs = Number(body.proposedAmountLakhs ?? 0);
+    const headId = (body.headId ?? '').trim();
+    const financialYear = (body.financialYear ?? '2026-27').trim();
+    const db = getSarpanchMockDb();
+    const head = db.budgetHeads.find((h) => h.id === headId);
+
+    if (
+      title.length < 3 ||
+      !head ||
+      Number.isNaN(proposedAmountLakhs) ||
+      proposedAmountLakhs <= 0
+    ) {
+      return jsonError(422, 'VALIDATION_ERROR', 'errors.api.validation');
+    }
+
+    const nowIso = new Date().toISOString();
+    const created = {
+      id: `bud-${Date.now()}`,
+      code: `BUD-${financialYear}-${String(db.budgetAllocations.length + 1).padStart(3, '0')}`,
+      panchayatId: actor.panchayatId,
+      financialYear,
+      title,
+      headId: head.id,
+      headName: head.name,
+      projectId: body.projectId?.trim() || undefined,
+      tenderRef: body.tenderRef?.trim() || undefined,
+      fundingSource: (body.fundingSource ?? '15th Finance Commission').trim(),
+      proposedAmountLakhs: Number(proposedAmountLakhs.toFixed(2)),
+      sanctionedAmountLakhs: 0,
+      wardNumber: (body.wardNumber ?? 'ALL').trim() || 'ALL',
+      description: (body.description ?? '').trim(),
+      supportingDocName: body.supportingDocName?.trim() || undefined,
+      status: 'PROPOSED' as const,
+      createdBy: actor.id,
+      createdByName: actor.fullName,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+
+    db.budgetAllocations.unshift(created);
+    persistSarpanchMockDb();
+    return jsonOk(created, 201);
+  }),
+
+  http.post(apiPattern('/sarpanch/budget/allocations/:id/decision'), async ({ params, request }) => {
+    const auth = guardSarpanchActor(request);
+    if (auth.errorResponse) return auth.errorResponse;
+    const actor = auth.user;
+
+    const db = getSarpanchMockDb();
+    const item = db.budgetAllocations.find(
+      (a) => a.id === getParamId(params) && a.panchayatId === actor.panchayatId,
+    );
+    if (!item) return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
+
+    if (item.status !== 'PROPOSED') {
+      return jsonError(400, 'DUPLICATE_DECISION', 'Budget decision already recorded');
+    }
+
+    const body = (await request.json().catch(() => ({}))) as {
+      decision?: 'APPROVED' | 'REJECTED';
+      sanctionedAmountLakhs?: number;
+      approvalRefNo?: string;
+    };
+
+    const decision = body.decision === 'REJECTED' ? 'REJECTED' : 'APPROVED';
+    const nowIso = new Date().toISOString();
+
+    if (decision === 'APPROVED') {
+      const amt = Number(body.sanctionedAmountLakhs ?? item.proposedAmountLakhs);
+      if (Number.isNaN(amt) || amt <= 0) {
+        return jsonError(422, 'VALIDATION_ERROR', 'errors.api.validation');
+      }
+      item.sanctionedAmountLakhs = Number(amt.toFixed(2));
+      item.sanctionDate = nowIso.slice(0, 10);
+      item.approvalRefNo = body.approvalRefNo?.trim() || `GP-SANC-${Date.now().toString().slice(-5)}`;
+
+      const citizenDb = getMockDb();
+      citizenDb.financialEntries.unshift({
+        id: `fin-bud-${item.id}`,
+        financialYear: item.financialYear,
+        entryNumber: item.approvalRefNo,
+        entryDate: item.sanctionDate,
+        type: 'ALLOCATION',
+        source: { hi: item.fundingSource, en: item.fundingSource },
+        purpose: { hi: item.title, en: item.title },
+        category: item.headName,
+        amountDecimal: String(Math.round(item.sanctionedAmountLakhs * 100000)),
+      });
+      persistMockDb();
+    }
+
+    item.status = decision;
+    item.approvedBy = actor.id;
+    item.approvedByName = actor.fullName;
+    item.updatedAt = nowIso;
+    persistSarpanchMockDb();
+    return jsonOk(item);
+  }),
+
+  http.post(apiPattern(API_ENDPOINTS.SARPANCH.BUDGET_TENDERS), async ({ request }) => {
+    const auth = guardSarpanchActor(request);
+    if (auth.errorResponse) return auth.errorResponse;
+    const actor = auth.user;
+
+    const body = (await request.json().catch(() => ({}))) as {
+      financialYear?: string;
+      title?: string;
+      workCategory?: string;
+      projectId?: string;
+      linkedBudgetId?: string;
+      wardNumber?: string;
+      estimatedCostLakhs?: number;
+      contractorName?: string;
+      startDate?: string;
+      expectedCompletionDate?: string;
+    };
+
+    const title = (body.title ?? '').trim();
+    const estimatedCostLakhs = Number(body.estimatedCostLakhs ?? 0);
+    if (title.length < 3 || Number.isNaN(estimatedCostLakhs) || estimatedCostLakhs <= 0) {
+      return jsonError(422, 'VALIDATION_ERROR', 'errors.api.validation');
+    }
+
+    const db = getSarpanchMockDb();
+    const financialYear = (body.financialYear ?? '2026-27').trim();
+    const created = {
+      id: `tnd-${Date.now()}`,
+      tenderCode: `TND-${financialYear}-${String(db.tenders.length + 1).padStart(3, '0')}`,
+      panchayatId: actor.panchayatId,
+      financialYear,
+      title,
+      workCategory: (body.workCategory ?? 'Civil Work').trim(),
+      projectId: body.projectId?.trim() || undefined,
+      linkedBudgetId: body.linkedBudgetId?.trim() || undefined,
+      wardNumber: (body.wardNumber ?? 'ALL').trim() || 'ALL',
+      estimatedCostLakhs: Number(estimatedCostLakhs.toFixed(2)),
+      approvedContractAmountLakhs: 0,
+      contractorName: body.contractorName?.trim() || undefined,
+      startDate: body.startDate?.trim() || undefined,
+      expectedCompletionDate: body.expectedCompletionDate?.trim() || undefined,
+      status: 'OPEN' as const,
+      approvalStatus: 'PENDING' as const,
+      createdBy: actor.id,
+      createdAt: new Date().toISOString(),
+    };
+    db.tenders.unshift(created);
+    persistSarpanchMockDb();
+    return jsonOk(created, 201);
+  }),
+
+  http.post(apiPattern(API_ENDPOINTS.SARPANCH.BUDGET_EXPENDITURES), async ({ request }) => {
+    const auth = guardSarpanchActor(request);
+    if (auth.errorResponse) return auth.errorResponse;
+    const actor = auth.user;
+
+    const body = (await request.json().catch(() => ({}))) as {
+      financialYear?: string;
+      budgetId?: string;
+      projectId?: string;
+      tenderId?: string;
+      description?: string;
+      amountLakhs?: number;
+      billRefNo?: string;
+      transactionDate?: string;
+      supportingDocName?: string;
+    };
+
+    const budgetId = (body.budgetId ?? '').trim();
+    const description = (body.description ?? '').trim();
+    const billRefNo = (body.billRefNo ?? '').trim();
+    const amountLakhs = Number(body.amountLakhs ?? 0);
+    const financialYear = (body.financialYear ?? '2026-27').trim();
+
+    if (
+      !budgetId ||
+      description.length < 3 ||
+      !billRefNo ||
+      Number.isNaN(amountLakhs) ||
+      amountLakhs <= 0
+    ) {
+      return jsonError(422, 'VALIDATION_ERROR', 'errors.api.validation');
+    }
+
+    const db = getSarpanchMockDb();
+    const linkedBudget = db.budgetAllocations.find(
+      (a) => a.id === budgetId && a.panchayatId === actor.panchayatId && a.status === 'APPROVED',
+    );
+    if (!linkedBudget) {
+      return jsonError(404, 'NOT_FOUND', 'Approved budget allocation not found');
+    }
+
+    const duplicateBill = db.expenditures.some(
+      (e) =>
+        e.panchayatId === actor.panchayatId &&
+        e.financialYear === financialYear &&
+        e.billRefNo.toLowerCase() === billRefNo.toLowerCase(),
+    );
+    if (duplicateBill) {
+      return jsonError(409, 'DUPLICATE_BILL', 'Duplicate bill reference number');
+    }
+
+    const created = {
+      id: `exp-${Date.now()}`,
+      code: `EXP-${financialYear}-${String(db.expenditures.length + 1).padStart(3, '0')}`,
+      panchayatId: actor.panchayatId,
+      financialYear,
+      budgetId: linkedBudget.id,
+      headId: linkedBudget.headId,
+      projectId: body.projectId?.trim() || linkedBudget.projectId,
+      tenderId: body.tenderId?.trim() || undefined,
+      description,
+      amountLakhs: Number(amountLakhs.toFixed(2)),
+      billRefNo,
+      transactionDate: (body.transactionDate ?? new Date().toISOString().slice(0, 10)).trim(),
+      supportingDocName: body.supportingDocName?.trim() || undefined,
+      approvalStatus: 'PENDING' as const,
+      paymentStatus: 'UNPAID' as const,
+      createdBy: actor.id,
+      createdByName: actor.fullName,
+      createdAt: new Date().toISOString(),
+    };
+    db.expenditures.unshift(created);
+    persistSarpanchMockDb();
+    return jsonOk(created, 201);
+  }),
+
+  http.post(
+    apiPattern('/sarpanch/budget/expenditures/:id/decision'),
+    async ({ params, request }) => {
+      const auth = guardSarpanchActor(request);
+      if (auth.errorResponse) return auth.errorResponse;
+      const actor = auth.user;
+
+      const db = getSarpanchMockDb();
+      const item = db.expenditures.find(
+        (e) => e.id === getParamId(params) && e.panchayatId === actor.panchayatId,
+      );
+      if (!item) return jsonError(404, 'NOT_FOUND', 'errors.api.notFound');
+
+      if (item.approvalStatus !== 'PENDING') {
+        return jsonError(400, 'DUPLICATE_DECISION', 'Expenditure decision already recorded');
+      }
+
+      const body = (await request.json().catch(() => ({}))) as {
+        decision?: 'APPROVED' | 'REJECTED';
+      };
+      const decision = body.decision === 'REJECTED' ? 'REJECTED' : 'APPROVED';
+      item.approvalStatus = decision;
+      item.paymentStatus = decision === 'APPROVED' ? 'PAID' : 'UNPAID';
+      item.approvedBy = actor.id;
+
+      if (decision === 'APPROVED') {
+        const head = db.budgetHeads.find((h) => h.id === item.headId);
+        const citizenDb = getMockDb();
+        citizenDb.financialEntries.unshift({
+          id: `fin-exp-${item.id}`,
+          financialYear: item.financialYear,
+          entryNumber: item.billRefNo,
+          entryDate: item.transactionDate,
+          type: 'EXPENDITURE',
+          source: { hi: item.billRefNo, en: item.billRefNo },
+          purpose: { hi: item.description, en: item.description },
+          category: head?.name ?? { hi: 'सामान्य', en: 'General' },
+          amountDecimal: String(Math.round(item.amountLakhs * 100000)),
+        });
+        persistMockDb();
+      }
+
+      persistSarpanchMockDb();
+      return jsonOk(item);
+    },
+  ),
 
   http.get(apiPattern(API_ENDPOINTS.SARPANCH.BUDGET_RECONCILIATION), async ({ request }) => {
     const url = new URL(request.url);
@@ -826,20 +1188,36 @@ export const sarpanchHandlers = [
   }),
 
   http.get(apiPattern(API_ENDPOINTS.SARPANCH.REPORTS), async ({ request }) => {
+    const auth = guardSarpanchActor(request);
+    if (auth.errorResponse) return auth.errorResponse;
     const url = new URL(request.url);
     const ward = url.searchParams.get('ward') ?? 'ALL';
     const moduleKind = url.searchParams.get('module') ?? 'COMPLAINTS';
     const period = url.searchParams.get('period') ?? 'DEC-2026';
     const db = getSarpanchMockDb();
     const combinedComplaints = getCombinedComplaints(db);
-
-    const wardBreakdown = ward === 'ALL' ? db.wards : db.wards.filter((w) => w.wardNumber === ward);
+    const citizenDb = getMockDb();
 
     const filteredComplaints = combinedComplaints.filter(
       (c) => ward === 'ALL' || c.wardNumber === ward,
     );
     const filteredProjects = db.projects.filter((p) => ward === 'ALL' || p.wardNumber === ward);
     const filteredApprovals = db.approvals.filter((a) => ward === 'ALL' || a.wardNumber === ward);
+    const fy = period === 'FY-2025-26' ? '2025-26' : '2026-27';
+    const budgetSummary = computeBudgetSummary(db, fy, 'ALL', auth.user.panchayatId);
+
+    const wardBreakdown = (ward === 'ALL' ? db.wards : db.wards.filter((w) => w.wardNumber === ward)).map(
+      (w) => {
+        const wComplaints = combinedComplaints.filter((c) => c.wardNumber === w.wardNumber);
+        const wWorks = db.projects.filter((p) => p.wardNumber === w.wardNumber && p.status !== 'COMPLETED');
+        return {
+          ...w,
+          openComplaints: wComplaints.filter((c) => c.state !== 'RESOLVED').length,
+          overdueComplaints: wComplaints.filter((c) => c.state === 'OVERDUE').length,
+          activeWorks: wWorks.length,
+        };
+      },
+    );
 
     let tableRows: SarpanchReportTableRow[] = [];
 
@@ -880,15 +1258,41 @@ export const sarpanchHandlers = [
           a.status === 'APPROVED' ? 'approved' : a.status === 'RETURNED' ? 'returned' : 'pending',
       }));
     } else if (moduleKind === 'BUDGET') {
-      tableRows = db.budgetHeads.map((h) => ({
+      tableRows = budgetSummary.heads.map((h) => ({
         id: h.id,
         code: h.id,
         label: h.name,
         metricPrimary: `₹${h.spentLakhs}L / ₹${h.allocatedLakhs}L`,
         metricSecondary: `${h.percent}%`,
         statusLabel:
-          h.percent >= 80 ? { hi: 'उच्च उपयोग', en: 'High Use' } : { hi: 'संतुलित', en: 'On Track' },
+          h.allocatedLakhs === 0
+            ? { hi: 'बजट शून्य', en: 'No Budget' }
+            : h.percent > 100
+              ? { hi: 'अधिक व्यय', en: 'Overspent' }
+              : h.percent >= 80
+                ? { hi: 'उच्च उपयोग', en: 'High Use' }
+                : { hi: 'संतुलित', en: 'On Track' },
         tone: h.percent >= 80 ? 'returned' : 'approved',
+      }));
+    } else if (moduleKind === 'EXPENDITURE') {
+      tableRows = budgetSummary.expenditures.map((e) => ({
+        id: e.id,
+        code: e.code,
+        label: { hi: e.description, en: e.description },
+        metricPrimary: `₹${e.amountLakhs}L`,
+        metricSecondary: e.billRefNo,
+        statusLabel:
+          e.approvalStatus === 'APPROVED'
+            ? { hi: 'स्वीकृत व भुगतान', en: 'Approved & Paid' }
+            : e.approvalStatus === 'REJECTED'
+              ? { hi: 'अस्वीकृत', en: 'Rejected' }
+              : { hi: 'लंबित', en: 'Pending' },
+        tone:
+          e.approvalStatus === 'APPROVED'
+            ? 'completed'
+            : e.approvalStatus === 'REJECTED'
+              ? 'rejected'
+              : 'pending',
       }));
     } else if (moduleKind === 'GRAM_SABHA') {
       tableRows = db.gramSabhaMeetings.map((m) => ({
@@ -917,8 +1321,22 @@ export const sarpanchHandlers = [
         tone:
           n.status === 'PUBLISHED' ? 'completed' : n.status === 'REVIEWED' ? 'approved' : 'pending',
       }));
+    } else if (moduleKind === 'COMPLAINTS') {
+      tableRows = filteredComplaints.map((c) => ({
+        id: c.id,
+        code: c.ticketNumber,
+        label: c.title,
+        metricPrimary: `वार्ड ${c.wardNumber}`,
+        metricSecondary: c.category.en,
+        statusLabel:
+          c.state === 'RESOLVED'
+            ? { hi: 'निराकृत', en: 'Resolved' }
+            : c.state === 'OVERDUE'
+              ? { hi: 'विलंबित', en: 'Overdue' }
+              : { hi: 'खुली', en: 'Open' },
+        tone: c.state === 'RESOLVED' ? 'completed' : c.state === 'OVERDUE' ? 'returned' : 'pending',
+      }));
     } else {
-      // COMPLAINTS / WARDS summary rows
       tableRows = wardBreakdown.map((w) => ({
         id: `ward-${w.wardNumber}`,
         code: `वार्ड ${w.wardNumber}`,
@@ -933,20 +1351,31 @@ export const sarpanchHandlers = [
       }));
     }
 
-    const periodShift = period === 'NOV-2026' ? -2 : 0;
+    // Calculate complaint period metrics dynamically from persisted citizen/sarpanch complaints
+    const periodPrefix =
+      period === 'NOV-2026' ? '2026-11' : period === 'DEC-2026' ? '2026-12' : '2026-';
+    const matchingCitizenComplaints = citizenDb.complaints.filter(
+      (c) => ward === 'ALL' || c.wardNumber === ward,
+    );
+    const previouslyOpen = matchingCitizenComplaints.filter(
+      (c) =>
+        !c.createdAt.startsWith(periodPrefix) &&
+        c.createdAt < `${periodPrefix}01` &&
+        c.status !== 'RESOLVED' &&
+        c.status !== 'CLOSED',
+    ).length;
+    const newComplaints = matchingCitizenComplaints.filter((c) =>
+      c.createdAt.startsWith(periodPrefix),
+    ).length;
+    const resolved = filteredComplaints.filter((c) => c.state === 'RESOLVED').length;
+    const currentlyOpen = filteredComplaints.filter((c) => c.state !== 'RESOLVED').length;
 
     return jsonOk({
       summary: {
-        previouslyOpen: Math.max(4, 17 + periodShift),
-        newComplaints: Math.max(
-          5,
-          filteredComplaints.length + (ward === 'ALL' ? 34 : 4) + periodShift,
-        ),
-        resolved: Math.max(
-          3,
-          filteredComplaints.filter((c) => c.state === 'RESOLVED').length + 31 + periodShift,
-        ),
-        currentlyOpen: filteredComplaints.filter((c) => c.state !== 'RESOLVED').length,
+        previouslyOpen,
+        newComplaints,
+        resolved,
+        currentlyOpen,
       },
       monthlyComplaints: db.monthlyComplaints,
       wardBreakdown,

@@ -4,7 +4,9 @@ import { LuTriangleAlert, LuArrowLeft, LuArrowRight, LuChartPie, LuCircleCheck, 
 import { useLocale } from '@/i18n/I18nContext';
 import { useState } from 'react';
 import { BaseCard } from '@/components/cards/base-card';
+import { EmptyState } from '@/components/feedback/empty-state';
 import { ErrorState } from '@/components/feedback/error-state';
+import { AppModal } from '@/components/feedback/modal';
 import { CardSkeleton } from '@/components/feedback/skeletons';
 import { notify } from '@/components/feedback/toast';
 import { DateField } from '@/components/forms/date-field';
@@ -24,8 +26,33 @@ import { SarpanchAlertStrip, SarpanchStatCard, SarpanchStatusBadge } from './Sar
 export function SarpanchBudgetOverviewView() {
   const locale = useLocale() as AppLocale;
   const mocksReady = useMocksReady();
+  const queryClient = useQueryClient();
   const [fy, setFy] = useState('2026-27');
   const [category, setCategory] = useState('ALL');
+
+  const [budgetModalOpen, setBudgetModalOpen] = useState(false);
+  const [budTitle, setBudTitle] = useState('');
+  const [budHeadId, setBudHeadId] = useState('bh-roads');
+  const [budFunding, setBudFunding] = useState('15th Finance Commission');
+  const [budAmount, setBudAmount] = useState('');
+  const [budWard, setBudWard] = useState('ALL');
+  const [budTenderRef, setBudTenderRef] = useState('');
+  const [budDesc, setBudDesc] = useState('');
+
+  const [tenderModalOpen, setTenderModalOpen] = useState(false);
+  const [tndTitle, setTndTitle] = useState('');
+  const [tndCategory, setTndCategory] = useState('Civil Work');
+  const [tndWard, setTndWard] = useState('01');
+  const [tndCost, setTndCost] = useState('');
+  const [tndContractor, setTndContractor] = useState('');
+  const [tndBudgetId, setTndBudgetId] = useState('');
+
+  const [expenseModalOpen, setExpenseModalOpen] = useState(false);
+  const [expBudgetId, setExpBudgetId] = useState('');
+  const [expDesc, setExpDesc] = useState('');
+  const [expAmount, setExpAmount] = useState('');
+  const [expBillRef, setExpBillRef] = useState('');
+  const [expDate, setExpDate] = useState(new Date().toISOString().slice(0, 10));
 
   const query = useQuery({
     queryKey: [QUERY_KEYS.userScoped.sarpanchBudget(fy), category],
@@ -33,7 +60,102 @@ export function SarpanchBudgetOverviewView() {
     enabled: mocksReady,
   });
 
+  const invalidateBudget = () => {
+    void queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.userScoped.sarpanchBudget(fy)] });
+    void queryClient.invalidateQueries({ queryKey: ['user-scoped', 'sarpanch', 'dashboard'] });
+    void queryClient.invalidateQueries({ queryKey: ['public'] });
+  };
+
+  const createBudgetMutation = useMutation({
+    mutationFn: () =>
+      sarpanchService.createBudgetAllocation({
+        financialYear: fy,
+        title: budTitle.trim(),
+        headId: budHeadId,
+        fundingSource: budFunding.trim(),
+        proposedAmountLakhs: Number(budAmount),
+        wardNumber: budWard,
+        tenderRef: budTenderRef.trim() || undefined,
+        description: budDesc.trim(),
+      }),
+    onSuccess: () => {
+      invalidateBudget();
+      setBudgetModalOpen(false);
+      setBudTitle('');
+      setBudAmount('');
+      setBudTenderRef('');
+      setBudDesc('');
+      notify.success({ title: locale === 'hi' ? 'बजट प्रस्ताव सहेजा गया' : 'Budget proposal created' });
+    },
+    onError: () => {
+      notify.error({ title: locale === 'hi' ? 'बजट प्रस्ताव विफल रहा' : 'Failed to create budget proposal' });
+    },
+  });
+
+  const decideBudgetMutation = useMutation({
+    mutationFn: ({ id, decision }: { id: string; decision: 'APPROVED' | 'REJECTED' }) =>
+      sarpanchService.decideBudgetAllocation(id, { decision }),
+    onSuccess: () => {
+      invalidateBudget();
+      notify.success({ title: locale === 'hi' ? 'बजट स्थिति अद्यतन हुई' : 'Budget status updated' });
+    },
+  });
+
+  const createTenderMutation = useMutation({
+    mutationFn: () =>
+      sarpanchService.createTender({
+        financialYear: fy,
+        title: tndTitle.trim(),
+        workCategory: tndCategory.trim(),
+        wardNumber: tndWard,
+        estimatedCostLakhs: Number(tndCost),
+        contractorName: tndContractor.trim() || undefined,
+        linkedBudgetId: tndBudgetId || undefined,
+      }),
+    onSuccess: () => {
+      invalidateBudget();
+      setTenderModalOpen(false);
+      setTndTitle('');
+      setTndCost('');
+      setTndContractor('');
+      notify.success({ title: locale === 'hi' ? 'निविदा / कार्य आदेश सहेजा गया' : 'Tender / Work Order saved' });
+    },
+  });
+
+  const createExpenseMutation = useMutation({
+    mutationFn: () =>
+      sarpanchService.createExpenditure({
+        financialYear: fy,
+        budgetId: expBudgetId,
+        description: expDesc.trim(),
+        amountLakhs: Number(expAmount),
+        billRefNo: expBillRef.trim(),
+        transactionDate: expDate,
+      }),
+    onSuccess: () => {
+      invalidateBudget();
+      setExpenseModalOpen(false);
+      setExpDesc('');
+      setExpAmount('');
+      setExpBillRef('');
+      notify.success({ title: locale === 'hi' ? 'व्यय प्रविष्टि सहेजी गई' : 'Expenditure recorded' });
+    },
+    onError: () => {
+      notify.error({ title: locale === 'hi' ? 'व्यय प्रविष्टि विफल रही (बिल संख्या जांचें)' : 'Failed to record expenditure (check bill ref)' });
+    },
+  });
+
+  const decideExpenseMutation = useMutation({
+    mutationFn: ({ id, decision }: { id: string; decision: 'APPROVED' | 'REJECTED' }) =>
+      sarpanchService.decideExpenditure(id, { decision }),
+    onSuccess: () => {
+      invalidateBudget();
+      notify.success({ title: locale === 'hi' ? 'व्यय स्थिति अद्यतन हुई' : 'Expenditure status updated' });
+    },
+  });
+
   const data = query.data;
+  const approvedAllocations = (data?.allocations ?? []).filter((a) => a.status === 'APPROVED');
 
   return (
     <Stack gap={{ base: '5', md: '6' }}>
@@ -77,18 +199,37 @@ export function SarpanchBudgetOverviewView() {
               onChange={setCategory}
               options={[
                 { value: 'ALL', label: locale === 'hi' ? 'सभी मद' : 'All Heads' },
-                { value: 'bh-1', label: locale === 'hi' ? 'सड़क और नाली' : 'Roads & Drains' },
-                { value: 'bh-2', label: locale === 'hi' ? 'पेयजल व्यवस्था' : 'Drinking Water' },
-                {
-                  value: 'bh-3',
-                  label: locale === 'hi' ? 'स्वच्छता व प्रकाश' : 'Sanitation & Lights',
-                },
-                { value: 'bh-4', label: locale === 'hi' ? 'विद्यालय व भवन' : 'School & Bhavan' },
+                { value: 'bh-water', label: locale === 'hi' ? 'जल आपूर्ति' : 'Water Supply' },
+                { value: 'bh-roads', label: locale === 'hi' ? 'सड़कें' : 'Roads' },
+                { value: 'bh-edu', label: locale === 'hi' ? 'शिक्षा' : 'Education' },
+                { value: 'bh-san', label: locale === 'hi' ? 'स्वच्छता' : 'Sanitation' },
+                { value: 'bh-drain', label: locale === 'hi' ? 'जल निकासी विकास' : 'Drainage Development' },
+                { value: 'bh-light', label: locale === 'hi' ? 'स्ट्रीट लाइटिंग' : 'Street Lighting' },
+                { value: 'bh-infra', label: locale === 'hi' ? 'ग्रामीण बुनियादी ढांचा' : 'Rural Infrastructure' },
+                { value: 'bh-mgnrega', label: locale === 'hi' ? 'मनरेगा कार्य' : 'MGNREGA Works' },
+                { value: 'bh-health', label: locale === 'hi' ? 'स्वास्थ्य सेवाएँ' : 'Healthcare' },
               ]}
               size="sm"
             />
           </Box>
-          <AppLinkButton href={ROUTES.SARPANCH.BUDGET_RECONCILIATION} variant="primary" size="sm">
+          <AppButton size="sm" variant="primary" onClick={() => setBudgetModalOpen(true)}>
+            {locale === 'hi' ? '+ बजट जोड़ें' : '+ Add Budget'}
+          </AppButton>
+          <AppButton size="sm" variant="outline" onClick={() => setTenderModalOpen(true)}>
+            {locale === 'hi' ? '+ निविदा' : '+ Add Tender'}
+          </AppButton>
+          <AppButton
+            size="sm"
+            variant="outline"
+            disabled={approvedAllocations.length === 0}
+            onClick={() => {
+              setExpBudgetId(approvedAllocations[0]?.id ?? '');
+              setExpenseModalOpen(true);
+            }}
+          >
+            {locale === 'hi' ? '+ व्यय दर्ज करें' : '+ Record Expense'}
+          </AppButton>
+          <AppLinkButton href={ROUTES.SARPANCH.BUDGET_RECONCILIATION} variant="ghost" size="sm">
             {locale === 'hi' ? 'मिलान अनुरोध' : 'Reconciliation'}
           </AppLinkButton>
         </HStack>
@@ -105,6 +246,14 @@ export function SarpanchBudgetOverviewView() {
 
       {mocksReady && data ? (
         <>
+          {data.isOverspent ? (
+            <SarpanchAlertStrip tone="warning">
+              {locale === 'hi'
+                ? `चेतावनी: स्वीकृत बजट (₹${data.sanctionedLakhs} लाख) से अधिक व्यय (₹${data.spentLakhs} लाख) दर्ज हुआ है।`
+                : `Overspending Alert: Recognized expenditure (₹${data.spentLakhs}L) exceeds sanctioned budget (₹${data.sanctionedLakhs}L).`}
+            </SarpanchAlertStrip>
+          ) : null}
+
           <Grid
             templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' }}
             gap={{ base: '3.5', md: '5' }}
@@ -142,20 +291,31 @@ export function SarpanchBudgetOverviewView() {
                   {locale === 'hi' ? 'मद-वार बजट उपयोग' : 'Head-wise Utilization'}
                 </Text>
                 <Stack gap="4">
-                  {data.heads.map((head) => (
-                    <Stack key={head.id} gap="1">
-                      <SarpanchProgressBar
-                        label={head.name[locale]}
-                        percent={head.percent}
-                        delayed={head.percent >= 80}
-                      />
-                      <Text fontSize="0.75rem" color="#64748B">
-                        {locale === 'hi'
-                          ? `खर्च ₹${head.spentLakhs} लाख / स्वीकृत ₹${head.allocatedLakhs} लाख`
-                          : `Spent ₹${head.spentLakhs}L of ₹${head.allocatedLakhs}L`}
-                      </Text>
-                    </Stack>
-                  ))}
+                  {data.heads.length === 0 || (data.sanctionedLakhs === 0 && data.allocations.length === 0) ? (
+                    <EmptyState
+                      title={locale === 'hi' ? 'कोई स्वीकृत बजट आवंटन नहीं' : 'No budget allocations yet'}
+                      description={
+                        locale === 'hi'
+                          ? 'नया बजट प्रस्ताव जोड़ने के लिए "+ बजट जोड़ें" पर क्लिक करें।'
+                          : 'Click "+ Add Budget" to create a budget allocation proposal.'
+                      }
+                    />
+                  ) : (
+                    data.heads.map((head) => (
+                      <Stack key={head.id} gap="1">
+                        <SarpanchProgressBar
+                          label={head.name[locale]}
+                          percent={head.percent}
+                          delayed={head.percent >= 80}
+                        />
+                        <Text fontSize="0.75rem" color="#64748B">
+                          {locale === 'hi'
+                            ? `खर्च ₹${head.spentLakhs} लाख / स्वीकृत ₹${head.allocatedLakhs} लाख`
+                            : `Spent ₹${head.spentLakhs}L of ₹${head.allocatedLakhs}L`}
+                        </Text>
+                      </Stack>
+                    ))
+                  )}
                 </Stack>
               </Stack>
             </BaseCard>
@@ -200,7 +360,12 @@ export function SarpanchBudgetOverviewView() {
               </Flex>
 
               <Stack gap="2.5">
-                {data.reconciliations.map((rec) => (
+                {data.reconciliations.length === 0 ? (
+                  <Text fontSize="0.875rem" color="#64748B">
+                    {locale === 'hi' ? 'कोई मिलान अंतर शेष नहीं है।' : 'No pending reconciliation mismatches.'}
+                  </Text>
+                ) : (
+                  data.reconciliations.map((rec) => (
                   <Flex
                     key={rec.id}
                     p="3.5"
@@ -260,12 +425,329 @@ export function SarpanchBudgetOverviewView() {
                       {locale === 'hi' ? 'मिलान अनुरोध भेजें' : 'Request Check'}
                     </AppLinkButton>
                   </Flex>
-                ))}
+                )))}
               </Stack>
+            </Stack>
+          </BaseCard>
+
+          <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
+            <Stack gap="3">
+              <Text fontSize="1.0625rem" fontWeight="700" color="#111827">
+                {locale === 'hi' ? 'बजट आवंटन एवं अनुमोदन' : 'Budget Allocations & Approvals'}
+              </Text>
+              {data.allocations.length === 0 ? (
+                <Text fontSize="0.875rem" color="#64748B">
+                  {locale === 'hi' ? 'इस वित्तीय वर्ष में कोई बजट आवंटन नहीं।' : 'No allocations recorded for this FY.'}
+                </Text>
+              ) : (
+                <Stack gap="2.5">
+                  {data.allocations.map((alloc) => (
+                    <Flex
+                      key={alloc.id}
+                      p="3"
+                      borderRadius="12px"
+                      bg="#F8FAFC"
+                      borderWidth="1px"
+                      borderColor="#E2E8F0"
+                      justifyContent="space-between"
+                      alignItems="center"
+                      gap="3"
+                      flexWrap="wrap"
+                    >
+                      <Stack gap="0.5">
+                        <HStack gap="2">
+                          <Text fontSize="0.8125rem" fontWeight="700" color="#0F3D6E">
+                            {alloc.code}
+                          </Text>
+                          <SarpanchStatusBadge
+                            tone={
+                              alloc.status === 'APPROVED'
+                                ? 'approved'
+                                : alloc.status === 'REJECTED'
+                                  ? 'rejected'
+                                  : 'pending'
+                            }
+                            label={alloc.status}
+                          />
+                        </HStack>
+                        <Text fontWeight="700" color="#111827">{alloc.title}</Text>
+                        <Text fontSize="0.8125rem" color="#64748B">
+                          {alloc.headName[locale]} • {alloc.fundingSource} •{' '}
+                          {locale === 'hi'
+                            ? `प्रस्तावित ₹${alloc.proposedAmountLakhs}L / स्वीकृत ₹${alloc.sanctionedAmountLakhs}L`
+                            : `Proposed ₹${alloc.proposedAmountLakhs}L / Sanctioned ₹${alloc.sanctionedAmountLakhs}L`}
+                        </Text>
+                      </Stack>
+                      {alloc.status === 'PROPOSED' ? (
+                        <HStack gap="2">
+                          <AppButton
+                            size="sm"
+                            variant="primary"
+                            loading={decideBudgetMutation.isPending}
+                            onClick={() => decideBudgetMutation.mutate({ id: alloc.id, decision: 'APPROVED' })}
+                          >
+                            {locale === 'hi' ? 'स्वीकृत करें' : 'Approve'}
+                          </AppButton>
+                          <AppButton
+                            size="sm"
+                            variant="outline"
+                            loading={decideBudgetMutation.isPending}
+                            onClick={() => decideBudgetMutation.mutate({ id: alloc.id, decision: 'REJECTED' })}
+                          >
+                            {locale === 'hi' ? 'अस्वीकृत' : 'Reject'}
+                          </AppButton>
+                        </HStack>
+                      ) : null}
+                    </Flex>
+                  ))}
+                </Stack>
+              )}
+            </Stack>
+          </BaseCard>
+
+          <BaseCard bg="#FFFFFF" borderColor="#E7EDF3" borderRadius="18px">
+            <Stack gap="3">
+              <Text fontSize="1.0625rem" fontWeight="700" color="#111827">
+                {locale === 'hi' ? 'व्यय एवं बिल भुगतान' : 'Expenditures & Bills'}
+              </Text>
+              {data.expenditures.length === 0 ? (
+                <Text fontSize="0.875rem" color="#64748B">
+                  {locale === 'hi' ? 'कोई व्यय प्रविष्टि दर्ज नहीं है।' : 'No expenditures recorded yet.'}
+                </Text>
+              ) : (
+                <Stack gap="2.5">
+                  {data.expenditures.map((exp) => (
+                    <Flex
+                      key={exp.id}
+                      p="3"
+                      borderRadius="12px"
+                      bg="#F8FAFC"
+                      borderWidth="1px"
+                      borderColor="#E2E8F0"
+                      justifyContent="space-between"
+                      alignItems="center"
+                      gap="3"
+                      flexWrap="wrap"
+                    >
+                      <Stack gap="0.5">
+                        <HStack gap="2">
+                          <Text fontSize="0.8125rem" fontWeight="700" color="#0F3D6E">
+                            {exp.code}
+                          </Text>
+                          <SarpanchStatusBadge
+                            tone={
+                              exp.approvalStatus === 'APPROVED'
+                                ? 'completed'
+                                : exp.approvalStatus === 'REJECTED'
+                                  ? 'rejected'
+                                  : 'pending'
+                            }
+                            label={`${exp.approvalStatus} · ${exp.paymentStatus}`}
+                          />
+                        </HStack>
+                        <Text fontWeight="700" color="#111827">{exp.description}</Text>
+                        <Text fontSize="0.8125rem" color="#64748B">
+                          ₹{exp.amountLakhs}L • Bill: {exp.billRefNo} • {exp.transactionDate}
+                        </Text>
+                      </Stack>
+                      {exp.approvalStatus === 'PENDING' ? (
+                        <HStack gap="2">
+                          <AppButton
+                            size="sm"
+                            variant="primary"
+                            loading={decideExpenseMutation.isPending}
+                            onClick={() => decideExpenseMutation.mutate({ id: exp.id, decision: 'APPROVED' })}
+                          >
+                            {locale === 'hi' ? 'स्वीकृत व भुगतान' : 'Approve & Pay'}
+                          </AppButton>
+                          <AppButton
+                            size="sm"
+                            variant="outline"
+                            loading={decideExpenseMutation.isPending}
+                            onClick={() => decideExpenseMutation.mutate({ id: exp.id, decision: 'REJECTED' })}
+                          >
+                            {locale === 'hi' ? 'अस्वीकृत' : 'Reject'}
+                          </AppButton>
+                        </HStack>
+                      ) : null}
+                    </Flex>
+                  ))}
+                </Stack>
+              )}
             </Stack>
           </BaseCard>
         </>
       ) : null}
+
+      <AppModal
+        open={budgetModalOpen}
+        onOpenChange={setBudgetModalOpen}
+        title={locale === 'hi' ? 'नया बजट आवंटन प्रस्ताव' : 'Add Budget Allocation Proposal'}
+      >
+        <Stack gap="3">
+          <TextField
+            label={locale === 'hi' ? 'बजट शीर्षक' : 'Budget Title'}
+            value={budTitle}
+            onChange={(e) => setBudTitle(e.target.value)}
+          />
+          <SelectField
+            label={locale === 'hi' ? 'बजट मद' : 'Budget Head'}
+            value={budHeadId}
+            onChange={setBudHeadId}
+            options={(data?.heads ?? []).map((h) => ({ value: h.id, label: h.name[locale] }))}
+          />
+          <TextField
+            type="number"
+            label={locale === 'hi' ? 'प्रस्तावित राशि (लाख ₹)' : 'Proposed Amount (Lakhs ₹)'}
+            value={budAmount}
+            onChange={(e) => setBudAmount(e.target.value)}
+          />
+          <TextField
+            label={locale === 'hi' ? 'वित्तपोषण स्रोत' : 'Funding Source'}
+            value={budFunding}
+            onChange={(e) => setBudFunding(e.target.value)}
+          />
+          <TextField
+            label={locale === 'hi' ? 'वार्ड' : 'Ward'}
+            value={budWard}
+            onChange={(e) => setBudWard(e.target.value)}
+          />
+          <TextField
+            label={locale === 'hi' ? 'निविदा / कार्य संदर्भ (वैकल्पिक)' : 'Tender / Work Order Ref (Optional)'}
+            value={budTenderRef}
+            onChange={(e) => setBudTenderRef(e.target.value)}
+          />
+          <TextareaField
+            label={locale === 'hi' ? 'विवरण' : 'Description'}
+            value={budDesc}
+            onChange={(e) => setBudDesc(e.target.value)}
+          />
+          <HStack justifyContent="flex-end" gap="2">
+            <AppButton variant="outline" onClick={() => setBudgetModalOpen(false)}>
+              {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+            </AppButton>
+            <AppButton
+              variant="primary"
+              loading={createBudgetMutation.isPending}
+              disabled={budTitle.trim().length < 3 || Number(budAmount) <= 0}
+              onClick={() => createBudgetMutation.mutate()}
+            >
+              {locale === 'hi' ? 'प्रस्ताव सहेजें' : 'Submit Proposal'}
+            </AppButton>
+          </HStack>
+        </Stack>
+      </AppModal>
+
+      <AppModal
+        open={tenderModalOpen}
+        onOpenChange={setTenderModalOpen}
+        title={locale === 'hi' ? 'निविदा / कार्य आदेश जोड़ें' : 'Add Tender / Work Order'}
+      >
+        <Stack gap="3">
+          <TextField
+            label={locale === 'hi' ? 'निविदा शीर्षक' : 'Tender Title'}
+            value={tndTitle}
+            onChange={(e) => setTndTitle(e.target.value)}
+          />
+          <TextField
+            label={locale === 'hi' ? 'कार्य श्रेणी' : 'Work Category'}
+            value={tndCategory}
+            onChange={(e) => setTndCategory(e.target.value)}
+          />
+          <TextField
+            type="number"
+            label={locale === 'hi' ? 'अनुमानित लागत (लाख ₹)' : 'Estimated Cost (Lakhs ₹)'}
+            value={tndCost}
+            onChange={(e) => setTndCost(e.target.value)}
+          />
+          <TextField
+            label={locale === 'hi' ? 'वार्ड' : 'Ward'}
+            value={tndWard}
+            onChange={(e) => setTndWard(e.target.value)}
+          />
+          <TextField
+            label={locale === 'hi' ? 'ठेकेदार विवरण (वैकल्पिक)' : 'Contractor (Optional)'}
+            value={tndContractor}
+            onChange={(e) => setTndContractor(e.target.value)}
+          />
+          {approvedAllocations.length > 0 ? (
+            <SelectField
+              label={locale === 'hi' ? 'संबद्ध बजट (वैकल्पिक)' : 'Linked Budget (Optional)'}
+              value={tndBudgetId}
+              onChange={setTndBudgetId}
+              options={[
+                { value: '', label: locale === 'hi' ? 'कोई नहीं' : 'None' },
+                ...approvedAllocations.map((a) => ({ value: a.id, label: `${a.code} — ${a.title}` })),
+              ]}
+            />
+          ) : null}
+          <HStack justifyContent="flex-end" gap="2">
+            <AppButton variant="outline" onClick={() => setTenderModalOpen(false)}>
+              {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+            </AppButton>
+            <AppButton
+              variant="primary"
+              loading={createTenderMutation.isPending}
+              disabled={tndTitle.trim().length < 3 || Number(tndCost) <= 0}
+              onClick={() => createTenderMutation.mutate()}
+            >
+              {locale === 'hi' ? 'निविदा सहेजें' : 'Save Tender'}
+            </AppButton>
+          </HStack>
+        </Stack>
+      </AppModal>
+
+      <AppModal
+        open={expenseModalOpen}
+        onOpenChange={setExpenseModalOpen}
+        title={locale === 'hi' ? 'व्यय दर्ज करें' : 'Record Expenditure'}
+      >
+        <Stack gap="3">
+          <SelectField
+            label={locale === 'hi' ? 'स्वीकृत बजट' : 'Approved Budget'}
+            value={expBudgetId}
+            onChange={setExpBudgetId}
+            options={approvedAllocations.map((a) => ({
+              value: a.id,
+              label: `${a.code} — ${a.title} (₹${a.sanctionedAmountLakhs}L)`,
+            }))}
+          />
+          <TextField
+            label={locale === 'hi' ? 'व्यय विवरण' : 'Expense Description'}
+            value={expDesc}
+            onChange={(e) => setExpDesc(e.target.value)}
+          />
+          <TextField
+            type="number"
+            label={locale === 'hi' ? 'राशि (लाख ₹)' : 'Amount (Lakhs ₹)'}
+            value={expAmount}
+            onChange={(e) => setExpAmount(e.target.value)}
+          />
+          <TextField
+            label={locale === 'hi' ? 'बिल / चालान क्रमांक' : 'Bill / Invoice Ref No'}
+            value={expBillRef}
+            onChange={(e) => setExpBillRef(e.target.value)}
+          />
+          <DateField
+            label={locale === 'hi' ? 'लेन-देन तिथि' : 'Transaction Date'}
+            value={expDate}
+            onChange={(e) => setExpDate(e.target.value)}
+          />
+          <HStack justifyContent="flex-end" gap="2">
+            <AppButton variant="outline" onClick={() => setExpenseModalOpen(false)}>
+              {locale === 'hi' ? 'रद्द करें' : 'Cancel'}
+            </AppButton>
+            <AppButton
+              variant="primary"
+              loading={createExpenseMutation.isPending}
+              disabled={!expBudgetId || expDesc.trim().length < 3 || !expBillRef.trim() || Number(expAmount) <= 0}
+              onClick={() => createExpenseMutation.mutate()}
+            >
+              {locale === 'hi' ? 'व्यय सहेजें' : 'Save Expenditure'}
+            </AppButton>
+          </HStack>
+        </Stack>
+      </AppModal>
     </Stack>
   );
 }
